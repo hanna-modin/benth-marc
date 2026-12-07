@@ -1,0 +1,180 @@
+# arctic-benthic-biodiversity (a-b-b): BENTH-MARC
+
+Builds BENTH-MARC: one parquet file of georeferenced zoobenthic occurrence records in the Arctic LMEs
+(`Final/merged_all_final.parquet`, 2,812,548 records in the last run) plus a dataset table, from OBIS, GBIF,
+CRITTERBASE and OGSL. Published on Zenodo (https://doi.org/10.5281/zenodo.20782806); data paper in `Manuscript/`.
+The sibling repo `C:\Users\hamod4691\Code\arctic-benthic-hotspots` (a-b-h) copies this file, adds two Greenland
+datasets (AU, GINR), cleans it again and analyses hotspots. Its `CLAUDE.md` describes that pipeline.
+
+## Environment
+
+- Python: `C:\Users\hamod4691\Code\arctic-benthic-hotspots\.conda\python.exe` (a-b-h's conda env; a-b-b has none of its own).
+  R: `Rscript` (R 4.5.2). Notebooks `os.chdir` to the repo root.
+- No pipeline runner yet: notebooks are run by hand in the order of `workflow.xlsx`. Data files are gitignored;
+  `*.xlsx` is in `.gitignore` too, but 19 manual xlsx files are tracked anyway. New ones (e.g.
+  `Filters/low_resolution_manual.xlsx`) need `git add -f` if the user wants them in git.
+- Many notebooks overwrite the same file several times (MoF, Final), so rerunning one cell can apply a fix twice.
+
+## Current pipeline (from `workflow.xlsx`)
+
+Harvest (`GBIF/GBIFharvest.R`, `OBIS/OBISharvest.R`, AphiaID list + `east.wkt`/`west.wkt`, with MoF) →
+`Datasets/datasets.ipynb` (keep/remove per dataset: `Datasets/datasets_GBIF_OBIS_manual.xlsx`) →
+`GBIF.ipynb`, `OBIS.ipynb`, `CB.ipynb`, `OGSL.ipynb`, `gbifID_to_aphiaID.R` → `All_data/merge_all.ipynb` →
+`Validate_nomenclature/validate_nomenclature.r` → `Functional_groups/functional_groups.r` →
+`Filters/filters.ipynb` (writes `Filters/merged_all_filtered.parquet`, then, last cell, `Filters/merged_all_lowres.parquet`) →
+`MoF/mof.ipynb` (reads `merged_all_lowres.parquet`) → `Filters/absences.ipynb` (→ `Filters/merged_all_no_absences.parquet`)
+→ `Deduplicate/deduplicate.ipynb` → `Gear/gear.ipynb` →
+`LME_boundaries_2014/lme.ipynb` → `GEBCO/GEBCO.ipynb` → `Geo/geo.ipynb` → `Final/final.ipynb`.
+
+## Migration of a-b-h's clean-up into a-b-b (started 2026-12-07)
+
+Goal: BENTH-MARC should already carry the cleaning that a-b-h now redoes after the fact. AU and GINR data must NOT
+be added to a-b-b. Overview page (workflow of both repos, change list, new order, pitfalls, decisions):
+https://claude.ai/artifact/X8sNZH3CGVNxwF4QR9ogP7 (artifact slug f40b68a9-1b54-4f4e-b9de-5223d249c56e).
+Work is on branch **`low-resolution-filter`** (nothing committed yet; don't commit unless asked).
+
+### Rule: merge, don't swap
+
+The a-b-h steps were written for data a-b-b had already processed, so they lack parts of the a-b-b steps they
+"replace". Before an a-b-b step or cell is removed, list everything it does, port what the a-b-h step lacks, and
+compare old vs new output on a scratch copy (explain every difference). Known gaps:
+- `MoF/mof.ipynb` → a-b-h `Recovery/recovery.ipynb`: Recovery already covers counts, biomass, area from
+  dynamicProperties (`observedindividualcount`, `observedweight`, `SampleSize`), OBIS/GBIF MoF, GBIF
+  organismQuantity(Type), unit clean-up. Recovery LACKS: gear from OBIS MoF; depth (OBIS `depth_end`,
+  `sampling_depth`, `sampling_depth_max`, `sampling_depth_min`; GBIF depth max/min); mesh size; sex; life stage; end
+  coordinates (EndLatitude/EndLongitude); trawl distance; standardized 15/24-min tow counts + samplingEffort; GBIF
+  "Sample collecting device" → samplingEffort; GBIF volume sampled; `SubSampleNumbers`; OBIS `count_per_1000m2`;
+  "Not available" in areaSampledUnit → empty. Default (stated, not objected to): port these into Recovery with
+  `set_values()` logging and a `RECOVERY_SOURCES` row each, then retire mof.ipynb.
+- `Gear/gear.ipynb` (891 strings, 54 removed, `Gear/gear_types_manual.xlsx`) → a-b-h
+  `Gear_categories/gear_categories_manual.xlsx` (795 strings, built after a-b-b's removals, only 3 "remove records").
+  Merge the files: every a-b-b string, the 54 removals as `remove records` = x. 'unknown'/'Ukjent metode' (set empty
+  in deduplicate.ipynb) → Recovery's `EMPTY_GEAR`. Keep the original gear string in BENTH-MARC (a-b-h's gear step
+  lower-cases it; match case-insensitively instead).
+- `Filters/filters.ipynb`: done 2026-12-07 (see "Done: taxonomic filter rules").
+
+### Decisions (user, 2026-12-07)
+
+1. **Gear:** BENTH-MARC gets `gearCategory`; a-b-h's gear file becomes the one gear file in a-b-b.
+2. **Subspecies/variety/forma:** keep `acceptedScientificName` and `taxonRank` at the identified rank (no lifting).
+   Fill the existing DwC column `specificEpithet` from WoRMS for ALL records at species rank or below (infraspecific
+   ranks: the parent species' epithet, via `parentNameUsageID` as in a-b-h `Subspecies/subspecies.ipynb`); replace
+   source values that don't match the accepted name (log old values); empty above species rank (now 3.5% filled,
+   and 2% of genus-rank records have one). a-b-h then groups to species with genus + specificEpithet.
+3. **Low-resolution records:** see below (done).
+4. **Absences:** removed in a-b-b, as in a-b-h, with a log (done, see below).
+5. Defaults stated: work on a branch, test on scratch copies, one full rerun at the end; Zenodo only changes when the
+   user publishes a new version.
+
+Not yet decided (suggestions on the page): a-b-h keeps its clean-up steps for AU/GINR (run on all records, a no-op
+check on BENTH-MARC); a-b-b owns the manual files and a-b-h reads them (+ AU/GINR rows); record IDs in
+`final.ipynb` are row numbers in base 62 and change between versions → build from sourceDatabase + sourceID and keep
+a v1→v2 lookup.
+
+### Done: low-resolution filter (2026-12-07)
+
+- Records whose `acceptedScientificName` is exactly Arthropoda, Mollusca, Annelida, Cnidaria, Chordata, Tardigrada
+  (phylum) or Copepoda (class) are kept only from datasets the user accepted. Review file
+  `Filters/low_resolution_manual.xlsx` (sheets `datasets`: decision accept/reject + `exceptions` + `note`, evidence,
+  Claude's suggestion; `names`; `readme`). User decided all 164 datasets (100 accept, 64 reject, no exceptions).
+- `Filters/low_resolution_review.py`: rebuilds/updates the review file from `Filters/merged_all_filtered.parquet`
+  (keeps decisions by datasetKey, adds new datasets with empty decision) and holds `low_resolution_removals()`, the
+  step used by both repos. The step raises while a dataset with such records has no decision. OGSL records are keyed
+  `AmdBenthos` (the key `final.ipynb` gives them; per-cruise keys amd2007… before that), via `final_dataset_key()`.
+- Wired in: last cell of `Filters/filters.ipynb` → `Filters/merged_all_lowres.parquet` +
+  `Filters/low_resolution_removed_by_dataset.csv`; `MoF/mof.ipynb` reads `merged_all_lowres.parquet`. a-b-h step 2
+  imports the function (rule 4) and stops if `taxon_removals_manual.xlsx` still has a rule for one of the names (the
+  user deleted those 7 rows on 2026-12-07; `taxon_removals_manual_2.xlsx` in a-b-h still has them).
+- Tested on scratch outputs only (not run for real): a-b-b removes 11,969 of 13,416 records; a-b-h keeps 509 of its
+  2,006 (filter step total 4,030 removed instead of 4,539). a-b-h's BENTH-MARC copy lacks Arthropoda, Mollusca,
+  Chordata (phylum) and Copepoda (class) records (removed by a-b-h `BENTH-MARC/benth-marc.ipynb`), so accepted ones
+  of those only return with a new BENTH-MARC.
+- `workflow.xlsx` updated (step 18) on 2026-12-07.
+
+### Done: absences (decision 4, 2026-12-07)
+
+- New step `Filters/absences.ipynb` (port of a-b-h's, same rules/thresholds; built from a script, papermill parameters
+  cell for paths): `MoF/merged_all_mof.parquet` → `Filters/merged_all_no_absences.parquet`, which
+  `Deduplicate/deduplicate.ipynb` now reads. The old zero → NaN cell is deleted from deduplicate; its gear cell got its
+  own `path`. Deduplicate cells 2 and 8 still write back into their input file (old practice, to-do 8).
+- Differences from a-b-h: steps 2/3 read the harvests (`OBIS/merged_OBIS.parquet`, `GBIF/merged_GBIF.parquet`:
+  organismQuantity, individualCount, occurrenceStatus) instead of the APIs/verbatim. GBIF ABSENT is already left out in
+  `GBIFharvest.R`. Table datasets without any count/biomass need a decision in `TABLE_DATASET_DECISIONS` (the step
+  raises otherwise); user: remove the Greenlandic shelf Amphipoda dataset (GBIF 0491f582…, OBIS copy fd1d4384…). Kept
+  zeros that are visible in the data get `flagged` = True + flaggedComment "zero count or biomass kept: recorded as
+  present" (appended with "; "). Titles for the logs come from `Datasets/datasets_GBIF_OBIS.xlsx` (OBIS/GBIF titles
+  are empty until deduplicate cell 2). `station_definition.py` copied unchanged from a-b-h into the a-b-b root.
+- Scratch test (MoF rebuilt from the low-resolution output): 4,037,666 → 4,005,666 (32,000 removed: BOEM 16,240,
+  POLARSTERN ARK-VIII/2 4,871, Amphipoda 8,344, Laptev Sea Piepenburg 1,050 empty cells, S. Beaufort 801, Chukchi
+  1986 520, Equinor coral surveys 115, deep-sea megabenthos 25, Svalbard–Makarov 19, Kongsfjord Table 2 15); 3,897
+  kept zero records flagged. Equinor (0 % cover) and Kongsfjord (0 ind./area) are new vs a-b-h. Old behaviour: 807
+  count zeros → NaN, all records kept.
+- Revised the same day (user decisions, after checking the taxon lists), applied in BOTH repos. Biomass 0 is never an
+  absence, because it is probably below weighing precision: S. Beaufort 1971–75, Chukchi 1986 and Svalbard–Makarov
+  are not tables (3/93, 1/38, 10/46 stations share a list; their smallest positive biomass is 0.01). Colonial taxa
+  (`COLONIAL`: Claude's list by phylum/class/order/genus) with a zero in every record of the dataset are kept, e.g.
+  BOEM "Bryozoa" (110). Colonial taxa with a non-zero value elsewhere in the dataset are still removed where zero: on
+  POLARSTERN's 0/+/++/+++ scale, 0 is an absence. Flags: COLONIAL_COMMENT, ZERO_KEPT_COMMENT, BIOMASS_ZERO_COMMENT.
+  Weight-type organismQuantity zeros are not zero signals. Revised scratch result: 30,549 removed (was 32,000);
+  flags: 4,470 biomass 0, 166 colonial, 712 kept zero counts.
+- Not run for real yet (needs the real lowres + MoF runs first). Equinor publishes each observation twice
+  (%coverage and m²): a duplicate issue, not handled.
+
+### Done: taxonomic filter rules (to-do 2, 2026-12-07)
+
+- `Filters/taxon_removals_manual.xlsx` now lives in a-b-b (user: a-b-b owns, a-b-h reads it via
+  `BIODIVERSITY_FILTERS`; a-b-h's copy deleted, still in a-b-h git; `taxon_removals_manual_2.xlsx` in a-b-h is an old
+  untracked copy). Sheets `remove` (531 rules), `keep_phyla` (19), `not_removed` (35: rules deleted by decision, with why).
+- `Filters/filters.ipynb`: cells 0–8 unchanged; the list cells 9–16 replaced by one rule cell (same logic as a-b-h's,
+  first matching rule wins, checks for duplicate/unknown rules and low-resolution names) → `Filters/merged_all_filtered.parquet`
+  + `Filters/filters_removed_by_rule.csv`. Functional groups stay in cell 6 (not in the rule log).
+- The old a-b-b lists were not all in a-b-h's file: copepod orders Platycopioida, Canuelloida, Misophrioida added
+  (check = x, match nothing); Paracratis minuta and Oligobrachia haakonmosbiensis NOT carried over (WoRMS: living
+  marine benthic; in `not_removed`; the user had already deleted the Paracratis rule in a-b-h).
+- User decisions: fish leeches (Piscicolidae), Benthimermithidae + Mermithidae, Pasiphaeidae + Gennadas are NOT
+  removed (rules → `not_removed`). Pasiphaeidae marked macroplankton in WoRMS stay removed by the functional-group file
+  (1,895 of 1,931 records; user: follow WoRMS).
+- Functional-group files: identical on all 16,583 shared rows; a-b-h has 91 extra rows (72 AphiaIDs, AU/GINR only).
+  The "114 rows disagree" noted earlier was wrong. No change needed; a-b-h keeps its superset file for now.
+- Scratch test (cells 2–8 as is, then old lists vs new cell): old 110 removed, new 602 (all old ones + 492: e.g.
+  Cyphocaris 100, Rhizocephala 91, freshwater ostracods 87, limno-terrestrial tardigrades 36, leeches 30,
+  Myzostomida 24, Echinomermella 23). a-b-h scratch: 3,528 instead of 4,539 (−509 low-resolution, −501 decisions,
+  −1 Paracratis), all explained. Neither repo rerun for real.
+
+### Still to do (ranked; see the page)
+
+1. ~~Zeros/absences~~ (done). 2. ~~Taxonomic filter lists~~ (done). 3. → xlsx rules (keep cells 1–8; reconcile functional groups).
+3. Recovery merged with MoF (port the gaps above). 4. Gear: merged manual file, corrections, categories (decision 1).
+5. specificEpithet (decision 2). 6. Dates: move a-b-h `Date/date.ipynb` (no date step in a-b-b; year missing 2.9%).
+7. Patches from a-b-h `BENTH-MARC/benth-marc.ipynb`: datasets 978670de-f762-11e1-a439-00145eb45e9a and
+7dcacff1-4cea-4dc9-8606-064d4308c9c5 → remove in `datasets_GBIF_OBIS_manual.xlsx`; 7 freshwater/non-benthic gears
+(570 records) → gear file; 'Ukjent metode' (4,000 records still in the final file) → empty.
+8. One output file per step + a runner (like a-b-h `run_pipeline.py`); -999 handling at the start.
+9. Shared `station_definition.py` (a-b-b owns, a-b-h imports). 10. Full rerun from the merge, new Zenodo version.
+
+Proposed order: harvest → prepare per source → merge + dataset removals (incl. the five duplicate datasets now
+removed in `final.ipynb`) → same dataset in OBIS and GBIF (title dedup) → names + specificEpithet → taxonomic
+filters → low-resolution filter → gear strings → dates → Recovery (with MoF fills) → absences → station duplicates
+(taxon-list dedup; needs dates, Recovery and absences first) → place (LME, land, depth, geomorphology) → final.
+
+### Pitfalls to remember
+
+- Moved a-b-h notebooks hard-code `ROOT`/`os.chdir` to a-b-h and a `BIODIVERSITY` path; fix per repo.
+- Review each moved notebook for assumptions, e.g. a-b-h `Subspecies/subspecies.ipynb` overwrites flaggedComment
+  ("changed taxonomic level") instead of appending with "; " (bug; don't copy it).
+- At the Recovery stage a-b-b still has 4.05 M records (2.8 M at the end): consider LME/land removal before the API
+  steps. API caches reflect today's OBIS/GBIF, not the 2026-05-05 harvest: name both dates, keep caches.
+- Gear is part of the station key; recovered gear changes stations.
+- Update `glossary.xlsx`, `column_data_types.xlsx`, `column_mapping.xlsx`, README numbers and the manuscript for new
+  columns (gearCategory, dateSource) and the filled specificEpithet. Publish the absence and low-resolution logs.
+- All a-b-h results change once it runs on the new BENTH-MARC.
+
+## How the user wants work done
+
+- Ask before reading or writing outside `C:\Users\hamod4691\Code` (exceptions: R library, Claude memory, scratchpad).
+- Make every assumption explicit (source and confidence, flag records resting on assumptions); cite literature for
+  gear/unit decisions; say plainly what could not be confirmed.
+- Test on scratch copies; never overwrite pipeline data while testing. Don't commit unless asked. Keep all datasets
+  unless the user decides otherwise; doubtful ones go into a review xlsx.
+- Manual xlsx files are the user's: close-in-Excel matters (a step fails if the file is open); rebuild scripts must keep
+  the user's decision/note columns.
