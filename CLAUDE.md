@@ -167,7 +167,7 @@ a v1→v2 lookup.
   areaSampled +286k (most from a-b-h's Recovery sources). Then absences on the result: 30,683 removed; 11,192 biomass
   zeros flagged (Recovery adds source zeros, as in a-b-h). Not run for real.
 
-### Done: density columns + count/density decisions (2026-12-08; NOT committed)
+### Done: density columns + count/density decisions (2026-12-08; committed 9165f9d, 1a0f4f1)
 
 Convention (user decision 6): `individualCount` = whole animals in the sample only; `density` + `densityUnit`
 (`ind/m2`, `ind/m3`, converted) for densities; `areaSampled`/`volumeSampled_m3` = area/volume actually sampled, never
@@ -212,9 +212,8 @@ Recovery (`Recovery/recovery.ipynb`) changes, in run order:
 
 ### Resume here (state at end of session 2026-12-08)
 
-- NOTHING since ff5107d is committed (density work, decisions, rules). Ask the user before committing; new xlsx need
-  `git add -f` (`Recovery/count_density_manual.xlsx`, `Recovery/observedindividualcount_manual.xlsx`, and
-  `Recovery/count_density_review.py` is untracked).
+- All work is committed on `low-resolution-filter` (9165f9d by the user, 1a0f4f1 decisions file + notes). Not in
+  git: `Recovery/count_density_candidates.csv` (scratch output, gitignored). New xlsx need `git add -f`.
 - NEXT (user): decide `Recovery/observedindividualcount_manual.xlsx` (21 of 22 rows open; Recovery stops). Claude's
   reading of the evidence (values only, "?" = check sources): Young Sound OBIS 2f6e3dbd = same as GBIF copy (density,
   1 m2); W Fram Strait 8e6636ad/1d7b68ff SampleSize "ind per 1000m2" → density 1000 m2; Lomonossov 51078b37/4aeef7f2
