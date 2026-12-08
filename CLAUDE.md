@@ -32,8 +32,8 @@ Harvest (`GBIF/GBIFharvest.R`, `OBIS/OBISharvest.R`, AphiaID list + `east.wkt`/`
 Goal: BENTH-MARC should already carry the cleaning that a-b-h now redoes after the fact. AU and GINR data must NOT
 be added to a-b-b. Overview page (workflow of both repos, change list, new order, pitfalls, decisions):
 https://claude.ai/artifact/X8sNZH3CGVNxwF4QR9ogP7 (artifact slug f40b68a9-1b54-4f4e-b9de-5223d249c56e).
-Work is on branch **`low-resolution-filter`** (commit bf02479 = low-resolution filter, absences, taxon rules; the
-Recovery work of 2026-12-08 is not committed; don't commit unless asked).
+Work is on branch **`low-resolution-filter`** (commits bf02479 = low-resolution filter, absences, taxon rules;
+aa3dda7 = Recovery replaces MoF; don't commit unless asked).
 
 ### Rule: merge, don't swap
 
@@ -171,7 +171,7 @@ a v1→v2 lookup.
 
 - Open questions for the user: (a) decisions in `Recovery/observedindividualcount_manual.xlsx` (21 datasets; the OBIS
   copy 2f6e3dbd… of Young Sound should match the GBIF copy's 'density, 1 m2'); (b) delete `MoF/mof.ipynb` now or
-  after the full rerun; (c) `git add -f` the new xlsx; (d) commit the Recovery work (nothing committed since bf02479).
+  after the full rerun. (The Recovery work is committed in aa3dda7, the manual xlsx included.)
 - Next migration step: to-do 4 (gear). Inputs ready: `Recovery/recovered_gear_strings.csv` is produced by Recovery
   (scratch run only; rerun Recovery to get it). a-b-h's `Gear_categories/gear_categories_manual.xlsx` covers 188 of 194
   recovered strings. Port the uncertain-category flags (`GEAR_SUGGESTIONS`, `gear_flag_comment` in a-b-h Recovery) and
