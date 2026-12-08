@@ -22,7 +22,8 @@ Harvest (`GBIF/GBIFharvest.R`, `OBIS/OBISharvest.R`, AphiaID list + `east.wkt`/`
 `GBIF.ipynb`, `OBIS.ipynb`, `CB.ipynb`, `OGSL.ipynb`, `gbifID_to_aphiaID.R` → `All_data/merge_all.ipynb` →
 `Validate_nomenclature/validate_nomenclature.r` → `Functional_groups/functional_groups.r` →
 `Filters/filters.ipynb` (writes `Filters/merged_all_filtered.parquet`, then, last cell, `Filters/merged_all_lowres.parquet`) →
-`MoF/mof.ipynb` (reads `merged_all_lowres.parquet`) → `Filters/absences.ipynb` (→ `Filters/merged_all_no_absences.parquet`)
+`Recovery/recovery.ipynb` (reads `merged_all_lowres.parquet` → `Recovery/merged_recovered.parquet`; replaced
+`MoF/mof.ipynb`, now marked retired) → `Filters/absences.ipynb` (→ `Filters/merged_all_no_absences.parquet`)
 → `Deduplicate/deduplicate.ipynb` → `Gear/gear.ipynb` →
 `LME_boundaries_2014/lme.ipynb` → `GEBCO/GEBCO.ipynb` → `Geo/geo.ipynb` → `Final/final.ipynb`.
 
@@ -31,21 +32,15 @@ Harvest (`GBIF/GBIFharvest.R`, `OBIS/OBISharvest.R`, AphiaID list + `east.wkt`/`
 Goal: BENTH-MARC should already carry the cleaning that a-b-h now redoes after the fact. AU and GINR data must NOT
 be added to a-b-b. Overview page (workflow of both repos, change list, new order, pitfalls, decisions):
 https://claude.ai/artifact/X8sNZH3CGVNxwF4QR9ogP7 (artifact slug f40b68a9-1b54-4f4e-b9de-5223d249c56e).
-Work is on branch **`low-resolution-filter`** (nothing committed yet; don't commit unless asked).
+Work is on branch **`low-resolution-filter`** (commit bf02479 = low-resolution filter, absences, taxon rules; the
+Recovery work of 2026-12-08 is not committed; don't commit unless asked).
 
 ### Rule: merge, don't swap
 
 The a-b-h steps were written for data a-b-b had already processed, so they lack parts of the a-b-b steps they
 "replace". Before an a-b-b step or cell is removed, list everything it does, port what the a-b-h step lacks, and
 compare old vs new output on a scratch copy (explain every difference). Known gaps:
-- `MoF/mof.ipynb` → a-b-h `Recovery/recovery.ipynb`: Recovery already covers counts, biomass, area from
-  dynamicProperties (`observedindividualcount`, `observedweight`, `SampleSize`), OBIS/GBIF MoF, GBIF
-  organismQuantity(Type), unit clean-up. Recovery LACKS: gear from OBIS MoF; depth (OBIS `depth_end`,
-  `sampling_depth`, `sampling_depth_max`, `sampling_depth_min`; GBIF depth max/min); mesh size; sex; life stage; end
-  coordinates (EndLatitude/EndLongitude); trawl distance; standardized 15/24-min tow counts + samplingEffort; GBIF
-  "Sample collecting device" → samplingEffort; GBIF volume sampled; `SubSampleNumbers`; OBIS `count_per_1000m2`;
-  "Not available" in areaSampledUnit → empty. Default (stated, not objected to): port these into Recovery with
-  `set_values()` logging and a `RECOVERY_SOURCES` row each, then retire mof.ipynb.
+- `MoF/mof.ipynb` → `Recovery/recovery.ipynb`: done 2026-12-08 (see "Done: Recovery").
 - `Gear/gear.ipynb` (891 strings, 54 removed, `Gear/gear_types_manual.xlsx`) → a-b-h
   `Gear_categories/gear_categories_manual.xlsx` (795 strings, built after a-b-b's removals, only 3 "remove records").
   Merge the files: every a-b-b string, the 54 removals as `remove records` = x. 'unknown'/'Ukjent metode' (set empty
@@ -94,7 +89,7 @@ a v1→v2 lookup.
 ### Done: absences (decision 4, 2026-12-07)
 
 - New step `Filters/absences.ipynb` (port of a-b-h's, same rules/thresholds; built from a script, papermill parameters
-  cell for paths): `MoF/merged_all_mof.parquet` → `Filters/merged_all_no_absences.parquet`, which
+  cell for paths): `Recovery/merged_recovered.parquet` (was `MoF/merged_all_mof.parquet`) → `Filters/merged_all_no_absences.parquet`, which
   `Deduplicate/deduplicate.ipynb` now reads. The old zero → NaN cell is deleted from deduplicate; its gear cell got its
   own `path`. Deduplicate cells 2 and 8 still write back into their input file (old practice, to-do 8).
 - Differences from a-b-h: steps 2/3 read the harvests (`OBIS/merged_OBIS.parquet`, `GBIF/merged_GBIF.parquet`:
@@ -141,10 +136,56 @@ a v1→v2 lookup.
   Myzostomida 24, Echinomermella 23). a-b-h scratch: 3,528 instead of 4,539 (−509 low-resolution, −501 decisions,
   −1 Paracratis), all explained. Neither repo rerun for real.
 
+### Done: Recovery replaces MoF (to-do 3, 2026-12-08)
+
+- New `Recovery/recovery.ipynb` (built from a script; papermill parameters cell; `ALLOW_UNDECIDED` only for scratch
+  tests): a-b-h's Recovery + every rule of `MoF/mof.ipynb`, old MoF rules first in their old order (first fill wins,
+  only empty values filled, every value logged with a `RECOVERY_SOURCES` row). Reads the harvest parquets instead of
+  GBIF `occurrence.txt`. `Filters/absences.ipynb` now reads `Recovery/merged_recovered.parquet`; `workflow.xlsx`
+  updated (column/step 19); `MoF/mof.ipynb` has a "retired" note (not deleted, pending the user).
+- User decision 2026-12-08: Recovery runs BEFORE gear categories. Recovery fills `gear` (original case kept) and flags
+  assumed gear sources, but assigns no `gearCategory`, does not flag uncertain categories and removes no records:
+  that is the gear step's job (to-do 4). `Recovery/recovered_gear_strings.csv` lists the recovered strings: 133 of
+  194 strings (208k of 304k records) are in a-b-b's `Gear/gear_types_manual.xlsx`, 188 in a-b-h's file.
+- `EMPTY_GEAR` now also empties 'unknown' and 'Ukjent metode' (4,219 records; to-do 7 part done).
+- Count/biomass from OBIS MoF only at `level` 0 (level 1 = event: e.g. "Total macrofaunal biomass" of the station).
+- NEW MANUAL FILE `Recovery/observedindividualcount_manual.xlsx` (rebuilt by `Recovery/observedindividualcount_review.py`,
+  keeps decisions): `observedindividualcount` in dynamicProperties is a count in some datasets and a density in others.
+  22 datasets (11 OBIS/GBIF pairs, 21,588 records); only Young Sound (GBIF copy) decided (density, 1 m2, from a-b-h).
+  THE STEP STOPS until the user decides the rest (count / density + reference area / leave empty). Untracked xlsx:
+  needs `git add -f`.
+- Old MoF bugs found and fixed (each listed in the notebook description): cell 8 discarded cell 7's 12,908
+  observedindividualcount fills; density units written into areaSampledUnit (75,641 "Number per 100 square meter");
+  GBIF biomass per 100 m2 labelled "g"; event-level totals taken as a taxon's count/biomass (497 + 40 records);
+  first-row rule gave 181 records an abundance as biomass; ROV "square metre"/"m2" coverage read as individuals/m2
+  (11); `Mass (kg)` regex never matched (and dataset 4a058eda's MoF lost decimal points: 115 kg for 11.5 kg, 623
+  records); "unknown"/"undefined" sex/lifeStage filled; trawl distances "360 m" not read. Not ported:
+  `SubSampleNumbers` (filled nothing; differs from the count in 479/749).
+- Scratch test on `Filters/merged_all_filtered.parquet` (the input of the existing `MoF/merged_all_mof.parquet`; note
+  that file was later modified in place by the old deduplicate cells: titles, zero counts → NaN, gear 'unknown'):
+  every difference vs the old file explained by source. Gains: gear +304k, individualCount +249k, biomass +251k,
+  areaSampled +286k (most from a-b-h's Recovery sources). Then absences on the result: 30,683 removed; 11,192 biomass
+  zeros flagged (Recovery adds source zeros, as in a-b-h). Not run for real.
+
+### Resume here (state at end of session 2026-12-08)
+
+- Open questions for the user: (a) decisions in `Recovery/observedindividualcount_manual.xlsx` (21 datasets; the OBIS
+  copy 2f6e3dbd… of Young Sound should match the GBIF copy's 'density, 1 m2'); (b) delete `MoF/mof.ipynb` now or
+  after the full rerun; (c) `git add -f` the new xlsx; (d) commit the Recovery work (nothing committed since bf02479).
+- Next migration step: to-do 4 (gear). Inputs ready: `Recovery/recovered_gear_strings.csv` is produced by Recovery
+  (scratch run only; rerun Recovery to get it). a-b-h's `Gear_categories/gear_categories_manual.xlsx` covers 188 of 194
+  recovered strings. Port the uncertain-category flags (`GEAR_SUGGESTIONS`, `gear_flag_comment` in a-b-h Recovery) and
+  the 'remove records' removal into the gear step, which runs after Recovery.
+- Test scripts used for the old-vs-new comparison are kept in `Recovery/dev/` (`compare.py`: value-by-value diff by
+  source label; `build_recovery.py`: builds the notebook — edit the notebook directly from now on, the builder is only
+  a record). Scratch test: papermill with `-p DATA_PATH Filters/merged_all_filtered.parquet -p OUTPUT_PATH <scratch>
+  -p RECOVERY_DIR <scratch> -p CACHE_DIR <scratch>/cache -p ALLOW_UNDECIDED True` (kernel
+  `arctic-benthic-hotspots-conda`, ~8 min); seed the cache with a-b-h `Recovery/cache/pangaea_*.csv`.
+
 ### Still to do (ranked; see the page)
 
 1. ~~Zeros/absences~~ (done). 2. ~~Taxonomic filter lists~~ (done). 3. → xlsx rules (keep cells 1–8; reconcile functional groups).
-3. Recovery merged with MoF (port the gaps above). 4. Gear: merged manual file, corrections, categories (decision 1).
+3. ~~Recovery merged with MoF~~ (done; observedindividualcount decisions pending). 4. Gear: merged manual file, corrections, categories (decision 1).
 5. specificEpithet (decision 2). 6. Dates: move a-b-h `Date/date.ipynb` (no date step in a-b-b; year missing 2.9%).
 7. Patches from a-b-h `BENTH-MARC/benth-marc.ipynb`: datasets 978670de-f762-11e1-a439-00145eb45e9a and
 7dcacff1-4cea-4dc9-8606-064d4308c9c5 → remove in `datasets_GBIF_OBIS_manual.xlsx`; 7 freshwater/non-benthic gears
