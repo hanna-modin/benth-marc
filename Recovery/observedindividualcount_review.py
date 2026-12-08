@@ -43,6 +43,11 @@ SEED = {
     },
 }
 DENSITY_WORDS = r"per\s|/m|m-2|m\^-?2|density|1000\s*m"
+# A density per m2 computed from counts in a sample of 1/k m2 is a multiple of k (0.1 m2 grab -> multiples of 10).
+# k = 1 / sampled area for 0.5, 0.25, 0.2, 0.1, 0.05, 0.04, 0.02 and 0.01 m2.
+DIVISORS = [2, 4, 5, 10, 20, 25, 50, 100]
+MULTIPLE_SHARE = 0.95   # share of the positive values that must be multiples of k
+MIN_VALUES = 20         # fewer positive values: no multiples test
 
 
 def dynamic_value(text, key):
@@ -54,6 +59,24 @@ def top_values(series, n=3):
     return "; ".join(f"{value} ({count:,})" for value, count in counts.head(n).items()) if len(counts) else ""
 
 
+def is_multiple(values, k):
+    ratio = values / k
+    return (ratio - ratio.round()).abs().lt(1e-6)
+
+
+def multiples(values):
+    """Largest k in DIVISORS of which at least MULTIPLE_SHARE of the positive values are multiples, and that share."""
+    values = values[values.gt(0)]
+    if len(values) < MIN_VALUES:
+        return pd.Series({"multiple_of": pd.NA, "share_multiple_of": pd.NA})
+    best_k, best_share = pd.NA, pd.NA
+    for k in DIVISORS:
+        share = float(is_multiple(values, k).mean())
+        if share >= MULTIPLE_SHARE:
+            best_k, best_share = k, round(share, 3)
+    return pd.Series({"multiple_of": best_k, "share_multiple_of": best_share})
+
+
 def suggest(row):
     if row["n_both"] >= 20 and row["share_equal_where_both"] >= 0.95:
         return "count", "equals individualCount in the dataset's records that have both"
@@ -61,7 +84,11 @@ def suggest(row):
         return "check: density?", "values with decimals: a count has none"
     if row["samplesize_says_density"]:
         return "check: density?", "SampleSize names a density unit"
-    return "check", "whole numbers; no other evidence"
+    if pd.notna(row["multiple_of"]):
+        k = int(row["multiple_of"])
+        return ("check: density?", f"whole numbers, but {row['share_multiple_of']:.0%} are multiples of {k}: counts from "
+                f"a {1 / k:g} m2 sample given per m2?")
+    return "check", "whole numbers, no common multiple; no other evidence (a count, or a density from a 1 m2 sample)"
 
 
 def main():
@@ -98,7 +125,8 @@ def main():
         samplesize_values=("samplesize", top_values), gear=("gear", top_values),
     )
     both = part.groupby("datasetKey").agg(n_both=("both", "sum"), n_equal=("equal", "sum"))
-    table = table.join(both).reset_index()
+    table = table.join(both)
+    table = table.join(needs.groupby("datasetKey")["observed"].apply(multiples).unstack()).reset_index()
     table["share_equal_where_both"] = (table["n_equal"] / table["n_both"]).fillna(0).round(3)
     table["samplesize_says_density"] = table["samplesize_values"].str.contains(DENSITY_WORDS, case=False, regex=True)
 
@@ -125,7 +153,7 @@ def main():
     table = pd.concat([table, gone], ignore_index=True)
 
     columns = ["datasetKey", "datasetTitle", "sourceDatabase", *KEPT_COLUMNS, "suggestion", "why", "same_title_as", "n_records_to_fill",
-               "share_fractional", "min_value", "median_value", "max_value", "n_both", "n_equal",
+               "share_fractional", "multiple_of", "share_multiple_of", "min_value", "median_value", "max_value", "n_both", "n_equal",
                "share_equal_where_both", "samplesize_values", "gear"]
     table = table[columns].sort_values("n_records_to_fill", ascending=False)
 
@@ -139,7 +167,11 @@ def main():
         "Claude's suggestion (count only when the dataset's own counts agree)", "reason for the suggestion",
         "other datasetKey with the same title (OBIS and GBIF copy): decide both the same way",
         "records without individualCount that have observedindividualcount",
-        "share of those values with decimals", "smallest value", "median value", "largest value",
+        "share of those values with decimals",
+        f"largest k in {DIVISORS} of which at least {MULTIPLE_SHARE:.0%} of the positive values are multiples (empty: "
+        f"none, or fewer than {MIN_VALUES} values). Whole values that are all multiples of k look like counts from a "
+        "1/k m2 sample expressed per m2 (0.1 m2 grab -> 10)",
+        "share of the positive values that are multiples of multiple_of", "smallest value", "median value", "largest value",
         "records of the dataset with both individualCount and observedindividualcount",
         "... of which the two are equal", "n_equal / n_both",
         "most common SampleSize values in dynamicProperties", "most common gear strings",

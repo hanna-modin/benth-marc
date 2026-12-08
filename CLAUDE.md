@@ -167,11 +167,62 @@ a v1→v2 lookup.
   areaSampled +286k (most from a-b-h's Recovery sources). Then absences on the result: 30,683 removed; 11,192 biomass
   zeros flagged (Recovery adds source zeros, as in a-b-h). Not run for real.
 
+### Done: density columns (decision 6, user 2026-12-08; not committed)
+
+- New columns `density` + `densityUnit` (`ind/m2`, `ind/m3`; values converted to per m2/m3). `individualCount` = whole
+  counts in the sample only; `areaSampled`/`volumeSampled_m3` = area/volume actually sampled, never a density's
+  reference. Replaces the v1 convention (density in individualCount, reference area in areaSampled).
+- Recovery: `fill_quantity` kind "density"; new section "Densities already in the data" moves OGSL (`density_ind_m2`),
+  CRITTERBASE `Abundance` and OBIS sampleSizeUnit "1000 m2" (dataset 837dff49…) and clears their reference areas;
+  `SAMPLE_SIZE_REFERENCE`; new section "Count or density, by decision" (after the zero fill). Absences: density 0 is a
+  zero count. Deduplicate (coverage priority) and final (check cells) include `density`. `column_data_types.xlsx`
+  has both columns. Not yet: glossary.xlsx, README, manuscript, a-b-h.
+- Fixed: CRITTERBASE `BiotaID` is not unique (249 IDs twice); Recovery and the review script now match on BiotaID +
+  SubsetID (= sourceID + eventID). a-b-h Recovery still matches on BiotaID (bug, not fixed there).
+- CRITTERBASE Abundance (user decision 2026-12-08, checked with the user against PANGAEA.877932 Renaud = counts of n
+  pooled 0.1 m2 grabs / (n x 0.1 m2), and PANGAEA.967650 Kokorin = #/m2 with 3 replicate grabs per station,
+  doi 10.1016/j.polar.2025.101211, while CRITTERBASE ReferenceArea = 0.1): Abundance is already per m2 → density =
+  Abundance. ReferenceArea becomes areaSampled only where density × ReferenceArea gives whole animals for
+  ≥ 90% of the group's values (WHOLE_* settings). Scratch: 46,938 of 164,746 get ReferenceArea, rest empty.
+  The CRITTERBASE Gear-sheet area is NEVER used as areaSampled (user decision 2026-12-08: a sample can be several
+  deployments); only SampledArea ("area actually sampled") and the whole-animal ReferenceArea. Scratch: 28,651
+  non-Abundance records lose the gear area (MAREANO Grab 26,345, Beaufort lagoons 2,295, IceAGE 11); CB records with
+  areaSampled 66,038 of 240,561. User decided: NO reference-area column, NO verbatimDensity columns.
+- NEW MANUAL FILE `Recovery/count_density_manual.xlsx` (rebuilt by `Recovery/count_density_review.py`, keeps decisions;
+  untracked xlsx → `git add -f`). Sheet `critterbase`: dataset × basis × ReferenceArea; empty decision = per m2;
+  options per m2 / per reference area / leave empty; 16 groups flagged "check: per reference area?" (Chukchi
+  Blanchard, MAREANO Grab, trawls with ReferenceArea 100/1000 m2, small grab sets with whole values) must be decided;
+  `sumWetUnit` (empty = g/m2). Sheet `datasets`: dataset × Recovery source whose individualCount
+  has decimals, from `Recovery/count_density_candidates.csv` (written by Recovery; the current copy comes from a
+  scratch run on `Filters/merged_all_filtered.parquet`); all 12 need a decision. Recovery stops without them.
+- User filled `count_density_manual.xlsx` (2026-12-08). Words used: critterbase `density` (= per m2), `count` on Count
+  rows and `leave empty` on rows without Abundance/Count (no effect); Recovery accepts them. Rows with `note` = `flag`
+  (all 16 CB check groups, all 12 datasets rows) → records get flagged = True + a flaggedComment naming the doubt
+  (source "count or density flag (decision)"; comments say "curator's decision", user 2026-12-08); scratch: 119,510
+  records (CB 113,135), now ~117,600 after DFO. DFO Quebec trawl surveys (both datasets): user changed to `count`, no
+  flag: standardized counts stay in individualCount, the tow is already in samplingEffort from the source
+  ("1 shrimp bottom-trawl/standardized tow (15 min)"/"(24 min)"). Units looked up and filled in the sheet (with `reference`): PANGAEA N. Atlantic 1 m2,
+  Nematodes central Arctic 10 cm2, Kongsfjorden MoF 1 m2, PANGAEA.807423/807446 (Bergmann 2011) #/m**2. New Recovery
+  rule (decision cell, after every fill): dynamicProperties SampleSize=% → individualCount emptied, value kept in
+  flaggedComment "percentage in the source: X % (SampleSize=%)…", flagged (419 records, only dataset 1bcef367).
+  CAISN: Goldsmit et al. 2014 (doi 10.3391/ai.2014.9.3.08): one core per sample; Churchill/Iqaluit/Deception Bay
+  values are whole counts → decision `count`; Steensby Inlet (2012, not in the paper) only decimals (0.00001–9.69,
+  possibly wet weight g) → new Recovery rule `NOT_COUNT_EVENTS`: emptied, value kept in flaggedComment, flagged.
+  Density rows without referenceArea/referenceUnit (curator 2026-12-08: Deep-sea Meiobenthos, Barents Polarstern 1991)
+  → value goes into density as given, densityUnit empty, flagged "density without a known reference area…". The three
+  "#/m**2" rows got 1 m2. count_density_manual.xlsx is now fully decided (run passes without ALLOW_UNDECIDED for it).
+- `observedindividualcount_review.py` got the "multiples" evidence (multiple_of, share_multiple_of); xlsx rebuilt
+  (decisions kept).
+- Scratch tests: new vs old Recovery explained (every density = old count / old area, except 201 OBIS multicorer records
+  that now keep both a MoF count and a MoF density; CRITTERBASE areaSampled only from SampledArea or a whole-animal
+  ReferenceArea). Backups of the notebook before the edits: none in the repo (git diff shows them).
+
 ### Resume here (state at end of session 2026-12-08)
 
 - Open questions for the user: (a) decisions in `Recovery/observedindividualcount_manual.xlsx` (21 datasets; the OBIS
   copy 2f6e3dbd… of Young Sound should match the GBIF copy's 'density, 1 m2'); (b) delete `MoF/mof.ipynb` now or
-  after the full rerun. (The Recovery work is committed in aa3dda7, the manual xlsx included.)
+  after the full rerun; (c) decisions in `Recovery/count_density_manual.xlsx` (16 CRITTERBASE groups + 12 datasets).
+  (The Recovery work up to aa3dda7 is committed; the density work is not.)
 - Next migration step: to-do 4 (gear). Inputs ready: `Recovery/recovered_gear_strings.csv` is produced by Recovery
   (scratch run only; rerun Recovery to get it). a-b-h's `Gear_categories/gear_categories_manual.xlsx` covers 188 of 194
   recovered strings. Port the uncertain-category flags (`GEAR_SUGGESTIONS`, `gear_flag_comment` in a-b-h Recovery) and
