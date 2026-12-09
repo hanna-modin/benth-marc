@@ -266,11 +266,8 @@ Recovery (`Recovery/recovery.ipynb`) changes, in run order:
 
 ## Done: count/biomass decisions completed (session 2026-12-09, second part)
 
-- Git: 4104c7c holds the first part of 2026-12-09 (the "uncommitted" note was stale). UNCOMMITTED now (user to
-  review/commit): a-b-b `Recovery/recovery.ipynb`, `Recovery/observedindividualcount_manual.xlsx`, `glossary.xlsx`,
-  `README.md`, NEW `Manuscript/draft_counts_density_biomass.md`, `CLAUDE.md`, NEW `MIGRATION.md` (shared notes split
-  out of both CLAUDE.md files, 2026-12-09); a-b-h `Recovery/recovery.ipynb`,
-  `Filters/absences.ipynb`, `CLAUDE.md` (a-b-h branch abb-taxon-rules-and-absences). Backups of every file before
+- Git: 4104c7c holds the first part of 2026-12-09; the second and third parts are committed in a-b-b d4b95c5
+  (branch low-resolution-filter) and a-b-h e9eee3c (branch abb-taxon-rules-and-absences), not pushed. Backups of every file before
   Claude's edits are in that session's scratchpad (`*_before*`).
 - Source PDFs in `Recovery/` (gitignored), added today: s00300-006-0180-z = Feder et al. 2007 (Chukchi 1986);
   s00300-009-0717-z = Sejr et al. 2010 (Greenland 2006). Open access, not stored: Deubel 2000 Ber. Polarforsch. 370
@@ -316,7 +313,7 @@ Recovery (`Recovery/recovery.ipynb`) changes, in run order:
   `count_multiples_screen.csv` (decided = False) with the user. If the folder is gone, rerun as in "Scratch test"
   below, without ALLOW_UNDECIDED.
 - final2 passed (exit 0). Its multiples screen found densities stored as counts; fixed the same day (session
-  2026-12-09, third part; UNCOMMITTED, backups `*_before_ipa*` in the scratchpad):
+  2026-12-09, third part; committed d4b95c5, backups `*_before_ipa*` in the scratchpad):
   - organismQuantityType 'individuals per area' (GBIF exports of PANGAEA tables, 84 datasets, 5,685 values) is now
     density per m2 (was COUNT, old MoF rule): the PANGAEA parameter unit is #/m**2 for every taxon column of all 84
     (the 3 with a '#' or '#/10 cm**2' column: station totals, not taxa). Evidence file
@@ -348,10 +345,8 @@ Recovery (`Recovery/recovery.ipynb`) changes, in run order:
     (paper: 22,399 at 24 stations, the 83 m station is not in the data).
   - State at the end of the session: count/density part DONE. Latest scratch output (reference for the biomass work):
     `C:/Users/HAMOD4~1/AppData/Local/Temp/claude/s/020186641537/scratchpad/final5/` (merged_recovered.parquet,
-    recovered_values.parquet, out.ipynb, the check csvs). UNCOMMITTED (user to commit): everything listed under the
-    second part above, plus `Recovery/recovery.ipynb` (this part), `Recovery/count_density_manual.xlsx` (2 rows),
-    NEW `Recovery/individuals_per_area_units.csv` (`git add -f`), `MIGRATION.md`. Recovery/BF00395439.pdf = Bilyard &
-    Carey 1979 (gitignored, like the other PDFs).
+    recovered_values.parquet, out.ipynb, the check csvs). All committed (a-b-b d4b95c5, a-b-h e9eee3c; not
+    pushed). Recovery/BF00395439.pdf = Bilyard & Carey 1979 (gitignored, like the other PDFs).
 
 NEXT, in order:
 1. Biomass work (user's next topic, new chat). Known so far: Degen 2012 SumWet = g per 0.25 m2 sample, labelled g/m2
