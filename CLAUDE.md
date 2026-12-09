@@ -210,29 +210,49 @@ Recovery (`Recovery/recovery.ipynb`) changes, in run order:
 - Last scratch run (input `Filters/merged_all_filtered.parquet`, real manual files, ALLOW_UNDECIDED only for
   observedindividualcount): passes; 117k+ records flagged by the count/density flags (CB 113,135).
 
-### Resume here (state at end of session 2026-12-08)
+### Resume here (state at end of session 2026-12-09)
 
-- All work is committed on `low-resolution-filter` (9165f9d by the user, 1a0f4f1 decisions file + notes). Not in
-  git: `Recovery/count_density_candidates.csv` (scratch output, gitignored). New xlsx need `git add -f`.
-- NEXT (user): decide `Recovery/observedindividualcount_manual.xlsx` (21 of 22 rows open; Recovery stops). Claude's
-  reading of the evidence (values only, "?" = check sources): Young Sound OBIS 2f6e3dbd = same as GBIF copy (density,
-  1 m2); W Fram Strait 8e6636ad/1d7b68ff SampleSize "ind per 1000m2" → density 1000 m2; Lomonossov 51078b37/4aeef7f2
-  (multiples of 4, SampleSize 0.25m2), Chukchi 1986 3dbbeff2/bffa8458 (×2), Svalbard–Makarov 739c0486/9bfd4499 (×25),
-  IPOE Schnack 771ca2ae (×4), S. Beaufort ad96e7c9/f2fefe8b → density 1 m2?; Megabenthos-Epibenthos Greenland
-  47bfdc62/17493494 (89% decimals) → density, unit unknown; Barents Polarstern GBIF 9af2981b = same as OBIS copy;
-  Tuktoyaktuk acb3f792, Greenland 2006 34370444/ddf006f2, sipunculans c684e21e/76eed81e → count?; NMNH 89e23fc8 →
-  count. Give OBIS/GBIF copies the same decision. The user may want Claude to check the sources of the "?" rows.
-  NOTE: observedindividualcount `density` still REQUIRES referenceArea/Unit (unlike the count/density sheet); extend
-  if the user wants "density without area" there too.
-- Then: (b) delete `MoF/mof.ipynb` now or after the full rerun (user); (c) glossary.xlsx, README, manuscript for
-  density/densityUnit, the flags and the empty-densityUnit case; (d) to-do 4 (gear): `Recovery/recovered_gear_strings.csv`
-  from a Recovery run; a-b-h `Gear_categories/gear_categories_manual.xlsx` covers 188 of 194 recovered strings; port
-  `GEAR_SUGGESTIONS`/`gear_flag_comment` and 'remove records' into the gear step after Recovery.
+- UNCOMMITTED on `low-resolution-filter` (user to review/commit): `Recovery/recovery.ipynb`,
+  `Recovery/observedindividualcount_manual.xlsx`, `Recovery/count_density_manual.xlsx`, `CLAUDE.md`. Source PDFs in
+  `Recovery/` (gitignored): BF00238221 = Kröncke 1994; awi_41d6… = Schnack 1998; s003000050310 = Bluhm et al. 1998;
+  FederetalPB2005 = Feder et al. 2005 EPIbenthos (1976 trawls; NOT the source of the Chukchi 1986 grab data).
+- Last scratch Recovery run (2026-12-09, all changes below, ALLOW_UNDECIDED): passes.
+- Done 2026-12-09 in `observedindividualcount_manual.xlsx` (14 of 22 rows decided): density 1 m2 with publication:
+  Svalbard–Makarov 739c0486/9bfd4499 (Kröncke 1994: medians per 0.02 m2 ×50; 16 return-leg stations not in the
+  paper, assumed), IPOE Schnack 771ca2ae (Schnack 1998: 0.0625 m2 box-core subsample ×16; 2 events are 0.0078 m2
+  multicorer tubes ×127.3 but labelled "Box core"), S. Beaufort ad96e7c9/f2fefe8b (user's decision; Wacasey et al. 1977
+  DFO Data Rep. 41, open access https://waves-vagues.dfo-mpo.gc.ca/library-bibliotheque/14239.pdf), Young Sound
+  2f6e3dbd/78fb84f9 (Sejr et al. 2000), Barents GBIF 9af2981b (Bluhm 1998 Table 1: station means per m2, photo
+  transects). Density WITHOUT area (new in Recovery, user decision: as given, densityUnit empty, flagged):
+  Megabenthos-Epibenthos Greenland 47bfdc62/17493494. Counts (user): Tuktoyaktuk, sipunculans, NMNH.
+- `count_density_manual.xlsx`: Barents OBIS ddb391eb now density 1 m2 (Bluhm 1998); the user then removed its `flag`.
+- ObservedWeight units in Recovery (all 5 datasets of the harvest; `BIOMASS_UNIT_BY_DATASET`, `BIOMASS_UNIT_UNKNOWN`,
+  `BIOMASS_VALUE_DOUBTS`): Kröncke mg/m2 (wet); ArcOD bundle 708b76e0 (repeats Kröncke + Bluhm's S. pallidus) mg/m2,
+  its S. pallidus g AFDM/m2; S. Beaufort g dw/m2; Barents g AFDM/m2 (Table 1 values 0.63 and 7.76 contradict the
+  text: flagged); Chukchi 1986 unknown → no unit, flagged. Fixed: GBIF copies got this biomass without a unit. The old
+  "g" default now applies to no dataset (prints any new one).
+
+NEXT, in order:
+1. Open question to the user: add a unit pass AFTER the zero fill in Recovery? Biomass zeros (2,700 records, e.g.
+   ObservedWeight=0) get no unit because zeros are filled at the end, after the unit step (pre-existing).
+2. Decide the 8 open rows of `observedindividualcount_manual.xlsx` (Recovery stops on them). Claude's reading
+   ("?" = check source): W Fram Strait 8e6636ad/1d7b68ff, SampleSize "ind per 1000m2" → density 1000 m2;
+   Lomonossov 1995-98 51078b37/4aeef7f2, multiples of 4, SampleSize 0.25 m2 → density 1 m2?; Chukchi 1986
+   3dbbeff2/bffa8458, multiples of 2 → density 1 m2? (source: Feder et al. 2007 Polar Biol 30:261-275 or Feder et al.
+   1991a UAF IMS Report 92-2; would also settle its ObservedWeight unit); Greenland macrobenthos 2006 34370444/ddf006f2
+   → count?. Give OBIS/GBIF copies the same decision.
+3. Then: (b) delete `MoF/mof.ipynb` now or after the full rerun (user); (c) glossary.xlsx, README, manuscript for
+   density/densityUnit, the new biomass units (mg/m2, g dw/m2, g AFDM/m2), the flags and the empty-densityUnit case;
+   (d) to-do 4 (gear): `Recovery/recovered_gear_strings.csv` from a Recovery run; a-b-h
+   `Gear_categories/gear_categories_manual.xlsx` covers 188 of 194 recovered strings; port `GEAR_SUGGESTIONS`/
+   `gear_flag_comment` and 'remove records' into the gear step after Recovery. Gear fix for Schnack's 2 multicorer
+   events (IPOE-4220_37-16, IPOE-4233_37-20) belongs there.
 - Scratch test: papermill `Recovery/recovery.ipynb <scratch>/out.ipynb -k arctic-benthic-hotspots-conda -p DATA_PATH
   Filters/merged_all_filtered.parquet -p OUTPUT_PATH <scratch>/merged_recovered.parquet -p RECOVERY_DIR <scratch>
-  -p CACHE_DIR <scratch>/cache [-p COUNT_DENSITY_MANUAL <copy>] -p ALLOW_UNDECIDED True` (~8–10 min; use Bash
-  run_in_background; seed cache with a-b-h `Recovery/cache/pangaea_*.csv` or a previous scratch cache incl.
-  `critterbase_fields_v2.parquet`). `Recovery/dev/` holds compare.py / build_recovery.py (record only; edit the notebook).
+  -p CACHE_DIR <scratch>/cache [-p COUNT_DENSITY_MANUAL <copy>] -p ALLOW_UNDECIDED True` (~11 min; use Bash
+  run_in_background; seed cache with a-b-h `Recovery/cache/pangaea_*.csv`; PATH needs the a-b-h .conda and
+  .conda/Scripts). PDFs: no pdftoppm; extract text with `fitz` (PyMuPDF) from the a-b-h env. Notebook edits: generate
+  JSON lines with json.dumps (Edit tool refuses .ipynb); check new variable names against other cells.
 
 ### Pitfalls in the MoF → Recovery work (review before the real run)
 
