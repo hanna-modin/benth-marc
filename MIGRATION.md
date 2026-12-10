@@ -456,6 +456,11 @@ NEXT, in order:
    (USCG St. 20, 29 Aug, 355 m; matched by date and position; `Recovery/BF00395439.pdf`). Set the depth to 355 m and
    log the change with its source, in the step that handles depths (CB depth columns / `GEBCO/GEBCO.ipynb`, or a
    correction table). Also check whether CRITTERBASE/PANGAEA.964261 has the same error (report it to them if so).
+   Position errors (found 2026-12-10, user: correct them in the same step): CRITTERBASE "Vedenin et al 2018", matched
+   to Vedenin et al. 2018 (PLoS ONE, doi 10.1371/journal.pone.0200121, `Recovery/vedenin.pdf`) Table 1 by depth, date
+   and density pattern: event 22947 (13 Sep 1993, 3,054 m; data 79.188 N 119.940 E) = station 54 (79.217 N 122.907 E,
+   3,054 m); event 22927 (16 Aug 1993, 2,566 m; data 82.483 N 31.715 E) = station 17 (82.487 N 37.740 E, 2,566 m).
+   Check which source is right (PANGAEA.890149/890152 event list for PS27 stations 17 and 54) before correcting.
 - Scratch test: papermill `Recovery/recovery.ipynb <scratch>/out.ipynb -k arctic-benthic-hotspots-conda -p DATA_PATH
   Filters/merged_all_filtered.parquet -p OUTPUT_PATH <scratch>/merged_recovered.parquet -p RECOVERY_DIR <scratch>
   -p CACHE_DIR <scratch>/cache [-p COUNT_DENSITY_MANUAL <copy>] [-p ALLOW_UNDECIDED True]` (~11 min; Bash

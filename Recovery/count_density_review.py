@@ -47,7 +47,7 @@ CANDIDATES_PATH = ROOT / "Recovery" / "count_density_candidates.csv"
 OUTPUT_PATH = ROOT / "Recovery" / "count_density_manual.xlsx"
 
 CB_KEY = ["datasetKey", "basis", "referenceArea"]
-CB_KEPT = ["decision", "sumWetUnit", "reference", "note"]
+CB_KEPT = ["decision", "referenceArea_m2", "sumWetUnit", "reference", "note"]
 DATASET_KEY = ["datasetKey", "source"]
 DATASET_KEPT = ["decision", "referenceArea", "referenceUnit", "reference", "note"]
 # A density per m2 computed from counts in a sample of 1/k m2 is a multiple of k (0.1 m2 grab -> multiples of 10).
@@ -249,6 +249,10 @@ def main():
         ("critterbase", "decision", "YOUR DECISION (Abundance rows): per m2 (or: density) / per reference area / "
                                     "leave empty. Empty = per m2. Rows whose suggestion starts with 'check' need one. "
                                     "'count' (Count rows) and 'leave empty' (rows without either) change nothing."),
+        ("critterbase", "referenceArea_m2", "YOUR DECISION (optional, 'per reference area' rows only): the area in m2 "
+                                            "the values are really given per, where CRITTERBASE's ReferenceArea does not "
+                                            "fit the source (e.g. 0.001 for per 10 cm2). Replaces ReferenceArea in the "
+                                            "density and the SumWet unit; the records are flagged with a comment."),
         ("critterbase", "sumWetUnit", "YOUR DECISION (rows with SumWet): g/m2 / g / leave empty. Empty = g/m2 "
                                       "(CB/CB.ipynb). Glossary: 'in the sample or per area of 1 m**2'."),
         ("critterbase", "reference", "publication or document the decision rests on"),
