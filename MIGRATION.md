@@ -413,7 +413,7 @@ before each edit: scratchpad `C:/Users/hamod4691/AppData/Local/Temp/claude/s/066
 - Untracked files to `git add -f` if wanted: `Recovery/HLY1601_macrofauna_abund_Hardy.csv` (csv is gitignored);
   PDFs stay gitignored.
 
-## Done: AMBON 2015 epifauna and BOEM 2008 biomass (session 2026-12-10, second part; NOT committed)
+## Done: AMBON 2015 epifauna and BOEM 2008 biomass (session 2026-12-10, second part; committed caf90c7, pushed)
 
 Both in `Recovery/recovery.ipynb` (settings with evidence, `RECOVERY_SOURCES` rows, description bullets). Backups
 before each edit: scratchpad `C:/Users/hamod4691/AppData/Local/Temp/claude/s/531427635312/scratchpad/`
