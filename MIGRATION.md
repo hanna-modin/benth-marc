@@ -609,7 +609,7 @@ NEXT, in order:
 - Test (scratch copy of `All_data/merged_all.parquet`): 73 records changed in exactly the 4 columns + flags, dtypes
   kept; second run changes nothing. Not run for real (needs the full rerun from the merge).
 
-## Done: gear step (to-do 4 / NEXT 3d, session 2026-12-10, fourth part; not committed)
+## Done: gear step (to-do 4 / NEXT 3d, session 2026-12-10, fourth part; committed 460ffd5, pushed)
 
 User decisions 2026-12-10: the gear step runs right AFTER Recovery (Recovery → Gear → absences → deduplicate →
 LME); records with an uncertain category are flagged whatever the gear source (not only recovered gear); "Marin
