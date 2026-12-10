@@ -560,16 +560,9 @@ NEXT, in order:
    PANGAEA event link).
 4. Optional: areaSampled for the count datasets decided today (Greenland 0.3 m2 per station; Fram swept area per haul
    from Piepenburg's EF factors) — no mechanism in the decision file yet.
-5. Depth error to correct (user, 2026-12-09): Polychaeta ArcOD Beaufort Sea Carey, event 11940 (29 Aug 1971,
-   71.13 N, 148.00 W; 34 records) has depth 3,010 m in the data, but it is Bilyard & Carey 1979 Table 1 station 15
-   (USCG St. 20, 29 Aug, 355 m; matched by date and position; `Recovery/BF00395439.pdf`). Set the depth to 355 m and
-   log the change with its source, in the step that handles depths (CB depth columns / `GEBCO/GEBCO.ipynb`, or a
-   correction table). Also check whether CRITTERBASE/PANGAEA.964261 has the same error (report it to them if so).
-   Position errors (found 2026-12-10, user: correct them in the same step): CRITTERBASE "Vedenin et al 2018", matched
-   to Vedenin et al. 2018 (PLoS ONE, doi 10.1371/journal.pone.0200121, `Recovery/vedenin.pdf`) Table 1 by depth, date
-   and density pattern: event 22947 (13 Sep 1993, 3,054 m; data 79.188 N 119.940 E) = station 54 (79.217 N 122.907 E,
-   3,054 m); event 22927 (16 Aug 1993, 2,566 m; data 82.483 N 31.715 E) = station 17 (82.487 N 37.740 E, 2,566 m).
-   Check which source is right (PANGAEA.890149/890152 event list for PS27 stations 17 and 54) before correcting.
+5. ~~Depth and position errors~~: DONE 2026-12-10, see "Done: record corrections" below. Still to do (user): report
+   Carey 11940 / 11968 to CRITTERBASE, Vedenin PS27/017 start longitude to PANGAEA / the authors.
+
 - Scratch test: papermill `Recovery/recovery.ipynb <scratch>/out.ipynb -k arctic-benthic-hotspots-conda -p DATA_PATH
   Filters/merged_all_filtered.parquet -p OUTPUT_PATH <scratch>/merged_recovered.parquet -p RECOVERY_DIR <scratch>
   -p CACHE_DIR <scratch>/cache [-p COUNT_DENSITY_MANUAL <copy>] [-p ALLOW_UNDECIDED True]` (~11 min; Bash
@@ -580,6 +573,34 @@ NEXT, in order:
   PDFs: no pdftoppm; `fitz` (PyMuPDF) in the a-b-h env; scanned tables: render the page to PNG and read it
   (`python -I` ignores PYTHONIOENCODING: reconfigure stdout to utf-8). Notebook edits: generate JSON with json.dumps
   (Edit tool refuses .ipynb); check new variable names against other cells.
+
+## Done: record corrections (session 2026-12-10, third part)
+
+- NEW manual file `Corrections/record_corrections_manual.xlsx` (user owns; untracked xlsx: `git add -f`), sheets
+  `corrections` (sourceDatabase, datasetKey, eventID, column, old_value, new_value, decision = 'apply', reason, source,
+  note) and `readme`. NEW `Corrections/record_corrections.py` (`apply_record_corrections`): matches sourceDatabase +
+  datasetKey + eventID; sets the value, flagged = True, appends to flaggedComment "<column> corrected from <old> to
+  <new>: <source> (curator's decision, Corrections/record_corrections_manual.xlsx)"; log
+  `Corrections/record_corrections_log.csv`; safe to rerun (skips records already corrected); STOPS if a row matches no
+  record or a record holds neither old nor new value. Applied in a new last cell of `All_data/merge_all.ipynb` (user
+  decision: corrections file + flags; before filters, LME, GEBCO, land check, dedup). `workflow.xlsx` column K updated.
+  Nothing downstream overwrites flagged/flaggedComment (checked: only absences touches them, appending).
+- Rows (all user-decided 2026-12-10):
+  - Carey 11940 depthA_m 3010 -> 355: Bilyard & Carey 1979 (doi 10.1007/BF00395439) Table 1 st. 15 (U.S.C.G. St. 29, not
+    20 as written here before; 29 Aug 1971, 71°08.5'N 148°00.0'W, 355 m). 3010 comes from CB/original.xlsx sheet
+    Station (PANGAEA.964261 has no depth). Four OBIS/GBIF datasets at the station that day: 324-439 m. 34 records.
+  - Carey 11968 decimalLatitudeStart/Stop 70.00 -> 71.0083 (on land, GEBCO +14 m; paper st. 20, U.S.C.G. St. 7,
+    21 Aug 1971, 71°00.5'N 145°35.0'W, 463 m vs data 464 m). Found by comparing all 29 CB 1971 stations with Table 1
+    (scratchpad 531427635312 `carey_table1_vs_cb.csv`). 33 records (all in v1, on land).
+  - Vedenin 22927 (PS27/017) decimalLongitudeStart 31.715 -> 37.74 (paper Table 1, doi 10.1371/journal.pone.0200121):
+    PANGAEA.890149 event: start 31.715 E, end 37.758 E 3.5 h later (impossible drift); GEBCO 3,353 m at 31.7 E vs
+    2,404 m at 37.74 E, recorded 2,566 m. Typo also in PANGAEA. 6 records.
+  - NOT corrected: Vedenin 22947 (PS27/054): data 119.94 E right, paper's 122.907 E wrong (PANGAEA start/end, two
+    other datasets, GEBCO 3,008 vs 3,201 m). Other CB-vs-paper depth differences on the slope (e.g. 1,618 vs 1,870 m).
+    Carey 1972 event 11939 (71.19 N, 29 m, GEBCO ~1,800 m; no source for 1972; 1 record) and other websec_71 stations
+    whose depth is outside 0.5-1.5x the local GEBCO range (14 of 56; positions to 0.01 deg): not checked further.
+- Test (scratch copy of `All_data/merged_all.parquet`): 73 records changed in exactly the 4 columns + flags, dtypes
+  kept; second run changes nothing. Not run for real (needs the full rerun from the merge).
 
 ## Pitfalls in the MoF → Recovery work (review before the real run)
 

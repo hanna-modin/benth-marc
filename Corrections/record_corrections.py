@@ -1,0 +1,123 @@
+"""Corrections of single values (position, depth, ...) that are wrong in the source, by curator's decision.
+
+The decisions are in Corrections/record_corrections_manual.xlsx (sheet `corrections`, one row per dataset x event x
+column; the user owns the file). Only rows with decision = 'apply' are used. Each corrected record gets flagged = True
+and a flaggedComment (appended with "; ") that names the old and new value and the source; every change is written to
+a log csv.
+
+Safe to rerun on its own output: a record whose value already equals new_value and whose flaggedComment already holds
+the correction's comment is skipped. The step stops if a row matches no record, or if a matched record holds neither
+old_value nor new_value (the source data changed: check the row).
+
+Used at the end of All_data/merge_all.ipynb, so that every later step (LME, GEBCO depth, land check, deduplication)
+sees the corrected values.
+"""
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+MANUAL_PATH = Path("Corrections/record_corrections_manual.xlsx")
+LOG_PATH = Path("Corrections/record_corrections_log.csv")
+KEY_COLUMNS = ["sourceDatabase", "datasetKey", "eventID"]
+NUMERIC_TOLERANCE = 1e-6
+
+
+def _text(value):
+    if pd.isna(value):
+        return pd.NA
+    text = str(value).strip()
+    return pd.NA if text == "" else text
+
+
+def _same(series, value):
+    """Element-wise: series equals value (numbers within NUMERIC_TOLERANCE, else as stripped text)."""
+    if pd.api.types.is_numeric_dtype(series):
+        number = pd.to_numeric(pd.Series([value]), errors="coerce").iloc[0]
+        if pd.isna(number):
+            return pd.Series(False, index=series.index)
+        return (series.astype("float64") - float(number)).abs().le(NUMERIC_TOLERANCE).fillna(False)
+    return series.astype("string").str.strip().eq(str(value).strip()).fillna(False)
+
+
+def correction_comment(row):
+    """The flaggedComment text of one correction row."""
+    return (f"{row['column']} corrected from {row['old_value']} to {row['new_value']}: {row['source']} "
+            f"(curator's decision, {MANUAL_PATH.as_posix()})")
+
+
+def read_corrections(path=MANUAL_PATH):
+    table = pd.read_excel(path, sheet_name="corrections", dtype=object)
+    required = KEY_COLUMNS + ["column", "old_value", "new_value", "reason", "source", "decision"]
+    missing = [c for c in required if c not in table.columns]
+    if missing:
+        raise ValueError(f"{path}: sheet 'corrections' lacks columns {missing}")
+    for column in KEY_COLUMNS + ["column", "decision", "source"]:
+        table[column] = table[column].map(_text)
+    table["decision"] = table["decision"].str.lower()
+    return table
+
+
+def apply_record_corrections(data, path=MANUAL_PATH, log_path=LOG_PATH):
+    """Apply the 'apply' rows of the corrections file to data (changed in place and returned) and write the log."""
+    table = read_corrections(path)
+    skipped = table[table["decision"].ne("apply").fillna(True)]
+    if len(skipped):
+        print(f"{len(skipped)} correction rows without decision 'apply' (not used):")
+        print(skipped[KEY_COLUMNS + ["column", "decision"]].to_string(index=False))
+    rows = table[table["decision"].eq("apply").fillna(False)]
+    duplicated = rows.duplicated(KEY_COLUMNS + ["column"], keep=False)
+    if duplicated.any():
+        raise ValueError(f"{path}: more than one 'apply' row for the same record and column:\n"
+                         f"{rows[duplicated][KEY_COLUMNS + ['column']].to_string(index=False)}")
+    for column in ["flagged", "flaggedComment"]:
+        if column not in data.columns:
+            raise ValueError(f"data has no column {column}")
+    data["flagged"] = data["flagged"].astype("boolean")
+    data["flaggedComment"] = data["flaggedComment"].astype("string")
+    keys = {c: data[c].astype("string").str.strip() for c in KEY_COLUMNS}
+    log = []
+    for _, row in rows.iterrows():
+        column = row["column"]
+        if column not in data.columns:
+            raise ValueError(f"correction for unknown column {column!r}: {dict(row[KEY_COLUMNS])}")
+        match = pd.Series(True, index=data.index)
+        for key in KEY_COLUMNS:
+            match &= keys[key].eq(row[key]).fillna(False)
+        if not match.any():
+            raise ValueError(f"correction matches no record: {dict(row[KEY_COLUMNS])}, {column}")
+        comment = correction_comment(row)
+        has_old = match & _same(data[column], row["old_value"])
+        has_new = match & _same(data[column], row["new_value"])
+        done = has_new & data["flaggedComment"].fillna("").str.contains(comment, regex=False)
+        other = match & ~has_old & ~done
+        if other.any():
+            raise ValueError(f"{int(other.sum())} records of {dict(row[KEY_COLUMNS])} hold neither old_value "
+                             f"{row['old_value']!r} nor the applied new_value in {column}: "
+                             f"{data.loc[other, column].unique()[:5].tolist()}. Check the correction row.")
+        if done.any():
+            print(f"already applied ({int(done.sum())} records): {row['eventID']} {column}")
+        if not has_old.any():
+            continue
+        new_value = row["new_value"]
+        if pd.api.types.is_numeric_dtype(data[column]):
+            new_value = float(new_value)
+        log.append(data.loc[has_old, ["sourceDatabase", "datasetKey", "eventID"]
+                            + (["sourceID"] if "sourceID" in data.columns else [])]
+                   .assign(column=column, old=str(row["old_value"]), new=str(row["new_value"]),
+                           reason=row["reason"], source=row["source"]))
+        data.loc[has_old, column] = new_value
+        old_comment = data.loc[has_old, "flaggedComment"].str.strip().replace("", pd.NA)
+        data.loc[has_old, "flaggedComment"] = (old_comment + "; " + comment).fillna(comment)
+        data.loc[has_old, "flagged"] = True
+        print(f"corrected {int(has_old.sum())} records: {row['datasetKey']} event {row['eventID']} {column} "
+              f"{row['old_value']} -> {row['new_value']}")
+    log = pd.concat(log, ignore_index=True) if log else pd.DataFrame(
+        columns=KEY_COLUMNS + ["sourceID", "column", "old", "new", "reason", "source"])
+    if log_path is not None and len(log):
+        log_path = Path(log_path)
+        if log_path.exists():   # keep earlier runs' rows (a rerun on corrected data logs nothing new)
+            log = pd.concat([pd.read_csv(log_path, dtype=str), log.astype(str)], ignore_index=True).drop_duplicates()
+        log.to_csv(log_path, index=False)
+        print(f"log: {log_path} ({len(log)} rows)")
+    return data

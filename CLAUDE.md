@@ -20,7 +20,8 @@ what both repos share is in `MIGRATION.md` (imported below).
 
 Harvest (`GBIF/GBIFharvest.R`, `OBIS/OBISharvest.R`, AphiaID list + `east.wkt`/`west.wkt`, with MoF) →
 `Datasets/datasets.ipynb` (keep/remove per dataset: `Datasets/datasets_GBIF_OBIS_manual.xlsx`) →
-`GBIF.ipynb`, `OBIS.ipynb`, `CB.ipynb`, `OGSL.ipynb`, `gbifID_to_aphiaID.R` → `All_data/merge_all.ipynb` →
+`GBIF.ipynb`, `OBIS.ipynb`, `CB.ipynb`, `OGSL.ipynb`, `gbifID_to_aphiaID.R` → `All_data/merge_all.ipynb` (last cell:
+position/depth corrections from `Corrections/record_corrections_manual.xlsx`) →
 `Validate_nomenclature/validate_nomenclature.r` → `Functional_groups/functional_groups.r` →
 `Filters/filters.ipynb` (writes `Filters/merged_all_filtered.parquet`, then, last cell, `Filters/merged_all_lowres.parquet`) →
 `Recovery/recovery.ipynb` (reads `merged_all_lowres.parquet` → `Recovery/merged_recovered.parquet`; replaced
