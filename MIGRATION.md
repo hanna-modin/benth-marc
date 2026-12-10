@@ -348,7 +348,7 @@ Recovery (`Recovery/recovery.ipynb`) changes, in run order:
     recovered_values.parquet, out.ipynb, the check csvs). All committed (a-b-b d4b95c5, a-b-h e9eee3c; not
     pushed). Recovery/BF00395439.pdf = Bilyard & Carey 1979 (gitignored, like the other PDFs).
 
-## Done: areas, reference areas and biomass type (session 2026-12-10; committed dc5a7eb, except this section and the `type_value` fix)
+## Done: areas, reference areas and biomass type (session 2026-12-10; committed dc5a7eb + 38c0ad3, pushed)
 
 All in `Recovery/recovery.ipynb` (settings cell + code), with the evidence and DOI in each setting's comment and a
 `RECOVERY_SOURCES` row per new source label. Every decision below is the user's (2026-12-10). Backups of every file
