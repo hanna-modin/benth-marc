@@ -349,15 +349,106 @@ Recovery (`Recovery/recovery.ipynb`) changes, in run order:
     pushed). Recovery/BF00395439.pdf = Bilyard & Carey 1979 (gitignored, like the other PDFs).
 
 NEXT, in order:
-1. Biomass work (user's next topic, new chat). Known so far: Degen 2012 SumWet = g per 0.25 m2 sample, labelled g/m2
-   by the CB SumWet default (Degen 1997 biomass is g/m2, matches PANGAEA.828341 Biom wm [g/m**2]); per-sample biomass
+1. Biomass work (started 2026-12-09, session 4). DONE: Degen 2012 SumWet = g per 0.25 m2 sample (x4 = PANGAEA.828342
+   Biom wm [g/m**2] in 125/125, matched by station + name); new Recovery setting `CB_SUMWET_PER_SAMPLE` sets
+   biomassUnit 'g' (user: option A, value kept; stops if it matches no record). Degen 1997 is g/m2 (126/129 equal to
+   PANGAEA.828341; the 3 others are duplicate names at one event). Inventory 2026-12-09 (script + csvs in session
+   scratchpad 616432040329 `biomass_inv/`; plan: columns biomass + biomassUnit (fixed list g, g/m2, g/m3, converted) +
+   biomassType (wet/dry/AFDW/unknown), review file like count_density_manual; not decided yet): 425k records, 84
+   dataset|source|unit groups. CB SumWet "g/m2" (CB.ipynb default) is CONTRADICTED by OBIS/GBIF copies with the same
+   values: MAREANO grab + beamtrawl (g/100 m2), Nansen Legacy AeN + JC3 (g, per sample), AMBON 2017 (g/1000 m2),
+   Jivaluk meiobenthos (ug/10 cm2), BOEM 2008 (g); type is stated only for CB (wet), S. Beaufort (dw), Barents (AFDM),
+   AMBON 2015 OBIS (mg dw/m3, MoF unit field says "Number per m3"), a few MoF "wet weight". Not sample biomass:
+   Sizing Ocean Giants Mass (kg) and PAHs weight_whole (single individuals?); DFO Quebec kg per tow (effort); unused
+   MoF: weight_flesh (PAHs), level-1 totals. USER DECISION 2026-12-09: OBIS/GBIF take priority over CRITTERBASE
+   for the biomass unit. Recovery setting `CB_BIOMASS_UNIT_FROM_COPY` (8 CB datasets → their OBIS/GBIF keys; matched
+   on acceptedAphiaID + year + value: 45–100%; other CB datasets match ≤1%, by chance) sets the copy's biomassUnit
+   for the whole CB dataset; stops if < CB_COPY_MIN_SHARE (0.4) match or the copy has >1 unit.
+   CB vs PANGAEA (2026-12-09, scripts in scratchpad 616432040329: cb_vs_pangaea.py): CRITTERBASE's own PANGAEA
+   export (e.g. 962760) defines SumWet as "Biomass, wet mass [g]: per taxon in the sample per sampled area". Rule
+   seen in all checked cases: SumWet is on the basis of the record's quantity (Count → per sample; Abundance → per
+   ReferenceArea; exception Degen 1997 'Area' 1.0 = reference); the mass unit is not always g (Bodur mg, Jivaluk ug).
+   Vedenin 2018 = g/m2 wet (PANGAEA.890150, 1,023/1,023 equal). Bodur 2024 = mg per sample (PANGAEA.959134 Wet m
+   [mg], 102/173 equal, others layer sums). Sirenko (a) = g/m2 (= OBIS Kröncke mg/m2 / 1000, 88%). No independent
+   biomass source on PANGAEA/OBIS/GBIF: Kokorin (967650 abundance only), Sirenko (b) (910004 presence only), Blanchard
+   (964363 = CB's own export), AMBON 2015, BLE-LTER, Feder 1976, Archambault 2009-11, Chirikov, ANIMIDA III, Chikina,
+   Vedenin 2020, Bluhm & Iken, Syomin, HLY1601 TRAWL, Silberberg, TUNU.
+   !! COUNT/DENSITY CONSEQUENCE (needs user decision): CB Abundance is per ReferenceArea in the copies: CB density /
+   OBIS-GBIF copy density = 100 (MAREANO Grab 19,848/21,890; Beamtrawl ~100-125), 1000 (AMBON 2017, 2,329/2,329),
+   0.001 (Jivaluk, 65/70). The critterbase sheet decided all Abundance 'density' (= per m2), so these densities are
+   wrong by 100-1000x. Kokorin (RA 0.1) is per m2 (user-checked), so ReferenceArea must be decided per dataset.
+   DONE (user, 2026-12-09): those 4 rows of the critterbase sheet → `per reference area` (evidence in `reference`;
+   backup count_density_manual_before_refarea.xlsx in the scratchpad); Bodur → `CB_SUMWET_PER_SAMPLE` (None, "mg")
+   (entries are now (year, unit)). Scratch run3 confirmed: MAREANO Grab and AMBON 2017 densities = copy (1.0),
+   Beamtrawl/Jivaluk ~1.0-1.25 (different computation, not a unit), Bodur mg (383), 51,333 flags gone.
+   PAPER CHECK of the 16 others (2026-12-09; profiles: scratchpad cb_profile.py). Abundance and SumWet share a basis in
+   every case. CORRECT as decided (per m2): AMBON 2015 (NCEI 0237934 "gww/m2"; values x2.5), Chikina (paper ind/m2,
+   g/m2 wet), Archambault 2009-11 box cores + trawls (Nephin et al. 2014 PLoS ONE: per m2 gives 6,623 ind / 49 trawls
+   462,298 vs paper 4,752 / 452,115; paper has no biomass), Kokorin (user), Blanchard grabs + HAPS (2011-14 multiples
+   of 10; 2008-10 station sums same level; per 0.1 m2 would be 13,700 ind/m2), ANIMIDA grabs. WRONG (per
+   ReferenceArea): Vedenin 2020 seeps RA 0.1 (Vedenin et al. 2020 PeerJ 9018 via Europe PMC: 580-9,880 ind m-2 and
+   16.28-405.79 g ww m-2 = 10 x CB per-grab sums 58-988 / 1.63-40.58); TUNU RA 1000 (Zenodo 10716116: ind and g ww per
+   1000 m2; values equal 421/421, 18/18); ANIMIDA III trawls RA 1000 (NCEI 0162530: per 1000 m2, g per 1000 m2); Feder
+   1976 SumWet = kg/km2 = g/1000 m2 (Feder et al. 2005 Table 3, A55 61 kg km-2 = CB 61.07). LIKELY per 1000 m2
+   (plausibility only, papers blocked): Bluhm & Iken (int-res 429; 16,243 g per haul), HLY1601 TRAWL (ScienceDirect
+   403). OPEN (all but BLE-LTER checked later the same day, see below): Blanchard beam trawls (1,784; RA = swept area 117-974 m2, station sums up to 512k), Chirikov (whole
+   counts min 2 per 0.1 m2 grab, mixed with decimals: raw per grab?), Sirenko (b) RA 0.1/0.2 part (~580), Syomin
+   (Count per multicorer, "SampledArea" 1.0), BLE-LTER (EDI 403 for all API calls), Silberberg (Mendeley bot check;
+   source: ind per 10 cm2, nematode WW ug). SIDE FINDING: Blanchard 2008-10 repeats identical values for grabs 1-3
+   of a station (station means copied: 3x duplicates).
+   DONE (user, 2026-12-09): Recovery derives the CB SumWet unit from the group's decision (per reference area →
+   g/<RA> m2, per m2 → g/m2, Count → g; CB_COUNT_PER_M2 records g/m2; 'none' records follow the dataset's Abundance
+   group with the same RA, else g in Count datasets); sumWetUnit overrides and now accepts any mass[/area] unit.
+   critterbase rows: Vedenin 2020, TUNU, ANIMIDA III (RA 1000) → per reference area, flags cleared (source-confirmed);
+   HLY1601 → per reference area + flag; Bluhm & Iken sumWetUnit g/1000 m2 + flag (new flag comment "biomass unit
+   uncertain" for groups without Count/Abundance); Feder sumWetUnit g/1000 m2. Backup
+   count_density_manual_before_papers.xlsx in the scratchpad.
+   SILBERBERG 2025 CHECKED (2026-12-09, user downloaded Mendeley 10.17632/6t5ks9rm4j.1 into `Recovery/`:
+   `silberger.xlsx` = nematode biomass per measured individual, µg ww + µg dw; `Meiofaunal densities.xlsx`, header
+   "densities indicated as ind. 10 cm^-2"). CB Abundance = ind per 10 cm2 (65/65 equal per station/core/layer/taxon;
+   CB "Crustacea" = Nauplii; values = animals in the 2 cm syringe (3.14 cm2) x 3.18). CB SumWet = sum of µg ww per core
+   layer / 1000 = mg wet weight PER SAMPLE (32/32); SumDry likewise (dry weight). CB ReferenceArea 0.062832 m2 fits
+   nothing. Current state is wrong: Abundance decided `density` (per m2, 1000x too low, flagged), SumWet labelled g/m2.
+   PROPOSED, AWAITING USER DECISION: (1) new optional column `referenceArea_m2` in the critterbase sheet (replaces CB's
+   RA for `per reference area`; referenceArea itself is the row key, so it can't be edited; add it to CB_KEPT in
+   `count_density_review.py`); (2) Silberberg row → per reference area, referenceArea_m2 0.001, flag removed, evidence
+   in `reference`; (3) `CB_SUMWET_PER_SAMPLE["Silberberg 2025"] = (None, "mg")`; (4) scratch run: only its 65 records
+   may change. Alternative to (1): notebook setting `CB_REFERENCE_AREA`. Also open: wet or dry weight for these 32.
+   AREASAMPLED = 1 m2 ON GRABS/CORERS (found 2026-12-09 evening, run4; nothing changed yet, needs user decision):
+   Recovery's rule "CRITTERBASE ReferenceArea = sampled area (whole animals)" puts CB's ReferenceArea back as
+   areaSampled when density x RA is whole in >= 90%: with RA 1.0 that test is empty (any whole density passes). Wrongly
+   put back as 1 m2 (5,176 records): ANIMIDA III grabs (1,975; densities all multiples of 10, min 10 = one 0.1 m2
+   Van Veen, CB Gear sheet 0.1), HLY1601_macro (400; all multiples of 8 = 0.125 m2, like Archambault 2010/11 box
+   cores; CB Gear sheet 0.25), Cold seep marcobenthos (1,212; min 2, steps of 2 and 2.5: pooled grabs, area unknown),
+   Vedenin 2018 GKG/MG/OKEAN (1,589; no pattern: station means?). Rule fine for RA < 1 (Renaud 0.1-0.9, Archambault
+   0.125, Rijpfjorden 0.1, Vedenin 2022, Blanchard HAPS 0.0145, Cusson 0.25). Suggested fix: skip RA = 1 in the rule
+   (areaSampled empty); optionally fill 0.1 / 0.125 where the multiples confirm it (an assumption: flag/log it).
+   Syomin (437, multicorer): areaSampled 1.0 comes straight from CB SampledArea (PANGAEA.964127, CB's own export,
+   "Area [m**2] actually sampled area" = 1.0); impossible for a multicorer tube. Counts per tube (median 23) and SumWet
+   g per tube are right. Tube area not found: Syomin & Zimina 2020 Oceanology doi 10.1134/S0001437020020095
+   (paywalled, user may check). Suggest: empty areaSampled for Syomin (or fill from the paper).
+   OPEN CB DATASETS CHECKED (2026-12-09 evening, data patterns only, no paper): BLANCHARD BEAM TRAWLS (1,784 records,
+   ~80 critterbase rows, one per haul RA): Abundance = ind per 1000 m2 (Abundance x RA / 1000 whole in 88%, e.g. 17,
+   1, 2, 12 animals per haul; x RA alone 12%); RA = the haul's swept area (117-974 m2) = real areaSampled. Currently
+   decided `density` (per m2) = 1000x TOO HIGH. SumWet then 11-25 g/m2 per haul (plausible): g/1000 m2. Same Alaskan
+   per-1000 m2 convention as Feder, ANIMIDA III trawls, TUNU, HLY1601. Fix needs the proposed `referenceArea_m2`
+   column (1000 on all ~80 rows; or a dataset-level setting); individualCount = A x RA / 1000 could be filled where
+   whole. CHIRIKOV (1,320): per m2 confirmed by pattern: every station's values are whole animals for 3, 4 or 5
+   pooled 0.1 m2 grabs (one 15) = station densities, not raw counts per grab; decision `density` stays (areaSampled
+   0.3-0.5 m2 could be inferred: assumption). SIRENKO (b): per m2 fits most stations (3 or 5 pooled 0.1 m2 grabs, the
+   RA 0.1 part too: 12/21); per-sample sums of the RA 0.1/0.2 part are at the level of the RA 1 part; decision stays.
+   Still open: per-sample biomass
    vs per-m2 biomass is the same question as counts vs densities (biomass + biomassUnit; no separate column yet). The
    copy-pair report (`copy_pair_quantities.csv`) and a multiples-style screen for biomass may help.
 2. Flag categories (pitfall below): user said WAIT.
 3. (b) delete `MoF/mof.ipynb` now or after the full rerun (user); (d) to-do 4 (gear): `Recovery/recovered_gear_strings.csv`
    from a Recovery run; a-b-h `Gear_categories/gear_categories_manual.xlsx` covers 188 of 194 recovered strings; port
    `GEAR_SUGGESTIONS`/`gear_flag_comment` and 'remove records' into the gear step after Recovery. Gear fixes there:
-   Schnack's 2 multicorer events (IPOE-4220_37-16, IPOE-4233_37-20), Fram Strait = Agassiz trawl.
+   Schnack's 2 multicorer events (IPOE-4220_37-16, IPOE-4233_37-20), Fram Strait = Agassiz trawl. Macrobenthos
+   Degen 2012 (CRITTERBASE, ARK-XXVII/2; found 2026-12-09): PANGAEA.828342 gives event PS80/165-9 as box corer
+   (BC), the other events as giant box corer (GKG): check the gear CRITTERBASE gives it (values fit 0.25 m2 like
+   the rest). CRITTERBASE event PS80/176-8 is PS80/176-10 in PANGAEA.828342 (same station; check eventID /
+   PANGAEA event link).
 4. Optional: areaSampled for the count datasets decided today (Greenland 0.3 m2 per station; Fram swept area per haul
    from Piepenburg's EF factors) — no mechanism in the decision file yet.
 5. Depth error to correct (user, 2026-12-09): Polychaeta ArcOD Beaufort Sea Carey, event 11940 (29 Aug 1971,
