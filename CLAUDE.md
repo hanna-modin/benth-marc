@@ -25,8 +25,9 @@ position/depth corrections from `Corrections/record_corrections_manual.xlsx`) �
 `Validate_nomenclature/validate_nomenclature.r` → `Functional_groups/functional_groups.r` →
 `Filters/filters.ipynb` (writes `Filters/merged_all_filtered.parquet`, then, last cell, `Filters/merged_all_lowres.parquet`) →
 `Recovery/recovery.ipynb` (reads `merged_all_lowres.parquet` → `Recovery/merged_recovered.parquet`; replaced
-`MoF/mof.ipynb`, now marked retired) → `Filters/absences.ipynb` (→ `Filters/merged_all_no_absences.parquet`)
-→ `Deduplicate/deduplicate.ipynb` → `Gear/gear.ipynb` →
+`MoF/mof.ipynb`, now marked retired) → `Gear/gear.ipynb` (since 2026-12-10 right after Recovery: gearCategory,
+uncertain-category flags, gear removals from `Gear/gear_categories_manual.xlsx` → `Gear/merged_all_gear.parquet`) →
+`Filters/absences.ipynb` (→ `Filters/merged_all_no_absences.parquet`) → `Deduplicate/deduplicate.ipynb` →
 `LME_boundaries_2014/lme.ipynb` → `GEBCO/GEBCO.ipynb` → `Geo/geo.ipynb` → `Final/final.ipynb`.
 
 ## Shared notes with a-b-h

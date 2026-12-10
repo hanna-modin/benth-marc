@@ -18,8 +18,9 @@ aa3dda7 = Recovery replaces MoF; don't commit unless asked).
 START HERE (state at the end of 2026-12-10, last commit 0b0a795 on `v2`, pushed): Recovery's count/density and
 biomass work is done (see the "Done" sections; biomass unit conversion deferred by the user). Record corrections
 (positions/depths) are set up in `Corrections/` and applied at the end of the merge step. Nothing has been run for
-real since the merge: the full rerun from `All_data/merge_all.ipynb` is still to come. Next: NEXT list below (item 3d
-gear is the next large task; item 2 flag categories waits for the user). Errors found in the source data are listed in
+real since the merge: the full rerun from `All_data/merge_all.ipynb` is still to come. Gear step (item 3d) built
+2026-12-10, see "Done: gear step"; it waits for the user's decisions (35 `status` = new rows in
+`Gear/gear_categories_manual.xlsx`, `SOURCE_CATEGORY`). Item 2 flag categories waits for the user. Errors found in the source data are listed in
 `SOURCE_ERRORS.md` (add every new one there; the user reports them). Latest Recovery scratch output (may be gone):
 scratchpad 531427635312 `run_factor2/`.
 
@@ -29,11 +30,7 @@ The a-b-h steps were written for data a-b-b had already processed, so they lack 
 "replace". Before an a-b-b step or cell is removed, list everything it does, port what the a-b-h step lacks, and
 compare old vs new output on a scratch copy (explain every difference). Known gaps:
 - `MoF/mof.ipynb` → `Recovery/recovery.ipynb`: done 2026-12-08 (see "Done: Recovery").
-- `Gear/gear.ipynb` (891 strings, 54 removed, `Gear/gear_types_manual.xlsx`) → a-b-h
-  `Gear_categories/gear_categories_manual.xlsx` (795 strings, built after a-b-b's removals, only 3 "remove records").
-  Merge the files: every a-b-b string, the 54 removals as `remove records` = x. 'unknown'/'Ukjent metode' (set empty
-  in deduplicate.ipynb) → Recovery's `EMPTY_GEAR`. Keep the original gear string in BENTH-MARC (a-b-h's gear step
-  lower-cases it; match case-insensitively instead).
+- `Gear/gear.ipynb`: done 2026-12-10 (see "Done: gear step").
 - `Filters/filters.ipynb`: done 2026-12-07 (see "Done: taxonomic filter rules").
 
 ## Decisions (user, 2026-12-07)
@@ -559,7 +556,8 @@ NEXT, in order:
    vs per-m2 biomass is the same question as counts vs densities (biomass + biomassUnit; no separate column yet). The
    copy-pair report (`copy_pair_quantities.csv`) and a multiples-style screen for biomass may help.
 2. Flag categories (pitfall below): user said WAIT.
-3. (b) delete `MoF/mof.ipynb` now or after the full rerun (user); (d) to-do 4 (gear): `Recovery/recovered_gear_strings.csv`
+3. (b) delete `MoF/mof.ipynb` now or after the full rerun (user); (d) to-do 4 (gear): BUILT 2026-12-10 (see "Done:
+   gear step"; waits for decisions; record-level gear fixes below still open). Original notes: `Recovery/recovered_gear_strings.csv`
    from a Recovery run; a-b-h `Gear_categories/gear_categories_manual.xlsx` covers 188 of 194 recovered strings; port
    `GEAR_SUGGESTIONS`/`gear_flag_comment` and 'remove records' into the gear step after Recovery. Gear fixes there:
    Schnack's 2 multicorer events (IPOE-4220_37-16, IPOE-4233_37-20), Fram Strait = Agassiz trawl. Macrobenthos
@@ -610,6 +608,46 @@ NEXT, in order:
     whose depth is outside 0.5-1.5x the local GEBCO range (14 of 56; positions to 0.01 deg): not checked further.
 - Test (scratch copy of `All_data/merged_all.parquet`): 73 records changed in exactly the 4 columns + flags, dtypes
   kept; second run changes nothing. Not run for real (needs the full rerun from the merge).
+
+## Done: gear step (to-do 4 / NEXT 3d, session 2026-12-10, fourth part; not committed)
+
+User decisions 2026-12-10: the gear step runs right AFTER Recovery (Recovery → Gear → absences → deduplicate →
+LME); records with an uncertain category are flagged whatever the gear source (not only recovered gear); "Marin
+bløtbunnsfauna (Tilbaketrukket)" (263, Vannmiljø, marine soft-bottom fauna) is KEPT, category to check. OPEN: whether
+the file overwrites the CRITTERBASE/OGSL source gearCategory (user wants to study the differences first).
+- NEW `Gear/gear_categories_manual.xlsx` (a-b-b owns it; untracked xlsx: `git add -f`), sheets `gears` + `readme`. One
+  row per gear string, matched case-insensitively after strip; the original `gear` string stays in BENTH-MARC. Columns:
+  `status` (new = not yet checked), decision columns `remove records`, `translation`, `gearCategory`, `uncertain`,
+  `environmentalPosition` (a-b-h only), `flaggedComment`, `note`; `origin`; Claude's `suggested_*`; information
+  `records`, `sourceDatabases`, `datasets`, `source_gearCategory` (rebuilt each run). Seeded from a-b-h's file (795
+  rows), the 54 a-b-b removals not in it, and the a-b-h BENTH-MARC patch gear "Miljøgifter i utplasserte blåskjell"
+  (deployed mussels, 21; the other 5 patch gears were already a-b-b removals). 884 rows, 58 remove records.
+- NEW `Gear/gear_review.py` (keeps the curator's columns; adds strings of the data without a row as status new with a
+  suggestion: near-identical row, ICES code meaning (BOT/NCT/SIROV/ROT/JDT/SITC), or `GEAR_SUGGESTIONS` ported from
+  a-b-h Recovery and extended). 35 rows are status new and wait for the user, among them: the GBIF Campelen copies
+  with doubled quotes (`Modified (21"") Campelen`, 31k; GBIF harvest artifact, OBIS has 21"), ICES codes (10.5k), BOEM
+  RACE gear 44 strings + CB "83-112 Eastern otter trawl" (1.7k), AeN box cores (2,510), MUC (1,140), and
+  "lowered a 25-cm diameter ... cylinder" (2,168: FRESHWATER datasets "Benthic biodiversity in four pairs of Norwegian
+  lakes" / "... Norwegian reservoirs"; suggestion remove; better as dataset removals in
+  `Datasets/datasets_GBIF_OBIS_manual.xlsx`, user to decide).
+- `Gear/gear.ipynb` REWRITTEN (old version in git): parameters cell (papermill); stops on undecided strings
+  (`ALLOW_UNDECIDED` for scratch) and while `SOURCE_CATEGORY` (file / keep) is None; removes `remove records` = x
+  (`Gear/gear_removed_records.csv`); gearCategory from the file; `Gear/gear_category_source_differences.csv`
+  (CRITTERBASE grab→corer 21,430, trawl→dredge 1,921 / sledge 1,154 / drag 596, video→ROV 212 / image 216; OGSL
+  agrees); flags uncertain rows (comment = row's flaggedComment, else generated; appended, not twice);
+  `Gear/gear_summary.csv`. Old step's string list (`Gear/gear_types.xlsx`) is replaced by gear_review.py; the old
+  `Gear/gear_types_manual.xlsx` is kept (no longer read).
+- Wiring: `Filters/absences.ipynb` DATA_PATH = `Gear/merged_all_gear.parquet`; `LME_boundaries_2014/lme.ipynb` reads
+  `Deduplicate/merged_all_deduplicated.parquet`; `workflow.xlsx` (Gear column after Recovery, step 20), CLAUDE.md
+  pipeline, glossary gearCategory description (coverage still v1). Backups before each edit: scratchpad
+  `C:/Users/hamod4691/AppData/Local/Temp/claude/s/568286757190/scratchpad/` (`*_before_*`).
+- Scratch test (input run_factor2 Recovery output, ALLOW_UNDECIDED): 4,049,635 → 4,036,802 (12,833 removed; old
+  step's exact match would remove 12,807: the 26 more are a-b-h's 3 strings (5) and the mussel patch gear (21));
+  10,198 records flagged uncertain; rerun on the output changes nothing. Output: scratchpad `gear_run1/`.
+- Still open for gear (not done): record-level gear fixes (Schnack's 2 multicorer events IPOE-4220_37-16 /
+  IPOE-4233_37-20, Fram Strait = Agassiz trawl, Degen 2012 PS80/165-9 box corer: Recovery fills these gears, so the
+  merge-time corrections file cannot hold them); `Deduplicate/deduplicate.ipynb` cell 6 (unknown gear → NA) is now a
+  no-op; 1.30 M records have gear "" (empty string, not NA); a-b-h should read this file (not decided).
 
 ## Pitfalls in the MoF → Recovery work (review before the real run)
 
