@@ -348,8 +348,73 @@ Recovery (`Recovery/recovery.ipynb`) changes, in run order:
     recovered_values.parquet, out.ipynb, the check csvs). All committed (a-b-b d4b95c5, a-b-h e9eee3c; not
     pushed). Recovery/BF00395439.pdf = Bilyard & Carey 1979 (gitignored, like the other PDFs).
 
+## Done: areas, reference areas and biomass type (session 2026-12-10; committed dc5a7eb, except this section and the `type_value` fix)
+
+All in `Recovery/recovery.ipynb` (settings cell + code), with the evidence and DOI in each setting's comment and a
+`RECOVERY_SOURCES` row per new source label. Every decision below is the user's (2026-12-10). Backups of every file
+before each edit: scratchpad `C:/Users/hamod4691/AppData/Local/Temp/claude/s/066574659426/scratchpad/` (`*_before_*`).
+- NEW column `referenceArea_m2` in `Recovery/count_density_manual.xlsx` sheet `critterbase` (after `decision`; kept by
+  `Recovery/count_density_review.py`, CB_KEPT; readme row): the area the values are really given per when the
+  CRITTERBASE ReferenceArea (the row key) is wrong. Only with decision `per reference area` (Recovery stops otherwise).
+  Used for density and the SumWet unit; records always flagged with "density: CRITTERBASE Abundance read as
+  individuals per X m2 as in the source, not per the CRITTERBASE ReferenceArea (Y m2) (curator's decision, ...)".
+  - Silberberg 2025 (65): per reference area, 0.001 m2 (source: ind per 10 cm2, Mendeley Data doi
+    10.17632/6t5ks9rm4j.1, `Recovery/Meiofaunal densities.xlsx`, `Recovery/silberger.xlsx`; CB RA 0.062832 fits nothing);
+    `note` flag removed. CB_SUMWET_PER_SAMPLE "Silberberg 2025": (None, "mg") (mg wet weight per sample).
+  - Blanchard beam trawls (82 rows, 1,671 records): per reference area, 1000 (Blanchard & Knowlton 2013, CSESP
+    2008-2011 benthic ecology final report, UAF, no DOI, `Recovery/2011_Final_Benthic.pdf`: trawl "on the order of
+    1000 m2" p. 88; Table 3-5 trawl densities in ind/m2 match our mean per haul / 1000 in order of magnitude, e.g.
+    brittle stars Burger 63.5 vs 86.1; data PANGAEA.964363). SumWet -> g/1000 m2. The `none` row without RA (102
+    biomass-only trawl records): sumWetUnit g/1000 m2 + `flag` (assumed).
+- NEW setting `CB_SAMPLED_AREA` {dataset: (gear regex|None, m2 | "ReferenceArea" | {eventID: m2, None: default})}:
+  areaSampled from the source where CRITTERBASE gives only a reference area (the "ReferenceArea = sampled area" test
+  put back 1 m2 on grabs/corers). ANIMIDA III grabs 0.1 m2 (BOEM OCS Study 2017-032 ch. 5, 0.1 m2 van Veen, 3 per
+  station; Table 23 station means match at 42/42; data NCEI 0162530 doi 10.7289/v5vq30r3); Silberberg 0.000314 m2
+  (2 cm syringe core); Blanchard trawls = ReferenceArea (swept area 117-974 m2); Cold seep macrobenthos 0.5 m2,
+  event 24945 (SR 15) 0.4 m2 (Astrom et al. 2019, MEPS 629:19-42, doi 10.3354/meps13101, `Recovery/astrom.pdf`: 5 x
+  0.1 m2 grabs, SR 15: 4; density x 0.5 whole in 100%); Vedenin et al 2018 per event = Table 1 station area (doi
+  10.1371/journal.pone.0200121, `Recovery/vedenin.pdf`; smallest density x area = 1 animal at 33/37; 22947 = station
+  54, 22927 = station 17 by depth/date); HLY1601_macro 0.125 m2 (half of a 0.25 m2 BC-650 box core; method text from
+  the user + `Recovery/HLY1601_macrofauna_abund_Hardy.csv`, 398/400 values equal, all multiples of 8; cruise doi
+  10.7284/907171). `CB_SAMPLED_AREA_DOUBTS`: Vedenin stations 47 (event 22942) and 64 (22948) flagged (area does not
+  fit: 0.56 / 0.80 animals).
+- NEW `CB_AREA_UNKNOWN`: Syomin multicorer (437) areaSampled emptied + flagged (CB/PANGAEA.964127 give 1.0 m2; no
+  publication: PANABIO overview doi 10.1594/PANGAEA.963640 has no paper; Syomin & Zimina 2020 doi
+  10.1134/S0001437020020095 = trawls, wrong paper; Hansen et al. 2020 doi 10.1007/s00300-020-02737-9 = grabs only).
+  To do (user): ask Syomin / Dannheim / Piepenburg for the tube area.
+- NEW `CB_BIOMASS_FLAGS` (CB) and `BIOMASS_DATASET_FLAGS` (OBIS/GBIF): ANIMIDA III grab biomass flagged (239; same
+  value in all 3 grabs of a station, matches Table 23 neither as g/m2 nor per grab); Silberberg "biomass = mg wet weight
+  per sample ..."; Iqaluit clams (OBIS 95b55505, GBIF c6808028; 40) "whole weight of one Mya truncata ... not a
+  quantitative sample".
+- NEW `BIOMASS_ZERO_NOT_WEIGHED` (biomass 0 emptied, with unit): red king crab OBIS fc916b68 (5,375: 0 kg with up
+  to 3,146 crabs, also camera records); Vedenin et al 2018 (175: 0 g/m2 at up to 696 ind/m2, values to 0.0001).
+  Other datasets with biomass 0 and a count (list: scratchpad `biomass_zero_with_count.csv`) kept as below precision.
+- Checked, kept unchanged: Sizing ocean giants (one octopus per record, kg = its weight), DFO Quebec (kg per
+  standardized tow, like its counts), ICES VME (kg per haul).
+- NEW column `biomassType` (wet / dry / AFDM, empty = not stated): new section "Biomass type" before the checks;
+  rules: `BIOMASS_TYPE_BY_DATASET` (Kroncke 1994 doi 10.1007/BF00238221; Feder et al. 2007 doi
+  10.1007/s00300-006-0180-z), CRITTERBASE SumWet = wet, OBIS/GBIF copies of CB (CB_BIOMASS_UNIT_FROM_COPY) = wet,
+  source label "wet weight" = wet, unit dw/AFDM last; dw/AFDM then removed from biomassUnit. Added to
+  `column_data_types.xlsx` (after biomassUnit), `glossary.xlsx` (new row; biomass/biomassUnit reworded: unit without
+  area = per sample), README biomass sentence.
+- Position errors added to NEXT item 5 (Vedenin 22947, 22927). `Recovery/dev/build_recovery.py` DELETED (user; stale
+  since 2026-12-08: running it would have overwritten the notebook); Recovery is now edited directly.
+- Scratch runs (input `Filters/merged_all_filtered.parquet`, all pass), each compared with the previous one, every
+  difference expected: run_animida (ANIMIDA 1,975), run_silb (Silberberg 65), run_areas (Blanchard, cold seep,
+  Vedenin: 4,476), run_final (HLY 400, Syomin 437, Blanchard 102), run_btype2 (12,441 records vs run_final: biomass
+  zeros emptied with their unit, king crab 5,375 + Vedenin 175; clams 40 flagged; dw/AFDM taken out of biomassUnit
+  in 6,851, e.g. S. Beaufort g dw/m2 → g/m2 + dry, AMBON 2015 mg dw/m3 → mg/m3 + dry). biomassType of the 412k
+  records with biomass: wet 357,851, dry 6,829, AFDM 22, empty 54,942 (mostly g/100 m2 37,213, kg 9,035, g/m2
+  7,212). run_btype (first try) failed: the new cell's loop variable `value` overwrote the checks cell's `value`
+  (renamed `type_value`). Latest output: scratchpad `run_btype2/`. Compare script:
+  scratchpad `scripts/compare_runs.py <old parquet> <new parquet>`.
+- Still open in the biomass list: AMBON 2015 OBIS "mg dw/m3" vs MoF unit field "Number per m3" (check NCEI 0237934);
+  converting biomass units to a fixed list (g, g/m2, g/m3) was proposed, NOT decided; multiples screen for biomass.
+- Untracked files to `git add -f` if wanted: `Recovery/HLY1601_macrofauna_abund_Hardy.csv` (csv is gitignored);
+  PDFs stay gitignored.
+
 NEXT, in order:
-1. Biomass work (started 2026-12-09, session 4). DONE: Degen 2012 SumWet = g per 0.25 m2 sample (x4 = PANGAEA.828342
+1. Biomass work (started 2026-12-09, session 4; areas, reference areas and biomassType done 2026-12-10, see above). DONE: Degen 2012 SumWet = g per 0.25 m2 sample (x4 = PANGAEA.828342
    Biom wm [g/m**2] in 125/125, matched by station + name); new Recovery setting `CB_SUMWET_PER_SAMPLE` sets
    biomassUnit 'g' (user: option A, value kept; stops if it matches no record). Degen 1997 is g/m2 (126/129 equal to
    PANGAEA.828341; the 3 others are duplicate names at one event). Inventory 2026-12-09 (script + csvs in session
