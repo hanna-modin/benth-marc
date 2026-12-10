@@ -12,7 +12,7 @@ repo name are a-b-b paths. After the v2 release most of this becomes history: sh
 Goal: BENTH-MARC should already carry the cleaning that a-b-h now redoes after the fact. AU and GINR data must NOT
 be added to a-b-b. Overview page (workflow of both repos, change list, new order, pitfalls, decisions):
 https://claude.ai/artifact/X8sNZH3CGVNxwF4QR9ogP7 (artifact slug f40b68a9-1b54-4f4e-b9de-5223d249c56e).
-Work is on branch **`low-resolution-filter`** (commits bf02479 = low-resolution filter, absences, taxon rules;
+Work is on branch **`v2`** (named `low-resolution-filter` until 2026-12-10) (commits bf02479 = low-resolution filter, absences, taxon rules;
 aa3dda7 = Recovery replaces MoF; don't commit unless asked).
 
 ## Rule: merge, don't swap
@@ -267,7 +267,7 @@ Recovery (`Recovery/recovery.ipynb`) changes, in run order:
 ## Done: count/biomass decisions completed (session 2026-12-09, second part)
 
 - Git: 4104c7c holds the first part of 2026-12-09; the second and third parts are committed in a-b-b d4b95c5
-  (branch low-resolution-filter) and a-b-h e9eee3c (branch abb-taxon-rules-and-absences), not pushed. Backups of every file before
+  (branch v2, then named low-resolution-filter) and a-b-h e9eee3c (branch abb-taxon-rules-and-absences); both pushed 2026-12-10 (a-b-b also e2566bf). Backups of every file before
   Claude's edits are in that session's scratchpad (`*_before*`).
 - Source PDFs in `Recovery/` (gitignored), added today: s00300-006-0180-z = Feder et al. 2007 (Chukchi 1986);
   s00300-009-0717-z = Sejr et al. 2010 (Greenland 2006). Open access, not stored: Deubel 2000 Ber. Polarforsch. 370
