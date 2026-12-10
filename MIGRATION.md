@@ -408,10 +408,41 @@ before each edit: scratchpad `C:/Users/hamod4691/AppData/Local/Temp/claude/s/066
   7,212). run_btype (first try) failed: the new cell's loop variable `value` overwrote the checks cell's `value`
   (renamed `type_value`). Latest output: scratchpad `run_btype2/`. Compare script:
   scratchpad `scripts/compare_runs.py <old parquet> <new parquet>`.
-- Still open in the biomass list: AMBON 2015 OBIS "mg dw/m3" vs MoF unit field "Number per m3" (check NCEI 0237934);
-  converting biomass units to a fixed list (g, g/m2, g/m3) was proposed, NOT decided; multiples screen for biomass.
+- Still open in the biomass list: converting biomass units to a fixed list (g, g/m2, g/m3) was proposed, NOT decided.
+  (AMBON 2015 and the biomass screen: done, see the next section.)
 - Untracked files to `git add -f` if wanted: `Recovery/HLY1601_macrofauna_abund_Hardy.csv` (csv is gitignored);
   PDFs stay gitignored.
+
+## Done: AMBON 2015 epifauna and BOEM 2008 biomass (session 2026-12-10, second part; NOT committed)
+
+Both in `Recovery/recovery.ipynb` (settings with evidence, `RECOVERY_SOURCES` rows, description bullets). Backups
+before each edit: scratchpad `C:/Users/hamod4691/AppData/Local/Temp/claude/s/531427635312/scratchpad/`
+(`recovery_before_ambon.ipynb`, `recovery_before_boem.ipynb`); scripts in its `scripts/`.
+- AMBON 2015 benthic epifauna (OBIS ab06f0c6, beam trawls): the MoF uses the AMBON zooplankton template (types
+  'Abundance_[#/m3]', 'Biomass_[mg dw/m3]', unit 'Number per m3'); `measurementRemarks` gives the real units: 'count
+  per 1000 m2' / 'g wet weight per 1000 m2'. Each taxon x haul is two occurrences (one abundance, one biomass):
+  a duplicate issue for deduplicate. GBIF copy a983a1df has no values. New setting `MOF_RULES_BY_REMARKS` (dataset,
+  type, remark -> rule; before `MOF_TYPES`, which then skips these types there; stops on an unmatched rule or an
+  unnamed remark); `obis_mof`/`gbif_mof` now keep `measurementRemarks` (`remarks_`). Scratch run_ambon vs run_btype2:
+  only 2,542 biomass (mg/m3 dry -> g/1000 m2 wet) + 2,284 density (ind/m3 -> ind/m2, /1000) changed.
+- Biomass screen (`scripts/weight_screen.py`: weight per animal = biomass / density or count per dataset x class vs
+  the class median of all datasets; `weight_screen_btype2.csv`): spread mostly gear (trawls +1.5-2 log, meiofauna
+  -3.8); found BOEM 2008 (a trawl at -1.4).
+- BOEM Beaufort Sea 2008 (OBIS f9ad999f, GBIF 2b87bd63, CRITTERBASE "BOEM 2008"): biomass was dynamicProperties
+  `SubSampleWeightInGrams` as g. Rand & Logerwell 2011 (Polar Biol 34:475-488, doi 10.1007/s00300-010-0900-2,
+  `Recovery/The_first_demersal_trawl_survey_of_benthic_fish_an.pdf`, from the user): large catches subsampled,
+  invertebrates sub-subsampled, counted and weighed. individualCount = whole haul (individualCount / CalculatedNumbers =
+  one factor per haul); the weights are kg: count x AverageWeightInGrams / swept ha over the 12 lined hauls reproduces
+  Table 4 kg/ha (snow crab 86.54, Ctenodiscus 34.73, Psolus fabricii 11.97, Neptunea 5.32, Hyas 1.69) and No./ha.
+  USER DECISION (option A): new `RACE_HAUL_BIOMASS` (OBIS/GBIF): count x AverageWeightInGrams kg; no count +
+  SampledAll=Y -> CalculatedWeightInGrams kg; no count + SampledAll=N -> no biomass (69 per copy, colonial taxa);
+  SubSampleWeightInGrams no longer read for these datasets. New `CB_BIOMASS_FROM_COPY`: CB SumWet (= the copy's
+  SubSampleWeight 821 or CalculatedWeight 31) replaced by the copy's biomass + unit, matched on acceptedAphiaID + year +
+  startDayOfYear + value (+ count); otherwise emptied. BOEM removed from `CB_BIOMASS_UNIT_FROM_COPY`.
+  Scratch run_boem vs run_ambon: only BOEM changed: biomass OBIS 797 / GBIF 784 / CB 783 records (unit kg); CB 76
+  emptied (7 no match, 69 copy without biomass); output reproduces Table 4; CB = OBIS in 99.5% of taxon x day sums.
+  biomassType: USER DECISION: all three copies wet (OBIS/GBIF keys added to `BIOMASS_TYPE_BY_DATASET`; the paper
+  says "weighed" on the ship's scale, not "wet"; CB SumWet = wet mass). Scratch run: `run_boemtype/`.
 
 NEXT, in order:
 1. Biomass work (started 2026-12-09, session 4; areas, reference areas and biomassType done 2026-12-10, see above). DONE: Degen 2012 SumWet = g per 0.25 m2 sample (x4 = PANGAEA.828342
