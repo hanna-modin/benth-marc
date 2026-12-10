@@ -435,12 +435,21 @@ before each edit: scratchpad `C:/Users/hamod4691/AppData/Local/Temp/claude/s/531
   one factor per haul); the weights are kg: count x AverageWeightInGrams / swept ha over the 12 lined hauls reproduces
   Table 4 kg/ha (snow crab 86.54, Ctenodiscus 34.73, Psolus fabricii 11.97, Neptunea 5.32, Hyas 1.69) and No./ha.
   USER DECISION (option A): new `RACE_HAUL_BIOMASS` (OBIS/GBIF): count x AverageWeightInGrams kg; no count +
-  SampledAll=Y -> CalculatedWeightInGrams kg; no count + SampledAll=N -> no biomass (69 per copy, colonial taxa);
-  SubSampleWeightInGrams no longer read for these datasets. New `CB_BIOMASS_FROM_COPY`: CB SumWet (= the copy's
+  SampledAll=Y -> CalculatedWeightInGrams kg; no count + SampledAll=N (69 per copy, 13 hauls, taxa weighed but not
+  counted, mostly colonial) -> CalculatedWeightInGrams x the haul's subsampling factor (median individualCount /
+  CalculatedNumbers of the haul's counted taxa with CalculatedNumbers > 5; haul = datasetKey + verbatimDate + start
+  position), flagged with RACE_FACTOR_COMMENT (user decision, replaces "no biomass"; reproduces Table 4: Gersemia
+  4.66 / 0.04 kg/ha, Halocynthia aurantium 0.56 / 10.68 vs 10.69; CB copies flagged too). SubSampleWeightInGrams no
+  longer read for these datasets. New `CB_BIOMASS_FROM_COPY`: CB SumWet (= the copy's
   SubSampleWeight 821 or CalculatedWeight 31) replaced by the copy's biomass + unit, matched on acceptedAphiaID + year +
   startDayOfYear + value (+ count); otherwise emptied. BOEM removed from `CB_BIOMASS_UNIT_FROM_COPY`.
-  Scratch run_boem vs run_ambon: only BOEM changed: biomass OBIS 797 / GBIF 784 / CB 783 records (unit kg); CB 76
-  emptied (7 no match, 69 copy without biomass); output reproduces Table 4; CB = OBIS in 99.5% of taxon x day sums.
+  Scratch run_boem vs run_ambon: only BOEM changed (unit kg); output reproduces Table 4; CB = OBIS in 99.5% of taxon
+  x day sums. Final scratch run `run_factor2/` (haul factor, wet, CB match at 4 significant digits because the OBIS and
+  GBIF factors differ by up to 0.02%): biomass OBIS 866/867, GBIF 853/854 (1 record has a count but no
+  AverageWeightInGrams), CB 843/859; 138 OBIS/GBIF + 60 CB records flagged (haul factor); all with biomass wet. CB 16
+  without biomass: 7 no match (Actiniaria, Colus, Neptunea), 8 ambiguous (uncounted taxon, same weight in two hauls of
+  one day with different factors; CB positions differ ~0.06 deg from OBIS, so no match on position), 1 copy without
+  biomass.
   biomassType: USER DECISION: all three copies wet (OBIS/GBIF keys added to `BIOMASS_TYPE_BY_DATASET`; the paper
   says "weighed" on the ship's scale, not "wet"; CB SumWet = wet mass). Scratch run: `run_boemtype/`.
 
