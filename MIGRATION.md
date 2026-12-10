@@ -408,7 +408,11 @@ before each edit: scratchpad `C:/Users/hamod4691/AppData/Local/Temp/claude/s/066
   7,212). run_btype (first try) failed: the new cell's loop variable `value` overwrote the checks cell's `value`
   (renamed `type_value`). Latest output: scratchpad `run_btype2/`. Compare script:
   scratchpad `scripts/compare_runs.py <old parquet> <new parquet>`.
-- Still open in the biomass list: converting biomass units to a fixed list (g, g/m2, g/m3) was proposed, NOT decided.
+- Biomass unit conversion to a fixed list (g/m2, g/m3, g; per-sample biomass only to g): USER DECISION 2026-12-10:
+  keep the source units for now, REVISIT LATER. Would convert 305,215 records in 25 dataset entries (13 datasets):
+  g/100 m2 289,308 (MAREANO grab, beamtrawl, RP-sledge), g/1000 m2 13,706 (AMBON 2015/2017/2023/2024, Blanchard
+  trawls, Feder, ANIMIDA III, Bluhm & Iken, HLY1601, TUNU), g/0.1 m2 818 (Vedenin 2020), mg/m2 696 (Kroncke 1994 +
+  ArcOD bundle), ug/10 cm2 166 (Jivaluk & Vinckx). Also kg 12,757 / mg 2,199 -> g. Place: end of the Units section.
   (AMBON 2015 and the biomass screen: done, see the next section.)
 - Untracked files to `git add -f` if wanted: `Recovery/HLY1601_macrofauna_abund_Hardy.csv` (csv is gitignored);
   PDFs stay gitignored.
