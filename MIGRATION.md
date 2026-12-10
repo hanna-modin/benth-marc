@@ -15,6 +15,14 @@ https://claude.ai/artifact/X8sNZH3CGVNxwF4QR9ogP7 (artifact slug f40b68a9-1b54-4
 Work is on branch **`v2`** (named `low-resolution-filter` until 2026-12-10) (commits bf02479 = low-resolution filter, absences, taxon rules;
 aa3dda7 = Recovery replaces MoF; don't commit unless asked).
 
+START HERE (state at the end of 2026-12-10, last commit 0b0a795 on `v2`, pushed): Recovery's count/density and
+biomass work is done (see the "Done" sections; biomass unit conversion deferred by the user). Record corrections
+(positions/depths) are set up in `Corrections/` and applied at the end of the merge step. Nothing has been run for
+real since the merge: the full rerun from `All_data/merge_all.ipynb` is still to come. Next: NEXT list below (item 3d
+gear is the next large task; item 2 flag categories waits for the user). Errors found in the source data are listed in
+`SOURCE_ERRORS.md` (add every new one there; the user reports them). Latest Recovery scratch output (may be gone):
+scratchpad 531427635312 `run_factor2/`.
+
 ## Rule: merge, don't swap
 
 The a-b-h steps were written for data a-b-b had already processed, so they lack parts of the a-b-b steps they
@@ -458,7 +466,8 @@ before each edit: scratchpad `C:/Users/hamod4691/AppData/Local/Temp/claude/s/531
   says "weighed" on the ship's scale, not "wet"; CB SumWet = wet mass). Scratch run: `run_boemtype/`.
 
 NEXT, in order:
-1. Biomass work (started 2026-12-09, session 4; areas, reference areas and biomassType done 2026-12-10, see above). DONE: Degen 2012 SumWet = g per 0.25 m2 sample (x4 = PANGAEA.828342
+1. Biomass work: DONE 2026-12-10 (last parts: AMBON 2015, BOEM 2008, see "Done" above; unit conversion deferred by
+   the user, revisit later). History of the work below. (Started 2026-12-09, session 4; areas, reference areas and biomassType done 2026-12-10.) DONE: Degen 2012 SumWet = g per 0.25 m2 sample (x4 = PANGAEA.828342
    Biom wm [g/m**2] in 125/125, matched by station + name); new Recovery setting `CB_SUMWET_PER_SAMPLE` sets
    biomassUnit 'g' (user: option A, value kept; stops if it matches no record). Degen 1997 is g/m2 (126/129 equal to
    PANGAEA.828341; the 3 others are duplicate names at one event). Inventory 2026-12-09 (script + csvs in session

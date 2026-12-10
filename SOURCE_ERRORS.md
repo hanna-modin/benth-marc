@@ -1,0 +1,206 @@
+# Errors found in the source databases (to report)
+
+An account of every error found in the data that BENTH-MARC takes from CRITTERBASE, PANGAEA, OBIS, GBIF, OGSL and
+others, and in publications, so they can be reported to the data holders. Add a new entry whenever an error is
+found, in the same session. Fill in `Status` when an error is reported, and when it is corrected at the source.
+
+Each entry: where the error is, which records, what is wrong, the evidence (with DOI), what BENTH-MARC does about it,
+and the status. "Records" counts are BENTH-MARC records at the Recovery stage (scratch runs, 2026-12) unless noted.
+Status values: `not reported`, `reported <date> to <whom>`, `corrected at source <date>`, `to check` (suspected, not
+confirmed).
+
+## CRITTERBASE (AWI; contact: Jennifer Dannheim / Dieter Piepenburg, PANABIO doi 10.1594/PANGAEA.963640)
+
+CB-1. **Polychaeta ArcOD Beaufort Sea Carey (PANGAEA.964261): depth of station websec_71 19.**
+- Records: event 11940 (29 Aug 1971, 71.13 N 148.00 W), 34.
+- Error: CB/original.xlsx sheet Station gives DepthStart 3010 m. It is Bilyard & Carey 1979 (Mar. Biol. 54:329-339,
+  doi 10.1007/BF00395439) Table 1 station 15 (U.S.C.G. St. 29, 29 Aug 1971, 71°08.5'N 148°00.0'W): 355 m. Four
+  OBIS/GBIF datasets at this station that day give 324-439 m.
+- BENTH-MARC: corrected to 355 m (`Corrections/record_corrections_manual.xlsx`, flagged).
+- Status: not reported.
+
+CB-2. **Same dataset: latitude of station websec_71 102.**
+- Records: event 11968 (21 Aug 1971), 33.
+- Error: 70.00 N 145.58 W (on land; GEBCO +14 m), depth 464 m. Paper Table 1 station 20 (U.S.C.G. St. 7, 21 Aug 1971):
+  71°00.5'N 145°35.0'W, 463 m: same date, longitude and depth. Latitude typo (70.00 for 71.01).
+- BENTH-MARC: corrected to 71.0083 N (corrections file, flagged).
+- Status: not reported.
+
+CB-3. **Same dataset: Count is 10 x the number of animals.**
+- Records: all 1971/1972/1976 Count values (1,525 changed).
+- Error: values = station count / 0.1 m2 instead of / 0.5 m2 (5 pooled 0.1 m2 grabs): values / 10 sum to 27,441 at 29
+  events vs 22,399 at 24 stations in Bilyard & Carey 1979; Minuspio cirrifera "> 1,400 m-2" = value / 5. One value (25)
+  is not a multiple of 10.
+- BENTH-MARC: individualCount = value / 10 (`CB_COUNT_TIMES_10`), flagged where the area is unknown; the 25 emptied.
+- Status: not reported.
+
+CB-4. **Same dataset: other station depths that do not fit the bathymetry.** (to check)
+- 14 of the 56 websec_71 stations have a depth outside 0.5-1.5 x the local GEBCO range (positions given to 0.01 deg),
+  e.g. 1972 station 17 (event 11939: 71.19 N 147.53 W, 29 m, GEBCO ~1,800 m), stations 105 (464 m vs ~100 m), 107, 21,
+  27. Smaller depth differences from the paper's Table 1: 1,618 vs 1,870 m, 887 vs 1,120 m (GEBCO 1,096 m), 991 vs
+  800 m. List: scratchpad 531427635312 `carey_table1_vs_cb.csv` (may be gone; rerun the comparison).
+- BENTH-MARC: not changed (no source for 1972).
+- Status: to check.
+
+CB-5. **BiotaID is not unique.**
+- 249 BiotaIDs occur twice, as different taxa of different cruises (e.g. ARK-VIII/3 and TD1). Matching on BiotaID alone
+  gave 482 records the values of another record. BENTH-MARC matches on BiotaID + SubsetID.
+- Status: not reported.
+
+CB-6. **Abundance / SumWet basis differs from the stated unit.**
+- The glossary gives Abundance as "#/m**2" and CRITTERBASE's PANGAEA exports define SumWet as "per taxon in the sample
+  per sampled area", but in many datasets both are per ReferenceArea (or per sample), not per m2: MAREANO Grab and
+  Beamtrawl (per 100 m2), AMBON 2017, Feder 1976, ANIMIDA III trawls, TUNU, HLY1601 TRAWL, Bluhm & Iken (per 1000 m2),
+  Vedenin 2020 seeps (per 0.1 m2 grab), Jivaluk & Vinckx (per 10 cm2). SumWet's mass unit is not always g (Bodur 2024
+  mg per sample; Jivaluk ug). Evidence per dataset: MIGRATION.md (biomass work 2026-12-09).
+- BENTH-MARC: decided per dataset (`Recovery/count_density_manual.xlsx`, Recovery settings).
+- Status: not reported.
+
+CB-7. **Silberberg 2025: ReferenceArea and units.**
+- ReferenceArea 0.062832 m2 fits nothing. Abundance = ind per 10 cm2 (source: Mendeley Data doi 10.17632/6t5ks9rm4j.1,
+  65/65 equal); SumWet = mg wet weight per sample (32/32), not g/m2.
+- BENTH-MARC: read per 0.001 m2, SumWet mg per sample.
+- Status: not reported.
+
+CB-8. **Blanchard beam trawls (Benthos Chukchi Sea Blanchard): Abundance per 1000 m2 with ReferenceArea = swept area.**
+- ~1,780 records. ReferenceArea is the haul's swept area (117-974 m2), but Abundance and SumWet are per 1000 m2
+  (Blanchard & Knowlton 2013, CSESP 2008-2011 final report, p. 88, Table 3-5; data PANGAEA.964363).
+- Also: Blanchard 2008-2010 grabs repeat identical values for grabs 1-3 of a station (station means copied: 3 x
+  duplicates).
+- Status: not reported.
+
+CB-9. **Syomin multicorer: SampledArea 1.0 m2.**
+- 437 records. SampledArea 1.0 m2 (also in PANGAEA.964127, "actually sampled area") is impossible for a multicorer
+  tube; tube area not found in any publication.
+- BENTH-MARC: areaSampled emptied, flagged.
+- Status: not reported. (User: ask Syomin / Dannheim / Piepenburg for the tube area.)
+
+CB-10. **ANIMIDA III grabs: biomass.**
+- 239 records: the same biomass value in all 3 grabs of a station; matches BOEM OCS Study 2017-032 Table 23 neither as
+  g/m2 nor per grab. Flagged.
+- Status: not reported.
+
+CB-11. **Macrobenthos Degen: 1997 Count is per m2; 2012 event names and gear.**
+- 1997 (ARK-XIII/2): Count = #/m2 of PANGAEA.828341 (102/106), with 'Area' 1.00 as the reference.
+- 2012 (ARK-XXVII/2): CRITTERBASE event PS80/176-8 is PS80/176-10 in PANGAEA.828342; PANGAEA gives PS80/165-9 as box
+  corer (BC), the others as giant box corer (GKG): check the gear CRITTERBASE gives.
+- Status: not reported (2012 part: to check).
+
+CB-12. **Vedenin et al 2018: SumWet zeros.**
+- 175 records with SumWet 0 g/m2 at densities of up to 696 ind/m2, while values go down to 0.0001 g/m2: not weighed,
+  not zero. BENTH-MARC: emptied.
+- Status: not reported.
+
+CB-13. **Vedenin et al 2018: start longitude of PS27/017** (also in PANGAEA: see PG-1).
+- Records: event 22927, 6. 31.715 E should be ~37.7 E. BENTH-MARC: corrected to 37.74 E (corrections file, flagged).
+- Status: not reported.
+
+CB-14. **BOEM 2008: SumWet is a sub-subsample weight.**
+- 859 records. SumWet = the OBIS copy's SubSampleWeightInGrams (821) or CalculatedWeightInGrams (31), i.e. the weight of
+  the weighed sub-subsample (in kg, see OG-2), while Count is the whole haul.
+- BENTH-MARC: replaced by the haul weight of the OBIS/GBIF copy (`CB_BIOMASS_FROM_COPY`).
+- Status: not reported.
+
+## PANGAEA
+
+PG-1. **PANGAEA.890149 / 890150 (Vedenin et al. 2018, macrobenthos, three expeditions to the Central Arctic):
+start longitude of event PS27/017 (PS2444).**
+- Start 82.4833 N 31.715 E, end 82.4867 N 37.758 E 3.5 h later (6 deg of longitude = 87 km: impossible on station).
+  Paper (doi 10.1371/journal.pone.0200121) Table 1: 82.487 N 37.740 E. GEBCO: 3,353 m at 31.7 E, 2,404 m at 37.74 E;
+  recorded depth 2,562-2,566 m. Start longitude typo (31 for 37).
+- Status: not reported.
+
+PG-2. **PANGAEA.964127 (Syomin, CRITTERBASE export): SampledArea 1.0 m2 for multicorer tubes.** See CB-9.
+
+PG-3. **PANGAEA.964261 (Carey polychaetes, CRITTERBASE export): Count 10 x too high.** See CB-3. (This export has no
+depth column; the depth error CB-1 is in CRITTERBASE only.)
+
+## OBIS / GBIF datasets (report to the publisher via the dataset contact; OBIS node / GBIF)
+
+OG-1. **AMBON 2015 benthic epifauna (OBIS ab06f0c6-3de3-447a-b339-a8517f2c95ed; GBIF a983a1df-ed19-4fe8-9d1e-47fa9c29dd56;
+IPT https://ipt-obis.gbif.us/resource?r=ambon_benthicepifauna_2015).**
+- MoF types 'Abundance_[#/m3]' and 'Biomass_[mg dw/m3]' with unit 'Number per m3' (NERC P06 UPMM) come from the AMBON
+  zooplankton template; measurementRemarks give the real units: count per 1000 m2, g wet weight per 1000 m2.
+- Each taxon x haul is published as two occurrences (one with the abundance, one with the biomass).
+- The GBIF copy has no values.
+- BENTH-MARC: units from the remarks (`MOF_RULES_BY_REMARKS`).
+- Status: not reported.
+
+OG-2. **BOEM Beaufort Sea 2008 (OBIS f9ad999f-6460-404f-a594-189bafe3b52d; GBIF 2b87bd63-7431-4ba1-a728-4821d20e282e).**
+- dynamicProperties weights 'SubSampleWeightInGrams', 'CalculatedWeightInGrams', 'AverageWeightInGrams' are in kg, not g:
+  individualCount x AverageWeightInGrams / swept area reproduces Rand & Logerwell 2011 (Polar Biol. 34:475-488,
+  doi 10.1007/s00300-010-0900-2) Table 4 kg/ha exactly (snow crab 86.54, Ctenodiscus 34.73, ...).
+- The only weight given per record is the sub-subsample's, while individualCount is the whole haul; there is no haul
+  weight. Taxa not counted (69 records per copy) have no factor to the haul in the record.
+- BENTH-MARC: haul weight in kg derived (`RACE_HAUL_BIOMASS`; uncounted taxa via the haul factor, flagged).
+- Status: not reported.
+
+OG-3. **Sizing Ocean Giants (OBIS 4a058eda): MoF 'Mass' lost decimal points.**
+- 623 records: MoF value 115 kg where dynamicProperties 'Mass (kg)' gives 11.5 kg. BENTH-MARC: dynamicProperties first.
+- Status: not reported.
+
+OG-4. **Red king crab survey data from Finnmark (OBIS fc916b68-c0ac-4bdc-ad5d-05bd4499b1f7): biomass 0 kg.**
+- 5,375 records with 0 kg and counts of 1-3,146 crabs (289 camera observations): not weighed, not zero.
+  BENTH-MARC: emptied.
+- Status: not reported.
+
+OG-5. **CAISN: benthic invertebrates in four ports of the Canadian Arctic, "Steensby Inlet" (OBIS 37406772; GBIF
+ac6fd346).**
+- individualCount holds only decimals 0.00001-9.69 (possibly wet weight g), not counts; not in Goldsmit et al. 2014
+  (doi 10.3391/ai.2014.9.3.08), whose 3 ports have whole counts. 398 values. BENTH-MARC: emptied, flagged.
+- Status: not reported.
+
+OG-6. **Deep-sea Meiobenthos (OBIS 58e9b3ef): counts are percentages.**
+- Genera add up to 82-95 per station: percentages, not counts (136 values). BENTH-MARC: emptied, flagged.
+- Status: not reported.
+
+OG-7. **PANGAEA - Data from Global environmental change: the Northern North Atlantic (OBIS 1bcef367; SFB313).**
+- 419 records with SampleSize = % : individualCount holds percentages. BENTH-MARC: emptied, flagged.
+- Status: not reported.
+
+OG-8. **On the composition of the benthic fauna of the western Fram Strait (OBIS 1d7b68ff; GBIF 8e6636ad).**
+- SampleSize label "ind per 1000m2" is wrong: values are raw catches per 3 m Agassiz trawl haul (station sums match
+  Piepenburg 1988, Ber. Polarforsch. 52, Table 4.1 "Indiv", not the per-1000 m2 "EFI").
+- Two stations (78.49 N 4.92 W 530 m; 78.72 N 4.81 W 780 m; 113 records) hold only multiples of 10 and match no haul.
+- BENTH-MARC: read as counts; the 2 stations flagged.
+- Status: not reported.
+
+OG-9. **BenthosBarentsSeaPolarstern1991 (OBIS ddb391eb; GBIF 9af2981b).**
+- ObservedWeight has no unit (it is g AFDM/m2, Bluhm et al. 1998); Table 1 values 0.63 and 7.76 contradict the
+  paper's text. BENTH-MARC: unit set, those values flagged.
+- Status: not reported.
+
+OG-10. **ObservedWeight / observedindividualcount without unit (dynamicProperties).**
+- 'observedindividualcount' is a count in some datasets and a density in others, with no unit (22 datasets, e.g.
+  Svalbard-Makarov 739c0486/9bfd4499, Young Sound 2f6e3dbd/78fb84f9, Chukchi 1986 3dbbeff2/bffa8458, Lomonossov
+  51078b37/4aeef7f2). 'ObservedWeight' has no unit in 5 datasets (mg/m2, g dw/m2, g AFDM/m2, g/m2 by publication).
+  The ArcOD bundle "Alaska Ocean Observing System" (OBIS 708b76e0) repeats Kroncke 1994 and Bluhm 1998 records without
+  units. Decisions with evidence: `Recovery/observedindividualcount_manual.xlsx`, Recovery `BIOMASS_UNIT_BY_DATASET`.
+- Status: not reported.
+
+OG-11. **IPOE_Schnack_Polychaeta (GBIF 771ca2ae; OBIS 53172248): gear of 2 events.**
+- Events IPOE-4220_37-16 and IPOE-4233_37-20 are 0.0078 m2 multicorer tubes (Schnack 1998) but labelled "Box core".
+- Status: not reported.
+
+OG-12. **Greenland macrobenthos 2006 (OBIS 34370444; GBIF ddf006f2): taxa missing.**
+- Some taxa of Sejr et al. 2010 (doi 10.1007/s00300-009-0717-z) are missing, e.g. Polydora at station 5. (to check)
+- Status: to check.
+
+OG-13. **Equinor cold-water coral surveys on the Norwegian continental shelf (GBIF a494949a-1df7-4983-b422-451ff5905052).**
+- Each observation is published twice (% coverage and m2). Duplicate issue, not handled yet.
+- Status: not reported.
+
+OG-14. **Arctic Ocean Diversity (GBIF 84b72ee4-f762-11e1-a439-00145eb45e9a): possible longitude sign error.** (to check)
+- Records on 13 Sep 1993 at 79.18 N -119.9 (W) with depths 12.5-1,000 m; Polarstern ARK-IX/4 station 54 was at
+  79.19 N 119.94 E that day. Not checked further.
+- Status: to check.
+
+## Publications (errata for the authors)
+
+PU-1. **Vedenin et al. 2018 (PLoS ONE 13:e0200121, doi 10.1371/journal.pone.0200121) Table 1, station 54.**
+- Longitude 122.907 E; PANGAEA start/end (119.94 / 119.79 E), two other datasets and GEBCO (3,008 m vs 3,201 m;
+  recorded 3,039-3,054 m) give 119.94 E. Station 17's longitude (37.740 E) is right there (see PG-1).
+- Status: not reported.
+
+PU-2. **Bluhm et al. 1998 (Polar Biology 20:325-334) Table 1:** biomass values 0.63 and 7.76 g AFDM/m2 contradict the
+text (see OG-9). Status: not reported.

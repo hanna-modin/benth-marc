@@ -39,3 +39,7 @@ conventions both repos share:
 ## How the user wants work done
 
 In the user's global `CLAUDE.md` (`~/.claude/CLAUDE.md`), section "How I want data work done".
+
+Errors in the source data (CRITTERBASE, PANGAEA, OBIS, GBIF, OGSL, ...) and in publications: ALWAYS add an entry to
+`SOURCE_ERRORS.md` in the same session as the error is found (records, error, evidence with DOI, what BENTH-MARC does,
+status), so the user can report them to the data holders. Suspected errors go in too, marked `to check`.
