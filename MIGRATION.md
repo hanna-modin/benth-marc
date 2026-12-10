@@ -19,10 +19,9 @@ START HERE (state at the end of 2026-12-10, last commit 0b0a795 on `v2`, pushed)
 biomass work is done (see the "Done" sections; biomass unit conversion deferred by the user). Record corrections
 (positions/depths) are set up in `Corrections/` and applied at the end of the merge step. Nothing has been run for
 real since the merge: the full rerun from `All_data/merge_all.ipynb` is still to come. Gear step (item 3d) built
-2026-12-10, see "Done: gear step"; it waits for the user's decisions (35 `status` = new rows in
-`Gear/gear_categories_manual.xlsx`, `SOURCE_CATEGORY`). Item 2 flag categories waits for the user. Errors found in the source data are listed in
+2026-12-10 and FULLY DECIDED the same day, see "Done: gear step" and "Done: gear decisions". Item 2 flag categories waits for the user. Errors found in the source data are listed in
 `SOURCE_ERRORS.md` (add every new one there; the user reports them). Latest Recovery scratch output (may be gone):
-scratchpad 531427635312 `run_factor2/`.
+scratchpad 329098462897 `test/` (Recovery + gear step, 2026-12-10).
 
 ## Rule: merge, don't swap
 
@@ -556,7 +555,7 @@ NEXT, in order:
    vs per-m2 biomass is the same question as counts vs densities (biomass + biomassUnit; no separate column yet). The
    copy-pair report (`copy_pair_quantities.csv`) and a multiples-style screen for biomass may help.
 2. Flag categories (pitfall below): user said WAIT.
-3. (b) delete `MoF/mof.ipynb` now or after the full rerun (user); (d) to-do 4 (gear): BUILT 2026-12-10 (see "Done:
+3. (b) delete `MoF/mof.ipynb` AFTER the full rerun (user decision 2026-12-10); (d) to-do 4 (gear): BUILT 2026-12-10 (see "Done:
    gear step"; waits for decisions; record-level gear fixes below still open). Original notes: `Recovery/recovered_gear_strings.csv`
    from a Recovery run; a-b-h `Gear_categories/gear_categories_manual.xlsx` covers 188 of 194 recovered strings; port
    `GEAR_SUGGESTIONS`/`gear_flag_comment` and 'remove records' into the gear step after Recovery. Gear fixes there:
@@ -613,8 +612,8 @@ NEXT, in order:
 
 User decisions 2026-12-10: the gear step runs right AFTER Recovery (Recovery → Gear → absences → deduplicate →
 LME); records with an uncertain category are flagged whatever the gear source (not only recovered gear); "Marin
-bløtbunnsfauna (Tilbaketrukket)" (263, Vannmiljø, marine soft-bottom fauna) is KEPT, category to check. OPEN: whether
-the file overwrites the CRITTERBASE/OGSL source gearCategory (user wants to study the differences first).
+bløtbunnsfauna (Tilbaketrukket)" (263, Vannmiljø, marine soft-bottom fauna) was first kept, then REMOVED (user, later the same day). Source gearCategory:
+decided later the same day, see "Done: gear decisions".
 - NEW `Gear/gear_categories_manual.xlsx` (a-b-b owns it; untracked xlsx: `git add -f`), sheets `gears` + `readme`. One
   row per gear string, matched case-insensitively after strip; the original `gear` string stays in BENTH-MARC. Columns:
   `status` (new = not yet checked), decision columns `remove records`, `translation`, `gearCategory`, `uncertain`,
@@ -648,6 +647,48 @@ the file overwrites the CRITTERBASE/OGSL source gearCategory (user wants to stud
   IPOE-4233_37-20, Fram Strait = Agassiz trawl, Degen 2012 PS80/165-9 box corer: Recovery fills these gears, so the
   merge-time corrections file cannot hold them); `Deduplicate/deduplicate.ipynb` cell 6 (unknown gear → NA) is now a
   no-op; 1.30 M records have gear "" (empty string, not NA); a-b-h should read this file (not decided).
+- DONE by the user (commit 239268b): `dredge/sledge`. The proposal was: merge `sledge` (23 strings,
+  11.8k records) and `drag` (6 strings, 633) into `dredge` (156 strings, 73.8k), or name it `dredge/sledge`. Why: the
+  split is inconsistent in the file (RP-sledge 37.6k = dredge but "RP-sledge" 5.3k = sledge; Warén, Beyer, Brenke,
+  EBS, "Sledge" = dredge, other Warén/epibenthic sledges = sledge); `drag` is mostly the Russian "драга" (= dredge);
+  CRITTERBASE calls all three trawl. Counter-argument: epibenthic sledges (fine mesh, hyperbenthos) differ from
+  digging dredges; if kept apart, split "epibenthic sledge" vs "dredge" instead. If applied: back up the xlsx, change
+  gearCategory and the mixed ones ("trawl; sled" → "trawl; dredge", "dredge; trawl" order), check a-b-h uses of
+  `gearCategory`, update the glossary/readme category list.
+
+## Done: gear decisions (session 2026-12-10, fifth part; not committed)
+
+All user decisions 2026-12-10. Backups before each edit: scratchpad
+`C:/Users/hamod4691/AppData/Local/Temp/claude/s/329098462897/scratchpad/backup/`; edit script `scripts/edit_gear_xlsx.py`.
+- `Gear/gear_categories_manual.xlsx`: all 35 `status` = new cleared (the user filled their categories); NEW column
+  `not a gear` (after `remove records`; readme row; kept by `gear_review.py`): 17 strings the user noted "not a gear"
+  (vessel names and collector notes of Royal BC Museum Invertebrates, Nansen Legacy protocol versions, "Hassel et al.
+  (2013)", "PAH i biologisk materiale (marint)", a DOI, "Method01", "NT", "Ribbed", a cruise name; 422 records;
+  SOURCE_ERRORS.md OG-15). Two Royal BC Museum notes with a gear code ("Note: O.S.U. OTB 420 WEBSEC '71",
+  "Net/Gear/Trap: ote;...") are trawl + uncertain instead. "Marin bløtbunnsfauna (Tilbaketrukket)": remove records
+  (263). Categories cleaned: `iother` → other, leftover `dredge` → dredge/sledge, `scrape, trawl` → `scrape; trawl`,
+  combined values sorted alphabetically with "; " (e.g. `grab; trawl`).
+- `Recovery/recovery.ipynb`: new parameter `GEAR_MANUAL`; strings with `not a gear` = x are added to `EMPTY_GEAR`
+  (existing values emptied, logged) and `NOT_GEAR` (recovered values not used), so other gear sources can still fill a
+  gear (none did in the test). Recovery now reads the gear file.
+- `Gear/gear.ipynb`: `SOURCE_CATEGORY = "file"` (user: the file's category first; CRITTERBASE/OGSL only fill where the
+  file has none: the "file" rule now falls back to the source category, before it dropped it); `CATEGORIES` list
+  (by hand, corer, dredge/sledge, fishing, fouling plate, grab, image, net, other, ROV, scrape, trap, trawl) + check:
+  stops on a value outside it or not joined with "; " in alphabetical order; stops on a `not a gear` row that also has
+  remove/uncertain/category, and if a `not a gear` string still reaches it (Recovery not rerun). `gear_review.py`
+  suggestions use dredge/sledge and `corer; grab`; glossary gearCategory description updated.
+- Datasets (`Datasets/datasets_GBIF_OBIS_manual.xlsx`, Keep R = removed in the merge): freshwater "Benthic
+  biodiversity in four pairs of Norwegian lakes" (GBIF 536649eb, also titled "... Norwegian reservoirs"; 2,168, was F)
+  and the Macrobiotus taxonomy dataset (GBIF 7dcacff1, 3 limno-terrestrial tardigrades, was P): removed (to-do 7).
+  PS1241-1 (GBIF 978670de, 11 records, removed by a-b-h's patch) KEPT: 9 of its taxa are in no other dataset (the SFB313
+  OBIS/GBIF copies have only its 2 Echinodermata, gear "Box corer/grab" vs "Giant box corer").
+- `MoF/mof.ipynb`: delete after the full rerun (user).
+- Scratch test (input `Filters/merged_all_filtered.parquet`, scratch copy of the edited gear file): Recovery passes; vs
+  run_factor2 only `gear` changed, in 422 records (all → empty). Gear step on it (real gear file, no ALLOW_UNDECIDED)
+  passes: 13,256 removed (+423 vs gear_run1 = the user's new removals), 9,879 flagged uncertain, source differences
+  26,669 (CRITTERBASE grab→corer 22,570, trawl→dredge/sledge 3,671, video→ROV 212 / image 216). Output: scratchpad
+  329098462897 `test/`. Gear strings that look like protocol references but were not marked (e.g. "Nansen Legacy
+  sampling protocol v10. 10.3.5 Met..." 2,266, "Legacy, T. N. (2020). Sampling Protocols..." 80) stay as they are.
 
 ## Pitfalls in the MoF → Recovery work (review before the real run)
 

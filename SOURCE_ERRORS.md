@@ -195,6 +195,22 @@ OG-14. **Arctic Ocean Diversity (GBIF 84b72ee4-f762-11e1-a439-00145eb45e9a): pos
   79.19 N 119.94 E that day. Not checked further.
 - Status: to check.
 
+OG-15. **Gear field (samplingProtocol / gear) holds text that is not a gear.**
+- Records (Recovery scratch run_factor2, 2026-12-10): 424, in 11 datasets. Royal BC Museum - Invertebrates
+  Collection (GBIF 34fbcf59-d9bb-47e7-9672-99e13ea8c736): vessel names and collector notes ("Vessel Name: Ocean
+  Harvester", "Note: B Knoth of NOAA; ...", 24); Nansen Legacy JC2-2 isotopes (GBIF 81044171, 9dc3268c), JC2-2
+  macrobenthos (GBIF 7476db25), JC3 macrobenthos (GBIF 1a8e24f2): sampling-protocol versions (278); Vannmiljø -
+  artsforekomster (GBIF 46293000-ddd1-4c32-a1e7-b5e793223ecd): a reference "Hassel et al. (2013)" (74) and "PAH i
+  biologisk materiale (marint)" (14); HHUMTL22 cruise (GBIF dc1bb3e9): a DOI (28); ICES VME (GBIF 5a6d2961): "NT"
+  (2); Loxton et al. Schizoporella (GBIF a533720f): "Method01" (2); New Brunswick Museum - Mollusca (GBIF 84a6d076):
+  a cruise name (1); ANSP Malacology (OBIS 8ea620e9): "Ribbed" in samplingProtocol (1).
+- Error: these values name a vessel, collector, protocol version, reference or cruise, not the sampling gear. Two
+  Royal BC Museum notes contain a gear code ("OTB" = otter trawl, bottom; "ote").
+- BENTH-MARC: strings marked `not a gear` in `Gear/gear_categories_manual.xlsx` (user, 2026-12-10) are emptied in
+  Recovery, which then fills a gear from other sources where it can; the two notes with a code are categorised trawl,
+  flagged uncertain.
+- Status: not reported (minor; metadata quality).
+
 ## Publications (errata for the authors)
 
 PU-1. **Vedenin et al. 2018 (PLoS ONE 13:e0200121, doi 10.1371/journal.pone.0200121) Table 1, station 54.**

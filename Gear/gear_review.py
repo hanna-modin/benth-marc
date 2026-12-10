@@ -1,7 +1,7 @@
 """Build and update the gear decision file `Gear/gear_categories_manual.xlsx` (a-b-b owns it).
 
 One row per gear string (matched case-insensitively, after stripping spaces). The gear step `Gear/gear.ipynb` reads it:
-`remove records` = x removes the records, `gearCategory` is the category of the gear, `uncertain` = x flags the
+`remove records` = x removes the records, `not a gear` = x empties the string (done by Recovery), `gearCategory` is the category of the gear, `uncertain` = x flags the
 records (flaggedComment from the `flaggedComment` column, else generated). The step stops while a gear string in the
 data has no row, or a row with `status` = new.
 
@@ -28,7 +28,7 @@ TITLES_PATH = Path("Datasets/datasets_GBIF_OBIS.xlsx")
 ABH_GEAR_FILE = Path(r"C:\Users\hamod4691\Code\arctic-benthic-hotspots\Gear_categories\gear_categories_manual.xlsx")
 ABB_OLD_GEAR_FILE = Path("Gear/gear_types_manual.xlsx")
 
-DECISION_COLUMNS = ["remove records", "translation", "gearCategory", "uncertain", "environmentalPosition",
+DECISION_COLUMNS = ["remove records", "not a gear", "translation", "gearCategory", "uncertain", "environmentalPosition",
                     "flaggedComment", "note"]
 SUGGESTION_COLUMNS = ["suggested_remove records", "suggested_translation", "suggested_gearCategory",
                       "suggested_uncertain", "suggested_environmentalPosition", "suggestion_note"]
@@ -44,8 +44,8 @@ ABH_PATCH_REMOVALS = {
 # rows of the a-b-h file whose decision is reopened (user decision 2026-12-10): status new + suggestion
 REOPENED = {
     "marin bløtbunnsfauna (tilbaketrukket)":
-        "user 2026-12-10: keep (marine soft-bottom fauna, method withdrawn in Vannmiljø; a-b-h's BENTH-MARC patch "
-        "removed it); category to check",
+        "user 2026-12-10: remove (marine soft-bottom fauna, method withdrawn in Vannmiljø; a-b-h's BENTH-MARC patch "
+        "removed it too)",
 }
 
 # ICES VME survey-method codes and their meaning in the ICES vocabulary (as in Recovery GEAR_CORRECTIONS)
@@ -73,7 +73,7 @@ GEAR_SUGGESTIONS = [
     (r"nettype=.*gear=44|83-112 eastern otter trawl", None, "trawl", None, "epibenthic",
      "RACE gear 44 = 83-112 Eastern otter trawl (BOEM Beaufort Sea 2008; Rand & Logerwell 2011, Polar Biol 34:475-488, "
      "doi 10.1007/s00300-010-0900-2)"),
-    (r"box corer/grab", None, "multiple", None, "infauna", "PANGAEA geartype: box corer or grab"),
+    (r"box corer/grab", None, "corer; grab", None, "infauna", "PANGAEA geartype: box corer or grab"),
     (r"camera deep tow/dredge", None, "image", "x", "epibenthic", "camera tow with dredge"),
     (r"grab|grabb", None, "grab", None, "infauna", None),
     (r"boxcor|box ?cor|multicorer|multi corer|multiple corer|\bmuc\b|push corer|syringe corer|gravity corer|\bcore\b|corer",
@@ -84,10 +84,10 @@ GEAR_SUGGESTIONS = [
     (r"teine|trap|ruse", None, "trap", None, "epibenthic", None),
     (r"photo sledge|video|camera|photo|imagery|ocean floor observation|mosaicking|remote operated vehicle|multi frame|vid-drop",
      None, "image", None, "epibenthic", None),
-    (r"sled", None, "sledge", None, "epibenthic", None),
+    (r"sled", None, "dredge/sledge", None, "epibenthic", None),
     (r"sirov|submersible", None, "ROV", "x", "epibenthic", None),
     (r"diver|scuba|dykk", None, "dive", None, "epibenthic", None),
-    (r"dredge|skrape|scrap", None, "dredge", None, "epibenthic", None),
+    (r"dredge|skrape|scrap", None, "dredge/sledge", None, "epibenthic", None),
     (r"håv|net", None, "net", "x", None, "net, type unknown"),
     (r"sediment tray", None, None, "x", None, "colonisation experiment (sediment trays)"),
     (r"^note: |vessel name", None, None, "x", None, "a note on the collector/vessel, not a gear"),
@@ -205,6 +205,9 @@ README = [
                "is in the suggested_* columns) and clear status. The gear step stops while a string in the data has "
                "status new or no row."),
     ("remove records", "x = the records with this gear are removed (logged in Gear/gear_removed_records.csv)."),
+    ("not a gear", "x = the string is not a gear (vessel name, note, protocol version, reference): Recovery/recovery.ipynb "
+                   "empties it and fills a real gear where another source has one; no other decision on the row. "
+                   "The gear step stops if such a string still reaches it."),
     ("translation", "English meaning of the string (information)."),
     ("gearCategory", "Category written to the gearCategory column (empty = no category)."),
     ("uncertain", "x = the category (or the lack of one) is uncertain: records get flagged = True and a flaggedComment."),
