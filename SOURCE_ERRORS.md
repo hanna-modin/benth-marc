@@ -103,6 +103,19 @@ CB-14. **BOEM 2008: SumWet is a sub-subsample weight.**
 - BENTH-MARC: replaced by the haul weight of the OBIS/GBIF copy (`CB_BIOMASS_FROM_COPY`).
 - Status: not reported.
 
+CB-15. **Dataset metadata in CRITTERBASE (sheet Dataset of the export), found 2026-12-11 (`Final/dataset_metadata.py`).**
+- Megabenthos Canadian Arctic Archipelago Archambault Cusson: title says "between 1953 and 1958"; its records run
+  1953-1977 (2,314 in the final file) and CRITTERBASE's own PANGAEA export (10.1594/PANGAEA.964258) says "between 1953
+  and 1977". Macrobenthos Canadian Arctic Archipelago Archambault Cusson: title spelling "Occurence" (PANGAEA.964260:
+  "Occurrence").
+- The DOI column holds the DOI of a journal article for 27 of 51 datasets (8 times Piepenburg et al. 2011, doi
+  10.1007/s12526-010-0059-7), GBIF DOIs for 3, a URL for HLY1601_macro, nothing for 2, while 23 of these datasets have
+  a CRITTERBASE export on PANGAEA (PANABIO, 10.1594/PANGAEA.963640) or Zenodo with its own DOI.
+- No licence for any dataset (only AccessLevelData "free"); the CRITTERBASE portal could not be reached from here.
+- BENTH-MARC: dataset DOIs found by title on DataCite (identical titles; the two above as suggestions in
+  `Final/datasets_metadata_suggestions.csv`); article DOIs moved to relatedPublicationDOI; licences from the dataset DOIs.
+- Status: to check (title years); not reported (DOI/licence metadata).
+
 ## PANGAEA
 
 PG-1. **PANGAEA.890149 / 890150 (Vedenin et al. 2018, macrobenthos, three expeditions to the Central Arctic):
@@ -116,6 +129,14 @@ PG-2. **PANGAEA.964127 (Syomin, CRITTERBASE export): SampledArea 1.0 m2 for mult
 
 PG-3. **PANGAEA.964261 (Carey polychaetes, CRITTERBASE export): Count 10 x too high.** See CB-3. (This export has no
 depth column; the depth error CB-1 is in CRITTERBASE only.)
+
+PG-4. **Licence of older PANGAEA datasets: PANGAEA (DataCite) CC-BY-3.0, GBIF CC-BY-4.0.**
+- 108 PANGAEA datasets in BENTH-MARC (published 1994-2012, one 2025) have rightsList CC-BY-3.0 in their DataCite
+  metadata, while GBIF lists CC-BY-4.0; 107 of the 108 GBIF records carry the comment "Import script set license to
+  CC_BY_4_0" (GBIF's licence import, 2016-08-18). Which licence applies is for PANGAEA/GBIF to settle.
+- BENTH-MARC: GBIF's value kept for now (`PANGAEA_LICENSE_FROM` in `Final/dataset_metadata.py`, user to decide); the
+  sources sheet of `Final/datasets.xlsx` names the other value.
+- Status: to check.
 
 ## OBIS / GBIF datasets (report to the publisher via the dataset contact; OBIS node / GBIF)
 
@@ -218,6 +239,23 @@ OG-15. **Gear field (samplingProtocol / gear) holds text that is not a gear.**
   Recovery, which then fills a gear from other sources where it can; the two notes with a code are categorised trawl,
   flagged uncertain.
 - Status: not reported (minor; metadata quality).
+
+OG-16. **Licence conflicts between a dataset's own statements (found 2026-12-11, `Final/dataset_metadata.py`).**
+- Amphipod distribution data from the North Atlantic and Arctic waters (OBIS 88bb5351-cbed-4448-abf8-fdeae8b1abaf):
+  OBIS rights statement CC-BY-4.0, its GBIF registration 330d48ce-ed5c-42cb-8a26-5ed90f954324 CC0-1.0.
+- CAISN four ports (OBIS 37406772-0bd9-4647-a699-cabc74a23741): licence field CC0-1.0, rights statement and GBIF
+  registration ac6fd346-e2fe-486b-913b-00fbe63264d8 CC-BY-4.0.
+- Colección de la clase Polyplacophora, Universidad de Concepción (OBIS 971187c0-27de-47a2-a8c1-4d284d3f077d): licence
+  field CC-BY-NC-4.0, rights statement CC-BY-4.0.
+- Global benthic biogeographical regions ... ophiuroids (OBIS c80e637a-8cf3-484a-b6b0-587b1a7893e9, doi
+  10.5281/zenodo.7656699): rights statement CC-BY-NC-4.0, DataCite/Zenodo CC-BY-4.0.
+- Fraser hydroid names (GBIF 939f52d6-d58b-4a22-8aec-dd5c6a591067, doi 10.15468/nbllq7) and Oswaldella (GBIF
+  1de8cca0-cd2f-4a31-aaf5-fac570f8cee5, doi 10.15468/kjxws5): GBIF CC0-1.0, DataCite CC-BY-4.0.
+- TUNU 2015 & 2017 (Zenodo 10.5281/zenodo.10716116, CRITTERBASE): DataCite lists CC-BY-4.0 and CC-BY-SA-4.0, the
+  Zenodo record CC-BY-4.0.
+- BENTH-MARC: first source kept (order in `Final/dataset_metadata.py`), all listed in
+  `Final/datasets_metadata_manual.xlsx` for the curator.
+- Status: to check.
 
 ## Publications (errata for the authors)
 

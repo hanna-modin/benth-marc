@@ -36,6 +36,44 @@ real since the merge: the full rerun from `All_data/merge_all.ipynb` is still to
 `SOURCE_ERRORS.md` (add every new one there; the user reports them). Latest Recovery scratch output (may be gone):
 scratchpad 329098462897 `test/` (Recovery + gear step, 2026-12-10).
 
+## Done: dataset table metadata (session 2026-12-11 afternoon; NOT committed, NOT run for real)
+
+User asked to fill and standardize `Final/datasets.xlsx` (DOI, license, bibliographicCitation above all). User
+decisions 2026-12-11: license = SPDX code + new column `licenseURL` (accessRights keeps the source statement);
+CRITTERBASE license from the dataset DOI, else the curator fills it; DOIs of papers -> new `relatedPublicationDOI`
++ `relatedPublication` (APA citations; replaces the always-empty `citation`); OBIS datasets: only their own DOI, NOT
+the DOI GBIF mints (GBIF datasets do use GBIF's DOI, e.g. Plazi datasets whose `doi` field is the article).
+- NEW `Final/dataset_metadata.py` (`complete_datasets`, `write_datasets`, `write_manual`), called by a NEW cell 48 of
+  `Final/final.ipynb` (after the dataset removals; must stay the last cell writing datasets.xlsx: it adds sheets
+  `sources` + `readme`). Fills only empty values: GBIF dataset/organization API, OBIS API (+ its GBIF registration for
+  license/publisher/country), DataCite (license, date, related publications), IPT EML DOIs, DataCite title search
+  (identical title >= 40 characters, Dataset/Collection, not GBIF/re3data; Zenodo concept+version -> newest version),
+  doi.org APA citations; OBIS datasets without a citation get one constructed from OBIS creators/date/title (14).
+  Standardizes DOI (bare, lowercase), dates, ISO countries (ZZ -> empty), HTML/whitespace. Cache
+  `Final/dataset_metadata_cache.json` (NEW, 3.3 MB, seeded 2026-12-11, refetch after 365 days).
+- NEW manual file `Final/datasets_metadata_manual.xlsx` (curator columns DOI, license, bibliographicCitation, url,
+  published, publisher, publishingCountry, relatedPublicationDOI/Publication, curatorSource, curatorNote win; a curator
+  DOI is looked up first so its license/citation follow; invalid license code stops the step) and NEW
+  `Final/datasets_metadata_suggestions.csv` (Claude's findings, shown in column `suggestion`). Both gitignored types:
+  `git add -f`. The manual xlsx does not exist in the repo yet: the first real run of final.ipynb creates it.
+- Scratch result (input: current Final/datasets.xlsx, 678 datasets; scratchpad 237456955061 `nbtest/`, `run1/`):
+  empty DOI CB 2->10 (article DOIs moved out; 41 of 51 now dataset DOIs, 21 PANABIO PANGAEA exports + Cold seep
+  Zenodo found by title), GBIF 0->2, OBIS 121->89; license CB 51->15, OBIS 106->1, OGSL 1->0; citation CB 51->10,
+  OBIS 15->0; publisher OBIS 97->5; abstract GBIF 204->107. Licenses: CC-BY-4.0 452, CC0-1.0 135, CC-BY-NC-4.0 72,
+  CC-BY-3.0 3, empty 16. Review file: 109 rows (CB 15, GBIF 4, OBIS 90; mostly "no DOI").
+- OPEN FOR THE USER: (a) `PANGAEA_LICENSE_FROM` in dataset_metadata.py: 108 old PANGAEA datasets are CC-BY-3.0 in
+  PANGAEA's DataCite metadata but CC-BY-4.0 in GBIF (GBIF's 2016 import script; SOURCE_ERRORS PG-4); now "gbif";
+  (b) suggestions to accept (Archambault & Cusson DOIs 10.1594/pangaea.964260 / .964258, TUNU CC-BY-4.0); (c) licenses
+  not findable here: AMBON 2015/2017 + ANIMIDA III (NCEI: no licence stated), BLE-LTER (EDI blocks bots), 8 CB
+  datasets digitized from papers (Chikina, HLY1601 x3, Vedenin 2015/2020/2022, Charrier): ask CRITTERBASE; the
+  CRITTERBASE portal (critterbase.awi.de) refused connections from here; (d) license conflicts SOURCE_ERRORS OG-16;
+  (e) OBIS publisher from the GBIF registration's publishing organization (else OBIS institutes): OK?
+- glossary.xlsx sheet Datasets updated (new rows sourceDatabase, licenseURL, relatedPublication(DOI); accessRights and
+  rightsHolder descriptions were SWAPPED, fixed; 'published ' trailing space). Backup scratchpad `backup/`.
+- a-b-h consequence: `Environmental_position/environmental_position_checks.ipynb` required a `citation` column in
+  `BENTH-MARC/BENTH-MARC_datasets.xlsx`: removed from its column list (user, 2026-12-11; works on v1 and v2; a-b-h
+  not committed).
+
 ## NIGHT WORK 2026-12-10/11 (Claude alone while the user sleeps; progress log, update after each part)
 
 User's request (2026-12-10 evening): work self-sufficiently through pipeline steps that need no decisions; save
