@@ -25,7 +25,8 @@ import pandas as pd
 MANUAL_PATH = Path("Gear/gear_categories_manual.xlsx")
 DATA_PATH = Path("Recovery/merged_recovered.parquet")
 TITLES_PATH = Path("Datasets/datasets_GBIF_OBIS.xlsx")
-ABH_GEAR_FILE = Path(r"C:\Users\hamod4691\Code\arctic-benthic-hotspots\Gear_categories\gear_categories_manual.xlsx")
+# only for seed() (the file's first version, 2026-12-10): the sibling repo arctic-benthic-hotspots next to this one
+ABH_GEAR_FILE = Path(__file__).resolve().parents[2] / "arctic-benthic-hotspots" / "Gear_categories" / "gear_categories_manual.xlsx"
 ABB_OLD_GEAR_FILE = Path("Gear/gear_types_manual.xlsx")
 
 DECISION_COLUMNS = ["remove records", "not a gear", "translation", "gearCategory", "uncertain", "environmentalPosition",

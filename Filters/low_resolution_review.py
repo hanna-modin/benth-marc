@@ -26,11 +26,13 @@ ROOT = Path(__file__).resolve().parents[1]
 INPUT_PATH = ROOT / "Filters" / "merged_all_filtered.parquet"      # the stage at which the filter step will run
 FINAL_PATH = ROOT / "Final" / "merged_all_final.parquet"           # only for the column records_in_final
 UNFILTERED_PATH = ROOT / "All_data" / "merged_all.parquet"         # for the share removed by the taxon filters
-GEAR_MANUAL_PATH = ROOT.parent / "arctic-benthic-hotspots" / "Gear_categories" / "gear_categories_manual.xlsx"
+GEAR_MANUAL_PATH = ROOT / "Gear" / "gear_categories_manual.xlsx"     # gear categories (a-b-b owns the file since 2026-12-10)
+# optional evidence from the sibling repo arctic-benthic-hotspots (dataset labels); skipped when it is not there
 DATASET_LABELS_PATH = ROOT.parent / "arctic-benthic-hotspots" / "Datasets" / "unique_datasets_manual.xlsx"
 DATASETS_PATH = ROOT / "Datasets" / "datasets_GBIF_OBIS.xlsx"          # titles and abstracts (OBIS and GBIF)
-# gear after a-b-h's Recovery step (gear is mostly still missing at the filter stage in a-b-b); for now only evidence
-RECOVERED_GEAR_PATH = ROOT.parent / "arctic-benthic-hotspots" / "Filters" / "merged_no_absences.parquet"
+# gear after Recovery and the gear step of the PREVIOUS run (gear is mostly still missing at the filter stage);
+# optional evidence, skipped when the file is not there (first run of a fresh clone)
+RECOVERED_GEAR_PATH = ROOT / "Gear" / "merged_all_gear.parquet"
 OUTPUT_PATH = ROOT / "Filters" / "low_resolution_manual.xlsx"
 
 DEFAULT_NAMES = pd.DataFrame({
@@ -103,7 +105,10 @@ def main():
     table["share_low_resolution"] = (table["n_low_resolution"] / table["n_records"]).round(3)
 
     # titles: BENTH-MARC final file first (all sources), else the OBIS/GBIF dataset table; abstracts from that table
-    final = pd.read_parquet(FINAL_PATH, columns=["datasetKey", "datasetTitle", "acceptedScientificName"])
+    final = (pd.read_parquet(FINAL_PATH, columns=["datasetKey", "datasetTitle", "acceptedScientificName"])
+             if FINAL_PATH.exists() else  # previous BENTH-MARC version; optional
+             pd.DataFrame({"datasetKey": pd.Series(dtype="string"), "datasetTitle": pd.Series(dtype="string"),
+                           "acceptedScientificName": pd.Series(dtype="string")}))
     final["datasetKey"] = final["datasetKey"].astype("string")
     meta = pd.read_excel(DATASETS_PATH, usecols=["datasetKey", "title", "abstract"], dtype={"datasetKey": "string"})
     meta = meta.drop_duplicates("datasetKey").set_index("datasetKey")
@@ -114,14 +119,17 @@ def main():
 
     # gear strings and categories of the whole dataset, after a-b-h's Recovery (a-b-h data; datasets not in a-b-h
     # get the gear at the filter stage, with categories from the a-b-h manual gear file)
-    recovered = pd.read_parquet(RECOVERED_GEAR_PATH, columns=["datasetKey", "gear", "gearCategory"])
+    recovered = (pd.read_parquet(RECOVERED_GEAR_PATH, columns=["datasetKey", "gear", "gearCategory"])
+                 if RECOVERED_GEAR_PATH.exists() else
+                 pd.DataFrame({"datasetKey": pd.Series(dtype="string"), "gear": pd.Series(dtype="string"),
+                               "gearCategory": pd.Series(dtype="string")}))
     recovered["datasetKey"] = recovered["datasetKey"].astype("string")
     recovered["gear"] = recovered["gear"].astype("string").replace({"nan": pd.NA})
     here = data[data["datasetKey"].isin(table["datasetKey"]) & ~data["datasetKey"].isin(recovered["datasetKey"])]
     gear_manual = pd.read_excel(GEAR_MANUAL_PATH)
     category = dict(zip(gear_manual["gear"].astype(str).str.strip().str.lower(), gear_manual["gearCategory"]))
     here = here.assign(gearCategory=here["gear"].astype("string").str.strip().str.lower().map(category))
-    in_table = pd.concat([recovered[recovered["datasetKey"].isin(table["datasetKey"])].assign(gear_from="a-b-h after Recovery"),
+    in_table = pd.concat([recovered[recovered["datasetKey"].isin(table["datasetKey"])].assign(gear_from="previous run, after the gear step"),
                           here[["datasetKey", "gear", "gearCategory"]].assign(gear_from="a-b-b filter stage")])
     gears = in_table.groupby("datasetKey").agg(
         gears=("gear", top_values),
@@ -139,7 +147,8 @@ def main():
     final_low = final[final["acceptedScientificName"].isin(names)]["datasetKey"].value_counts()
     table["n_low_resolution_in_final"] = table["datasetKey"].map(final_low).fillna(0).astype(int)
 
-    labels = pd.read_excel(DATASET_LABELS_PATH)
+    labels = (pd.read_excel(DATASET_LABELS_PATH) if DATASET_LABELS_PATH.exists() else
+              pd.DataFrame(columns=["datasetKey", "environmentalPosition", "community_sampling", "collection", "comment"]))
     labels = (labels.assign(datasetKey=labels["datasetKey"].astype("string"))
               .drop_duplicates("datasetKey")
               .set_index("datasetKey")[["environmentalPosition", "community_sampling", "collection", "comment"]]

@@ -93,3 +93,18 @@ AU/
 
 # pipeline runner logs (run_pipeline.py)
 logs/
+
+# Reproducibility (2026-12-11): API caches (speed up reruns; new records are fetched anyway) and the LME boundaries
+!Recovery/cache/
+!Recovery/cache/*.parquet
+!Recovery/cache/*.csv
+!Date/obis_dates_cache.parquet
+!Date/gbif_verbatim_dates_cache.parquet
+!LME_boundaries_2014/LME_2013_polygon_projected.shp
+!LME_boundaries_2014/LME_2013_polygon_projected.shx
+!LME_boundaries_2014/LME_2013_polygon_projected.dbf
+!LME_boundaries_2014/LME_2013_polygon_projected.prj
+!LME_boundaries_2014/LME_2013_polygon_projected.cpg
+*.sr.lock
+# R caches of the name scripts
+Validate_nomenclature/*.rds

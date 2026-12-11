@@ -1,20 +1,40 @@
 library(worrms)
 library(readr)
 library(writexl)
+library(readxl)
 
-setwd("C:/Users/hamod4691/Code/arctic-benthic-biodiversity/Validate_nomenclature")
+# Paths are relative to the repository root, which is found from the working directory (run e.g.
+# `Rscript Validate_nomenclature/validate_nomenclature.r` from the root, or open the script with the working directory anywhere inside the repo).
+root <- normalizePath(getwd(), winslash = "/")
+while (!file.exists(file.path(root, "run_pipeline.py")) && dirname(root) != root) root <- dirname(root)
+if (!file.exists(file.path(root, "run_pipeline.py"))) stop("Run this script from inside the arctic-benthic-biodiversity repository")
+setwd(file.path(root, "Validate_nomenclature"))
 
-# Read the CSV and extract the numeric AphiaID vector
-df <- read_csv("update_aphiaID.csv", show_col_types = FALSE)
+# Input: the AphiaIDs of the merged data (All_data/unique_aphiaIDs.csv, written by All_data/merge_all.ipynb). Only IDs
+# that are not yet in validated_nomenclature_manual.xlsx (the curator's file, read by Filters/filters.ipynb) are looked
+# up in WoRMS. They are written to validated_nomenclature_new.xlsx: the curator reviews them (remove = x for taxa to
+# drop; flagged / flaggedComment) and appends the rows to validated_nomenclature_manual.xlsx. Filters/filters.ipynb
+# stops while an AphiaID of the data has no row there. (Until 2026-12-11 the input was a hand-made update_aphiaID.csv.)
+df <- read_csv(file.path(root, "All_data", "unique_aphiaIDs.csv"), show_col_types = FALSE)
 
 ids <- unique(df$aphiaID)
 ids <- as.integer(ids)
 ids <- ids[!is.na(ids)]
+manual_file <- "validated_nomenclature_manual.xlsx"
+if (file.exists(manual_file)) {
+	known <- suppressWarnings(as.integer(read_excel(manual_file)$AphiaID))
+	ids <- setdiff(ids, known)
+}
+message(length(ids), " AphiaIDs are not yet in ", manual_file)
+if (length(ids) == 0) {
+	message("Nothing to look up; validated_nomenclature_new.xlsx not written")
+	quit(save = "no")
+}
 
 # batching + caching parameters
 chunk_size <- 50L
-cache_file <- "validated_nomenclature_cache2.rds"
-output_csv <- "validated_nomenclature2.csv"
+cache_file <- "validated_nomenclature_cache.rds"
+output_csv <- "validated_nomenclature_new.csv"
 
 # load existing cache (a named list saved as RDS) into an environment
 cache_env <- list2env(if (file.exists(cache_file)) readRDS(cache_file) else list(), parent = emptyenv())
@@ -91,6 +111,10 @@ results <- do.call(rbind, out_rows)
 results$AphiaID <- suppressWarnings(as.integer(as.character(results$AphiaID)))
 write.csv(results, output_csv, row.names = FALSE)
 message("Wrote ", nrow(results), " rows to ", output_csv)
-write_xlsx(results, "validated_nomenclature4.xlsx")
+results$remove <- NA_character_
+results$flagged <- NA
+results$flaggedComment <- NA_character_
+write_xlsx(results, "validated_nomenclature_new.xlsx")
+message("Review validated_nomenclature_new.xlsx and append its rows to ", manual_file)
 
 # Extract the vali

@@ -9,7 +9,12 @@
 
  
 
-setwd("C:\\Users\\hamod4691\\Code\\arctic-benthic-biodiversity\\GBIF")
+# Paths are relative to the repository root, which is found from the working directory (run e.g.
+# `Rscript GBIF/GBIFharvest.R` from the root, or open the script with the working directory anywhere inside the repo).
+root <- normalizePath(getwd(), winslash = "/")
+while (!file.exists(file.path(root, "run_pipeline.py")) && dirname(root) != root) root <- dirname(root)
+if (!file.exists(file.path(root, "run_pipeline.py"))) stop("Run this script from inside the arctic-benthic-biodiversity repository")
+setwd(file.path(root, "GBIF"))
 
 library(rgbif)
 packageVersion("rgbif")  # Should show 3.8.5.1
@@ -83,7 +88,12 @@ east_wkt <- "POLYGON ((0 61.994641, 0.137754 61.994446, 0.787393 61.993977, 1.31
 84 90, 82 90, 80 90, 78 90, 76 90, 74 90, 72 90, 70 90, 68 90, 66 90, 64 90, 62 90, 60 90, 58 90, 56 90, 54 90, 52 90, 50 90, 48 90, 46 90, 44 90, 42 90,
 40 90, 38 90, 36 90, 34 90, 32 90, 30 90, 28 90, 26 90, 24 90, 22 90, 20 90, 18 90, 16 90, 14 90, 12 90, 10 90, 8 90, 6 90, 4 90, 2 90, 0 90, 0 61.994641))"
 
-# Download one wkt at a time
+# Download one wkt at a time. occ_download() needs a GBIF account: set the environment variables GBIF_USER, GBIF_PWD
+# and GBIF_EMAIL (e.g. in ~/.Renviron), see https://docs.ropensci.org/rgbif/articles/gbif_credentials.html.
+# Each download gets a DOI (occ_download_meta); cite both in the README / data paper.
+for (credential in c("GBIF_USER", "GBIF_PWD", "GBIF_EMAIL")) {
+  if (!nzchar(Sys.getenv(credential))) stop("Set the environment variable ", credential, " (GBIF account) before running")
+}
 
 gbif_west <- occ_download(
   pred_within(west_wkt),
@@ -97,7 +107,12 @@ occ_download_wait(gbif_west)
 # Check the status of the west download
 occ_download_meta(gbif_west)
 
-# Download the zipped folder using the download link provided by meta. Unzip folder, name west_data and put in working directory.
+# Fetch the zipped Darwin Core Archive and unzip it into GBIF/west_data (replaces the old manual download)
+west_zip <- occ_download_get(gbif_west, path = ".", overwrite = TRUE)
+unlink("west_data", recursive = TRUE)
+unzip(west_zip, exdir = "west_data")
+writeLines(c(paste("GBIF download west:", gbif_west), paste("DOI:", occ_download_meta(gbif_west)$doi),
+             paste("Date:", Sys.Date())), "harvest_west.txt")
 
 gbif_east <- occ_download(
   pred_within(east_wkt),
@@ -111,7 +126,12 @@ occ_download_wait(gbif_east)
 # Check the status of the east download
 occ_download_meta(gbif_east)
 
-# Download the zipped folder using the download link provided by meta. Unzip folder, name east_data and put in working directory
+# Fetch the zipped Darwin Core Archive and unzip it into GBIF/east_data (replaces the old manual download)
+east_zip <- occ_download_get(gbif_east, path = ".", overwrite = TRUE)
+unlink("east_data", recursive = TRUE)
+unzip(east_zip, exdir = "east_data")
+writeLines(c(paste("GBIF download east:", gbif_east), paste("DOI:", occ_download_meta(gbif_east)$doi),
+             paste("Date:", Sys.Date())), "harvest_east.txt")
 
 # ------------------- PREPARE FILTERS ------------------------------------
 
@@ -164,7 +184,7 @@ exclude_species <- c(
 # -------------------- WEST DATA FILTERS AND SAVE -------------------------
 
 # Read the data using fread with the source UTF-8 encoding
-data_west <- fread("C:/Users/hamod4691/Code/arctic-benthic-biodiversity/GBIF/west_data/occurrence.txt", quote = "", encoding = "UTF-8")
+data_west <- fread("west_data/occurrence.txt", quote = "", encoding = "UTF-8")
 
 # Apply filtering steps
 filtered_data_west <- data_west[
@@ -181,13 +201,13 @@ filtered_data_west <- data_west[
     (!(speciesKey %in% exclude_species) | is.na(speciesKey))
 ]
 # Save the filtered data with UTF-8 encoding
-fwrite(filtered_data_west, "C:/Users/hamod4691/Code/arctic-benthic-biodiversity/GBIF/filtered_data_west.txt", sep = "\t", bom = TRUE)
+fwrite(filtered_data_west, "filtered_data_west.txt", sep = "\t", bom = TRUE)
 
 # -------------------- EAST DATA FILTERS AND SAVE -------------------------
 
 # Define the file paths
-input_file <- "C:/Users/hamod4691/Code/arctic-benthic-biodiversity/GBIF/east_data/occurrence.txt"
-output_file <- "C:/Users/hamod4691/Code/arctic-benthic-biodiversity/GBIF/filtered_data_east.txt"
+input_file <- "east_data/occurrence.txt"
+output_file <- "filtered_data_east.txt"
 # Remove the output file if it exists to avoid appending to old data
 if (file.exists(output_file)) {
   file.remove(output_file)
@@ -252,14 +272,14 @@ library(arrow)
 # Read both filtered data files
 cat("Merging filtered GBIF data into parquet...\n")
 merged_gbif <- rbind(
-  fread("C:/Users/hamod4691/Code/arctic-benthic-biodiversity/GBIF/filtered_data_east.txt", encoding = "UTF-8"),
-  fread("C:/Users/hamod4691/Code/arctic-benthic-biodiversity/GBIF/filtered_data_west.txt", encoding = "UTF-8")
+  fread("filtered_data_east.txt", encoding = "UTF-8"),
+  fread("filtered_data_west.txt", encoding = "UTF-8")
 )
 
 cat("Total rows after merging:", nrow(merged_gbif), "\n")
 
 # Save as parquet file
-merged_parquet_path <- "C:/Users/hamod4691/Code/arctic-benthic-biodiversity/GBIF/merged_GBIF.parquet"
+merged_parquet_path <- "merged_GBIF.parquet"
 write_parquet(merged_gbif, merged_parquet_path)
 cat("Saved merged GBIF data to:", merged_parquet_path, "\n")
 
@@ -278,7 +298,7 @@ library(writexl)
 library(dplyr)
 
 # Define the directory containing XML files
-xml_dir <- "C:/Users/hamod4691/Code/arctic-benthic-biodiversity/GBIF/east_data/dataset"
+xml_dir <- "east_data/dataset"
 
 # Get list of all XML files
 xml_files <- list.files(xml_dir, pattern = "\\.xml$", full.names = TRUE)
@@ -438,7 +458,7 @@ if (length(datasets_list) > 0) {
     filter(!if_all(everything(), is.na))
   
   # Save to Parquet file (no Excel cell character limit issues)
-  output_path <- "C:/Users/hamod4691/Code/arctic-benthic-biodiversity/GBIF/east_data_metadata.parquet"
+  output_path <- "east_data_metadata.parquet"
   arrow::write_parquet(datasets_df, output_path)
   
   cat("Extracted metadata from", nrow(datasets_df), "datasets\n")
@@ -451,7 +471,7 @@ if (length(datasets_list) > 0) {
 #//////////////////////////// EXTRACT DATASET INFORMATION FOR WEST ////////////////////////////
 
 # Define the directory containing XML files
-xml_dir_west <- "C:/Users/hamod4691/Code/arctic-benthic-biodiversity/GBIF/west_data/dataset"
+xml_dir_west <- "west_data/dataset"
 
 # Get list of all XML files
 xml_files_west <- list.files(xml_dir_west, pattern = "\\.xml$", full.names = TRUE)
@@ -552,7 +572,7 @@ if (length(datasets_list_west) > 0) {
     filter(!if_all(everything(), is.na))
   
   # Save to Parquet file (no Excel cell character limit issues)
-  output_path_west <- "C:/Users/hamod4691/Code/arctic-benthic-biodiversity/GBIF/west_data_metadata.parquet"
+  output_path_west <- "west_data_metadata.parquet"
   arrow::write_parquet(datasets_df_west, output_path_west)
   
   cat("Extracted metadata from", nrow(datasets_df_west), "datasets\n")
@@ -564,7 +584,7 @@ if (length(datasets_list_west) > 0) {
 #//////////////////////////// FILTER METADATA BY OCCURRENCE DATA AND MERGE ////////////////////////////
 
 # Read the merged filtered occurrence data from parquet
-merged_gbif_data <- read_parquet("C:/Users/hamod4691/Code/arctic-benthic-biodiversity/GBIF/merged_GBIF.parquet") %>%
+merged_gbif_data <- read_parquet("merged_GBIF.parquet") %>%
   select(datasetKey) %>%
   distinct()
 
@@ -574,8 +594,8 @@ unique_datasets <- unique(merged_gbif_data$datasetKey)
 cat("Found", length(unique_datasets), "unique datasets in merged occurrence data\n")
 
 # Read the metadata Parquet files
-east_metadata <- read_parquet("C:/Users/hamod4691/Code/arctic-benthic-biodiversity/GBIF/east_data_metadata.parquet")
-west_metadata <- read_parquet("C:/Users/hamod4691/Code/arctic-benthic-biodiversity/GBIF/west_data_metadata.parquet")
+east_metadata <- read_parquet("east_data_metadata.parquet")
+west_metadata <- read_parquet("west_data_metadata.parquet")
 
 cat("East metadata has", nrow(east_metadata), "entries\n")
 cat("West metadata has", nrow(west_metadata), "entries\n")
@@ -596,7 +616,7 @@ merged_metadata <- merged_metadata %>%
 cat("Merged metadata has", nrow(merged_metadata), "unique entries\n")
 
 # Save the merged and filtered metadata to Parquet
-output_merged <- "C:/Users/hamod4691/Code/arctic-benthic-biodiversity/GBIF/datasets_GBIF.parquet"
+output_merged <- "datasets_GBIF.parquet"
 arrow::write_parquet(merged_metadata, output_merged)
 
 cat("Saved merged and filtered metadata to:", output_merged, "\n")

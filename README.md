@@ -30,6 +30,73 @@ Sources report quantities in different ways: as numbers of animals in a sample, 
 - Whether a value is a count or a density was decided per dataset, using the dataset's publication where one could be found, in `Recovery/observedindividualcount_manual.xlsx` and `Recovery/count_density_manual.xlsx`. Each decision lists the publication and the evidence.
 - Records whose value rests on an assumption or an uncertain reading get `flagged` = True. `flaggedComment` gives the reason, and several reasons are separated by "; ". `Recovery/recovered_values.parquet` logs every filled or changed value with its source.
 
+# Running the pipeline
+
+The pipeline is meant to be rerun at intervals with the newest data from the same sources. Everything runs from the
+repository root with `run_pipeline.py`; steps that need a curator's decision stop and name the file to fill in.
+
+## Setup (once)
+
+1. Python: `conda env create -f environment.yml`, `conda activate benth-marc`, then
+   `python -m ipykernel install --user --name benth-marc` (the Jupyter kernel the runner uses; set the environment
+   variable `BENTH_MARC_KERNEL` to use another kernel).
+2. R (4.5): `Rscript install_R_packages.R`.
+3. GBIF account (https://www.gbif.org): set the environment variables `GBIF_USER`, `GBIF_PWD` and `GBIF_EMAIL`, e.g. in
+   `~/.Renviron`. Needed for the GBIF download only.
+
+## Inputs that are not downloaded by a script
+
+| Input | Where to get it | Put it in |
+|---|---|---|
+| CRITTERBASE | Export of the datasets from the CRITTERBASE portal of the Alfred Wegener Institute (https://critterbase.awi.de) as one Excel file with the sheets Cruise, Station, Device, Sample, Subsample, Subset, Biota, Dataset, Gear, Taxon, ... | `CB/original.xlsx` (the current export is in git) |
+| OGSL | Archambault, P., Grant, C., & Treau De Coeli, L. (2026). Caractérisation écologique du benthos et propriétés physico-chimiques des sédiments ... issus des missions de l'Amundsen (2007-2024) (v1.0) [Data set]. Observatoire Global du Saint-Laurent. https://doi.org/10.26071/805a32b6-347b-49e0 | `OGSL/` (file name in `OGSL/OGSL.ipynb`); dataset metadata in `OGSL/dataset_info.xlsx` |
+| GEBCO grid | The newest GEBCO global grid (GeoTIFF), https://www.gebco.net; merge the four northern tiles with `GEBCO/GEBCO_prep.ipynb` (instructions at its top) | `GEBCO/gebco_merged.tif` |
+| Seafloor geomorphology | Global Seafloor Geomorphic Features Map (Harris et al. 2014, Marine Geology 352: 4-24, https://doi.org/10.1016/j.margeo.2014.01.011), shapefiles from https://www.bluehabitats.org (its licence does not allow redistribution) | `Geo/*.shp` |
+
+The LME boundaries (`LME_boundaries_2014/LME_2013_polygon_projected.*`), the study-area polygons (`east.wkt`,
+`west.wkt`) and all decision files are in git.
+
+## Run
+
+```
+python run_pipeline.py --list        # the 21 steps
+python run_pipeline.py --from 1      # new harvests from GBIF (download DOIs written to GBIF/harvest_*.txt) and OBIS, then everything else
+python run_pipeline.py               # without new harvests: from Datasets/datasets.ipynb (step 3) to the final file
+python run_pipeline.py --from 14     # restart at a step after filling a review file
+```
+
+Logs: `logs/pipeline/<date_time>/`. From the merge to the final file the run took about one hour (2026-12-11, a laptop). Steps that
+query web services (WoRMS, OBIS, GBIF, PANGAEA, CRITTERBASE) keep caches in git (`Recovery/cache/`, `Date/*_cache.parquet`,
+`Filters/*_worms_cache.csv`); only records that are not in a cache are fetched.
+
+## Rerunning with new data: decisions
+
+New harvests bring new datasets, names, gear strings and quantities. The decision files (`*_manual.xlsx`) keep all
+earlier decisions; only new cases need one. Run the review scripts from the repository root. Close the files in Excel
+before running a step.
+
+| Step (number in `--list`) | What is new | What happens | What to do, then rerun with `--from` |
+|---|---|---|---|
+| 3 `Datasets/datasets.ipynb` | datasets | listed in `Datasets/datasets_new.xlsx`; kept | add rows to `Datasets/datasets_GBIF_OBIS_manual.xlsx` (`Keep` = R removes the dataset), 3 |
+| 9 `All_data/merge_all.ipynb` | GBIF taxa without AphiaID | listed in `All_data/gbif_missing_aphiaID.xlsx`; step 12 stops | fill `aphiaID` or `remove` = x in `GBIF/gbif_missing_aphiaID_manual.xlsx`, 9 |
+| 10 `validate_nomenclature.r` | AphiaIDs | WoRMS records in `Validate_nomenclature/validated_nomenclature_new.xlsx`; step 12 stops | review (`remove` = x, `flagged`, `flaggedComment`) and append the rows to `validated_nomenclature_manual.xlsx`, 11 |
+| 11 `functional_groups.r` | accepted taxa | functional groups in `Functional_groups/functional_groups_new.xlsx`; step 12 stops | review (`remove` = x) and append the rows to `functional_groups_manual.xlsx`, 12 |
+| 12 `Filters/filters.ipynb` | taxa without a decision | stops, `Filters/taxa_without_decision.csv` | see the three rows above |
+| 12 `Filters/filters.ipynb` | datasets with records named only by a phylum or Copepoda | stops | `python Filters/low_resolution_review.py`, fill `decision` in `Filters/low_resolution_manual.xlsx`, 12 |
+| 12 `Filters/filters.ipynb` | taxa that should be removed (pelagic, parasitic, non-marine, ...) | not detected | optional: add rules to `Filters/taxon_removals_manual.xlsx`, 12 |
+| 13 `Date/date.ipynb` | year conflicts | listed in `Date/date_conflicts.csv` | optional: lists in the notebook's first code cell, 13 |
+| 14 `Recovery/recovery.ipynb` | counts with decimals or density units | stops | `python Recovery/count_density_review.py`, decide in `Recovery/count_density_manual.xlsx`, 14 |
+| 14 `Recovery/recovery.ipynb` | datasets with `observedindividualcount` | stops | `python Recovery/observedindividualcount_review.py`, decide in `Recovery/observedindividualcount_manual.xlsx`, 14 |
+| 14 `Recovery/recovery.ipynb` | datasets with organismQuantityType "individuals per area" | stops | check the PANGAEA unit and add the dataset to `Recovery/individuals_per_area_units.csv`, 14 |
+| 14 `Recovery/recovery.ipynb` | a decided dataset republished under a new key | stops (decision matches no record) | add the new key to the decision or setting, 14 |
+| 15 `Gear/gear.ipynb` | gear strings | stops | `python Gear/gear_review.py`, decide the rows with `status` = new in `Gear/gear_categories_manual.xlsx`, 15 |
+| 16 `Filters/absences.ipynb` | station x taxon tables without counts or biomass | stops | add the dataset to `TABLE_DATASET_DECISIONS` in the notebook, 16 |
+| 17 `Deduplicate/deduplicate.ipynb` | the same dataset in OBIS and GBIF | the copy with more records is kept | optional: `Deduplicate/dataset_deduplication_manual.xlsx`, 16 |
+| 18 `LME_boundaries_2014/lme.ipynb` | positions not checked for land | listed in `LME_boundaries_2014/unique_stations_unreviewed.csv`; kept | check them in GIS, add them to `unique_stations_manual.csv` (`remove` = x on land), 18 |
+
+Record errors found in the source data in `SOURCE_ERRORS.md`. Position and depth corrections go in
+`Corrections/record_corrections_manual.xlsx` (applied in steps 9 and 15).
+
 # Data availability
 The data is primarily available as two separate files; one Parquet file with all occurrence records in a long format, and one CSV file with dataset-level metadata. The column datasetKey links these two files. Parquet is a column-oriented data storage format that facilitates efficient data processing and retrieval of big data. Unlike row-based formats like CSV, Parquet organizes data by columns, which allows for better compression and faster analytical queries of big datasets. Although there are no strict upper limits to how much data you can store in a CSV file, analyzing large CSV files requires significantly more processing power than Parquet files. To accommodate users who cannot access the data in Parquet format, the occurrence records are also available as one CSV file per LME. 
 

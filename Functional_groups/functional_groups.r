@@ -1,6 +1,11 @@
 #https://github.com/tomjwebb/WoRMS-functional-groups
 
-setwd("C:/Users/hamod4691/Code/arctic-benthic-biodiversity/Functional_groups")
+# Paths are relative to the repository root, which is found from the working directory (run e.g.
+# `Rscript Functional_groups/functional_groups.r` from the root, or open the script with the working directory anywhere inside the repo).
+root <- normalizePath(getwd(), winslash = "/")
+while (!file.exists(file.path(root, "run_pipeline.py")) && dirname(root) != root) root <- dirname(root)
+if (!file.exists(file.path(root, "run_pipeline.py"))) stop("Run this script from inside the arctic-benthic-biodiversity repository")
+setwd(file.path(root, "Functional_groups"))
 
 library(worrms)
 library(readxl)
@@ -279,20 +284,25 @@ read_unique_aphia_ids_input <- function(path) {
 	in_dat
 }
 
-default_ids <- c(124321, 100803)
-input_ids_csv <- file.path("valid_aphiaIDs.csv")
-
-input_taxa <- if (file.exists(input_ids_csv)) {
-	read_unique_aphia_ids_input(input_ids_csv)
-} else {
-	tibble(
-		AphiaID = default_ids,
-		scientificname = NA_character_
-	)
+# Input (since 2026-12-11): the accepted AphiaIDs (valid_AphiaID) of Validate_nomenclature/validated_nomenclature_manual.xlsx
+# whose rows are not marked remove = x, minus those already in functional_groups_manual.xlsx (the curator's file, read
+# by Filters/filters.ipynb). Results go to functional_groups_new.xlsx: the curator marks remove = x (e.g. pelagic
+# functional groups) and appends the rows to functional_groups_manual.xlsx. Filters/filters.ipynb stops while an
+# accepted AphiaID of the data has no row there. (Before: a hand-made valid_aphiaIDs.csv.)
+nomenclature <- readxl::read_excel(file.path(root, "Validate_nomenclature", "validated_nomenclature_manual.xlsx"))
+kept <- nomenclature[is.na(nomenclature$remove) | tolower(trimws(as.character(nomenclature$remove))) != "x", ]
+new_ids <- unique(normalize_aphia_id(kept$valid_AphiaID))
+new_ids <- new_ids[!is.na(new_ids)]
+manual_file <- "functional_groups_manual.xlsx"
+if (file.exists(manual_file)) {
+	new_ids <- setdiff(new_ids, read_aphia_ids_excel(manual_file))
 }
-
-input_taxa <- input_taxa %>%
-	filter(!is.na(AphiaID))
+message(length(new_ids), " accepted AphiaIDs are not yet in ", manual_file)
+if (length(new_ids) == 0) {
+	message("Nothing to look up; functional_groups_new.xlsx not written")
+	quit(save = "no")
+}
+input_taxa <- tibble(AphiaID = new_ids, scientificname = NA_character_)
 
 aphia_ids <- input_taxa$AphiaID
 
@@ -384,7 +394,7 @@ all_stage_fg_results <- all_stage_fg_results %>%
 		by = "AphiaID"
 	)
 
-taxonomic_filter_xlsx <- file.path("functional_groups.xlsx")
+taxonomic_filter_xlsx <- file.path("functional_groups_new.xlsx")
 taxonomic_filter_sheet <- if (file.exists(taxonomic_filter_xlsx)) readxl::excel_sheets(taxonomic_filter_xlsx)[1] else "Sheet1"
 
 stage_cols <- c(
@@ -405,10 +415,11 @@ taxonomic_filter_out <- input_taxa %>%
 		relationship = "many-to-many"
 	)
 
+taxonomic_filter_out$remove <- NA_character_
 taxonomic_filter_workbook <- list()
 taxonomic_filter_workbook[[taxonomic_filter_sheet]] <- taxonomic_filter_out
 write_xlsx(taxonomic_filter_workbook, taxonomic_filter_xlsx)
-message("Wrote results to: ", taxonomic_filter_xlsx)
+message("Wrote results to: ", taxonomic_filter_xlsx, ": review (remove = x) and append the rows to ", manual_file)
 
 
 # Change reset_checkpoint = TRUE to reset_checkpoint = FALSE to resume from where it stopped if interrupted.

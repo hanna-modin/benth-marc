@@ -1,6 +1,11 @@
 library(worrms)
 
-setwd("C:/Users/hamod4691/Code/arctic-benthic-biodiversity/All_data")
+# Paths are relative to the repository root, which is found from the working directory (run e.g.
+# `Rscript All_data/aphiaid_to_name.r` from the root, or open the script with the working directory anywhere inside the repo).
+root <- normalizePath(getwd(), winslash = "/")
+while (!file.exists(file.path(root, "run_pipeline.py")) && dirname(root) != root) root <- dirname(root)
+if (!file.exists(file.path(root, "run_pipeline.py"))) stop("Run this script from inside the arctic-benthic-biodiversity repository")
+setwd(file.path(root, "All_data"))
 
 classes <- wm_id2name_(id = c(1836, 1837, 178701, 1300, 1304, 1305, 1278, 147799, 394515, 1298360, 849233, 877220, 1051, 162563, 843665, 135219, 10193, 20300,
   10196, 798, 1250, 20285, 843662, 135220, 22626, 10189, 843666, 1517380, 293496, 1517379, 1517374, 1069, 104897, 182712, 104019,

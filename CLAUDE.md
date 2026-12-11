@@ -7,6 +7,14 @@ The sibling repo `C:\Users\hamod4691\Code\arctic-benthic-hotspots` (a-b-h) copie
 datasets (AU, GINR), cleans it again and analyses hotspots. Its `CLAUDE.md` describes that pipeline;
 what both repos share is in `MIGRATION.md` (imported below).
 
+## Goal for the code (user, 2026-12-11)
+
+Anyone who clones the GitHub repo must be able to rerun the whole pipeline, at intervals, with the NEWEST data from the
+same sources (new GBIF/OBIS harvests, new CRITTERBASE/OGSL exports, newest GEBCO grid), not to reproduce one version
+exactly. So: no absolute paths, a documented environment, scripted downloads where possible, written instructions
+where not (CRITTERBASE portal, OGSL by request, GEBCO), and clear stops with review files where new datasets, names,
+gear strings or count/density candidates need a curator's decision. API caches are in git (they only speed up reruns).
+
 ## Environment
 
 - Python: `C:\Users\hamod4691\Code\arctic-benthic-hotspots\.conda\python.exe` (a-b-h's conda env; a-b-b has none of its own).

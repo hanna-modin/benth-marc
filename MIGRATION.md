@@ -15,6 +15,10 @@ https://claude.ai/artifact/X8sNZH3CGVNxwF4QR9ogP7 (artifact slug f40b68a9-1b54-4
 Work is on branch **`v2`** (named `low-resolution-filter` until 2026-12-10) (commits bf02479 = low-resolution filter, absences, taxon rules;
 aa3dda7 = Recovery replaces MoF; don't commit unless asked).
 
+REMINDER FOR THE USER (asked 2026-12-11): before the manuscript is updated, remind the user to replace the OGSL input
+(`OGSL/Archambault_biodiversity_data_long_2026_03_11_CP.csv`) with the publicly available records from the OGSL
+website (download instructions then just cite the OGSL dataset DOI), and to rerun from `OGSL/OGSL.ipynb`.
+
 START HERE (state at the end of 2026-12-10, last commit 28255db on `v2`, pushed; NIGHT WORK below committed as 3458d8d, pushed:
 specificEpithet + taxonomy fix, date step, record-level gear fixes, runner draft, full scratch dress rehearsal passed;
 read its OPEN QUESTIONS first): Recovery's count/density and
@@ -111,7 +115,16 @@ Progress:
 
 REAL RERUN started 2026-12-11 (user): `python run_pipeline.py` (steps 1-11, from commit c25490c; logs in
 `logs/pipeline/<date_time>/progress.txt`). If it failed: read the step's log, fix, rerun with `--from` (from step 6 if
-deduplicate failed, from step 8 if LME..final failed: those steps overwrite their input). Not yet checked: results.
+deduplicate failed, from step 8 if LME..final failed: those steps overwrite their input). First run 06:27-07:11 passed
+(final 2,747,279 = trial) BUT used stale Keep values: `Datasets/datasets_GBIF_OBIS.xlsx` (read by the merge) is built
+by `Datasets/datasets.ipynb` from the manual file, which had not been rerun after the 2026-12-10 R decisions
+(freshwater 536649eb 3,256 + Macrobiotus 7dcacff1 3 records still in). Fix: datasets.ipynb is now runner step 1 (all
+steps renumbered +1). Second full run 07:12-08:08 PASSED (logs/pipeline/2026-12-11_0712): merge 4,076,695 (removed datasets gone) ->
+filtered 4,046,991 -> lowres 4,035,022 -> gear 4,021,844 -> absences 3,991,293 -> deduplicated 3,634,916 -> FINAL
+2,747,279 records, 678 datasets, 73 columns (same final count as run 1: the lake records fell out at the LME step).
+Checks: 0 records without acceptedScientificName; protocol gear strings gone; Degen 9 / Schnack 24 corrected;
+specificEpithet complete at species rank and below, none above; year missing 1.86%; flagged 122,299. Falk GBIF copy
+not in the final (deduplicate keeps the OBIS copy). Not committed (notebook outputs, gbif_missing_aphiaID.xlsx).
 
 ## Rule: merge, don't swap
 

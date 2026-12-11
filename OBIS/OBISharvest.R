@@ -1,5 +1,10 @@
 # nolint start
-setwd("C:\\Users\\hamod4691\\Code\\arctic-benthic-biodiversity\\OBIS")
+# Paths are relative to the repository root, which is found from the working directory (run e.g.
+# `Rscript OBIS/OBISharvest.R` from the root, or open the script with the working directory anywhere inside the repo).
+root <- normalizePath(getwd(), winslash = "/")
+while (!file.exists(file.path(root, "run_pipeline.py")) && dirname(root) != root) root <- dirname(root)
+if (!file.exists(file.path(root, "run_pipeline.py"))) stop("Run this script from inside the arctic-benthic-biodiversity repository")
+setwd(file.path(root, "OBIS"))
 #install.packages("lubridate")
 #install.packages("arrow")
 #install.packages("dplyr")
@@ -218,7 +223,7 @@ excluded_species <- c(
 # ------------------- Filter west based on taxa ------------------------------
 
 # Step 1: Load the OBIS dataset
-obis_data_west <- read_parquet("OBIS/occurrences_west.parquet")
+obis_data_west <- read_parquet("occurrences_west.parquet")
 # Step 2: Count the number of records before filtering
 records_before_west <- nrow(obis_data_west)
 cat("Number of records before filtering:", records_before_west, "\n")
@@ -235,12 +240,12 @@ filtered_obis_data_west <- obis_data_west %>%
 records_after_west <- nrow(filtered_obis_data_west)
 cat("Number of records after filtering:", records_after_west, "\n")
 # Step 5: Save the filtered dataset
-write_parquet(filtered_obis_data_west, "OBIS/filtered_occurrences_west.parquet")
+write_parquet(filtered_obis_data_west, "filtered_occurrences_west.parquet")
 
 # ------------------- Filter east based on taxa ------------------------------ 
 
 # Step 1: Load the OBIS dataset
-obis_data_east <- read_parquet("OBIS/occurrences_east.parquet")
+obis_data_east <- read_parquet("occurrences_east.parquet")
 # Step 2: Count the number of records before filtering
 records_before_east <- nrow(obis_data_east)
 cat("Number of records before filtering:", records_before_east, "\n")
@@ -257,14 +262,14 @@ filtered_obis_data_east <- obis_data_east %>%
 records_after_east <- nrow(filtered_obis_data_east)
 cat("Number of records after filtering:", records_after_east, "\n")
 # Step 5: Save the filtered dataset
-write_parquet(filtered_obis_data_east, "OBIS/filtered_occurrences_east.parquet")
+write_parquet(filtered_obis_data_east, "filtered_occurrences_east.parquet")
 
 
 # ---------------- Check columns and merge to one parquet file ------------------------------
 
 # Load the datasets
-occurrences_west <- read_parquet("OBIS/filtered_occurrences_west.parquet")
-occurrences_east <- read_parquet("OBIS/filtered_occurrences_east.parquet")
+occurrences_west <- read_parquet("filtered_occurrences_west.parquet")
+occurrences_east <- read_parquet("filtered_occurrences_east.parquet")
 # Check the columns in each dataset
 cat("Columns in filtered_occurrences_west:\n")
 print(colnames(occurrences_west))
@@ -392,3 +397,5 @@ cat("Merged dataset metadata filtered by merged_OBIS.parquet ids and saved to 'd
 
 
 # nolint end
+# Record the harvest date (robis has no download DOI; cite OBIS with the date)
+writeLines(paste("OBIS harvest date:", Sys.Date()), "harvest_date.txt")

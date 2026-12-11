@@ -40,8 +40,8 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-INPUT_PATH = ROOT / "Filters" / "merged_all_lowres.parquet"         # the stage at which Recovery runs
-FALLBACK_INPUT_PATH = ROOT / "Filters" / "merged_all_filtered.parquet"
+INPUT_PATH = ROOT / "Date" / "merged_all_dated.parquet"             # the stage at which Recovery runs (since 2026-12-10)
+FALLBACK_INPUT_PATH = ROOT / "Filters" / "merged_all_lowres.parquet"
 CRITTERBASE = ROOT / "CB" / "original.xlsx"
 CANDIDATES_PATH = ROOT / "Recovery" / "count_density_candidates.csv"
 OUTPUT_PATH = ROOT / "Recovery" / "count_density_manual.xlsx"

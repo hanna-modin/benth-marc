@@ -1,37 +1,33 @@
-"""Run the BENTH-MARC pipeline from the merge to the final file, in order, from the repo root (DRAFT 2026-12-10).
+"""Run the BENTH-MARC pipeline, from the harvests to the final file, in order, from the repository root.
 
-Notebooks are executed with papermill (kernel "arctic-benthic-hotspots-conda" = a-b-h's .conda/python.exe, the
-environment a-b-b uses) and saved in place with their outputs. The run stops at the first failing step. Logs go to
-logs/pipeline/<date_time>/ (one file per step + progress.txt). Modelled on arctic-benthic-hotspots/run_pipeline.py.
+Notebooks are executed with papermill and saved in place with their outputs; R scripts with Rscript. The run stops at
+the first failing step. Logs go to logs/pipeline/<date_time>/ (one file per step + progress.txt).
 
-Usage (from the repo root):
-    python run_pipeline.py --list              # show the steps
-    python run_pipeline.py                     # run all steps
-    python run_pipeline.py --from 3            # start at step 3 (dates)
-    python run_pipeline.py --from 4 --to 6     # only Recovery, gear, absences
+Setup (once): see "Running the pipeline" in README.md: conda env create -f environment.yml, the Jupyter kernel
+(python -m ipykernel install --user --name benth-marc), Rscript install_R_packages.R, a GBIF account in GBIF_USER /
+GBIF_PWD / GBIF_EMAIL, and the inputs that cannot be downloaded by a script (CRITTERBASE export, OGSL data, GEBCO grid,
+geomorphology layers; see the README).
 
-NOT covered (run by hand before step 1 or between steps, as in workflow.xlsx): the harvests (GBIF/GBIFharvest.R,
-OBIS/OBISharvest.R), Datasets/datasets.ipynb, the per-source notebooks (GBIF, OBIS, CB, OGSL), gbifID_to_aphiaID.R,
-Validate_nomenclature/validate_nomenclature.r and Functional_groups/functional_groups.r (both need the curator's
-review of new AphiaIDs in their manual xlsx files before Filters/filters.ipynb runs).
+Usage (from the repository root):
+    python run_pipeline.py --list              # show the steps and their numbers
+    python run_pipeline.py                     # everything after the harvests (step 3 to the end)
+    python run_pipeline.py --from 1            # new harvests from GBIF and OBIS first (hours; needs the GBIF account)
+    python run_pipeline.py --from 12           # restart at a step, e.g. after filling a review file
+    python run_pipeline.py --from 14 --to 16   # only some steps
 
-Inputs and outputs (each step reads the previous step's file):
- 1 All_data/merge_all.ipynb        -> All_data/merged_all.parquet (last cell: record corrections, step merge)
- 2 Filters/filters.ipynb           -> Filters/merged_all_filtered.parquet, then Filters/merged_all_lowres.parquet
- 3 Date/date.ipynb                 -> Date/merged_all_dated.parquet
- 4 Recovery/recovery.ipynb         -> Recovery/merged_recovered.parquet
- 5 Gear/gear.ipynb                 -> Gear/merged_all_gear.parquet (first: record corrections, step gear)
- 6 Filters/absences.ipynb          -> Filters/merged_all_no_absences.parquet
- 7 Deduplicate/deduplicate.ipynb   -> Deduplicate/merged_all_deduplicated.parquet (some cells write back into their
-                                      input: rerun from step 6, not step 7 alone)
- 8 LME_boundaries_2014/lme.ipynb, 9 GEBCO/GEBCO.ipynb, 10 Geo/geo.ipynb, 11 Final/final.ipynb
-    (several of these overwrite their own file in place: rerun from step 8 after a failure)
+Steps that need a curator's decision STOP with a message that names the review file (new names:
+Filters/taxa_without_decision.csv; new gear strings, count/density candidates, low-resolution datasets,
+observedindividualcount datasets, table datasets in absences: the step's own message). New datasets and positions not
+yet checked for land are only listed (Datasets/datasets_new.xlsx, LME_boundaries_2014/unique_stations_unreviewed.csv).
+Fill the file, then rerun with --from <that step> (see "Rerunning with new data" in README.md).
 
-Steps 1, 2 and 7-11 have no papermill parameters cell yet (paths are hard-coded), so the runner always works on the
-real pipeline files. Commit and push before a real run (the user's backup rule). Close the manual xlsx files in Excel
-before running (some steps stop otherwise).
+Some steps overwrite their input (Deduplicate cells 2 and 8; LME, GEBCO, Geo, Final in place): after a failure in
+Deduplicate rerun from absences; after a failure in LME..Final rerun from LME.
+
+Kernel: "benth-marc" (set BENTH_MARC_KERNEL to use another Jupyter kernel, e.g. the one of an existing environment).
 """
 import argparse
+import os
 import subprocess
 import sys
 import time
@@ -39,40 +35,53 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-KERNEL = "arctic-benthic-hotspots-conda"
+KERNEL = os.environ.get("BENTH_MARC_KERNEL", "benth-marc")
 
+# (script, what it does). Order = workflow.xlsx.
 STEPS = [
-    "All_data/merge_all.ipynb",
-    "Filters/filters.ipynb",
-    "Date/date.ipynb",
-    "Recovery/recovery.ipynb",
-    "Gear/gear.ipynb",
-    "Filters/absences.ipynb",
-    "Deduplicate/deduplicate.ipynb",
-    "LME_boundaries_2014/lme.ipynb",
-    "GEBCO/GEBCO.ipynb",
-    "Geo/geo.ipynb",
-    "Final/final.ipynb",
+    ("GBIF/GBIFharvest.R", "harvest GBIF (download with DOI; needs GBIF_USER/GBIF_PWD/GBIF_EMAIL)"),
+    ("OBIS/OBISharvest.R", "harvest OBIS"),
+    ("Datasets/datasets.ipynb", "dataset list + Keep decisions; lists new datasets"),
+    ("GBIF/GBIF.ipynb", "prepare GBIF"),
+    ("OBIS/OBIS.ipynb", "prepare OBIS"),
+    ("CB/CB.ipynb", "prepare CRITTERBASE (CB/original.xlsx)"),
+    ("OGSL/OGSL.ipynb", "prepare OGSL"),
+    ("GBIF/gbifID_to_aphiaID.R", "AphiaIDs for GBIF taxon keys (WoRMS)"),
+    ("All_data/merge_all.ipynb", "merge, dataset removals, record corrections"),
+    ("Validate_nomenclature/validate_nomenclature.r", "WoRMS records of NEW AphiaIDs -> validated_nomenclature_new.xlsx"),
+    ("Functional_groups/functional_groups.r", "functional groups of NEW accepted taxa -> functional_groups_new.xlsx"),
+    ("Filters/filters.ipynb", "taxonomy, specificEpithet, taxon rules, low-resolution filter"),
+    ("Date/date.ipynb", "fill dates"),
+    ("Recovery/recovery.ipynb", "counts, densities, biomass, areas, gear from the sources"),
+    ("Gear/gear.ipynb", "gear categories, uncertain flags, gear removals"),
+    ("Filters/absences.ipynb", "remove absences"),
+    ("Deduplicate/deduplicate.ipynb", "remove duplicate datasets and stations"),
+    ("LME_boundaries_2014/lme.ipynb", "LMEs, land positions"),
+    ("GEBCO/GEBCO.ipynb", "GEBCO depth"),
+    ("Geo/geo.ipynb", "geomorphology"),
+    ("Final/final.ipynb", "final file, dataset table, per-LME csv"),
 ]
+DEFAULT_START = 3  # after the harvests
 
 
 def command(step):
     if step.endswith(".ipynb"):
         return [sys.executable, "-m", "papermill", step, step, "--kernel", KERNEL, "--cwd", str(ROOT),
                 "--log-output", "--progress-bar"]
-    return ["Rscript", *step.split()]
+    return ["Rscript", step]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--from", dest="start", type=int, default=1, help="first step (1-based)")
-    parser.add_argument("--to", dest="stop", type=int, default=len(STEPS), help="last step (1-based)")
+    parser.add_argument("--from", dest="start", type=int, default=DEFAULT_START, help="first step (see --list)")
+    parser.add_argument("--to", dest="stop", type=int, default=len(STEPS), help="last step")
     parser.add_argument("--list", action="store_true", help="list the steps and exit")
     args = parser.parse_args()
 
     if args.list:
-        for number, step in enumerate(STEPS, 1):
-            print(f"{number:>2}  {step}")
+        for number, (step, what) in enumerate(STEPS, 1):
+            default = "" if number >= DEFAULT_START else "  (only with --from 1 or 2)"
+            print(f"{number:>2}  {step:<46} {what}{default}")
         return 0
     if not 1 <= args.start <= args.stop <= len(STEPS):
         parser.error(f"--from/--to must satisfy 1 <= from <= to <= {len(STEPS)}")
@@ -87,17 +96,18 @@ def main():
         with open(progress, "a", encoding="utf-8") as handle:
             handle.write(line + "\n")
 
-    note(f"steps {args.start}-{args.stop}, logs in {log_dir}")
+    note(f"steps {args.start}-{args.stop}, kernel {KERNEL}, logs in {log_dir}")
     for number in range(args.start, args.stop + 1):
-        step = STEPS[number - 1]
-        log = log_dir / f"{number:02d}_{Path(step.split()[0]).stem}.log"
+        step = STEPS[number - 1][0]
+        log = log_dir / f"{number:02d}_{Path(step).stem}.log"
         note(f"START {number:>2} {step}")
         started = time.time()
         with open(log, "w", encoding="utf-8") as handle:
             result = subprocess.run(command(step), cwd=ROOT, stdout=handle, stderr=subprocess.STDOUT)
         minutes = (time.time() - started) / 60
         if result.returncode != 0:
-            note(f"FAILED {number:>2} {step} after {minutes:.1f} min (see {log.name})")
+            note(f"FAILED {number:>2} {step} after {minutes:.1f} min (see {log.name}; if it names a review file, "
+                 f"fill it and rerun with --from {number})")
             return 1
         note(f"done  {number:>2} {step} ({minutes:.1f} min)")
     note("ALL DONE")
