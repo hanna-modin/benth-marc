@@ -257,6 +257,35 @@ OG-16. **Licence conflicts between a dataset's own statements (found 2026-12-11,
   `Final/datasets_metadata_manual.xlsx` for the curator.
 - Status: to check.
 
+## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
+
+OS-1. **`acceptedNameUsageID` is the genus's AphiaID for four accepted species (found 2026-12-11).**
+- Records: 40 occurrences in `DwC_ulaval_biome_amd_occurr_v1.csv`: Nuculana pernula (22) and Nuculana minuta (1) have
+  acceptedNameUsageID 138259 (= Nuculana); Aricidea (Strelzovia) suecica (15) and A. (S.) quadrilobata (2) have 129430
+  (= Aricidea). `acceptedNameUsage` repeats the species name, so name and ID disagree.
+- Evidence: WoRMS (checked 2026-12-11 via the WoRMS REST API): 140579 Nuculana pernula, 140577 Nuculana minuta, 734532
+  Aricidea (Strelzovia) suecica and 734529 A. (S.) quadrilobata are all `accepted`, valid AphiaID = their own; the
+  export's own `scientificNameID` holds these correct IDs. Related, not errors but noted: three taxa inquirenda are
+  given their genus as acceptedNameUsage (Halitholus yoldiaearcticae 17, Aricidea nolani 6, Nuculana radiata 1), and
+  Parathyasira dunbari (2) is a superseded combination in WoRMS (accepted: Cryothyas dunbari) but kept as accepted.
+- BENTH-MARC: `aphiaID` = `scientificNameID`; the accepted name comes from BENTH-MARC's own WoRMS validation
+  (`OGSL/OGSL.ipynb`). The export's acceptedNameUsage/acceptedNameUsageID are not used. The three taxa inquirenda
+  therefore stay at species, with `taxonomicStatus` "taxon inquirendum", as in all other sources (user decision
+  2026-12-11).
+- Status: not reported.
+
+OS-2. **One event's occurrenceIDs differ between the occurrence and the measurement file (found 2026-12-11).**
+- Records: event `amd2017_leg2b_301_2_boxcore` (51 occurrences). `DwC_ulaval_biome_amd_occurr_v1.csv` writes their IDs
+  `amd2017_leg2b_301_boxcore_2_NN`, `DwC_ulaval_biome_amd_xmof_v1.csv` writes `amd2017_leg2b_301_2_boxcore_NN` (100
+  density/biomass rows). The data dictionary's pattern (projectID_legX_stationID_samplingProtocol_...) fits neither
+  exactly; the measurement file follows the eventID.
+- Evidence: the eventID is the same in both files; the sequence numbers line up (51 biomass rows, 49 densities; the two
+  occurrences without a density, 03 Alcyonidium and 24 Hydrozoa, are colonial taxa, which have no density anywhere in
+  the export).
+- BENTH-MARC: `OGSL/OGSL.ipynb` matches measurements to occurrences on eventID + sequence number where the occurrenceID
+  does not match (prints the events concerned; stops on anything still unmatched).
+- Status: not reported.
+
 ## Publications (errata for the authors)
 
 PU-1. **Vedenin et al. 2018 (PLoS ONE 13:e0200121, doi 10.1371/journal.pone.0200121) Table 1, station 54.**

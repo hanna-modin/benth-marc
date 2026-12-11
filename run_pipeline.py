@@ -5,8 +5,8 @@ the first failing step. Logs go to logs/pipeline/<date_time>/ (one file per step
 
 Setup (once): see "Running the pipeline" in README.md: conda env create -f environment.yml, the Jupyter kernel
 (python -m ipykernel install --user --name benth-marc), Rscript install_R_packages.R, a GBIF account in GBIF_USER /
-GBIF_PWD / GBIF_EMAIL, and the inputs that cannot be downloaded by a script (CRITTERBASE export, OGSL data, GEBCO grid,
-geomorphology layers; see the README).
+GBIF_PWD / GBIF_EMAIL, and the inputs that cannot be downloaded by a script (CRITTERBASE export, GEBCO grid,
+geomorphology layers; see the README). OGSL/OGSL.ipynb downloads the OGSL Darwin Core archive when its folder is missing.
 
 Usage (from the repository root):
     python run_pipeline.py --list              # show the steps and their numbers

@@ -15,11 +15,42 @@ https://claude.ai/artifact/X8sNZH3CGVNxwF4QR9ogP7 (artifact slug f40b68a9-1b54-4
 Work is on branch **`v2`** (named `low-resolution-filter` until 2026-12-10) (commits bf02479 = low-resolution filter, absences, taxon rules;
 aa3dda7 = Recovery replaces MoF; don't commit unless asked).
 
-REMINDER FOR THE USER (asked 2026-12-11): before the manuscript is updated, remind the user to replace the OGSL input
-(`OGSL/Archambault_biodiversity_data_long_2026_03_11_CP.csv`) with the publicly available records from the OGSL
-website (download instructions then just cite the OGSL dataset DOI), and to rerun from `OGSL/OGSL.ipynb`.
+OGSL INPUT REPLACED (2026-12-11 evening, user; NOT committed, NOT run for real): input is now the public Darwin Core
+export `OGSL/DwC_ulaval_biome_amd_v1/` (doi 10.26071/805a32b6-347b-49e0, CC-BY 4.0), replacing
+`Archambault_biodiversity_data_long_2026_03_11_CP.csv` (7,257 trawl records; file still on disk, no longer read).
+v1 = 2,334 box-core occurrences at 43 events (2007-2018; the export's trawl events have no species yet). `OGSL/OGSL.ipynb`
+REWRITTEN (old version in git; builder script in scratchpad 806277054152 `build_ogsl_nb.py`): downloads the zip when the
+folder is missing; aphiaID = scientificNameID (acceptedNameUsageID wrong for 4 species: SOURCE_ERRORS OS-1); measurements
+matched on eventID + sequence number where the occurrenceID differs (OS-2); writes density/densityUnit ind/m2,
+biomass g/m2 + biomassType wet directly (Recovery's old OGSL rule REMOVED, user 2026-12-11);
+ASSUMED + FLAGGED (user 2026-12-11): box cores 0.125 m2 -> areaSampled 0.125 m2 (all 2,334 records), individualCount =
+density x 0.125 (2,141; all whole; the lab's CB box cores Beaufort 2009-2011 Archambault are 0.125 m2); setting
+SAMPLED_AREA_M2; old csv KEPT on disk (user); taxa inquirenda the export raises to genus (Halitholus yoldiaearcticae 17,
+Aricidea nolani 6, Nuculana radiata 1) KEPT AT SPECIES (user 2026-12-11, option A: as for all sources; WoRMS status shows
+in taxonomicStatus);
+sieveFraction_µm 500; gear boxcore -> gearCategory corer. Scratch test passed (local files and download identical).
+final.ipynb abstract + "Limitations" sentence; dataset_info.xlsx citation (user's English one) + published 2026-04-20.
+Gear/gear_categories_manual.xlsx: row `boxcore` (corer, infauna) added on the user's request (backup scratchpad
+806277054152 `backup/`). The real run will STOP for review at: ~30 new
+AphiaIDs (validate_nomenclature.r / functional_groups.r -> *_new.xlsx, filters stops until appended).
+PLAN, AFTER THE REAL RUN (user 2026-12-11): check OGSL box cores against CRITTERBASE "Benthos Beaufort Sea 2009/2010/
+2011 Archambault" box corers (same lab, 0.125 m2; OGSL has amd2010 31 and amd2011 331 records): same station + date ->
+duplicates? deduplicate's title dedup does not see them (different titles); its station taxon-list dedup might. If they
+are copies: decide which source to keep. Also the earlier trawl input overlapped CB "Megabenthos Canadian Arctic
+Archambault" 2007-2008 and the Beaufort 2009-2011 Agassiz trawls; no longer relevant while OGSL has no trawls.
 
-START HERE (end of 2026-12-11): last commit 38b5ead on `v2` (pushed): all "rerunnable by others" work committed, fresh-clone
+START HERE (newest, 2026-12-11 evening): the dataset-metadata work (section "Done: dataset table metadata" below)
+is NOT committed: Final/final.ipynb (new cell 48), Final/dataset_metadata.py, Final/dataset_metadata_cache.json,
+Final/datasets_metadata_suggestions.csv (gitignored: `git add -f`), glossary.xlsx, SOURCE_ERRORS.md (CB-15, PG-4,
+OG-16), MIGRATION.md; a-b-h: environmental_position_checks.ipynb `citation` removed from its column list (not
+committed; a-b-h also has an unrelated uncommitted change in Presentation/status_overview_2026-12-10.html, not
+Claude's). The user cannot start the real run yet. Suggested to the user BEFORE the run (none decided yet): (1) DONE (OGSL input replaced, see above); (2) unit for areaSampled of Falk
+1976 / Megabenthos Greenland (or empty); (3) PANGAEA_LICENSE_FROM gbif vs datacite; (4) offered: copy the scratch
+review file (scratchpad 237456955061 `nbtest/Final/datasets_metadata_manual.xlsx`, 109 rows; may be gone: then
+rebuild by running cell 48's code on a scratch copy) to `Final/datasets_metadata_manual.xlsx` so the user can fill it
+before the run; (5) commit first if the user asks. Run time `--from 4`: ~2 h (step 8 ~1 h of uncached GBIF look-ups,
+other steps ~1 h, metadata step a few minutes with the cache). Close all xlsx files before the run.
+Previous START HERE (end of 2026-12-11 morning): last commit 38b5ead on `v2` (pushed): all "rerunnable by others" work committed, fresh-clone
 test PASSED (see "CLONE TEST PASSED" in "Done: rerunnable by others"). NEXT: (1) real rerun `python run_pipeline.py
 --from 4` (BENTH_MARC_KERNEL=arctic-benthic-hotspots-conda, a-b-h .conda on PATH; ~2 h, step 8 ~1 h of GBIF look-ups):
 repairs OBIS/merged_OBIS.parquet (Disko Fan counts 3x) and fills the GBIF copy's counts; expect final 2,747,279;
