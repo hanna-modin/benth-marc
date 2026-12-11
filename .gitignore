@@ -90,3 +90,6 @@ AU/
 !statistics.xlsx
 !gbif_missing_aphiaID.xlsx
 !dataset_deduplication_manual.xlsx
+
+# pipeline runner logs (run_pipeline.py)
+logs/

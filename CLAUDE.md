@@ -11,7 +11,7 @@ what both repos share is in `MIGRATION.md` (imported below).
 
 - Python: `C:\Users\hamod4691\Code\arctic-benthic-hotspots\.conda\python.exe` (a-b-h's conda env; a-b-b has none of its own).
   R: `Rscript` (R 4.5.2). Notebooks `os.chdir` to the repo root.
-- No pipeline runner yet: notebooks are run by hand in the order of `workflow.xlsx`. Data files are gitignored;
+- Runner DRAFT `run_pipeline.py` (2026-12-10, not yet used; steps from the merge to final); until it is tested, notebooks are run by hand in the order of `workflow.xlsx`. Data files are gitignored;
   `*.xlsx` is in `.gitignore` too, but 19 manual xlsx files are tracked anyway. New ones (e.g.
   `Filters/low_resolution_manual.xlsx`) need `git add -f` if the user wants them in git.
 - Many notebooks overwrite the same file several times (MoF, Final), so rerunning one cell can apply a fix twice.
@@ -23,8 +23,10 @@ Harvest (`GBIF/GBIFharvest.R`, `OBIS/OBISharvest.R`, AphiaID list + `east.wkt`/`
 `GBIF.ipynb`, `OBIS.ipynb`, `CB.ipynb`, `OGSL.ipynb`, `gbifID_to_aphiaID.R` → `All_data/merge_all.ipynb` (last cell:
 position/depth corrections from `Corrections/record_corrections_manual.xlsx`) →
 `Validate_nomenclature/validate_nomenclature.r` → `Functional_groups/functional_groups.r` →
-`Filters/filters.ipynb` (writes `Filters/merged_all_filtered.parquet`, then, last cell, `Filters/merged_all_lowres.parquet`) →
-`Recovery/recovery.ipynb` (reads `merged_all_lowres.parquet` → `Recovery/merged_recovered.parquet`; replaced
+`Filters/filters.ipynb` (taxonomy from the accepted taxon's own row, specificEpithet; writes
+`Filters/merged_all_filtered.parquet`, then, last cell, `Filters/merged_all_lowres.parquet`) → `Date/date.ipynb` (since
+2026-12-10, ported from a-b-h: fills year/day/month, dateSource → `Date/merged_all_dated.parquet`) →
+`Recovery/recovery.ipynb` (reads `Date/merged_all_dated.parquet` → `Recovery/merged_recovered.parquet`; replaced
 `MoF/mof.ipynb`, now marked retired) → `Gear/gear.ipynb` (since 2026-12-10 right after Recovery: gearCategory,
 uncertain-category flags, gear removals from `Gear/gear_categories_manual.xlsx` → `Gear/merged_all_gear.parquet`) →
 `Filters/absences.ipynb` (→ `Filters/merged_all_no_absences.parquet`) → `Deduplicate/deduplicate.ipynb` →

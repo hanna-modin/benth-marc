@@ -9,8 +9,15 @@ Safe to rerun on its own output: a record whose value already equals new_value a
 the correction's comment is skipped. The step stops if a row matches no record, or if a matched record holds neither
 old_value nor new_value (the source data changed: check the row).
 
-Used at the end of All_data/merge_all.ipynb, so that every later step (LME, GEBCO depth, land check, deduplication)
-sees the corrected values.
+Two steps use the file (column `step`; empty = merge):
+- `merge`: at the end of All_data/merge_all.ipynb, so that every later step (LME, GEBCO depth, land check,
+  deduplication) sees the corrected values.
+- `gear`: at the start of Gear/gear.ipynb, for values that Recovery fills (e.g. gear from occurrenceRemarks), which do
+  not exist yet at the merge.
+
+Records are matched on sourceDatabase + datasetKey, plus eventID and/or the position (`latitude`/`longitude`,
+compared with decimalLatitudeStart/decimalLongitudeStart within POSITION_TOLERANCE degrees) for records without an
+eventID. A row needs an eventID or a position.
 """
 from pathlib import Path
 
@@ -21,6 +28,9 @@ MANUAL_PATH = Path("Corrections/record_corrections_manual.xlsx")
 LOG_PATH = Path("Corrections/record_corrections_log.csv")
 KEY_COLUMNS = ["sourceDatabase", "datasetKey", "eventID"]
 NUMERIC_TOLERANCE = 1e-6
+POSITION_TOLERANCE = 0.005
+STEPS = ("merge", "gear")
+MATCH_COLUMNS = KEY_COLUMNS + ["latitude", "longitude"]
 
 
 def _text(value):
@@ -52,21 +62,45 @@ def read_corrections(path=MANUAL_PATH):
     missing = [c for c in required if c not in table.columns]
     if missing:
         raise ValueError(f"{path}: sheet 'corrections' lacks columns {missing}")
-    for column in KEY_COLUMNS + ["column", "decision", "source"]:
+    for column in ["step", "latitude", "longitude"]:
+        if column not in table.columns:
+            table[column] = pd.NA
+    for column in KEY_COLUMNS + ["column", "decision", "source", "step"]:
         table[column] = table[column].map(_text)
     table["decision"] = table["decision"].str.lower()
+    table["step"] = table["step"].str.lower().fillna("merge")
+    bad = sorted(set(table["step"]) - set(STEPS))
+    if bad:
+        raise ValueError(f"{path}: step must be one of {STEPS}, found {bad}")
+    for column in ["latitude", "longitude"]:
+        table[column] = pd.to_numeric(table[column], errors="raise")
+    no_key = table["eventID"].isna() & (table["latitude"].isna() | table["longitude"].isna())
+    if no_key.any():
+        raise ValueError(f"{path}: rows need an eventID or a position (latitude + longitude):\n"
+                         f"{table[no_key][KEY_COLUMNS + ['column']].to_string(index=False)}")
     return table
 
 
-def apply_record_corrections(data, path=MANUAL_PATH, log_path=LOG_PATH):
-    """Apply the 'apply' rows of the corrections file to data (changed in place and returned) and write the log."""
+def where(row):
+    """Event and/or position of a correction row, for messages."""
+    parts = [f"event {row['eventID']}"] if pd.notna(row["eventID"]) else []
+    if pd.notna(row["latitude"]):
+        parts.append(f"at {row['latitude']}, {row['longitude']}")
+    return " ".join(parts)
+
+
+def apply_record_corrections(data, path=MANUAL_PATH, log_path=LOG_PATH, step="merge"):
+    """Apply the 'apply' rows of one step of the corrections file to data (changed in place and returned); write the log."""
+    if step not in STEPS:
+        raise ValueError(f"step must be one of {STEPS}, not {step!r}")
     table = read_corrections(path)
+    table = table[table["step"].eq(step)]
     skipped = table[table["decision"].ne("apply").fillna(True)]
     if len(skipped):
         print(f"{len(skipped)} correction rows without decision 'apply' (not used):")
         print(skipped[KEY_COLUMNS + ["column", "decision"]].to_string(index=False))
     rows = table[table["decision"].eq("apply").fillna(False)]
-    duplicated = rows.duplicated(KEY_COLUMNS + ["column"], keep=False)
+    duplicated = rows.duplicated(MATCH_COLUMNS + ["column"], keep=False)
     if duplicated.any():
         raise ValueError(f"{path}: more than one 'apply' row for the same record and column:\n"
                          f"{rows[duplicated][KEY_COLUMNS + ['column']].to_string(index=False)}")
@@ -83,20 +117,25 @@ def apply_record_corrections(data, path=MANUAL_PATH, log_path=LOG_PATH):
             raise ValueError(f"correction for unknown column {column!r}: {dict(row[KEY_COLUMNS])}")
         match = pd.Series(True, index=data.index)
         for key in KEY_COLUMNS:
+            if key == "eventID" and pd.isna(row[key]):
+                continue
             match &= keys[key].eq(row[key]).fillna(False)
+        if pd.notna(row["latitude"]):
+            match &= (data["decimalLatitudeStart"].astype("float64") - row["latitude"]).abs().le(POSITION_TOLERANCE).fillna(False)
+            match &= (data["decimalLongitudeStart"].astype("float64") - row["longitude"]).abs().le(POSITION_TOLERANCE).fillna(False)
         if not match.any():
-            raise ValueError(f"correction matches no record: {dict(row[KEY_COLUMNS])}, {column}")
+            raise ValueError(f"correction matches no record: {dict(row[MATCH_COLUMNS])}, {column}")
         comment = correction_comment(row)
         has_old = match & _same(data[column], row["old_value"])
         has_new = match & _same(data[column], row["new_value"])
         done = has_new & data["flaggedComment"].fillna("").str.contains(comment, regex=False)
         other = match & ~has_old & ~done
         if other.any():
-            raise ValueError(f"{int(other.sum())} records of {dict(row[KEY_COLUMNS])} hold neither old_value "
+            raise ValueError(f"{int(other.sum())} records of {dict(row[MATCH_COLUMNS])} hold neither old_value "
                              f"{row['old_value']!r} nor the applied new_value in {column}: "
                              f"{data.loc[other, column].unique()[:5].tolist()}. Check the correction row.")
         if done.any():
-            print(f"already applied ({int(done.sum())} records): {row['eventID']} {column}")
+            print(f"already applied ({int(done.sum())} records): {row['datasetKey']} {where(row)} {column}")
         if not has_old.any():
             continue
         new_value = row["new_value"]
@@ -110,7 +149,7 @@ def apply_record_corrections(data, path=MANUAL_PATH, log_path=LOG_PATH):
         old_comment = data.loc[has_old, "flaggedComment"].str.strip().replace("", pd.NA)
         data.loc[has_old, "flaggedComment"] = (old_comment + "; " + comment).fillna(comment)
         data.loc[has_old, "flagged"] = True
-        print(f"corrected {int(has_old.sum())} records: {row['datasetKey']} event {row['eventID']} {column} "
+        print(f"corrected {int(has_old.sum())} records: {row['datasetKey']} {where(row)} {column} "
               f"{row['old_value']} -> {row['new_value']}")
     log = pd.concat(log, ignore_index=True) if log else pd.DataFrame(
         columns=KEY_COLUMNS + ["sourceID", "column", "old", "new", "reason", "source"])

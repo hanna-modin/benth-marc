@@ -15,13 +15,91 @@ https://claude.ai/artifact/X8sNZH3CGVNxwF4QR9ogP7 (artifact slug f40b68a9-1b54-4
 Work is on branch **`v2`** (named `low-resolution-filter` until 2026-12-10) (commits bf02479 = low-resolution filter, absences, taxon rules;
 aa3dda7 = Recovery replaces MoF; don't commit unless asked).
 
-START HERE (state at the end of 2026-12-10, last commit 0b0a795 on `v2`, pushed): Recovery's count/density and
+START HERE (state at the end of 2026-12-10, last commit 28255db on `v2`, pushed; NIGHT WORK below is uncommitted:
+specificEpithet + taxonomy fix, date step, record-level gear fixes, runner draft, full scratch dress rehearsal passed;
+read its OPEN QUESTIONS first): Recovery's count/density and
 biomass work is done (see the "Done" sections; biomass unit conversion deferred by the user). Record corrections
 (positions/depths) are set up in `Corrections/` and applied at the end of the merge step. Nothing has been run for
 real since the merge: the full rerun from `All_data/merge_all.ipynb` is still to come. Gear step (item 3d) built
 2026-12-10 and FULLY DECIDED the same day, see "Done: gear step" and "Done: gear decisions". Item 2 flag categories waits for the user. Errors found in the source data are listed in
 `SOURCE_ERRORS.md` (add every new one there; the user reports them). Latest Recovery scratch output (may be gone):
 scratchpad 329098462897 `test/` (Recovery + gear step, 2026-12-10).
+
+## NIGHT WORK 2026-12-10/11 (Claude alone while the user sleeps; progress log, update after each part)
+
+User's request (2026-12-10 evening): work self-sufficiently through pipeline steps that need no decisions; save
+progress here regularly. Rules: scratch copies only (scratchpad
+`C:/Users/hamod4691/AppData/Local/Temp/claude/s/329098462897/scratchpad/`), never overwrite pipeline data, never edit
+the user's manual xlsx (new review files are fine), no commits; open questions go to a list for the user.
+Plan: (1) specificEpithet step (decision 2); (2) port a-b-h `Date/date.ipynb` (to-do 6), compare on scratch;
+(3) if time: pipeline runner draft (to-do 8).
+Uncommitted before the night: record-level gear fixes + Degen (see "Done: record-level gear fixes").
+Progress:
+- Degen 2012 PS80/165-9 gear GKG -> Box corer: decision apply (user, before bed); tested in memory (9 records).
+- (1) specificEpithet: NEW `Filters/taxonomy.py` (accepted_taxonomy, fill_specific_epithet) + `Filters/filters.ipynb`
+  new cells 9-10 after the taxonomy cell. BUG FOUND AND FIXED in filters cell 8: taxonomy was mapped from the FIRST
+  row per valid_AphiaID of validated_nomenclature_manual.xlsx, which is a synonym's row for 45 accepted taxa: taxonRank
+  wrong in 17,262 records (e.g. Tisbe furcata furcata = Species), taxonomicStatus 20,066 (e.g. 'alternative
+  representation', 'superseded combination' on accepted names), genus 1,841 (Conasellus phreaticus had Caecidotea),
+  family 81, isMarine 1,135, isBrackish 209, taxonomicIssue 3,524. Now the accepted taxon's own row (13 accepted ids
+  have none: first row, listed). Explains a-b-h's hand rank fixes in Subspecies/subspecies.ipynb (136229 etc.).
+  Epithet test on Filters/merged_all_filtered.parquet: filled 2,785,513, replaced 12,788 (OBIS whole names
+  'Balanus crenatus' -> crenatus, spellings holmi -> holmii, gaimardii -> belcheri), emptied above species 41,126;
+  153 infraspecific taxa all with a species parent (39 via WoRMS API, cache `Filters/specific_epithet_worms_cache.csv`,
+  new). Old (HEAD) vs new filters notebook, full scratch runs (scratchpad `epithet/`, paths replaced): both pass;
+  same records removed (rule logs identical; 4,037,174 after low-res); differences only taxonRank 17,262 (Species ->
+  Subspecies 14,487, Subspecies -> Species 1,268, Species -> Genus 1,133 = Leptognathia, Infraorder -> Superfamily 358),
+  taxonomicStatus 20,066 (-> accepted / temporary name), genus 1,841, family 81, taxonomicIssue 3,524 (synonym reasons
+  gone), isMarine 1,135, isBrackish 209, validAuthority 1,133 (Leptognathia gets Sars, 1882), specificEpithet.
+  After: 2,875,331 of 2,875,351 records at species rank or below have an epithet; none above. glossary.xlsx
+  specificEpithet description updated (coverage % still v1). FOR THE USER: 19 records (6 accepted AphiaIDs: 206284,
+  128497, 131943, 182832, 182904, 101070) whose accepted taxon has no own row in validated_nomenclature_manual.xlsx and
+  whose synonym rows have no valid_name: acceptedScientificName empty (Desmacidon excepted), rank = synonym's
+  (pre-existing; fix = add the accepted taxa to the nomenclature file / rerun validate_nomenclature.r for them).
+  (1) DONE (not committed).
+- (2) dates: NEW `Date/date.ipynb` = a-b-h's step with a papermill parameters cell and a-b-b paths (reads
+  `Filters/merged_all_lowres.parquet`, writes `Date/merged_all_dated.parquet`); `VERBATIM_DATE_OVERRIDES` emptied (AU
+  only); caches seeded from a-b-h `Date/` (obis/gbif). Scratch run on the new filters output: scratchpad `date/`
+  passes (first try failed at step 5: OBIS/GBIF datasetTitle empty in a-b-b before deduplicate; now titles from
+  Datasets/datasets_GBIF_OBIS.xlsx for the step, restored to empty before saving). Result on 4,037,174 records: year
+  missing 3.31% -> 2.30% (40,401 filled: verbatimDate 15,328, OBIS 18,410, GBIF verbatim 5,012, same eventID 11,
+  dataset year 1,640), startDayOfYear 24.57% -> 23.44% (45,688), endDayOfYear 26.61% -> 23.45% (127,921), months
+  97% known; existing values never changed; 0 conflicts (NMNH one resolved by a-b-h's list). OBIS cache grew (16.7k
+  records fetched), copied to `Date/`. WIRED: Recovery DATA_PATH = Date/merged_all_dated.parquet (+ description),
+  filters low-res markdown, workflow.xlsx (new column O Date, rows "Fill specificEpithet" and "Fill missing dates",
+  steps renumbered), CLAUDE.md pipeline, column_data_types.xlsx (startMonthOfYear, endMonthOfYear Int64, dateSource
+  string), glossary.xlsx (3 rows). Backups `*_before_date.xlsx` in scratchpad backup/. (2) DONE (not committed).
+  Step 5 note: 1,640 years come from a year in the dataset title (a-b-h rule: all dated records share it) - the user may
+  want to review `Date/date_corrections_by_dataset.csv`.
+- (4) DRESS REHEARSAL on scratch (scratchpad `chain/`): date output -> Recovery -> gear -> absences -> deduplicate
+  -> lme -> GEBCO -> geo -> final (copies of the last five with paths replaced). ALL PASS. Gear -13,178 (4,023,996),
+  absences -30,551 (3,993,445), deduplicate title -232,760 + station taxonList -123,617 (3,637,068), LME -369
+  unmatched, -10,691 land (3,626,008), final (5 duplicate datasets) -> 2,747,279 records (v1: 2,812,548). New columns
+  vs v1: biomassType, density, densityUnit, startMonthOfYear, endMonthOfYear, dateSource. Per-dataset v1 vs v2:
+  scratchpad `chain/v1_vs_v2_by_dataset.csv` (11 datasets only in v1, 5 only in v2). Largest changes explained:
+  MAREANO Grab CB -24,575 = deduplicate copy choice only (CB + grab_2006-2022 + imr_mareano_grab keep 120,995 in both
+  versions; v1 preferred CB because its ReferenceArea was in areaSampled, v2 empties that, so the coverage ranking
+  picks grab_2006-2022 more often); BOEM Beaufort Epibenthos OBIS 837dff49 -16,130, POLARSTERN ARK-VIII/2 -4,871,
+  Greenland Amphipoda -4,284, Laptev Piepenburg -1,050 = absences (user decisions); World Ocean Database -4,223 and
+  Arctic Ocean Diversity -2,721 = mostly low-resolution filter (rejected datasets: 4,186 / 2,092); DFO CBS-MEA 2022
+  OBIS -3,391 / 2024 OBIS -1,170 and Sizing ocean giants OBIS -1,729 = same records now kept from the GBIF copy
+  (title dedup). NOTE: imr_mareano_grab areaSampled coverage 99.96% (v1) -> 0% (v2): the v1 value was the density's
+  reference area (convention: areaSampled = area actually sampled); the real grab area is not filled.
+- OPEN QUESTIONS FOR THE USER (night work): (a) 19 records without acceptedScientificName (accepted AphiaIDs 206284,
+  128497, 131943, 182832, 182904, 101070: add the accepted taxa to validated_nomenclature_manual.xlsx); (b) review
+  the 1,640 years taken from dataset titles (`Date/date_corrections_by_dataset.csv` after a real run; scratch copy in
+  `date/`); (c) land check: `LME_boundaries_2014/unique_stations_manual.csv` may not cover new/changed stations
+  (positions corrected, new datasets): in the chain only 9 positions (Shirshov collections) are missing from it
+  (scratchpad `chain/stations_not_in_land_manual.csv`), so almost nothing to check; (d) protocol-reference gear strings not marked
+  `not a gear` ("Nansen Legacy sampling protocol v10..." 2,266, "Legacy, T. N. (2020)..." 80); (e) areaSampled for
+  MAREANO grab (0.1 m2 van Veen?) now empty; (f) commit the night's work? (`git add -f`
+  Corrections/record_corrections_manual.xlsx; new: Filters/taxonomy.py, Filters/specific_epithet_worms_cache.csv,
+  Date/, run_pipeline.py); (g) then the real rerun from merge_all (run_pipeline.py --from merge_all, first real test
+  of the runner).
+- (3) runner: NEW `run_pipeline.py` (DRAFT, not run): steps 1-11 merge_all -> filters -> date -> Recovery -> gear ->
+  absences -> deduplicate -> lme -> GEBCO -> geo -> final, papermill in place, logs in logs/pipeline/ (added to
+  .gitignore), --list/--from/--to. Harvest, per-source notebooks and the two R review scripts stay manual. No notebook
+  has input() prompts; merge_all, filters, deduplicate, lme, GEBCO, geo, final have no parameters cell.
 
 ## Rule: merge, don't swap
 
@@ -643,9 +721,8 @@ decided later the same day, see "Done: gear decisions".
 - Scratch test (input run_factor2 Recovery output, ALLOW_UNDECIDED): 4,049,635 → 4,036,802 (12,833 removed; old
   step's exact match would remove 12,807: the 26 more are a-b-h's 3 strings (5) and the mussel patch gear (21));
   10,198 records flagged uncertain; rerun on the output changes nothing. Output: scratchpad `gear_run1/`.
-- Still open for gear (not done): record-level gear fixes (Schnack's 2 multicorer events IPOE-4220_37-16 /
-  IPOE-4233_37-20, Fram Strait = Agassiz trawl, Degen 2012 PS80/165-9 box corer: Recovery fills these gears, so the
-  merge-time corrections file cannot hold them); `Deduplicate/deduplicate.ipynb` cell 6 (unknown gear → NA) is now a
+- Still open for gear (not done): record-level gear fixes (DONE later the same day, see "Done: record-level gear
+  fixes"; Degen awaits the user); `Deduplicate/deduplicate.ipynb` cell 6 (unknown gear → NA) is now a
   no-op; 1.30 M records have gear "" (empty string, not NA); a-b-h should read this file (not decided).
 - DONE by the user (commit 239268b): `dredge/sledge`. The proposal was: merge `sledge` (23 strings,
   11.8k records) and `drag` (6 strings, 633) into `dredge` (156 strings, 73.8k), or name it `dredge/sledge`. Why: the
@@ -656,7 +733,7 @@ decided later the same day, see "Done: gear decisions".
   gearCategory and the mixed ones ("trawl; sled" → "trawl; dredge", "dredge; trawl" order), check a-b-h uses of
   `gearCategory`, update the glossary/readme category list.
 
-## Done: gear decisions (session 2026-12-10, fifth part; not committed)
+## Done: gear decisions (session 2026-12-10, fifth part; committed 28255db, pushed)
 
 All user decisions 2026-12-10. Backups before each edit: scratchpad
 `C:/Users/hamod4691/AppData/Local/Temp/claude/s/329098462897/scratchpad/backup/`; edit script `scripts/edit_gear_xlsx.py`.
@@ -689,6 +766,23 @@ All user decisions 2026-12-10. Backups before each edit: scratchpad
   26,669 (CRITTERBASE grab→corer 22,570, trawl→dredge/sledge 3,671, video→ROV 212 / image 216). Output: scratchpad
   329098462897 `test/`. Gear strings that look like protocol references but were not marked (e.g. "Nansen Legacy
   sampling protocol v10. 10.3.5 Met..." 2,266, "Legacy, T. N. (2020). Sampling Protocols..." 80) stay as they are.
+
+## Done: record-level gear fixes (session 2026-12-10, sixth part; not committed)
+
+- `Corrections/record_corrections.py` + `record_corrections_manual.xlsx`: new columns `step` (merge = end of
+  `All_data/merge_all.ipynb`, as before; gear = start of `Gear/gear.ipynb`, for values Recovery fills) and optional
+  `latitude`/`longitude` (match decimalLatitudeStart/LongitudeStart within 0.005 deg; for records without eventID; a row
+  needs an eventID or a position). Existing 4 rows: step merge. `merge_all.ipynb` calls step="merge" explicitly;
+  `Gear/gear.ipynb` applies step gear right after loading (parameters CORRECTIONS_PATH, CORRECTIONS_LOG). Backups:
+  scratchpad 329098462897 `backup/`.
+- Schnack (GBIF 771ca2ae, OBIS 53172248): 4 rows, "Box core" -> "Multicorer" at 78.97 N 7.68 W and 80.48 N 5.07 W
+  (gear from Recovery, no eventID), decision apply (Claude, user asked for the fixes). Category stays corer.
+- Fram Strait: nothing to do (both copies already "Agassiz Trawl platform: Polarstern ARK_3" = trawl).
+- Degen 2012 PS80/165-9 (CB event 10507, 9 records): CRITTERBASE says GKG, PANGAEA.828342 says BC; row prepared (step
+  merge, GKG -> Box corer), decision apply (user 2026-12-10: follow PANGAEA). Category corer either way.
+- Tests: merge corrections on an in-memory copy of `All_data/merged_all.parquet`: same 73 records as before, Degen
+  listed as not used; gear step on scratch `test/merged_recovered.parquet`: 48 records changed (gear, flag, comment),
+  nothing else; rerun changes nothing.
 
 ## Pitfalls in the MoF → Recovery work (review before the real run)
 

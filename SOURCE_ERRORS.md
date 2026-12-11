@@ -83,7 +83,9 @@ CB-10. **ANIMIDA III grabs: biomass.**
 CB-11. **Macrobenthos Degen: 1997 Count is per m2; 2012 event names and gear.**
 - 1997 (ARK-XIII/2): Count = #/m2 of PANGAEA.828341 (102/106), with 'Area' 1.00 as the reference.
 - 2012 (ARK-XXVII/2): CRITTERBASE event PS80/176-8 is PS80/176-10 in PANGAEA.828342; PANGAEA gives PS80/165-9 as box
-  corer (BC), the others as giant box corer (GKG): check the gear CRITTERBASE gives.
+  corer (BC), the others as giant box corer (GKG). CRITTERBASE gives GKG for all 11 (CB/original.xlsx sheet Device:
+  PS80/0165-9 = event 10507 in BENTH-MARC, 9 records): CRITTERBASE and PANGAEA disagree. BENTH-MARC: gear corrected in
+  `Corrections/record_corrections_manual.xlsx` (GKG -> Box corer), applied (user decision 2026-12-10: follow PANGAEA), flagged.
 - Status: not reported (2012 part: to check).
 
 CB-12. **Vedenin et al 2018: SumWet zeros.**
@@ -180,6 +182,8 @@ OG-10. **ObservedWeight / observedindividualcount without unit (dynamicPropertie
 
 OG-11. **IPOE_Schnack_Polychaeta (GBIF 771ca2ae; OBIS 53172248): gear of 2 events.**
 - Events IPOE-4220_37-16 and IPOE-4233_37-20 are 0.0078 m2 multicorer tubes (Schnack 1998) but labelled "Box core".
+- BENTH-MARC: gear corrected to "Multicorer" in both copies (24 records each; matched by position, the records have no
+  eventID; `Corrections/record_corrections_manual.xlsx`, step gear, flagged).
 - Status: not reported.
 
 OG-12. **Greenland macrobenthos 2006 (OBIS 34370444; GBIF ddf006f2): taxa missing.**
