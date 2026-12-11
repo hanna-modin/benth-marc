@@ -38,6 +38,11 @@ PLAN, AFTER THE REAL RUN (user 2026-12-11): check OGSL box cores against CRITTER
 duplicates? deduplicate's title dedup does not see them (different titles); its station taxon-list dedup might. If they
 are copies: decide which source to keep. Also the earlier trawl input overlapped CB "Megabenthos Canadian Arctic
 Archambault" 2007-2008 and the Beaufort 2009-2011 Agassiz trawls; no longer relevant while OGSL has no trawls.
+PLAN, AT RELEASE (user 2026-12-11): update README line 21 ("Data from OGSL were obtained from the laboratory of P.
+Archambault (personal communication, 11 March 2026)") and the manuscript (describes the old OGSL trawl data): now the
+public Darwin Core export, box cores only, cite Archambault, Grant & Treau De Coeli (2026) doi
+10.26071/805a32b6-347b-49e0; mention the assumed 0.125 m2 box-core area. OGSL positions need NO land check (user: all
+in the water); ignore them in `LME_boundaries_2014/unique_stations_unreviewed.csv`.
 
 START HERE (newest, 2026-12-11 evening): the dataset-metadata work (section "Done: dataset table metadata" below)
 is NOT committed: Final/final.ipynb (new cell 48), Final/dataset_metadata.py, Final/dataset_metadata_cache.json,
