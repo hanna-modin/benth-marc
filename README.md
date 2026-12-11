@@ -66,7 +66,7 @@ python run_pipeline.py --from 14     # restart at a step after filling a review 
 ```
 
 Logs: `logs/pipeline/<date_time>/`. From the merge to the final file the run took about one hour (2026-12-11, a laptop). Steps that
-query web services (WoRMS, OBIS, GBIF, PANGAEA, CRITTERBASE) keep caches in git (`Recovery/cache/`, `Date/*_cache.parquet`,
+query web services (WoRMS, OBIS, GBIF, PANGAEA, CRITTERBASE) keep caches in git (`Recovery/cache/`, `Date/*_cache.parquet`, `GBIF/gbif_aphiaid_cache.csv`,
 `Filters/*_worms_cache.csv`); only records that are not in a cache are fetched.
 
 ## Rerunning with new data: decisions

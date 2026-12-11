@@ -19,7 +19,9 @@ REMINDER FOR THE USER (asked 2026-12-11): before the manuscript is updated, remi
 (`OGSL/Archambault_biodiversity_data_long_2026_03_11_CP.csv`) with the publicly available records from the OGSL
 website (download instructions then just cite the OGSL dataset DOI), and to rerun from `OGSL/OGSL.ipynb`.
 
-START HERE (state at the end of 2026-12-10, last commit 28255db on `v2`, pushed; NIGHT WORK below committed as 3458d8d, pushed:
+START HERE 2026-12-11: last commit c25490c (pushed). Real rerun from the merge PASSED (final 2,747,279). Then the
+"rerunnable by others" work (uncommitted): read the STATE paragraph just above "Rule: merge, don't swap" first.
+Older state: (state at the end of 2026-12-10, last commit 28255db on `v2`, pushed; NIGHT WORK below committed as 3458d8d, pushed:
 specificEpithet + taxonomy fix, date step, record-level gear fixes, runner draft, full scratch dress rehearsal passed;
 read its OPEN QUESTIONS first): Recovery's count/density and
 biomass work is done (see the "Done" sections; biomass unit conversion deferred by the user). Record corrections
@@ -125,6 +127,74 @@ filtered 4,046,991 -> lowres 4,035,022 -> gear 4,021,844 -> absences 3,991,293 -
 Checks: 0 records without acceptedScientificName; protocol gear strings gone; Degen 9 / Schnack 24 corrected;
 specificEpithet complete at species rank and below, none above; year missing 1.86%; flagged 122,299. Falk GBIF copy
 not in the final (deduplicate keeps the OBIS copy). Not committed (notebook outputs, gbif_missing_aphiaID.xlsx).
+
+## Done: rerunnable by others (session 2026-12-11; user: rerun at intervals with the NEWEST data; not committed yet)
+
+Backups: scratchpad 329098462897 `backup/repro/` (tar of all tracked code before, plus single files).
+- No absolute paths: every notebook finds the repo root (folder with run_pipeline.py) and chdirs there (or to its
+  subfolder); merge_all inputs relative; R scripts (GBIF/OBIS harvest, validate_nomenclature, functional_groups,
+  aphiaid_to_name) find the root the same way; CB LME path with forward slashes; OBISharvest.R read/wrote "OBIS/..."
+  inside OBIS/ (fixed); review scripts no longer need a-b-h (optional evidence only).
+- GBIFharvest.R: credentials from GBIF_USER/GBIF_PWD/GBIF_EMAIL (stops without), downloads + unzips the DwC-A itself,
+  writes GBIF/harvest_east.txt/west.txt (download key, DOI, date); OBISharvest.R writes OBIS/harvest_date.txt.
+- validate_nomenclature.r: input All_data/unique_aphiaIDs.csv minus ids already in validated_nomenclature_manual.xlsx
+  -> validated_nomenclature_new.xlsx (+ empty remove/flagged/flaggedComment) for review + append (was a hand-made
+  update_aphiaID.csv -> validated_nomenclature4.xlsx). functional_groups.r: accepted ids of kept nomenclature rows minus
+  functional_groups_manual.xlsx -> functional_groups_new.xlsx (+ remove). Both quit when nothing is new (tested: 0/0).
+- Filters: new check cell after acceptedAphiaID: STOPS on records without aphiaID, aphiaIDs without nomenclature row,
+  accepted ids without functional-group row (Filters/taxa_without_decision.csv); tested 0 now, stops on a fake id.
+- Datasets: lists datasets without a manual row (Datasets/datasets_new.xlsx; kept). LME: lists positions not in
+  unique_stations_manual.csv (unique_stations_unreviewed.csv; 11 positions now; kept, no stop).
+- GEBCO/GEBCO_prep.ipynb rewritten (rasterio only; GEBCO_YEAR/TILE_DIR/OUTPUT_PATH parameters; bounds from file names,
+  exact comparison; download instructions at the top); tested on synthetic tiles (fixes exactly the 2 tiles the old
+  version fixed). Geomorphology layers: licence forbids redistribution -> download instructions (bluehabitats.org).
+- Recovery review scripts read Date/merged_all_dated.parquet (fallback lowres).
+- In git now (.gitignore negations): Recovery/cache/*, Date/*_cache.parquet, LME_2013_polygon_projected.*;
+  `git add -f` needed for OGSL/dataset_info.xlsx (read by final; holds the OGSL DOI 10.26071/805a32b6-347b-49e0).
+- NEW environment.yml (versions of the env that built v2), install_R_packages.R; runner kernel "benth-marc"
+  (BENTH_MARC_KERNEL overrides). environment.yml: test started 2026-12-11 with C:\ProgramData\Anaconda3 conda (user allowed), env in scratchpad `benthenv/` (-p, not in the user's envs).
+- run_pipeline.py: 21 steps incl. harvests (1-2, only with --from 1), per-source notebooks, gbifID_to_aphiaID.R and
+  the two R look-ups; default from step 3.
+- README: new section "Running the pipeline" (setup, inputs not downloaded by a script, run, review-loop table).
+  README numbers ("19 scripts", 67 columns, v1 counts) still v1: update at release.
+- gbifID_to_aphiaID.R: cache GBIF/gbif_aphiaid_cache.csv (in git; seeded with the 12,868 keys that have an AphiaID in GBIF/gbif_final.parquet); keys without AphiaID (4,606) are not cached and are tried again each run (slow, ~1-2 s each).
+
+- BUG FIXED (found in the clone test): `OBIS/OBIS.ipynb` cell 8 ADDED sampleSizeValue to individualCount where
+  sampleSizeUnit = "Number of individuals" and saves into its own input `merged_OBIS.parquet`, so each rerun added it
+  again. Only dataset: Disko Fan Conservation Area epibenthic megafauna (OBIS 2b7d7abe, 9,585 records, values 1-37, 74% are 1);
+  real merged_OBIS/obis_final held 3x. Now SET (repeatable; repairs the file). Same rule added to `GBIF/GBIF.ipynb`
+  cell 3 (the GBIF copy d7688dd5, which deduplicate keeps, had no counts). v2 final so far: no effect on record count,
+  Disko Fan counts were empty. Needs a real rerun from step 4.
+- environment.yml: the first version (all conda-forge pins) did not solve (rasterio 1.4.4 vs proj). The env that built
+  v2 has only Python from conda, everything else from pip: environment.yml now does the same (pip pins).
+  Tested 2026-12-11: `conda env create -f environment.yml -p <scratchpad>/benthenv2` works, all imports OK; kernel
+  registered inside the env (`python -m ipykernel install --prefix <env> --name benth-marc`), used for the clone run.
+- gbifID_to_aphiaID.R cache tested in the clone on a 5-row parquet: 3 keys from the cache, 2 looked up (no AphiaID,
+  not cached), cache unchanged. An uncached key takes ~0.8 s: the 4,606 uncached keys = about 1 hour per full run.
+
+CLONE TEST PASSED (2026-12-11 08:20-09:26, scratchpad 329098462897 `clone/`, steps 3-7 then 9-21; step 8 replaced
+by filling aphiaID from the cache, same 37,066 empty as the real file; steps 9-21 on the env built from
+environment.yml, kernel benth-marc): final 2,747,279 records, 678 datasets, same columns, same count per dataset.
+Differences vs the real final, all explained: individualCount 9,558 (Disko Fan GBIF copy d7688dd5, the count fix);
+dynamicProperties 2,290,004 (GBIF.ipynb now keeps it; the real gbif_final.parquet dates from June); areaSampled 538
+(Megabenthos-Epibenthos Greenland GBIF 47bfdc62: Recovery now reads its samplesize, as for the OBIS copy 17493494).
+In Recovery also Falk GBIF 40ee219d (1,582) and S. Beaufort GBIF f2fefe8b (1,990, m2) get the area their OBIS copies
+had; neither copy is kept by deduplicate. OPEN (pre-existing, both copies): Falk (0.02-0.8) and Megabenthos Greenland
+(142-476) get areaSampled WITHOUT a unit from samplesize; unit to check (km2? m2?) or empty them.
+Committed after the check (user: "commit and push when the clone check passes"). Real rerun from step 4 still to do
+(repairs merged_OBIS.parquet; ~2 h incl. ~1 h of GBIF AphiaID look-ups).
+
+STATE (2026-12-11 ~08:30, for the next context): [superseded by the paragraph above] all of the "rerunnable by others" work above is done but NOT
+committed and the real pipeline has NOT been rerun with it (the real outputs are from the 07:12 run, made before these
+code changes; results identical expected). IN PROGRESS: fresh-clone test in scratchpad 329098462897 `clone/` (= exactly
+the files git would hold, list in `clone_files.txt`, + harvest outputs, OGSL csv, GEBCO tif, Geo shapefiles copied in;
+run with BENTH_MARC_KERNEL=arctic-benthic-hotspots-conda, a-b-h .conda on PATH, from inside `clone/`). Plan: (1)
+`run_pipeline.py --from 3 --to 7` (running; log clone/logs/pipeline/2026-12-11_0820); compare clone GBIF/OBIS/CB/OGSL
+*_final.parquet with the real ones; (2) step 8 not run in full (4,606 uncached keys = hours): copy the real
+GBIF/gbif_final.parquet into the clone, test the R cache on a small parquet only (copy GBIF/gbif_aphiaid_cache.csv into
+the clone first); (3) `--from 9` to the end in the clone; final must be 2,747,279 records like the real run; (4) report
+to the user, ask to commit (`git add -f OGSL/dataset_info.xlsx`; new: environment.yml, install_R_packages.R,
+GBIF/gbif_aphiaid_cache.csv, caches, LME shapefile). OGSL input replacement: reminder at the top of this file.
 
 ## Rule: merge, don't swap
 

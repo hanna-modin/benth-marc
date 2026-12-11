@@ -17,9 +17,13 @@ gear strings or count/density candidates need a curator's decision. API caches a
 
 ## Environment
 
-- Python: `C:\Users\hamod4691\Code\arctic-benthic-hotspots\.conda\python.exe` (a-b-h's conda env; a-b-b has none of its own).
-  R: `Rscript` (R 4.5.2). Notebooks `os.chdir` to the repo root.
-- Runner DRAFT `run_pipeline.py` (2026-12-10, not yet used; steps from the merge to final); until it is tested, notebooks are run by hand in the order of `workflow.xlsx`. Data files are gitignored;
+- Python used here: `C:\Users\hamod4691\Code\arctic-benthic-hotspots\.conda\python.exe` (a-b-h's conda env; a-b-b's own
+  `.conda/` is not used). For others: `environment.yml` (env + kernel "benth-marc"), `install_R_packages.R`.
+  R: `Rscript` (R 4.5.2). Notebooks and R scripts find the repo root themselves (the folder with `run_pipeline.py`;
+  no absolute paths since 2026-12-11).
+- Runner `run_pipeline.py` (21 steps, harvest to final; default from step 3; `--list`, `--from`, `--to`; logs in
+  `logs/pipeline/`). Here run with `BENTH_MARC_KERNEL=arctic-benthic-hotspots-conda` and the a-b-h .conda on PATH.
+  First real runs 2026-12-11 (from the merge). README "Running the pipeline" = setup, inputs, review loop. Data files are gitignored;
   `*.xlsx` is in `.gitignore` too, but 19 manual xlsx files are tracked anyway. New ones (e.g.
   `Filters/low_resolution_manual.xlsx`) need `git add -f` if the user wants them in git.
 - Many notebooks overwrite the same file several times (MoF, Final), so rerunning one cell can apply a fix twice.

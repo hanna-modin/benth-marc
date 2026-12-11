@@ -1,5 +1,6 @@
 # Python environment for the BENTH-MARC pipeline (notebooks, run_pipeline.py, review scripts).
-# Versions are the ones that built BENTH-MARC v2 (2026-12-11, Python 3.11 on Windows).
+# Versions are the ones that built BENTH-MARC v2 (2026-12-11, Python 3.11 on Windows). As in that environment, only
+# Python comes from conda; the packages come from pip (wheels include GDAL/PROJ, so no conda solve is needed).
 #
 #   conda env create -f environment.yml
 #   conda activate benth-marc
@@ -11,18 +12,21 @@ channels:
   - conda-forge
 dependencies:
   - python=3.11
-  - pandas=3.0.3
-  - numpy=2.4.6
-  - pyarrow=24.0.0
-  - openpyxl=3.1.5
-  - requests=2.34.2
-  - tqdm=4.70.1
-  - geopandas=1.1.4
-  - shapely=2.1.2
-  - pyogrio=0.13.0
-  - rasterio=1.4.4
-  - matplotlib=3.11.0
-  - seaborn=0.13.2
-  - cartopy=0.26.0
-  - papermill=2.7.0
-  - ipykernel=7.2.0
+  - pip
+  - pip:
+      - pandas==3.0.3
+      - numpy==2.4.6
+      - pyarrow==24.0.0
+      - openpyxl==3.1.5
+      - requests==2.34.2
+      - tqdm==4.70.1
+      - geopandas==1.1.4
+      - shapely==2.1.2
+      - pyogrio==0.13.0
+      - pyproj==3.7.2
+      - rasterio==1.4.4
+      - matplotlib==3.11.0
+      - seaborn==0.13.2
+      - cartopy==0.26.0
+      - papermill==2.7.0
+      - ipykernel==7.2.0

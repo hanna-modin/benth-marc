@@ -112,21 +112,38 @@ resolve_aphiaid_parquet <- function(parquet_path = "GBIF/gbif_final.parquet",
 		return(list(df = df, empty_count = sum(is.na(df[[aphia_col]]))))
 	}
 
-	# Resolve AphiaIDs for unique taxon keys (with simple progress logging)
-	n_keys <- length(unique_keys)
+	# Cache of earlier successful look-ups (taxonKey -> AphiaID, in git; added 2026-12-11 so that a rerun with new data
+	# only looks up new keys; keys without an AphiaID are not cached, so they are tried again, e.g. after a network
+	# error). Delete the file to look everything up again (e.g. after a GBIF backbone or WoRMS update).
+	cache_path <- "GBIF/gbif_aphiaid_cache.csv"
+	cache <- if (file.exists(cache_path)) utils::read.csv(cache_path, stringsAsFactors = FALSE) else
+		data.frame(taxonKey = character(0), AphiaID = integer(0), retrieved = character(0))
+	cache$taxonKey <- as.character(cache$taxonKey)
+	todo <- setdiff(as.character(unique_keys), cache$taxonKey)
+	message(length(unique_keys) - length(todo), " taxon keys from ", cache_path, "; ", length(todo), " to look up")
+
+	# Resolve AphiaIDs for the new taxon keys (with simple progress logging)
+	n_keys <- length(todo)
 	results_list <- vector("list", n_keys)
 	start_time <- Sys.time()
-	for (i in seq_along(unique_keys)) {
-		k <- unique_keys[[i]]
+	for (i in seq_along(todo)) {
+		k <- todo[[i]]
 		if (i == 1 || i %% 50 == 0 || i == n_keys) {
 			message(sprintf("Resolving %d/%d (taxonKey=%s)", i, n_keys, k))
 		}
 		res <- resolve_aphiaid_from_taxonkey(k)
-		results_list[[i]] <- data.frame(taxonKey = k, AphiaID = res$AphiaID, stringsAsFactors = FALSE)
+		results_list[[i]] <- data.frame(taxonKey = k, AphiaID = res$AphiaID, retrieved = as.character(Sys.Date()),
+		                                stringsAsFactors = FALSE)
+		if (i %% 200 == 0 || i == n_keys) {  # save progress (successful look-ups only)
+			done <- do.call(rbind, results_list[seq_len(i)])
+			utils::write.csv(rbind(cache, done[!is.na(done$AphiaID), ]), cache_path, row.names = FALSE)
+		}
 	}
 	elapsed <- as.numeric(difftime(Sys.time(), start_time, units = "secs"))
-	message(sprintf("Resolved %d unique keys in %.1f seconds", n_keys, elapsed))
-	mapping <- do.call(rbind, results_list)
+	message(sprintf("Resolved %d new keys in %.1f seconds", n_keys, elapsed))
+	looked_up <- if (n_keys > 0) do.call(rbind, results_list) else cache[0, ]
+	mapping <- rbind(cache, looked_up)
+	mapping <- mapping[mapping$taxonKey %in% as.character(unique_keys), c("taxonKey", "AphiaID")]
 	# Ensure unique mapping
 	mapping <- mapping[!duplicated(mapping$taxonKey), , drop = FALSE]
 
