@@ -15,7 +15,39 @@ https://claude.ai/artifact/X8sNZH3CGVNxwF4QR9ogP7 (artifact slug f40b68a9-1b54-4
 Work is on branch **`v2`** (named `low-resolution-filter` until 2026-12-10) (commits bf02479 = low-resolution filter, absences, taxon rules;
 aa3dda7 = Recovery replaces MoF; don't commit unless asked).
 
-START HERE (newest, end of 2026-12-11; next chat = the REAL RUN, started by the user at home): everything is
+!! SECURITY (found 2026-12-11 night): `GBIF/GBIFharvest.R` had the user's GBIF username, PASSWORD and e-mail in plain
+text (Sys.setenv), committed since d2199b7 and pushed to the PUBLIC repo hanna-modin/benth-marc (branches main and v2).
+Claude removed the lines from the working copy (not committed; the script reads GBIF_USER/GBIF_PWD/GBIF_EMAIL from the
+environment, e.g. ~/.Renviron). USER MUST CHANGE THE GBIF PASSWORD (gbif.org). Removing it from the git history needs a
+history rewrite + force push (user's decision; changing the password is enough to make the old one useless).
+
+START HERE (newest, night 2026-12-11/12; REAL RUN in progress, Claude works alone while the user sleeps):
+- Real run 2026-12-11 evening: `--from 4` (logs/pipeline/2026-12-11_1959) stopped at step 12 as planned (29 new AphiaIDs);
+  user appended validated_nomenclature_new.xlsx -> `--from 11` (2026-12-11_2048) stopped at 12 (16 accepted ids) -> user
+  appended functional_groups_new.xlsx (Halocypridina 150187 remove = x, user: consistent with Halocyprididae; suborder
+  also has rare benthic Thaumatocypridoidea) -> `--from 12` (2026-12-11_2102) running steps 12-21 with the OLD
+  deduplicate code. USER REQUEST: when it ends, rerun `--from 17` (deduplicate fix + 8 title choices below), then (a)
+  review what should still be improved in the workflow, (b) assess how cumbersome a new OBIS/GBIF harvest is now that
+  GBIF has changed its taxonomic backbone; write both into the md files (this file; a separate review section).
+- Changes made tonight (NOT committed): validate_nomenclature.r and functional_groups.r write the *_new.xlsx with the
+  manual file's columns in its order (paste as is; tested); functional_groups.r fills scientificname (valid_name of the
+  nomenclature file, else WoRMS wm_id2name; was always empty; tested); functional_groups_manual.xlsx: all 16,609
+  scientificname filled (13,317 own row, 6 valid_name, 6 WoRMS API; backup scratchpad 850089635808 backup/);
+  validated_nomenclature_manual.xlsx: non-breaking spaces removed from valid_name L5386 Desmacidon, L5815 Leptognathia
+  (only 2 cells; data was not affected); SOURCE_ERRORS CB-5 extended (Sirenko (a) ARK-VIII/3: 253 records of 46 stations
+  share SubsetID 7827 = one eventID; their BiotaIDs collide with TD1 etc.).
+- DEDUPLICATE BUG FIXED (cells 10 + 14 of Deduplicate/deduplicate.ipynb): coverage counted gear '' (1.29 M records) as
+  filled, so the station dedup kept GBIF copies with '' gear over OBIS copies with counts. Scratch test (scratchpad
+  850089635808 dedup_test/, old code = real step 17 exactly): kept records -22, individualCount +28,868, real gear +749,
+  density +91; 62 titles change copy. Deduplicate/dataset_deduplication_manual.xlsx: 8 title choices changed (user,
+  2026-12-11, Claude's check of the 18 titles whose June choice differs from the new report): GBIF for Collection
+  Bryozoa/Cnidaria/Polychaeta/Porifera/Tunicata SMF and Crustacea ZMK (GBIF copy is a superset: more specimens; June file
+  had no GBIF row for them; GBIF rows added) and DFO Central and Arctic Multi-species (same 4,194 events, GBIF +1,312
+  records incl. 1,041 Strongylocentrotus absent from the OBIS harvest); OBIS for ZISH (OBIS has counts). The other 10:
+  OBIS kept (same records; OBIS has startDayOfYear/counts). Table: scratchpad titles18.csv. Backup:
+  backup/dataset_deduplication_manual_before_titles.xlsx. Not changed: conflicting_datasetTitles sheet (not read).
+
+Previous START HERE (end of 2026-12-11; next chat = the REAL RUN, started by the user at home): everything is
 committed and pushed on `v2` (last commits 0ef1f98 dataset metadata [user], e4f7120 OGSL, 28f56f2 notes, then this
 START HERE update); working tree clean. Nothing has been run for real since the 07:12 run of 2026-12-11 (final 2,747,279 with the OLD OGSL trawl data).
 HOW TO RUN: close all xlsx files; from the repo root, BENTH_MARC_KERNEL=arctic-benthic-hotspots-conda and the a-b-h
