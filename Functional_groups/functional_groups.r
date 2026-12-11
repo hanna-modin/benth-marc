@@ -302,7 +302,20 @@ if (length(new_ids) == 0) {
 	message("Nothing to look up; functional_groups_new.xlsx not written")
 	quit(save = "no")
 }
-input_taxa <- tibble(AphiaID = new_ids, scientificname = NA_character_)
+# scientificname = the accepted name (valid_name) the nomenclature file gives for the id (WoRMS data); ids without one
+# are looked up in WoRMS (wm_id2name). Before 2026-12-11 the column was always left empty.
+accepted_names <- nomenclature %>%
+	transmute(AphiaID = normalize_aphia_id(valid_AphiaID),
+		scientificname = trimws(as.character(valid_name), whitespace = "[\\h\\v]")) %>%  # also non-breaking spaces
+	filter(!is.na(AphiaID), !is.na(scientificname), scientificname != "") %>%
+	distinct(AphiaID, .keep_all = TRUE)
+input_taxa <- tibble(AphiaID = new_ids) %>%
+	left_join(accepted_names, by = "AphiaID")
+for (i in which(is.na(input_taxa$scientificname))) {
+	name <- tryCatch(worrms::wm_id2name(id = input_taxa$AphiaID[i]), error = function(e) NA_character_)
+	if (length(name) == 1) input_taxa$scientificname[i] <- name
+}
+message(sum(is.na(input_taxa$scientificname)), " accepted AphiaIDs without a scientific name")
 
 aphia_ids <- input_taxa$AphiaID
 
@@ -416,6 +429,15 @@ taxonomic_filter_out <- input_taxa %>%
 	)
 
 taxonomic_filter_out$remove <- NA_character_
+# Same columns in the same order as the manual file, so the rows can be pasted into it as they are. Columns of the
+# manual file missing here are added empty; columns not in the manual file go to the end (with a message).
+if (file.exists(manual_file)) {
+	manual_cols <- names(readxl::read_excel(manual_file, n_max = 0))
+	for (col in setdiff(manual_cols, names(taxonomic_filter_out))) taxonomic_filter_out[[col]] <- NA
+	extra_cols <- setdiff(names(taxonomic_filter_out), manual_cols)
+	if (length(extra_cols) > 0) message("Columns not in ", manual_file, " (put at the end): ", paste(extra_cols, collapse = ", "))
+	taxonomic_filter_out <- taxonomic_filter_out[, c(manual_cols, extra_cols), drop = FALSE]
+}
 taxonomic_filter_workbook <- list()
 taxonomic_filter_workbook[[taxonomic_filter_sheet]] <- taxonomic_filter_out
 write_xlsx(taxonomic_filter_workbook, taxonomic_filter_xlsx)

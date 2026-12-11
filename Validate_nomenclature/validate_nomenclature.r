@@ -114,6 +114,15 @@ message("Wrote ", nrow(results), " rows to ", output_csv)
 results$remove <- NA_character_
 results$flagged <- NA
 results$flaggedComment <- NA_character_
+# Same columns in the same order as the manual file, so the rows can be pasted into it as they are. Columns of the
+# manual file missing here are added empty; columns not in the manual file go to the end (with a message).
+if (file.exists(manual_file)) {
+	manual_cols <- names(read_excel(manual_file, n_max = 0))
+	for (col in setdiff(manual_cols, names(results))) results[[col]] <- NA
+	extra_cols <- setdiff(names(results), manual_cols)
+	if (length(extra_cols) > 0) message("Columns not in ", manual_file, " (put at the end): ", paste(extra_cols, collapse = ", "))
+	results <- results[, c(manual_cols, extra_cols), drop = FALSE]
+}
 write_xlsx(results, "validated_nomenclature_new.xlsx")
 message("Review validated_nomenclature_new.xlsx and append its rows to ", manual_file)
 

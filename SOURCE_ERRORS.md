@@ -45,7 +45,20 @@ CB-4. **Same dataset: other station depths that do not fit the bathymetry.** (to
 CB-5. **BiotaID is not unique.**
 - 249 BiotaIDs occur twice, as different taxa of different cruises (e.g. ARK-VIII/3 and TD1). Matching on BiotaID alone
   gave 482 records the values of another record. BENTH-MARC matches on BiotaID + SubsetID.
-- Status: not reported.
+- Rechecked 2026-12-11 (export `CB/original.xlsx` of that day, sheet Biota): still 249 pairs (498 rows), no row fully
+  identical to its partner. Every pair is one record of "Benthos ArcOD Sirenko (a)", cruise ARK-VIII/3 (Polarstern
+  1991), with a record of another dataset: Benthos Laptev Sea Transdrift1 Piepenburg (TD1; BiotaIDs 84122-84177),
+  Vedenin et al 2018, Schnier et al 2025a (HG LTER Nematoda), AMBON 2015. 246 pairs reach `CB/cb_final.parquet`
+  (`sourceID`).
+- Related, found the same day: ALL 253 ARK-VIII/3 records of Sirenko (a) have one SubsetID (7827) and one SubSampleID
+  (7562), although they come from 46 stations (StationIDs 1-46, PS19/150 to PS19/249, 6 Aug to 1 Oct 1991). In
+  BENTH-MARC `eventID` = SubsetID, so these 250 records (after CB.ipynb) share one eventID across 43 positions and 37
+  dates. The colliding BiotaIDs are exactly the records of this event (246 of 250). Probably one faulty import of this
+  cruise into CRITTERBASE.
+- BENTH-MARC: BiotaID + SubsetID matching (above). Event 7827 not changed: the date step's same-eventID fill does
+  nothing here (37 different dates = ambiguous); `eventID` is not a unique sampling event for these records.
+- Status: not reported. Ask CRITTERBASE to give the ARK-VIII/3 records of Sirenko (a) their own BiotaIDs and one
+  SubsetID per station.
 
 CB-6. **Abundance / SumWet basis differs from the stated unit.**
 - The glossary gives Abundance as "#/m**2" and CRITTERBASE's PANGAEA exports define SumWet as "per taxon in the sample
