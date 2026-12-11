@@ -17,11 +17,7 @@ library(dplyr)
 library(data.table)
 library(arrow)
 
-Sys.setenv(
-  GBIF_USER = "hannamodin",
-  GBIF_PWD = "Eternalsunshi85",
-  GBIF_EMAIL = "hanna.m.modin@uit.no"
-)
+# GBIF credentials: set GBIF_USER, GBIF_PWD and GBIF_EMAIL in ~/.Renviron (never in this file).
 
 # Define the list of benthic phyla
 taxon_keys <- c(42, 52, 54, 50, 43, 105, 74, 53, 44, 110, 5967481, 63, 14, 108, 75, 5959089, 5963150, 5967457, 19, 8173593)
