@@ -207,7 +207,11 @@ OG-15. **Gear field (samplingProtocol / gear) holds text that is not a gear.**
   artsforekomster (GBIF 46293000-ddd1-4c32-a1e7-b5e793223ecd): a reference "Hassel et al. (2013)" (74) and "PAH i
   biologisk materiale (marint)" (14); HHUMTL22 cruise (GBIF dc1bb3e9): a DOI (28); ICES VME (GBIF 5a6d2961): "NT"
   (2); Loxton et al. Schizoporella (GBIF a533720f): "Method01" (2); New Brunswick Museum - Mollusca (GBIF 84a6d076):
-  a cruise name (1); ANSP Malacology (OBIS 8ea620e9): "Ribbed" in samplingProtocol (1).
+  a cruise name (1); ANSP Malacology (OBIS 8ea620e9): "Ribbed" in samplingProtocol (1). Added 2026-12-11 (user):
+  "Nansen Legacy sampling protocol v10. 10.3.5 Metazoan meiofauna analysis" (2,266: "Meiofauna collected during the
+  Nansen Legacy Project in the Barents Sea" 1,169, "Meiobenthos Barents Sea Nansen Legacy" 1,097) and "Legacy, T. N.
+  (2020). Sampling Protocols: Version 1. ..." (doi 10.7557/nlrs.5715; 80, benthic macro- and megafauna of the
+  Barents Sea): a protocol section or citation instead of the gear.
 - Error: these values name a vessel, collector, protocol version, reference or cruise, not the sampling gear. Two
   Royal BC Museum notes contain a gear code ("OTB" = otter trawl, bottom; "ote").
 - BENTH-MARC: strings marked `not a gear` in `Gear/gear_categories_manual.xlsx` (user, 2026-12-10) are emptied in

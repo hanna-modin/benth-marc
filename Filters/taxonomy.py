@@ -6,8 +6,11 @@ accepted_taxonomy(): one row per accepted AphiaID (valid_AphiaID) of Validate_no
     OWN row (AphiaID == valid_AphiaID): a synonym row holds the synonym's values (e.g. 'Caecidotea phreatica' row:
     genus Caecidotea, status 'superseded combination', for the accepted Conasellus phreaticus). Until 2026-12-10
     filters.ipynb took the first row per valid_AphiaID, which was a synonym row for 45 accepted taxa (taxonRank wrong in
-    17,262 records, taxonomicStatus in 20,066, genus in 1,841). For the few accepted taxa without an own row, the
-    first row is used (only the valid_* fields of that row are certain) and they are listed.
+    17,262 records, taxonomicStatus in 20,066, genus in 1,841). Accepted taxa WITHOUT an own row (13 in 2026-12; e.g.
+    genera that validate_nomenclature.r selected because a species name was not findable in WoRMS, so only the
+    species' row exists, with an empty valid_name: 19 records had no acceptedScientificName) get their row from the
+    WoRMS REST API (user decision 2026-12-11; cached in ACCEPTED_CACHE, listed in ACCEPTED_LOG). If WoRMS does not
+    return the taxon as accepted (valid_AphiaID = itself), the first row is kept and the case is printed.
 
 fill_specific_epithet(): user decision 2 (2026-12-07): specificEpithet from WoRMS for ALL records at species rank or
     below; infraspecific ranks get the epithet of the parent species (WoRMS parentNameUsageID, as in
@@ -34,19 +37,76 @@ INFRASPECIFIC = {"Subspecies", "Variety", "Subvariety", "Forma", "Subforma", "Na
 SPECIES = "Species"
 PARENT_CACHE = Path("Filters/specific_epithet_worms_cache.csv")
 WORMS_URL = "https://www.marinespecies.org/rest/AphiaRecordByAphiaID/{}"
+ACCEPTED_CACHE = Path("Filters/accepted_taxa_worms_cache.csv")
+ACCEPTED_LOG = Path("Filters/accepted_taxa_from_worms.csv")
+# nomenclature column <- WoRMS AphiaRecord field
+WORMS_FIELDS = {"scientificname": "scientificname", "authority": "authority", "status": "status",
+                "unacceptreason": "unacceptreason", "rank": "rank", "valid_AphiaID": "valid_AphiaID",
+                "valid_name": "valid_name", "valid_authority": "valid_authority",
+                "parentNameUsageID": "parentNameUsageID", "kingdom": "kingdom", "phylum": "phylum", "class": "class",
+                "order": "order", "family": "family", "genus": "genus", "isMarine": "isMarine",
+                "isBrackish": "isBrackish", "isFreshwater": "isFreshwater", "isTerrestrial": "isTerrestrial",
+                "modified": "modified"}
 
 
-def accepted_taxonomy(nomenclature):
-    """One row per valid_AphiaID: the accepted taxon's own row, else (listed) the first row with that valid_AphiaID."""
+def _worms_accepted(aphia_id, cache, path, pause=0.2):
+    """Full WoRMS AphiaRecord of an accepted taxon (WORMS_FIELDS), cached in `path`."""
+    if aphia_id in cache:
+        return cache[aphia_id]
+    with urllib.request.urlopen(WORMS_URL.format(aphia_id), timeout=60) as response:
+        body = response.read().decode("utf-8")
+    record = json.loads(body) if body.strip() else {}
+    row = {"AphiaID": aphia_id, **{column: record.get(field) for column, field in WORMS_FIELDS.items()},
+           "retrieved": time.strftime("%Y-%m-%d")}
+    cache[aphia_id] = row
+    pd.DataFrame(cache.values()).to_csv(path, index=False)
+    time.sleep(pause)
+    return row
+
+
+def accepted_taxonomy(nomenclature, cache_path=ACCEPTED_CACHE, log_path=ACCEPTED_LOG):
+    """One row per valid_AphiaID: the accepted taxon's own row; without one, the taxon's WoRMS record (logged), else
+    (printed) the first row with that valid_AphiaID."""
     table = nomenclature.dropna(subset=["valid_AphiaID"]).copy()
     table["valid_AphiaID"] = pd.to_numeric(table["valid_AphiaID"]).astype("int64")
     table["AphiaID"] = pd.to_numeric(table["AphiaID"], errors="coerce").astype("Int64")
     own = table[table["AphiaID"].eq(table["valid_AphiaID"]).fillna(False)].drop_duplicates("valid_AphiaID")
     rest = table[~table["valid_AphiaID"].isin(own["valid_AphiaID"])].drop_duplicates("valid_AphiaID")
-    if len(rest):
-        print(f"{len(rest)} accepted AphiaIDs have no own row in the nomenclature file; their rank, status and "
-              f"classification come from a synonym's row: {sorted(rest['valid_AphiaID'].tolist())}")
-    return pd.concat([own, rest]).set_index("valid_AphiaID")
+    if not len(rest):
+        return own.set_index("valid_AphiaID")
+    # not _read_cache: itertuples renames columns such as 'class'
+    cache = ({int(r["AphiaID"]): r for r in pd.read_csv(cache_path).to_dict("records")}
+             if Path(cache_path).exists() else {})
+    from_worms, kept, log = [], [], []
+    for _, first in rest.iterrows():
+        aphia_id = int(first["valid_AphiaID"])
+        record = _worms_accepted(aphia_id, cache, cache_path)
+        accepted = (record.get("status") == "accepted" and pd.notna(record.get("valid_AphiaID"))
+                    and int(record["valid_AphiaID"]) == aphia_id)
+        log.append({"valid_AphiaID": aphia_id, "worms_name": record.get("scientificname"),
+                    "worms_rank": record.get("rank"), "worms_status": record.get("status"),
+                    "used": "WoRMS" if accepted else "first nomenclature row",
+                    "first_row_AphiaID": first["AphiaID"], "first_row_name": first.get("scientificname"),
+                    "first_row_rank": first.get("rank"), "first_row_valid_name": first.get("valid_name")})
+        if accepted:
+            row = first.copy()
+            for column in WORMS_FIELDS:
+                if column in row.index or column in table.columns:
+                    row[column] = record.get(column)
+            row["AphiaID"] = aphia_id
+            row["valid_AphiaID"] = aphia_id
+            from_worms.append(row)
+        else:
+            kept.append(first)
+    log = pd.DataFrame(log)
+    log.to_csv(log_path, index=False)
+    print(f"{len(rest)} accepted AphiaIDs have no own row in the nomenclature file: {int(log['used'].eq('WoRMS').sum())} "
+          f"taken from WoRMS (cache {cache_path}, list {log_path})")
+    if kept:
+        print(f"  NOT accepted in WoRMS, first nomenclature row kept (rank/status/classification may be a synonym's): "
+              f"{sorted(int(r['valid_AphiaID']) for r in kept)}")
+    parts = [own] + ([pd.DataFrame(from_worms)] if from_worms else []) + ([pd.DataFrame(kept)] if kept else [])
+    return pd.concat(parts).set_index("valid_AphiaID")
 
 
 def name_epithet(name):

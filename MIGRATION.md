@@ -86,13 +86,21 @@ Progress:
   (title dedup). NOTE: imr_mareano_grab areaSampled coverage 99.96% (v1) -> 0% (v2): the v1 value was the density's
   reference area (convention: areaSampled = area actually sampled); the real grab area is not filled.
 - OPEN QUESTIONS FOR THE USER (night work): (a) 19 records without acceptedScientificName (accepted AphiaIDs 206284,
-  128497, 131943, 182832, 182904, 101070: add the accepted taxa to validated_nomenclature_manual.xlsx); (b) review
-  the 1,640 years taken from dataset titles (`Date/date_corrections_by_dataset.csv` after a real run; scratch copy in
-  `date/`); (c) land check: `LME_boundaries_2014/unique_stations_manual.csv` may not cover new/changed stations
+  128497, 131943, 182832, 182904, 101070): DONE 2026-12-11 (user chose the code fix): `accepted_taxonomy()` in
+  `Filters/taxonomy.py` takes accepted taxa WITHOUT an own row from the WoRMS API (cache
+  `Filters/accepted_taxa_worms_cache.csv`, list `Filters/accepted_taxa_from_worms.csv`): 11 of 13 (e.g. Zoanthus,
+  Echinoderidae, Lobatoradarea longimana, which had genus Oradarea); on the scratch low-res output 26 records change, 18
+  without a name now have one (rank Genus/Family, status accepted); no removal rule matches them. STILL OPEN: 2 ids no
+  longer accepted in WoRMS (776224 Bonnyannella macchesneyi: quarantined; 1888936 Puncturella malvina: junior
+  homonym), first row kept: the nomenclature file is stale there (rerun validate_nomenclature.r for them some time).
+  (b) years from dataset titles REVIEWED 2026-12-11: only 4 datasets (Falk 1976 OBIS 1,607 = manual entry; Hammarvika
+  2025 31; Svalbard-Makarov 1991 1+1); user: Falk GBIF copy 40ee219d also 1976 (Feder et al. 2005 doi
+  10.1007/s00300-004-0683-4: Miller Freeman 5-16 Sep 1976), added to MANUAL_DATASET_YEARS in `Date/date.ipynb` (scratch date2: only change = these 1,582 records get 1976; year missing 2.30% -> 2.27%); (c) land check: `LME_boundaries_2014/unique_stations_manual.csv` may not cover new/changed stations
   (positions corrected, new datasets): in the chain only 9 positions (Shirshov collections) are missing from it
   (scratchpad `chain/stations_not_in_land_manual.csv`), so almost nothing to check; (d) protocol-reference gear strings not marked
-  `not a gear` ("Nansen Legacy sampling protocol v10..." 2,266, "Legacy, T. N. (2020)..." 80); (e) areaSampled for
-  MAREANO grab (0.1 m2 van Veen?) now empty; (f) commit the night's work? (`git add -f`
+  `not a gear` ("Nansen Legacy sampling protocol v10..." 2,266, "Legacy, T. N. (2020)..." 80): DONE 2026-12-11, user marked both
+  `not a gear` (SOURCE_ERRORS OG-15; backup scratchpad backup/gear_categories_manual_before_protocols.xlsx); (e)
+  areaSampled for MAREANO grab (0.1 m2 van Veen?) now empty: user OK 2026-12-11; (f) commit the night's work? (`git add -f`
   Corrections/record_corrections_manual.xlsx; new: Filters/taxonomy.py, Filters/specific_epithet_worms_cache.csv,
   Date/, run_pipeline.py); (g) then the real rerun from merge_all (run_pipeline.py --from merge_all, first real test
   of the runner). (f) DONE: committed 3458d8d, pushed.
