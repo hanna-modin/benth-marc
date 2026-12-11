@@ -19,8 +19,13 @@ REMINDER FOR THE USER (asked 2026-12-11): before the manuscript is updated, remi
 (`OGSL/Archambault_biodiversity_data_long_2026_03_11_CP.csv`) with the publicly available records from the OGSL
 website (download instructions then just cite the OGSL dataset DOI), and to rerun from `OGSL/OGSL.ipynb`.
 
-START HERE 2026-12-11: last commit c25490c (pushed). Real rerun from the merge PASSED (final 2,747,279). Then the
-"rerunnable by others" work (uncommitted): read the STATE paragraph just above "Rule: merge, don't swap" first.
+START HERE (end of 2026-12-11): last commit 38b5ead on `v2` (pushed): all "rerunnable by others" work committed, fresh-clone
+test PASSED (see "CLONE TEST PASSED" in "Done: rerunnable by others"). NEXT: (1) real rerun `python run_pipeline.py
+--from 4` (BENTH_MARC_KERNEL=arctic-benthic-hotspots-conda, a-b-h .conda on PATH; ~2 h, step 8 ~1 h of GBIF look-ups):
+repairs OBIS/merged_OBIS.parquet (Disko Fan counts 3x) and fills the GBIF copy's counts; expect final 2,747,279;
+then commit the notebook outputs if the user wants; (2) open: areaSampled without unit for Falk 1976 and Megabenthos
+Greenland (both copies); (3) OGSL input replacement (reminder above) before the manuscript; delete MoF/mof.ipynb
+after the rerun (user decision).
 Older state: (state at the end of 2026-12-10, last commit 28255db on `v2`, pushed; NIGHT WORK below committed as 3458d8d, pushed:
 specificEpithet + taxonomy fix, date step, record-level gear fixes, runner draft, full scratch dress rehearsal passed;
 read its OPEN QUESTIONS first): Recovery's count/density and
