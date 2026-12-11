@@ -109,6 +109,10 @@ Progress:
   .gitignore), --list/--from/--to. Harvest, per-source notebooks and the two R review scripts stay manual. No notebook
   has input() prompts; merge_all, filters, deduplicate, lme, GEBCO, geo, final have no parameters cell.
 
+REAL RERUN started 2026-12-11 (user): `python run_pipeline.py` (steps 1-11, from commit c25490c; logs in
+`logs/pipeline/<date_time>/progress.txt`). If it failed: read the step's log, fix, rerun with `--from` (from step 6 if
+deduplicate failed, from step 8 if LME..final failed: those steps overwrite their input). Not yet checked: results.
+
 ## Rule: merge, don't swap
 
 The a-b-h steps were written for data a-b-b had already processed, so they lack parts of the a-b-b steps they
