@@ -15,7 +15,7 @@ https://claude.ai/artifact/X8sNZH3CGVNxwF4QR9ogP7 (artifact slug f40b68a9-1b54-4
 Work is on branch **`v2`** (named `low-resolution-filter` until 2026-12-10) (commits bf02479 = low-resolution filter, absences, taxon rules;
 aa3dda7 = Recovery replaces MoF; don't commit unless asked).
 
-START HERE (state at the end of 2026-12-10, last commit 28255db on `v2`, pushed; NIGHT WORK below is uncommitted:
+START HERE (state at the end of 2026-12-10, last commit 28255db on `v2`, pushed; NIGHT WORK below committed as 3458d8d, pushed:
 specificEpithet + taxonomy fix, date step, record-level gear fixes, runner draft, full scratch dress rehearsal passed;
 read its OPEN QUESTIONS first): Recovery's count/density and
 biomass work is done (see the "Done" sections; biomass unit conversion deferred by the user). Record corrections
@@ -95,7 +95,7 @@ Progress:
   MAREANO grab (0.1 m2 van Veen?) now empty; (f) commit the night's work? (`git add -f`
   Corrections/record_corrections_manual.xlsx; new: Filters/taxonomy.py, Filters/specific_epithet_worms_cache.csv,
   Date/, run_pipeline.py); (g) then the real rerun from merge_all (run_pipeline.py --from merge_all, first real test
-  of the runner).
+  of the runner). (f) DONE: committed 3458d8d, pushed.
 - (3) runner: NEW `run_pipeline.py` (DRAFT, not run): steps 1-11 merge_all -> filters -> date -> Recovery -> gear ->
   absences -> deduplicate -> lme -> GEBCO -> geo -> final, papermill in place, logs in logs/pipeline/ (added to
   .gitignore), --list/--from/--to. Harvest, per-source notebooks and the two R review scripts stay manual. No notebook
