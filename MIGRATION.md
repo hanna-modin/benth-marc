@@ -15,7 +15,32 @@ https://claude.ai/artifact/X8sNZH3CGVNxwF4QR9ogP7 (artifact slug f40b68a9-1b54-4
 Work is on branch **`v2`** (named `low-resolution-filter` until 2026-12-10) (commits bf02479 = low-resolution filter, absences, taxon rules;
 aa3dda7 = Recovery replaces MoF; don't commit unless asked).
 
-OGSL INPUT REPLACED (2026-12-11 evening, user; NOT committed, NOT run for real): input is now the public Darwin Core
+START HERE (newest, end of 2026-12-11; next chat = the REAL RUN, started by the user at home): everything is
+committed and pushed on `v2` (last commits 0ef1f98 dataset metadata [user], e4f7120 OGSL, 28f56f2 notes, then this
+START HERE update); working tree clean. Nothing has been run for real since the 07:12 run of 2026-12-11 (final 2,747,279 with the OLD OGSL trawl data).
+HOW TO RUN: close all xlsx files; from the repo root, BENTH_MARC_KERNEL=arctic-benthic-hotspots-conda and the a-b-h
+.conda (+ .conda/Scripts) on PATH; `python run_pipeline.py --from 4` (`--list` shows the 21 steps; logs in
+logs/pipeline/<date_time>/progress.txt). ~2 h (step 8 gbifID_to_aphiaID.R ~1 h of uncached GBIF look-ups).
+EXPECTED STOP at step 12 (Filters/filters.ipynb, taxa_without_decision.csv): ~30 new OGSL AphiaIDs (scientificNameID).
+Step 10 will have written Validate_nomenclature/validated_nomenclature_new.xlsx: user reviews (remove/flagged), appends
+to validated_nomenclature_manual.xlsx; then `--from 11` (functional_groups.r -> functional_groups_new.xlsx, review,
+append to functional_groups_manual.xlsx); then `--from 12`. Other possible stops: a step's own message (new gear
+string, count/density candidate, low-resolution dataset...). If a step fails: read its log, fix, rerun with --from
+(from step 17 if deduplicate failed, from 18 if LME..final failed: those overwrite their input).
+EXPECT: final count LOWER than 2,747,279 (OGSL 7,236 trawl records in the old final -> up to 2,334 box-core records;
+user: fewer is OK); also repairs OBIS/merged_OBIS.parquet (Disko Fan counts 3x; see "Done: rerunnable by others").
+First real run of final.ipynb cell 48 (dataset metadata): creates Final/datasets_metadata_manual.xlsx (needs `git add
+-f`) and Final/datasets_metadata_suggestions.csv.
+AFTER THE RUN: (1) check the OGSL records in the final file (count, flags "areaSampled 0.125 m2 ... assumed", density/
+biomass, gearCategory corer, AphiaIDs resolved); (2) PLAN item below: OGSL vs CRITTERBASE Archambault Beaufort box
+cores (duplicates?); (3) unique_stations_unreviewed.csv: ignore OGSL positions (user: all in the water); (4) commit the
+notebook outputs if the user wants; (5) delete MoF/mof.ipynb (user decision 2026-12-10).
+STILL OPEN (from the metadata session, not decided): areaSampled without unit for Falk 1976 / Megabenthos Greenland
+(unit or empty); PANGAEA_LICENSE_FROM gbif vs datacite (Final/dataset_metadata.py, SOURCE_ERRORS PG-4); the
+curator review of Final/datasets_metadata_manual.xlsx after the run (109 rows in the scratch test); report OS-1/OS-2
+(SOURCE_ERRORS) to OGSL.
+
+Done: OGSL INPUT REPLACED (2026-12-11 evening, user; committed e4f7120, NOT run for real): input is now the public Darwin Core
 export `OGSL/DwC_ulaval_biome_amd_v1/` (doi 10.26071/805a32b6-347b-49e0, CC-BY 4.0), replacing
 `Archambault_biodiversity_data_long_2026_03_11_CP.csv` (7,257 trawl records; file still on disk, no longer read).
 v1 = 2,334 box-core occurrences at 43 events (2007-2018; the export's trawl events have no species yet). `OGSL/OGSL.ipynb`
@@ -44,7 +69,7 @@ public Darwin Core export, box cores only, cite Archambault, Grant & Treau De Co
 10.26071/805a32b6-347b-49e0; mention the assumed 0.125 m2 box-core area. OGSL positions need NO land check (user: all
 in the water); ignore them in `LME_boundaries_2014/unique_stations_unreviewed.csv`.
 
-START HERE (newest, 2026-12-11 evening): the dataset-metadata work (section "Done: dataset table metadata" below)
+Previous START HERE (2026-12-11 afternoon; metadata work since committed in 0ef1f98): the dataset-metadata work (section "Done: dataset table metadata" below)
 is NOT committed: Final/final.ipynb (new cell 48), Final/dataset_metadata.py, Final/dataset_metadata_cache.json,
 Final/datasets_metadata_suggestions.csv (gitignored: `git add -f`), glossary.xlsx, SOURCE_ERRORS.md (CB-15, PG-4,
 OG-16), MIGRATION.md; a-b-h: environmental_position_checks.ipynb `citation` removed from its column list (not
