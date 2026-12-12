@@ -295,8 +295,25 @@ OG-17. **maximumDepthInMeters smaller than minimumDepthInMeters (OBIS; found 202
   238d-4908-9ffb-73d98e2057b0) 555; NMNH Invertebrate Zoology (89e23fc8-...) 13; AOOS (708b76e0-...) 12; NOAA Deep-Sea
   Coral (f5a4799e-...) 3; Lophelia reefs Norway (37e512e6-...) 2. Probably the two fields swapped by the publisher (or
   ROV/transect start-end depths put in min/max).
-- BENTH-MARC: values kept as given (depthA_m maximum, depthB_m minimum, OBIS.ipynb).
+- BENTH-MARC: until 2026-12-12 kept as given (depthA_m maximum, depthB_m minimum, OBIS.ipynb). Since the Darwin Core
+  depth columns (2026-12-12, not yet run for real): minimumDepthInMeters and maximumDepthInMeters are swapped and the
+  record flagged ("minimum and maximum depth swapped ...", All_data/merge_all.ipynb). The GBIF download has the same
+  problem in 1,446 records' verbatim min/max, but GBIF's processed depth/depthAccuracy (which BENTH-MARC uses) is
+  already ordered.
 - Status: to check (compare with the publisher's data / GBIF copy), not reported.
+
+OG-18. **Depths about 10 times too large: Arctic benthic invertebrate collection of the Zoological Institute RAS (found
+2026-12-12).**
+- Records: GBIF 5a0e9dc9-d2b0-489e-91b6-c1e2aca0d62c and its OBIS copy a145f369-b272-46f7-86bc-08412b1ee927 (same
+  values), all decades (1870s-2000s). In the 2026-12-11 final file 11,672 records with a depth and a GEBCO depth:
+  recorded depth / GEBCO bottom depth median 10.3; 81% between 5 and 20, 65% between 8 and 12, only 52 between 0.8 and
+  1.25. Examples: 8,200 m where GEBCO gives 880 m (Barents Sea), 10,730 m at 418 m (Laptev Sea), 6,980 m at 572 m
+  (Kara Sea); 172 records are deeper than any point in the Arctic LMEs (> 6,000 m).
+- Evidence: comparison with GEBCO 2025 (scratch analysis, Claude, 2026-12-12); not checked against the collection
+  catalogue. Probably depths published in decimetres, or a decimal point lost in the GBIF/OBIS export.
+- BENTH-MARC: not corrected yet. `DEPTH_FACTOR_BY_DATASET` in All_data/merge_all.ipynb can divide the dataset's depths
+  by 10 (flagged) when the curator decides; depths above 8,109 m are emptied and flagged by `DEPTH_MAX_M`.
+- Status: to check (ask ZIN / the GBIF publisher which unit the depth field uses), not reported.
 
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 
