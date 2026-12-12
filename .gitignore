@@ -90,6 +90,8 @@ AU/
 !statistics.xlsx
 !gbif_missing_aphiaID.xlsx
 !dataset_deduplication_manual.xlsx
+# every curator file (*_manual.xlsx) belongs in git (files in ignored folders such as AU/ stay out)
+!*_manual.xlsx
 
 # pipeline runner logs (run_pipeline.py)
 logs/
