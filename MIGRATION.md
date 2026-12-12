@@ -58,7 +58,15 @@ START HERE (newest, end of 2026-12-12; details in the three notes below: FIXED /
   DECISIONS FILLED (user 2026-12-12): all 14 pairs decided: copy 9, not a copy 5 (Collection Tunicata SMF first "copy", changed to
   "not a copy" on the user's request: both copies kept; the others: DFO Quebec 2 OBIS keys, HLY1601 ROV vs
   TRAWL, Kröncke 1994 vs 1998, data_release_001); titles: only the Nansen Legacy keep = GBIF (confirmed). File valid
-  (read_decisions passes). NEXT: user commits (`git add -f Deduplicate/copy_pairs_manual.xlsx`), then real run `--from 4`.
+  (read_decisions passes).
+  GIT (end of 2026-12-12): everything committed and pushed on v2: 3a8b546 (user), 5b49b05 (.gitignore `!*_manual.xlsx`:
+  every curator file tracked, AU/ stays ignored; copy_pairs_manual.xlsx, medusa_manual.xlsx), 92ca74d (user: keep
+  column code + docs), then Claude's commit with workflow.xlsx S5 (keep column) + this note.
+  NEXT CHAT: (1) DONE (committed); (2) real run `python run_pipeline.py --from 4` (close xlsx; kernel/PATH as in
+  CLAUDE.md; ~2 h); expected stops 10-12 (new AphiaIDs from the homonym fix), 18 (land check: 85.33 N 14.01 W,
+  S. Beaufort 75-573); step 17 should pass (Jivaluk pair should now match >= 90 % -> moves to not_current);
+  (3) after the run: check the dedup log (kept_because, filledFrom counts), compare the final with the previous real
+  final; commit Recovery/cache/critterbase_fields_v2.sha256 + rebuilt cache when the user asks.
 - (superseded by the line above) new dedup workflow defaults (Claude explained them; user decided (a)-(c) as above): (a) MIN_MATCH_SHARE 0.5 = same-title pairs below it are "not a copy" (both kept, no fill); test: 123 pairs
   >= 90%, 5 at 50-90%, 9 < 50% (data_release_001, DFO Quebec 2 OBIS keys, Kröncke 1994/1998, HLY1601 ROV vs TRAWL =
   not copies; Jivaluk = real copy that failed only by OG-20, now corrected; SMF Bryozoa/Porifera/Tunicata probably
