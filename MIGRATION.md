@@ -72,11 +72,9 @@ items 1-3. DONE (code), scratch test in scratchpad 850089635808 `clone/` (copy o
 - STILL OPEN / NEXT (in order): (1) user: append the 15 land-check rows (LME_boundaries_2014/unique_stations_unreviewed.csv,
   remove = x on land) to unique_stations_manual.csv; (2) user: fill `decision` in Deduplicate/titles_review_2026-12-12.xlsx,
   Claude transfers to dataset_deduplication_manual.xlsx (openpyxl, backup first, verify with the step's check);
-  (3) ASK the user to commit + push today's fixes (NOT committed: CB/CB.ipynb, CB/original.xlsx, dataset_keys.py (new),
-  All_data/merge_all.ipynb, Deduplicate/deduplicate.ipynb, LME_boundaries_2014/lme.ipynb, Recovery/recovery.ipynb,
-  Recovery/count_density_review.py, Date/date.ipynb, Filters/absences.ipynb, Final/final.ipynb, MIGRATION.md,
-  SOURCE_ERRORS.md, Deduplicate/dataset_deduplication_manual.xlsx; review xlsx files are gitignored, not needed in git;
-  Recovery/cache/critterbase_fields_v2.sha256 will appear after the real Recovery run: commit it with the cache);
+  (3) DONE: all fixes committed and pushed on v2 (user's bd1e058 + Claude's 50a2509, 2026-12-12; review xlsx files are
+  gitignored, not needed in git). After the real Recovery run, commit the new Recovery/cache/critterbase_fields_v2.sha256
+  with the rebuilt cache (when the user asks). NO real run since 2026-12-11_2138 (all real outputs are from before the fixes);
   (4) real run: BENTH_MARC_KERNEL=arctic-benthic-hotspots-conda, a-b-h .conda (+Scripts) on PATH, close xlsx files,
   `python run_pipeline.py --from 6 --to 6` then `--from 9` (~1 h; step 8 not needed). Scratch copy of the repo for tests:
   scratchpad 850089635808 `clone/` (5 GB; needs GBIF/*_data/verbatim/dwc_measurementorfact.txt copied in, done).
