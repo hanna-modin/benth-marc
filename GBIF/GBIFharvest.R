@@ -17,15 +17,113 @@ if (!file.exists(file.path(root, "run_pipeline.py"))) stop("Run this script from
 setwd(file.path(root, "GBIF"))
 
 library(rgbif)
-packageVersion("rgbif")  # Should show 3.8.5.1
+packageVersion("rgbif")  # 3.8.5.1 or newer (3.9.0 changed the default taxonomy; the checklist is set explicitly below)
 library(dplyr)
 library(data.table)
 library(arrow)
 
 # GBIF credentials: set GBIF_USER, GBIF_PWD and GBIF_EMAIL in ~/.Renviron (never in this file; see below).
 
-# Define the list of benthic phyla
-taxon_keys <- c(42, 52, 54, 50, 43, 105, 74, 53, 44, 110, 5967481, 63, 14, 108, 75, 5959089, 5963150, 5967457, 19, 8173593)
+# Taxonomy (checklist) of the download. Since June 2026 GBIF classifies every occurrence against two taxonomies: the
+# legacy GBIF Backbone (numeric keys, frozen since 2023) and the Catalogue of Life eXtended Release (COL XR,
+# alphanumeric keys such as "Q2M4"). The checklistKey of a download decides which one the taxonomic filter AND the
+# output columns (taxonKey, acceptedTaxonKey, phylumKey ... speciesKey, scientificName) use. rgbif <= 3.8.5 sends no
+# checklistKey (API default = legacy Backbone); rgbif >= 3.9.0 sends COL XR by default. The checklist is set
+# explicitly. Since 2026-12-12 (user decision) the harvest uses COL XR: the Backbone keys listed below are translated
+# to COL XR keys by GBIF/gbif_taxon_keys.py, reviewed in GBIF/gbif_taxon_keys_manual.xlsx (curator `decision`), and
+# read from that file; AphiaIDs come from GBIF/gbif_aphiaid.py (publisher's WoRMS id, else the name in WoRMS), which
+# does not depend on GBIF's taxonomy. Sources: GBIF techdocs "API downloads" (https://techdocs.gbif.org/en/data-use/api-downloads),
+# GBIF data blog 2026-06-23 (https://data-blog.gbif.org/post/catalogue-of-life-taxonomic-backbone/), rgbif 3.9.0 NEWS.
+# Checked 2026-12-12 on public downloads: no checklistKey -> numeric keys; COL XR -> alphanumeric keys.
+LEGACY_BACKBONE <- "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c"
+COL_XR <- "7ddf754f-d193-4cc9-b351-99906754a03b"
+GBIF_CHECKLIST <- COL_XR
+
+# Benthic phyla as LEGACY Backbone keys: the source list of the translation (GBIF/gbif_taxon_keys.py reads these
+# vectors from this file). The download uses their COL XR keys (read_colxr_keys below). Gastrotricha (22) added 2026-12-12 (user; WoRMS AphiaID 2078).
+taxon_keys <- c(
+  42,       # Annelida
+  52,       # Mollusca
+  54,       # Arthropoda
+  50,       # Echinodermata
+  43,       # Cnidaria
+  105,      # Porifera
+  74,       # Sipuncula (in WoRMS a subclass of Annelida)
+  53,       # Bryozoa
+  44,       # Chordata
+  110,      # Brachiopoda
+  5967481,  # Nematoda
+  63,       # Nemertea
+  14,       # Tardigrada
+  108,      # Platyhelminthes
+  75,       # Hemichordata
+  5959089,  # Kinorhyncha
+  5963150,  # Priapulida
+  5967457,  # Loricifera
+  19,       # Phoronida
+  8173593,  # Entoprocta
+  22        # Gastrotricha
+)
+
+# occurrenceStatus values. GBIF changed the interpreted values in 2026: downloads checked on 2026-12-12 (made with and
+# without COL XR) give "DETECTED" where the May 2026 harvest had "PRESENT"; absences are "NOT_DETECTED" (was "ABSENT").
+# Both spellings are accepted; any other value stops the script (a new vocabulary must be looked at, not dropped).
+STATUS_KEEP <- c("PRESENT", "DETECTED")
+STATUS_DROP <- c("ABSENT", "NOT_DETECTED")
+
+# Filtered records of the previous harvest (east + west, after the filters below), to catch a download that went
+# wrong (e.g. a taxonomic filter that matched other taxa). Update after each harvest. 2026-05-05 harvest: 2,746,900.
+PREVIOUS_FILTERED_RECORDS <- 2746900
+MIN_SHARE_OF_PREVIOUS <- 0.8
+
+check_status <- function(status, where) {
+  status <- toupper(trimws(as.character(status)))
+  unknown <- setdiff(unique(status), c(STATUS_KEEP, STATUS_DROP))
+  if (length(unknown) > 0) stop("Unknown occurrenceStatus value(s) in ", where, ": ", paste(unknown, collapse = ", "),
+                                ". Add them to STATUS_KEEP or STATUS_DROP after checking what they mean.")
+  status %in% STATUS_KEEP
+}
+
+# COL XR keys of a list, from the reviewed translation file. Per row: decision empty = suggested_colxr_key,
+# "drop" = taxon left out, "key" = colxr_key_curator. Stops if a Backbone key of the list has no row (rerun
+# GBIF/gbif_taxon_keys.py and review the new rows) or a kept row has no COL XR key.
+KEYS_FILE <- "gbif_taxon_keys_manual.xlsx"
+read_colxr_keys <- function(list_name, backbone_keys) {
+  keys <- readxl::read_excel(KEYS_FILE, sheet = "keys", col_types = "text")
+  keys <- keys[keys$list == list_name, ]
+  missing <- setdiff(as.character(backbone_keys), keys$backbone_key)
+  if (length(missing) > 0) stop(list_name, ": Backbone keys without a row in ", KEYS_FILE, ": ",
+                                paste(missing, collapse = ", "), ". Run GBIF/gbif_taxon_keys.py and review them.")
+  keys <- keys[keys$backbone_key %in% as.character(backbone_keys), ]
+  decision <- tolower(trimws(ifelse(is.na(keys$decision), "", keys$decision)))
+  bad <- setdiff(unique(decision), c("", "drop", "key"))
+  if (length(bad) > 0) stop(KEYS_FILE, ": unknown decision value(s) ", paste(bad, collapse = ", "))
+  colxr <- ifelse(decision == "key", keys$colxr_key_curator, keys$suggested_colxr_key)
+  colxr[decision == "drop"] <- NA
+  empty <- decision != "drop" & (is.na(colxr) | trimws(colxr) == "")
+  if (any(empty)) stop(list_name, ": no COL XR key for ", paste(keys$name[empty], collapse = ", "),
+                       " in ", KEYS_FILE, " (decide drop or a key)")
+  cat(list_name, ":", sum(decision != "drop"), "COL XR keys,", sum(decision == "drop"), "dropped\n")
+  unique(trimws(colxr[decision != "drop"]))
+}
+
+check_download <- function(download, side) {
+  meta <- occ_download_meta(download)
+  checklist <- meta$request$checklistKey
+  if (is.null(checklist)) checklist <- LEGACY_BACKBONE  # no checklistKey in the request = API default (Backbone)
+  if (!identical(checklist, GBIF_CHECKLIST)) stop("Download ", side, " used checklist ", checklist, ", not ", GBIF_CHECKLIST)
+  cat("Download", side, ":", download, "DOI", meta$doi, "records", meta$totalRecords, "checklist", checklist, "\n")
+  meta
+}
+
+# Stops unless every record's phylumKey is one of the requested COL XR phyla. Checks that occurrence.txt uses the
+# taxonomy of the request (COL XR keys can be purely numeric too, e.g. Sipuncula "63", so a numeric test would not do).
+check_phylum_keys <- function(data, where) {
+  values <- as.character(data[["phylumKey"]])
+  other <- setdiff(unique(values[!is.na(values) & values != ""]), colxr_taxon_keys)
+  if (length(other) > 0) stop("phylumKey in ", where, " holds keys outside the requested phyla: ",
+                              paste(head(other, 10), collapse = ", "), " (not COL XR? see GBIF_CHECKLIST)")
+}
 
 west_wkt <- "POLYGON ((0 61.994641, 0 90, -2 90, -4 90, -6 90, -8 90, -10 90, -12 90, -14 90, -16 90, -18 90, -20 90, -22 90, -24 90, -26 90, -28 90,
 -30 90, -32 90, -34 90, -36 90, -38 90, -40 90, -42 90, -44 90, -46 90, -48 90, -50 90, -52 90, -54 90, -56 90, -58 90, -60 90, -62 90, -64 90, -66 90,
@@ -84,52 +182,12 @@ east_wkt <- "POLYGON ((0 61.994641, 0.137754 61.994446, 0.787393 61.993977, 1.31
 84 90, 82 90, 80 90, 78 90, 76 90, 74 90, 72 90, 70 90, 68 90, 66 90, 64 90, 62 90, 60 90, 58 90, 56 90, 54 90, 52 90, 50 90, 48 90, 46 90, 44 90, 42 90,
 40 90, 38 90, 36 90, 34 90, 32 90, 30 90, 28 90, 26 90, 24 90, 22 90, 20 90, 18 90, 16 90, 14 90, 12 90, 10 90, 8 90, 6 90, 4 90, 2 90, 0 90, 0 61.994641))"
 
-# Download one wkt at a time. occ_download() needs a GBIF account: set the environment variables GBIF_USER, GBIF_PWD
-# and GBIF_EMAIL (e.g. in ~/.Renviron), see https://docs.ropensci.org/rgbif/articles/gbif_credentials.html.
-# Each download gets a DOI (occ_download_meta); cite both in the README / data paper.
-for (credential in c("GBIF_USER", "GBIF_PWD", "GBIF_EMAIL")) {
-  if (!nzchar(Sys.getenv(credential))) stop("Set the environment variable ", credential, " (GBIF account) before running")
-}
-
-gbif_west <- occ_download(
-  pred_within(west_wkt),
-  pred_in("taxonKey", taxon_keys), # Use pred_in for multiple taxon keys
-  pred("hasCoordinate", TRUE), # Filter for records with coordinates
-  format = "DWCA",
-  verbatim_extensions = "http://rs.tdwg.org/dwc/terms/MeasurementOrFact"
-    )
-
-occ_download_wait(gbif_west)
-# Check the status of the west download
-occ_download_meta(gbif_west)
-
-# Fetch the zipped Darwin Core Archive and unzip it into GBIF/west_data (replaces the old manual download)
-west_zip <- occ_download_get(gbif_west, path = ".", overwrite = TRUE)
-unlink("west_data", recursive = TRUE)
-unzip(west_zip, exdir = "west_data")
-writeLines(c(paste("GBIF download west:", gbif_west), paste("DOI:", occ_download_meta(gbif_west)$doi),
-             paste("Date:", Sys.Date())), "harvest_west.txt")
-
-gbif_east <- occ_download(
-  pred_within(east_wkt),
-  pred_in("taxonKey", taxon_keys), # Use pred_in for multiple taxon keys
-  pred("hasCoordinate", TRUE), # Filter for records with coordinates
-  format = "DWCA",
-  verbatim_extensions = "http://rs.tdwg.org/dwc/terms/MeasurementOrFact"
-    )
-
-occ_download_wait(gbif_east)
-# Check the status of the east download
-occ_download_meta(gbif_east)
-
-# Fetch the zipped Darwin Core Archive and unzip it into GBIF/east_data (replaces the old manual download)
-east_zip <- occ_download_get(gbif_east, path = ".", overwrite = TRUE)
-unlink("east_data", recursive = TRUE)
-unzip(east_zip, exdir = "east_data")
-writeLines(c(paste("GBIF download east:", gbif_east), paste("DOI:", occ_download_meta(gbif_east)$doi),
-             paste("Date:", Sys.Date())), "harvest_east.txt")
-
 # ------------------- PREPARE FILTERS ------------------------------------
+# Non-benthic taxa inside the phyla above (e.g. Aves, Insecta, Mammalia), as legacy Backbone keys (translated to COL XR
+# keys below, like the phyla). Since 2026-12-12 they
+# are excluded IN THE DOWNLOAD REQUEST (pred_not; a taxonKey predicate matches every record below the taxon, as the
+# key-column test below does) and again after the download (safety net). North of 62 N they are 44.3 M of
+# the 50.2 M present records of our phyla (Aves 33.9 M, Insecta 8.5 M, Mammalia 1.2 M; GBIF search API 2026-12-12).
 
 exclude_classes <- c(
   212, 359, 131, 367, 360, 10713444, 361, 216, 253, 11592253, 11374670, 7742773, 11210652, 11186032, 9273948, 144, 7188530, 11733052,
@@ -177,25 +235,111 @@ exclude_species <- c(
   12242974, 1010040, 9633156, 9479629, 2206247
 )
 
+# COL XR keys used in the download request and in the filter after it (see read_colxr_keys)
+colxr_taxon_keys <- read_colxr_keys("taxon_keys", taxon_keys)
+exclude_keys <- unique(c(read_colxr_keys("exclude_classes", exclude_classes),
+                         read_colxr_keys("exclude_orders", exclude_orders),
+                         read_colxr_keys("exclude_families", exclude_families),
+                         read_colxr_keys("exclude_genera", exclude_genera),
+                         read_colxr_keys("exclude_species", exclude_species)))
+if (length(colxr_taxon_keys) != length(taxon_keys)) stop("Every phylum needs a COL XR key (", KEYS_FILE, ")")
+
+# Safety net after the download: drops records whose key at any rank is an excluded COL XR key. (COL XR groups that
+# are not at a standard rank, e.g. superorder Gymnoplea = Calanoida, are only excluded by the request.)
+KEY_COLUMNS <- c("classKey", "orderKey", "familyKey", "genusKey", "speciesKey", "taxonKey", "acceptedTaxonKey")
+not_excluded <- function(data) {
+  keep <- rep(TRUE, nrow(data))
+  for (column in intersect(KEY_COLUMNS, names(data))) keep <- keep & !(as.character(data[[column]]) %in% exclude_keys)
+  keep
+}
+
+# Download one wkt at a time. occ_download() needs a GBIF account: set the environment variables GBIF_USER, GBIF_PWD
+# and GBIF_EMAIL (e.g. in ~/.Renviron), see https://docs.ropensci.org/rgbif/articles/gbif_credentials.html.
+# Each download gets a DOI (occ_download_meta); cite both in the README / data paper.
+for (credential in c("GBIF_USER", "GBIF_PWD", "GBIF_EMAIL")) {
+  if (!nzchar(Sys.getenv(credential))) stop("Set the environment variable ", credential, " (GBIF account) before running")
+}
+
+# Both downloads are requested first and then waited for (GBIF runs them in parallel). occurrenceStatus PRESENT in the
+# request (added 2026-12-12): north of 62 N, 25.7 M of 38.4 M invertebrate records are NOT_DETECTED (34.6 M of them in
+# "Visuelle undersokelser - petroleumsvirksomhet", b6b4502f, mostly absences), which the filter below dropped anyway.
+#
+# checklistKey ON EACH TAXONOMIC PREDICATE: with COL XR the request-level checklistKey only sets the taxonomy of the
+# output columns; a TAXON_KEY predicate without its own checklistKey matched almost nothing (tested 2026-12-12 with
+# rgbif 3.8.5.1, which sends no predicate checklistKey: Calanus finmarchicus PFM4 + country SJ gave 0 records,
+# 11,881 with the predicate's checklistKey; the search API gave 11,245 present records). So rgbif builds the request
+# (occ_download_prep) and colxr_download() adds the checklistKey to every taxonomic predicate before sending it.
+TAXON_PREDICATE_KEYS <- c("TAXON_KEY", "ACCEPTED_TAXON_KEY", "KINGDOM_KEY", "PHYLUM_KEY", "CLASS_KEY", "ORDER_KEY",
+                          "FAMILY_KEY", "GENUS_KEY", "SUBGENUS_KEY", "SPECIES_KEY")
+add_predicate_checklist <- function(p) {
+  if (!is.list(p)) return(p)
+  if (!is.null(p$key) && toupper(gsub("([a-z])([A-Z])", "\\1_\\2", p$key)) %in% TAXON_PREDICATE_KEYS)
+    p$checklistKey <- jsonlite::unbox(GBIF_CHECKLIST)
+  for (i in seq_along(p)) if (is.list(p[[i]])) p[[i]] <- add_predicate_checklist(p[[i]])
+  p
+}
+colxr_download <- function(...) {
+  prep <- occ_download_prep(..., checklistKey = GBIF_CHECKLIST, user = Sys.getenv("GBIF_USER"),
+                            pwd = Sys.getenv("GBIF_PWD"), email = Sys.getenv("GBIF_EMAIL"))
+  body <- prep$request
+  body$predicate <- add_predicate_checklist(body$predicate)
+  json <- jsonlite::toJSON(body, auto_unbox = FALSE)
+  n_tax <- lengths(regmatches(json, gregexpr('"checklistKey"', json))) - 1
+  if (n_tax < 1) stop("No taxonomic predicate got a checklistKey")
+  res <- crul::HttpClient$new(prep$url, auth = crul::auth(Sys.getenv("GBIF_USER"), Sys.getenv("GBIF_PWD")),
+                              headers = list(`Content-Type` = "application/json"))$post(body = json)
+  if (res$status_code >= 300) stop("GBIF download request failed: ", res$status_code, " ", res$parse("UTF-8"))
+  key <- res$parse("UTF-8")
+  cat("Requested download", key, "(", n_tax, "taxonomic predicates with checklistKey)\n")
+  key
+}
+
+download_predicates <- function(wkt) list(
+  pred_within(wkt),
+  pred_in("taxonKey", colxr_taxon_keys), # COL XR keys of the phyla
+  pred("hasCoordinate", TRUE), # Filter for records with coordinates
+  pred("occurrenceStatus", "PRESENT"), # absences left out by GBIF (API: PRESENT = DETECTED); ~2/3 of the records
+  pred_not(pred_in("taxonKey", exclude_keys)) # non-benthic taxa left out by GBIF (see PREPARE FILTERS)
+)
+request_harvest <- function(wkt) do.call(colxr_download, c(download_predicates(wkt), list(
+  format = "DWCA", verbatim_extensions = "http://rs.tdwg.org/dwc/terms/MeasurementOrFact")))
+
+gbif_west <- request_harvest(west_wkt)
+gbif_east <- request_harvest(east_wkt)
+
+# Fetch each zipped Darwin Core Archive and unzip it into GBIF/west_data and GBIF/east_data
+for (side in c("west", "east")) {
+  download <- if (side == "west") gbif_west else gbif_east
+  occ_download_wait(download)
+  meta <- check_download(download, side)
+  zip_file <- occ_download_get(download, path = ".", overwrite = TRUE)
+  unlink(paste0(side, "_data"), recursive = TRUE)
+  unzip(zip_file, exdir = paste0(side, "_data"))
+  writeLines(c(paste("GBIF download", side, ":", download), paste("DOI:", meta$doi),
+               paste("Records in the download:", meta$totalRecords), paste("Checklist:", GBIF_CHECKLIST),
+               paste("rgbif:", packageVersion("rgbif")), paste("Date:", Sys.Date())), paste0("harvest_", side, ".txt"))
+}
+
 # -------------------- WEST DATA FILTERS AND SAVE -------------------------
 
 # Read the data using fread with the source UTF-8 encoding
 data_west <- fread("west_data/occurrence.txt", quote = "", encoding = "UTF-8")
 
+check_phylum_keys(data_west, "west_data/occurrence.txt")
+data_west[, keep_status := check_status(occurrenceStatus, "west_data/occurrence.txt")]
+print(table(data_west$occurrenceStatus, useNA = "ifany"))
+
 # Apply filtering steps
 filtered_data_west <- data_west[
-  occurrenceStatus == "PRESENT" &
+  keep_status &
     (!basisOfRecord %in% c("FOSSIL_SPECIMEN") | is.na(basisOfRecord)) &
     (!preparations %in% c("FOSSIL") | is.na(preparations)) &
     (coordinatePrecision < 0.01 | is.na(coordinatePrecision)) &
     (coordinateUncertaintyInMeters < 10000 | is.na(coordinateUncertaintyInMeters)) &
     (!coordinateUncertaintyInMeters %in% c(301, 3036, 999, 9999) | is.na(coordinateUncertaintyInMeters)) &
-    (!(classKey %in% exclude_classes) | is.na(classKey)) &
-    (!(orderKey %in% exclude_orders) | is.na(orderKey)) &
-    (!(familyKey %in% exclude_families) | is.na(familyKey)) &
-    (!(genusKey %in% exclude_genera) | is.na(genusKey)) &
-    (!(speciesKey %in% exclude_species) | is.na(speciesKey))
+    not_excluded(data_west)
 ]
+filtered_data_west[, keep_status := NULL]
 # Save the filtered data with UTF-8 encoding
 fwrite(filtered_data_west, "filtered_data_west.txt", sep = "\t", bom = TRUE)
 
@@ -214,7 +358,7 @@ chunk_size <- 1e6 # 1 million rows per chunk
 header <- fread(input_file, nrows = 0, encoding = "UTF-8")
 column_names <- names(header) # Store column names
 # Initialize variables
-skip <- 0 # Number of rows to skip
+skip <- 1 # Number of lines to skip (line 1 is the header, read above; it was read as a data row before 2026-12-12)
 chunk_number <- 1
 append <- FALSE # Append mode for fwrite
 # Loop through the file in chunks
@@ -228,19 +372,20 @@ repeat {
   # Assign column names to the chunk
   setnames(chunk, column_names)
 
+  check_phylum_keys(chunk, paste("east_data/occurrence.txt chunk", chunk_number))
+  keep_status <- check_status(chunk$occurrenceStatus, paste("east_data/occurrence.txt chunk", chunk_number))
+  status_counts <- table(chunk$occurrenceStatus, useNA = "ifany")
+  print(status_counts)
+
   # Apply filtering steps
   filtered_chunk <- chunk[
-    occurrenceStatus == "PRESENT" &
+    keep_status &
       (!basisOfRecord %in% c("FOSSIL_SPECIMEN") | is.na(basisOfRecord)) &
       (!preparations %in% c("FOSSIL") | is.na(preparations)) &
       (coordinatePrecision < 0.01 | is.na(coordinatePrecision)) &
       (coordinateUncertaintyInMeters < 10000 | is.na(coordinateUncertaintyInMeters)) &
       (!coordinateUncertaintyInMeters %in% c(301, 3036, 999, 9999) | is.na(coordinateUncertaintyInMeters)) &
-      (!(classKey %in% exclude_classes) | is.na(classKey)) &
-      (!(orderKey %in% exclude_orders) | is.na(orderKey)) &
-      (!(familyKey %in% exclude_families) | is.na(familyKey)) &
-      (!(genusKey %in% exclude_genera) | is.na(genusKey)) &
-      (!(speciesKey %in% exclude_species) | is.na(speciesKey))
+      not_excluded(chunk)
   ]
 
   # Write the filtered chunk to the output file with the correct encoding
@@ -253,6 +398,9 @@ repeat {
 
   # Print progress
   cat("Processed chunk", chunk_number, "\n")
+
+  # A chunk shorter than chunk_size is the last one (fread stops with an error when skip passes the end of the file)
+  if (nrow(chunk) < chunk_size) break
 }
 
 cat("Processing complete. Filtered data saved to", output_file, "\n")
@@ -273,6 +421,12 @@ merged_gbif <- rbind(
 )
 
 cat("Total rows after merging:", nrow(merged_gbif), "\n")
+if (nrow(merged_gbif) < MIN_SHARE_OF_PREVIOUS * PREVIOUS_FILTERED_RECORDS) {
+  stop("Only ", nrow(merged_gbif), " filtered records, fewer than ", MIN_SHARE_OF_PREVIOUS, " x the previous harvest (",
+       PREVIOUS_FILTERED_RECORDS, "). Check the downloads (checklist, predicates, occurrenceStatus) before going on.")
+}
+cat("Previous harvest:", PREVIOUS_FILTERED_RECORDS, "filtered records; now", nrow(merged_gbif),
+    "(update PREVIOUS_FILTERED_RECORDS once this harvest is accepted)\n")
 
 # Save as parquet file
 merged_parquet_path <- "merged_GBIF.parquet"

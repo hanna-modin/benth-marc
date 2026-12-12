@@ -111,3 +111,7 @@ logs/
 # R caches of the name scripts
 Validate_nomenclature/*.rds
 !GBIF/gbif_aphiaid_cache.csv
+# caches of GBIF/gbif_aphiaid.py (2026-12-12; replaces gbif_aphiaid_cache.csv of the retired gbifID_to_aphiaID.R)
+!GBIF/name_parser_cache.csv
+!GBIF/worms_name_cache.csv
+!GBIF/worms_aphiaid_cache.csv

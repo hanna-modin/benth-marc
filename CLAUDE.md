@@ -47,6 +47,11 @@ uncertain-category flags, gear removals from `Gear/gear_categories_manual.xlsx` 
 pairs matching < 90 % decided in `Deduplicate/copy_pairs_manual.xlsx` (sheet `titles`: curator `keep` + `keep_why` overrides the largest copy, `kept_because`); then the station taxon-list stage) →
 `LME_boundaries_2014/lme.ipynb` → `GEBCO/GEBCO.ipynb` → `Geo/geo.ipynb` → `Final/final.ipynb`.
 
+## New harvests (2026-12)
+
+Everything about the new OBIS/GBIF harvests (decisions, GBIF taxonomy and occurrenceStatus changes, script changes,
+after-harvest checks, taxonomy suggestions) is in `HARVEST.md`. Read it before working on the harvests; keep it current.
+
 ## Shared notes with a-b-h
 
 The migration of a-b-h's clean-up into BENTH-MARC (plan, decisions, done, next, pitfalls) and the

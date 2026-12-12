@@ -18,7 +18,7 @@ library(lubridate) # For date parsing and extracting years
 library(jsonlite) # For saving nested objects as JSON
 
 # Define the AphiaIDs for the phyla you want to download
-aphia_ids <- c(882, 51, 1065, 1806, 1267, 558, 146142, 1821, 1803, 799, 152391, 1276, 793, 1818, 101060, 101063, 101061, 1789, 1271) # Sipuncula is not recognized as phylum according to WoRMS # nolint
+aphia_ids <- c(882, 51, 1065, 1806, 1267, 558, 146142, 1821, 1803, 799, 152391, 1276, 793, 1818, 101060, 101063, 101061, 1789, 1271, 2078) # Sipuncula is not recognized as phylum according to WoRMS; 2078 = Gastrotricha (added 2026-12-12, user) # nolint
 
 # Define a WKT string for the geographic area (example: a bounding box)
 west_wkt <- "POLYGON ((0 61.994641, 0 90, -2 90, -4 90, -6 90, -8 90, -10 90, -12 90, -14 90, -16 90, -18 90, -20 90, -22 90, -24 90, -26 90, -28 90,

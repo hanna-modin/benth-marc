@@ -46,7 +46,7 @@ STEPS = [
     ("OBIS/OBIS.ipynb", "prepare OBIS"),
     ("CB/CB.ipynb", "prepare CRITTERBASE (CB/original.xlsx)"),
     ("OGSL/OGSL.ipynb", "prepare OGSL"),
-    ("GBIF/gbifID_to_aphiaID.R", "AphiaIDs for GBIF taxon keys (WoRMS)"),
+    ("GBIF/gbif_aphiaid.py", "AphiaIDs for GBIF records (scientificNameID, else name in WoRMS)"),
     ("All_data/merge_all.ipynb", "merge, dataset removals, record corrections"),
     ("Validate_nomenclature/validate_nomenclature.r", "WoRMS records of NEW AphiaIDs -> validated_nomenclature_new.xlsx"),
     ("Functional_groups/functional_groups.r", "functional groups of NEW accepted taxa -> functional_groups_new.xlsx"),
@@ -68,6 +68,8 @@ def command(step):
     if step.endswith(".ipynb"):
         return [sys.executable, "-m", "papermill", step, step, "--kernel", KERNEL, "--cwd", str(ROOT),
                 "--log-output", "--progress-bar"]
+    if step.endswith(".py"):
+        return [sys.executable, step]
     return ["Rscript", step]
 
 

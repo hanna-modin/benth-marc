@@ -22,7 +22,11 @@ user's OK; the script reads GBIF_USER/GBIF_PWD/GBIF_EMAIL from the environment, 
 HISTORY. USER MUST CHANGE THE GBIF PASSWORD (gbif.org). Removing it from the history needs a history rewrite + force
 push (not done; user's decision; changing the password makes the old one useless).
 
-START HERE (newest, end of 2026-12-12; details in the three notes below: FIXED / BUG / NEW DEDUPLICATION WORKFLOW):
+NEW HARVESTS (2026-12-12 evening): everything about the new OBIS/GBIF harvests (Gastrotricha, GBIF occurrenceStatus
+DETECTED, legacy Backbone vs COL XR, script changes, how to run, after-harvest checks, taxonomy suggestions) is in
+`HARVEST.md`. Keep it there, not here.
+
+START HERE (end of 2026-12-12; details in the three notes below: FIXED / BUG / NEW DEDUPLICATION WORKFLOW):
 - DONE today, NOT committed, NOT run for real: homonym fix (GBIF/gbifID_to_aphiaID.R + 143 cache rows), OG-20
   longitude correction (4 rows) + record_corrections.py rerun fallback, SOURCE_ERRORS OG-20/21/22. Earlier uncommitted
   files: see the older START HERE (merge_all, Recovery, OGSL, Corrections, filters, unique_stations_manual.csv ...).
