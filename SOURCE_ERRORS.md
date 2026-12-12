@@ -55,11 +55,14 @@ made by our own `CB/CB.ipynb`.**
   from another cruise. CB.ipynb also writes the result back into `original.xlsx` (the export is changed in place).
 - Earlier entries here (and the extension written earlier on 2026-12-11) wrongly called this a CRITTERBASE error: that
   check used the already modified file. Do NOT report it.
-- BENTH-MARC: Recovery matches CB on BiotaID + SubsetID (no wrong matches); the date step's same-eventID fill does nothing
-  here (37 dates = ambiguous); deduplicate does not use eventID. Fix to do in CB.ipynb: give rows without IDs new unique
-  IDs (above the maximum, never another row's ID; one SubsetID per station/device/sample), and do not overwrite the
-  export (see MIGRATION.md, workflow review).
-- Status: not a source error (pipeline).
+- Worse than first thought: CB.ipynb takes Project (dataset) from the Subset sheet by SubsetID, so the 249 Kröncke rows
+  (Project "Benthos European Arctic ArcOD Kröncke (1994)" 102 rows / "(1998)" 147 rows) were filed under SubsetID 7827's
+  dataset "Benthos ArcOD Sirenko (a)": in the 2026-12-11 final file 246 records of Sirenko (a), year 1991, are Kröncke's.
+- FIXED 2026-12-12: the 249 rows (all six sheets) got unique IDs from 9,000,001 up in `CB/original.xlsx` and a note in the
+  new column `BENTHMARC_note` ("added by hand ... IDs given by BENTH-MARC"); CB.ipynb no longer fills IDs or writes to
+  the export, it stops on empty IDs, duplicate BiotaIDs or IDs missing from a parent sheet. Scratch test: the 246 records
+  move to the two Kröncke datasets with identical values; all other 243,363 CB records unchanged.
+- Status: not a source error (pipeline); fixed.
 
 CB-6. **Abundance / SumWet basis differs from the stated unit.**
 - The glossary gives Abundance as "#/m**2" and CRITTERBASE's PANGAEA exports define SumWet as "per taxon in the sample

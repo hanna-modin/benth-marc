@@ -147,7 +147,7 @@ def critterbase_table():
           .merge(sheets["Device"][["DeviceID", "Gear"]].drop_duplicates("DeviceID"), on="DeviceID", how="left")
           .merge(sheets["Gear"][["Name", "Area"]].rename(columns={"Name": "Gear", "Area": "gearArea"})
                  .drop_duplicates("Gear"), on="Gear", how="left"))
-    # BiotaID is not unique (249 IDs occur twice, different taxa of different cruises): match on BiotaID + SubsetID
+    # BiotaID is unique since 2026-12-12 (CB-5: 249 hand-added rows had duplicate IDs before); match on BiotaID + SubsetID
     # (BENTH-MARC sourceID + eventID)
     cb["BiotaID"] = cb["BiotaID"].astype("string")
     cb["SubsetID"] = cb["SubsetID"].astype("Int64").astype("string")
