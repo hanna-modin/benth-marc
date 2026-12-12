@@ -22,7 +22,68 @@ user's OK; the script reads GBIF_USER/GBIF_PWD/GBIF_EMAIL from the environment, 
 HISTORY. USER MUST CHANGE THE GBIF PASSWORD (gbif.org). Removing it from the history needs a history rewrite + force
 push (not done; user's decision; changing the password makes the old one useless).
 
-START HERE (newest, morning 2026-12-12): THE REAL RUN IS DONE. Final/merged_all_final.parquet = 2,742,473 records, 677
+START HERE (newest, 2026-12-12 day): user asked to commit/push (done: f79f585, incl. `git add -f`
+Final/datasets_metadata_manual.xlsx + suggestions csv; AU file NOT added: AU stays out of a-b-b) and to fix workflow review
+items 1-3. DONE (code), scratch test in scratchpad 850089635808 `clone/` (copy of the repo + data inputs):
+- Item 1 CB IDs: the 249 hand-added Kröncke rows (ARK-VIII/3 1991, 45 stations) got unique IDs from 9,000,001 up in all six
+  sheets of `CB/original.xlsx` + new column `BENTHMARC_note` (user: rows stay in the export, with a comment); CB.ipynb no
+  longer fills IDs or writes the export (old cell 3 deleted), it STOPS on empty IDs, duplicate BiotaIDs, IDs missing
+  from a parent sheet, or note rows with IDs below 9,000,001. Found: these records were filed under "Benthos ArcOD
+  Sirenko (a)" (Project via the copied SubsetID 7827); they now move to "Kröncke (1994)" 99 + "(1998)" 147 records,
+  values identical; all other CB records unchanged (SOURCE_ERRORS CB-5). Repair script scratchpad `cbids/repair.py`.
+  Also fixed: Recovery's cache `Recovery/cache/critterbase_fields_v2.parquet` was never rebuilt when the export changed
+  (now rebuilt when the export's sha256, stored in `critterbase_fields_v2.sha256`, differs).
+- Item 2 stops: (a) Deduplicate cell 11 STOPS when a title in >1 source lacks a row for every copy or has no choice,
+  or when the preferred source is no longer in the data (would have removed EVERY copy of the title); review file
+  `Deduplicate/titles_without_decision.xlsx` (deleted when nothing is open). Now 11 titles (GBIF copies without a row;
+  Claude's comparison scratchpad `titles11.csv`: keep OBIS 8, GBIF for Vestbrona + Delaware Mollusks (supersets),
+  Nansen Legacy NW Barents CB->GBIF? (49 vs 19 positions)): USER DECIDES. (b) LME land check STOPS on positions not in
+  unique_stations_manual.csv (OGSL exempt: `NO_LAND_CHECK_SOURCES`); now 11 positions / 15 rows (13 Shirshov GBIF,
+  Vedenin + Carey corrected positions): USER REVIEWS, appends to the manual csv. (c) NEW `dataset_keys.py`
+  (`check_dataset_keys`: UUIDs anywhere in UPPER-case settings + CRITTERBASE names in `CB_*` settings must be in
+  All_data/merged_all.parquet), called in Recovery (settings cell + NOT_COUNT_VALUES), Date, absences, final (5 removal
+  cells); all 77 Recovery keys found.
+- Item 3: new cell in All_data/merge_all.ipynb (after the dtype cell, before corrections): empty/whitespace text -> NA in
+  every text column, -999/-9999 -> NA in numbers (19 columns; gear 1,381,897, eventID 622,376, individualCount 35,749 ...).
+  Checked first: station_definition/absences/Recovery group with dropna=False; no code compares with "" in a way that
+  breaks. The -999 code in Deduplicate and Final stays (now no-ops).
+- SCRATCH TEST PASSED (clone, steps 6 + 9-21; stops at 17 and 18 worked; decisions simulated in the clone only): final
+  2,742,473 records as the real run, same count per source, 679 datasets (+ the two Kröncke datasets: 146 + 98 records
+  moved from Sirenko (a) -244), no "" left (real final: gear "" 1,180,480, eventID "" 498,379 ...), counts/density/
+  biomass/area/gearCategory/year/flagged identical.
+- Later the same day: user decided the 11 titles (filled in the review file; Claude copied them into the manual file,
+  sheet all_datasetTitles_summary 578 -> 589 rows; GBIF for Nansen Legacy NW Barents, Delaware Mollusks, Vestbrona; OBIS
+  for the other 8; backup scratchpad backup/dataset_deduplication_manual_before_11titles.xlsx). Recovery: "cm^2" added to
+  SAMPLE_SIZE_AREA_UNITS (only the GBIF Nansen Legacy copy d08d1487: 107.51 cm2 per core; SOURCE_ERRORS CB-16).
+  User asked whether other title choices should change: screen of all 127 multi-source titles ->
+  `Deduplicate/titles_review_2026-12-12.xlsx` (24 suggested switches GBIF -> OBIS: same records, OBIS has counts/day/
+  area, e.g. Arctic soft-sediment macrobenthos 991, Nematodes central Arctic 494, RBINS x5, 13 "Deep-sea fauna of
+  European seas"; 11 trade-offs): USER DECIDES (decision column), Claude transfers. If Offshore reference stations
+  switch to OBIS: add the OBIS keys to Recovery DATASET_GEAR. Found: OBIS records with only minimumDepthInMeters have
+  depth in depthB_m only; deduplicate's coverage looks at depthA_m (convention question, not changed).
+- Depth columns (user asked 2026-12-12; nothing changed, decision open): depthA/B mean different things per source.
+  OBIS: A = maximumDepthInMeters ("maximum"), B = minimumDepthInMeters ("minimum") (final: both 218,929, only A 12,191,
+  only B 10,445, none 32,838; A == B 151,671; A < B 3,759 = max < min, probably swapped in the source: suspected
+  source error, SOURCE_ERRORS OG-17). CRITTERBASE: A = DepthStart ("start"), B = DepthEnd ("end") (A only 131,094,
+  A+B 42,335, none 5,447). GBIF: A = GBIF's processed `depth` (how GBIF derives it from min/max not checked), no type,
+  B never filled (A 1,168,506, none 1,118,357). OGSL: A = the export's single depth, no type (2,331). Suggested: one
+  "sample depth" column filled the same way for all sources (e.g. maximum, else start, else single), and/or count
+  depthB_m in deduplicate's coverage.
+- STILL OPEN / NEXT (in order): (1) user: append the 15 land-check rows (LME_boundaries_2014/unique_stations_unreviewed.csv,
+  remove = x on land) to unique_stations_manual.csv; (2) user: fill `decision` in Deduplicate/titles_review_2026-12-12.xlsx,
+  Claude transfers to dataset_deduplication_manual.xlsx (openpyxl, backup first, verify with the step's check);
+  (3) ASK the user to commit + push today's fixes (NOT committed: CB/CB.ipynb, CB/original.xlsx, dataset_keys.py (new),
+  All_data/merge_all.ipynb, Deduplicate/deduplicate.ipynb, LME_boundaries_2014/lme.ipynb, Recovery/recovery.ipynb,
+  Recovery/count_density_review.py, Date/date.ipynb, Filters/absences.ipynb, Final/final.ipynb, MIGRATION.md,
+  SOURCE_ERRORS.md, Deduplicate/dataset_deduplication_manual.xlsx; review xlsx files are gitignored, not needed in git;
+  Recovery/cache/critterbase_fields_v2.sha256 will appear after the real Recovery run: commit it with the cache);
+  (4) real run: BENTH_MARC_KERNEL=arctic-benthic-hotspots-conda, a-b-h .conda (+Scripts) on PATH, close xlsx files,
+  `python run_pipeline.py --from 6 --to 6` then `--from 9` (~1 h; step 8 not needed). Scratch copy of the repo for tests:
+  scratchpad 850089635808 `clone/` (5 GB; needs GBIF/*_data/verbatim/dwc_measurementorfact.txt copied in, done).
+- Real run needed from step 6 (CB) after the user's decisions (titles, land positions): `--from 6 --to 6`, then
+  `--from 9` (step 7 OGSL / 8 gbifID_to_aphiaID unchanged). Expect stops at 17 and 18 until decided.
+
+PREVIOUS START HERE (morning 2026-12-12): THE REAL RUN IS DONE. Final/merged_all_final.parquet = 2,742,473 records, 677
 datasets, 73 columns (run 2026-12-11_2102 steps 12-21 -> 2,742,374; then `--from 17` 2026-12-11_2138 with the
 deduplicate fixes + 8 title choices -> 2,742,473). Sources: GBIF 2,286,863, OBIS 274,403, CRITTERBASE 178,876, OGSL 2,331.
 Checks passed: 0 records without acceptedScientificName; year missing 1.86%; flagged 124,623. OGSL: 2,331 box-core
@@ -72,7 +133,7 @@ Night notes 2026-12-11/12 (Claude worked alone while the user slept):
 
 ## Workflow review: what should still be improved (Claude, 2026-12-11 night, after the real run; nothing decided)
 
-Ranked by risk to the data. Each item: problem -> suggested fix.
+Ranked by risk to the data. Each item: problem -> suggested fix. Items 1-3 DONE 2026-12-12 (see START HERE).
 1. `CB/CB.ipynb` makes wrong IDs and changes its input: `fill_ids` (cell 2) gives rows without IDs the ID of an
    unrelated row with the same local number (249 Kröncke ARK-VIII/3 records: duplicate BiotaIDs, one SubsetID = one
    eventID for 46 stations; SOURCE_ERRORS CB-5, now marked as OUR error) and cells 2-3 write the result back into the

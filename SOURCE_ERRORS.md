@@ -133,6 +133,21 @@ CB-15. **Dataset metadata in CRITTERBASE (sheet Dataset of the export), found 20
   `Final/datasets_metadata_suggestions.csv`); article DOIs moved to relatedPublicationDOI; licences from the dataset DOIs.
 - Status: to check (title years); not reported (DOI/licence metadata).
 
+CB-16. **Nansen Legacy NW Barents Sea macrofauna (CB "Nansen Legacy (AeN) Q1 Q2 Q3 Q4"): area 0.25 m2 for core
+subsamples?** Found 2026-12-12.
+- The CRITTERBASE copy gives 0.25 m2 for all 2,514 records (in BENTH-MARC areaSampled after Recovery). The GBIF copy
+  of the same dataset (d08d1487-0429-4912-89b8-75ffe764ffd9, same 126 events, same counts: 6,618 vs 6,615 animals) gives
+  sampleSizeValue 107.51 cm^2 per record, samplingProtocol "Boxcoring and subsampling with plastic cores (AeN sampling
+  protocol v8)" and materialSampleID per core (e.g. "AeN Q3_P5_BC#1_core#5"): each record is one plastic core taken
+  from a box core. Plausibility: 52.5 animals per event = ~4,900 ind/m2 per 107.51 cm2 core, but only 210 ind/m2 per
+  0.25 m2 (implausibly low for Barents Sea shelf macrofauna). So 0.25 m2 is probably the box corer, not the sampled area.
+- Also: CRITTERBASE gives one (station) position per station, the GBIF copy one position per box-core deployment (19 vs
+  49 positions, ~200 m apart), and no depth (GBIF: per deployment).
+- BENTH-MARC: Recovery now reads the GBIF copy's 107.51 cm2 ("cm^2" spelling added 2026-12-12). The CB copy's 0.25 m2
+  is unchanged until the curator decides (deduplicate title choice: CB or GBIF copy; or CB_SAMPLED_AREA 0.010751 m2).
+- Status: to check (unconfirmed: method text of the AeN protocol / the publication in eventRemarks, Jordà-Molina et
+  al. 2023, not read here).
+
 ## PANGAEA
 
 PG-1. **PANGAEA.890149 / 890150 (Vedenin et al. 2018, macrobenthos, three expeditions to the Central Arctic):
@@ -273,6 +288,15 @@ OG-16. **Licence conflicts between a dataset's own statements (found 2026-12-11,
 - BENTH-MARC: first source kept (order in `Final/dataset_metadata.py`), all listed in
   `Final/datasets_metadata_manual.xlsx` for the curator.
 - Status: to check.
+
+OG-17. **maximumDepthInMeters smaller than minimumDepthInMeters (OBIS; found 2026-12-12).**
+- 3,759 OBIS records in the 2026-12-11 final file (depthA_m = maximum < depthB_m = minimum): Morphotaxa Occurrence Data
+  on Schulz Bank 2017-2018 (OBIS 4b667f4a-2c2c-401e-8fbb-9be0bdf41421) 3,174; Greenland macrobenthos 2006 (34370444-
+  238d-4908-9ffb-73d98e2057b0) 555; NMNH Invertebrate Zoology (89e23fc8-...) 13; AOOS (708b76e0-...) 12; NOAA Deep-Sea
+  Coral (f5a4799e-...) 3; Lophelia reefs Norway (37e512e6-...) 2. Probably the two fields swapped by the publisher (or
+  ROV/transect start-end depths put in min/max).
+- BENTH-MARC: values kept as given (depthA_m maximum, depthB_m minimum, OBIS.ipynb).
+- Status: to check (compare with the publisher's data / GBIF copy), not reported.
 
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 
