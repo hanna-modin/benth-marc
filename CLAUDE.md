@@ -42,7 +42,9 @@ position/depth corrections from `Corrections/record_corrections_manual.xlsx`) �
 `Recovery/recovery.ipynb` (reads `Date/merged_all_dated.parquet` → `Recovery/merged_recovered.parquet`; replaced
 `MoF/mof.ipynb`, now marked retired) → `Gear/gear.ipynb` (since 2026-12-10 right after Recovery: gearCategory,
 uncertain-category flags, gear removals from `Gear/gear_categories_manual.xlsx` → `Gear/merged_all_gear.parquet`) →
-`Filters/absences.ipynb` (→ `Filters/merged_all_no_absences.parquet`) → `Deduplicate/deduplicate.ipynb` →
+`Filters/absences.ipynb` (→ `Filters/merged_all_no_absences.parquet`) → `Deduplicate/deduplicate.ipynb` (since
+2026-12-12: same-title copies: largest kept and filled from the others, `filledFrom`, `Deduplicate/dedup_fill.py`;
+pairs matching < 90 % decided in `Deduplicate/copy_pairs_manual.xlsx` (sheet `titles`: curator `keep` + `keep_why` overrides the largest copy, `kept_because`); then the station taxon-list stage) →
 `LME_boundaries_2014/lme.ipynb` → `GEBCO/GEBCO.ipynb` → `Geo/geo.ipynb` → `Final/final.ipynb`.
 
 ## Shared notes with a-b-h

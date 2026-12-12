@@ -91,7 +91,7 @@ before running a step.
 | 14 `Recovery/recovery.ipynb` | a decided dataset republished under a new key | stops (decision matches no record) | add the new key to the decision or setting, 14 |
 | 15 `Gear/gear.ipynb` | gear strings | stops | `python Gear/gear_review.py`, decide the rows with `status` = new in `Gear/gear_categories_manual.xlsx`, 15 |
 | 16 `Filters/absences.ipynb` | station x taxon tables without counts or biomass | stops | add the dataset to `TABLE_DATASET_DECISIONS` in the notebook, 16 |
-| 17 `Deduplicate/deduplicate.ipynb` | the same dataset in OBIS and GBIF | the copy with more records is kept | optional: `Deduplicate/dataset_deduplication_manual.xlsx`, 16 |
+| 17 `Deduplicate/deduplicate.ipynb` | copies of a dataset (same title) whose records match less than 90 % | stops; the copy with most records is kept and filled from the others (`filledFrom`) | decide `copy` / `not a copy` in `Deduplicate/copy_pairs_manual.xlsx` sheet `pairs` (the step adds new pairs); optional: sheet `titles`, column `keep` + `keep_why`, to keep another copy than the largest (`kept_because` says why each copy is kept), 17 |
 | 18 `LME_boundaries_2014/lme.ipynb` | positions not checked for land | listed in `LME_boundaries_2014/unique_stations_unreviewed.csv`; kept | check them in GIS, add them to `unique_stations_manual.csv` (`remove` = x on land), 18 |
 
 Record errors found in the source data in `SOURCE_ERRORS.md`. Position and depth corrections go in

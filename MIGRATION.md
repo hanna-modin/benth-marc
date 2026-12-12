@@ -30,8 +30,36 @@ START HERE (newest, end of 2026-12-12; details in the three notes below: FIXED /
   removals 4,183 + ~300 dedup copy swaps from the depth coverage rule; +26,330 depth flags; 133 S. Beaufort dredge
   records). The clone (scratchpad 850089635808 `clone/`) NOW HOLDS PROTOTYPE DEDUP OUTPUTS for steps 17-21 (its
   deduplicate.ipynb cell 11 replaced; originals in scratchpad 347243366742 `dedup_fill/clone_before/`).
-- WAITING FOR THE USER: new dedup workflow defaults (Claude explained them; user asked for the explanation, not yet
-  decided): (a) MIN_MATCH_SHARE 0.5 = same-title pairs below it are "not a copy" (both kept, no fill); test: 123 pairs
+- NEW DEDUP STEP BUILT (user decisions 2026-12-12: (a) 90 % cut-off + review file for pairs below it, (b) DROP all
+  donor records as before, (c) topic-based comment carry-over as is). NOT committed: Deduplicate/dedup_fill.py (new),
+  Deduplicate/deduplicate.ipynb cell 11 replaced (dataset_deduplication_manual.xlsx no longer read), NEW manual file
+  Deduplicate/copy_pairs_manual.xlsx (14 pairs < 90 %, Claude's suggestion per pair: 9 copy, 5 not a copy; decision
+  EMPTY -> USER fills; `git add -f`), filledFrom added to column_data_types.xlsx + glossary.xlsx, README review table,
+  workflow.xlsx S5, CLAUDE.md. Backups scratchpad 347243366742 `backup/`. Scratch test in the clone: first run stopped
+  as designed (14 undecided); then rerun with SIMULATED decisions (= suggestions, clone only) `--from 17`, log
+  `dedup_fill/final_run.log` -> compare with `dedup_fill/clone_before/merged_all_final.parquet` (compare_methods.py).
+  PASSED (13:24): final 2,738,468 vs 2,738,299 (+169), 670 datasets both; filledFrom 82,255; individualCount +24,302,
+  samplingEffort +22,854, meshSize +29,402, startDayOfYear +21,935, depth +5,800, area +972, density +514, gear +993,
+  flagged +727. Record changes = copy switches: "most records" replaces the old manual title choices (ZIN GBIF 13,360
+  -> OBIS 13,458; Nansen Legacy NW Barents GBIF 2,510 -> CB 2,514 although the USER had chosen GBIF for its per-grab
+  positions (positions are not filled: ask the user); ~25 small GBIF -> OBIS switches, "Deep-sea fauna" x13, JAMSTEC
+  OBIS -> GBIF, Deep-sea Meiobenthos GBIF -> OBIS); SMF Tunicata +5 (not a copy: both kept); the rest from the station
+  taxon-list stage. Script `dedup_fill/why_titles.py`, table `dedup_fill/compare_final_decided.xlsx`.
+  KEEP COLUMN ADDED (user 2026-12-12: "add the keep column, also an explanation why that copy is kept"; NOT committed,
+  NOT run in the clone): copy_pairs_manual.xlsx NEW sheet `titles` (all 132 multi-copy titles: copies + records,
+  kept_by_rule, CURATOR keep (full copy or a sourceDatabase with one copy) + keep_why (required), kept, kept_because =
+  "most records (n vs m in copy)" / "tie in records: source order" / "curator's choice: <keep_why>", previous_choice =
+  old method's source (information), note); kept_because also in Deduplicate/dedup_fill_log.csv. Seeded on the clone's
+  input (scratch script dedup_fill/seed_titles.py): Nansen Legacy NW Barents keep = GBIF d08d1487 (user's earlier
+  choice: per-grab positions; then the pair CB->GBIF matches 59 %, still undecided); 30 titles differ from the old
+  choice, 29 of them ties (old GBIF by coverage, now OBIS by order; values are filled either way). The file is now
+  written only when its content changes; not_current keeps earlier rows. Tests (keeptest/t.py): stops on a bad keep and
+  on keep without keep_why; source-only keep works; second write = no change.
+  DECISIONS FILLED (user 2026-12-12): all 14 pairs decided: copy 9, not a copy 5 (Collection Tunicata SMF first "copy", changed to
+  "not a copy" on the user's request: both copies kept; the others: DFO Quebec 2 OBIS keys, HLY1601 ROV vs
+  TRAWL, Kröncke 1994 vs 1998, data_release_001); titles: only the Nansen Legacy keep = GBIF (confirmed). File valid
+  (read_decisions passes). NEXT: user commits (`git add -f Deduplicate/copy_pairs_manual.xlsx`), then real run `--from 4`.
+- (superseded by the line above) new dedup workflow defaults (Claude explained them; user decided (a)-(c) as above): (a) MIN_MATCH_SHARE 0.5 = same-title pairs below it are "not a copy" (both kept, no fill); test: 123 pairs
   >= 90%, 5 at 50-90%, 9 < 50% (data_release_001, DFO Quebec 2 OBIS keys, Kröncke 1994/1998, HLY1601 ROV vs TRAWL =
   not copies; Jivaluk = real copy that failed only by OG-20, now corrected; SMF Bryozoa/Porifera/Tunicata probably
   copies; IceAGE Cumacea partial); (b) donor records with NO counterpart kept (2,026; Nansen Legacy GBIF 851, MAREANO
