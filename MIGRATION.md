@@ -17,11 +17,34 @@ aa3dda7 = Recovery replaces MoF; don't commit unless asked).
 
 !! SECURITY (found 2026-12-11 night): `GBIF/GBIFharvest.R` had the user's GBIF username, PASSWORD and e-mail in plain
 text (Sys.setenv), committed since d2199b7 and pushed to the PUBLIC repo hanna-modin/benth-marc (branches main and v2).
-Claude removed the lines from the working copy (not committed; the script reads GBIF_USER/GBIF_PWD/GBIF_EMAIL from the
-environment, e.g. ~/.Renviron). USER MUST CHANGE THE GBIF PASSWORD (gbif.org). Removing it from the git history needs a
-history rewrite + force push (user's decision; changing the password is enough to make the old one useless).
+Removed from the current files on both branches (v2: user's commit 69aafbc; main: a2d60b0, pushed 2026-12-11 night,
+user's OK; the script reads GBIF_USER/GBIF_PWD/GBIF_EMAIL from the environment, e.g. ~/.Renviron). STILL IN THE GIT
+HISTORY. USER MUST CHANGE THE GBIF PASSWORD (gbif.org). Removing it from the history needs a history rewrite + force
+push (not done; user's decision; changing the password makes the old one useless).
 
-START HERE (newest, night 2026-12-11/12; REAL RUN in progress, Claude works alone while the user sleeps):
+START HERE (newest, morning 2026-12-12): THE REAL RUN IS DONE. Final/merged_all_final.parquet = 2,742,473 records, 677
+datasets, 73 columns (run 2026-12-11_2102 steps 12-21 -> 2,742,374; then `--from 17` 2026-12-11_2138 with the
+deduplicate fixes + 8 title choices -> 2,742,473). Sources: GBIF 2,286,863, OBIS 274,403, CRITTERBASE 178,876, OGSL 2,331.
+Checks passed: 0 records without acceptedScientificName; year missing 1.86%; flagged 124,623. OGSL: 2,331 box-core
+records, all areaSampled 0.125 (flagged as assumed), gearCategory corer, density ind/m2 + count 2,138, biomass wet 2,331.
+Dedup fix effect on the final file vs the first run: gearCategory +2,053, density +91, individualCount -1,342 (record
+mix of titles; NOT a loss of counts: see -999 below). Land check: 55 unreviewed positions (OGSL 40 = no check, user;
+CB 2 = the two corrected positions Vedenin/Carey; GBIF 13 = Shirshov collections, as in the dress rehearsal).
+Final/datasets_metadata_manual.xlsx created by the first real run of final cell 48 (111 rows: OBIS 92, CB 15, GBIF 4):
+curator review + `git add -f`. MoF/mof.ipynb DELETED (user decision 2026-12-10; in git history).
+Corrections found after the first notes below were written: (1) the "+28,868 counts" of the deduplicate test were
+mostly -999 placeholders (NOAA Deep-Sea Coral OBIS copy, 35,749 values; Final/final.ipynb empties -999 only at the end):
+real counts after dedup old 2,792,490 vs fixed 2,792,477. Deduplicate cells 10 + 14 now also treat -999 as missing
+(scratch test: same station choices as the real rerun, so no further rerun needed). Better: empty -999 right after the
+merge, so Recovery can fill those counts (review item 3). (2) SOURCE_ERRORS CB-5 is NOT a CRITTERBASE error (see review
+item 1). (3) GBIF password in the public repo: see SECURITY above.
+NOT COMMITTED (user commits): Deduplicate/deduplicate.ipynb (fixes), notebook outputs of steps 17-21,
+Final/dataset_metadata_cache.json, MIGRATION.md, SOURCE_ERRORS.md, MoF/mof.ipynb deletion; Final/datasets_metadata_manual.xlsx
+needs `git add -f`. Copy of the first final file (before the dedup fix): scratchpad 850089635808 final_before_dedupfix.parquet.
+NEXT: read "Workflow review" and "New OBIS/GBIF harvest" below and decide; then the AFTER THE RUN items (2) OGSL vs CB
+Archambault box cores, (4) commit.
+
+Night notes 2026-12-11/12 (Claude worked alone while the user slept):
 - Real run 2026-12-11 evening: `--from 4` (logs/pipeline/2026-12-11_1959) stopped at step 12 as planned (29 new AphiaIDs);
   user appended validated_nomenclature_new.xlsx -> `--from 11` (2026-12-11_2048) stopped at 12 (16 accepted ids) -> user
   appended functional_groups_new.xlsx (Halocypridina 150187 remove = x, user: consistent with Halocyprididae; suborder
@@ -46,6 +69,93 @@ START HERE (newest, night 2026-12-11/12; REAL RUN in progress, Claude works alon
   records incl. 1,041 Strongylocentrotus absent from the OBIS harvest); OBIS for ZISH (OBIS has counts). The other 10:
   OBIS kept (same records; OBIS has startDayOfYear/counts). Table: scratchpad titles18.csv. Backup:
   backup/dataset_deduplication_manual_before_titles.xlsx. Not changed: conflicting_datasetTitles sheet (not read).
+
+## Workflow review: what should still be improved (Claude, 2026-12-11 night, after the real run; nothing decided)
+
+Ranked by risk to the data. Each item: problem -> suggested fix.
+1. `CB/CB.ipynb` makes wrong IDs and changes its input: `fill_ids` (cell 2) gives rows without IDs the ID of an
+   unrelated row with the same local number (249 Kröncke ARK-VIII/3 records: duplicate BiotaIDs, one SubsetID = one
+   eventID for 46 stations; SOURCE_ERRORS CB-5, now marked as OUR error) and cells 2-3 write the result back into the
+   CRITTERBASE export `CB/original.xlsx`. -> new unique IDs only (above the maximum, one per station/device/sample/
+   subsample/subset/biota), never overwrite the export (write a new file), and keep hand-added rows in a separate file
+   instead of editing the export (a new CRITTERBASE export would otherwise lose them). Needs a rerun from step 6; the
+   249 records get new sourceID/eventID.
+2. Silent gaps (should STOP with a review file, like the other steps): (a) Deduplicate: a title in >1 source without a
+   row in `dataset_deduplication_manual.xlsx` keeps all copies; the June file had no GBIF row for 7 titles, so those
+   choices were made without seeing the GBIF copy -> stop on titles without a decision for every copy, and on a decided
+   source that is no longer in the data; (b) land check: new positions only listed; (c) hard-coded datasetKeys in
+   Recovery/Date/absences/final settings break silently when a dataset is republished -> one check that every key in
+   the settings exists in the input (Recovery does this for its decision files only).
+3. Empty text vs missing: 1.29 M records have gear "" (not NA); coverage counted it as filled (deduplicate fixed
+   2026-12-11, cells 10 + 14). Other text columns probably have the same (final file: 1,180,480 gear ""). -> turn "" /
+   whitespace into NA once, right after the merge (check station_definition.py and a-b-h first: gear is part of a-b-h's
+   station key), so the final file has no "". Same for numeric -999 (individualCount, NOAA Deep-Sea Coral OBIS 35,749):
+   empty it right after the merge instead of in Final/final.ipynb (to-do 8): Recovery fills only empty values, so it
+   cannot fill counts that are -999 now, and every step before final sees -999 as a value.
+4. GBIF harvest robustness (see the next section): explicit checklist for the taxonKey predicate, occurrenceStatus
+   PRESENT/Detected, AphiaIDs from scientificNameID + WoRMS taxamatch instead of the frozen GBIF backbone.
+5. Reruns from the middle are fragile because notebooks overwrite their input or write the same file several times
+   (deduplicate cells 2/6 write into Filters/merged_all_no_absences.parquet; LME, GEBCO, Geo, final overwrite
+   theirs; MoF/Final cells applied twice if rerun). -> one new output file per step (to-do 8), then any `--from` is safe.
+6. Review loop ergonomics: (a) when nothing is new, validate_nomenclature.r/functional_groups.r leave the OLD *_new.xlsx
+   on disk (risk of pasting twice) -> delete it when nothing is new; (b) functional groups: `remove` = x on ANY stage row
+   removes the whole taxon (filters cell) -> say so in the file's readme, or decide per stage; (c) runner: check for
+   Excel lock files (~$*.xlsx) of the manual files before starting, and print which review file to open when a step
+   stops (it already names the log).
+7. Run-to-run comparison: after final, write a report of records per dataset vs the previous release and flag large
+   changes (the v1-vs-v2 table was made by hand; with new harvests this is the main check).
+8. Tidy: (`MoF/mof.ipynb` deleted 2026-12-12), `GBIF/gbif_final - Copy (2).parquet`, the old
+   OGSL csv once the release is out; README section on GBIF credentials in ~/.Renviron (security note at the top).
+9. Still open from before (decisions): flag categories (user: wait); biomass unit conversion (deferred); stable record
+   IDs (sourceDatabase + sourceID, v1->v2 lookup); a-b-h reading a-b-b's manual files; areaSampled unit Falk 1976 /
+   Megabenthos Greenland; PANGAEA_LICENSE_FROM; curator review of Final/datasets_metadata_manual.xlsx; OGSL vs CB
+   Archambault box cores (duplicates?); report OS-1/OS-2 to OGSL; README/glossary/manuscript numbers at release.
+
+## New OBIS/GBIF harvest: how much work, and GBIF's new taxonomic backbone (assessment 2026-12-11 night)
+
+User asked: how cumbersome is a new harvest now that GBIF changed its backbone? Sources: GBIF data blog (J. Waller)
+"How to migrate from the legacy GBIF Backbone Taxonomy to Catalogue of Life Extended Release" 2026-06-23
+(https://data-blog.gbif.org/post/catalogue-of-life-taxonomic-backbone/) and "Recent breaking changes to SQL downloads
+to support the COL XR" 2026-10-14 (https://data-blog.gbif.org/post/sql-downloads-col-xr/); COL news 2026-06-18
+(https://www.catalogueoflife.org/2026/06/18/col_taxonomic_reference_gbif). Not confirmed here (test needed): the
+current default of rgbif occ_download and which taxonomy the DwC-A occurrence.txt columns use.
+- Facts: GBIF.org uses the Catalogue of Life eXtended Release (COL XR, checklistKey 7ddf754f-d193-4cc9-b351-99906754a03b,
+  alphanumeric keys, e.g. Q2M4) as its default since June 2026. The legacy GBIF backbone (numeric keys) was last updated
+  in 2023 and is frozen. Occurrences are classified against both. As of 2026-06 rgbif/pygbif still default to the
+  legacy backbone ("will likely switch ... in the near future"); SQL downloads switched on 2026-10-14 (numeric-key
+  queries return 0 records). rgbif name_usage()/name_lookup() serve only the legacy backbone (no checklistKey); COL XR
+  names via the rcol package (col_usage). Announced for SQL downloads: occurrenceStatus PRESENT/ABSENT -> Detected/
+  NotDetected (unclear whether DwC-A downloads follow).
+- What this means for our code:
+  1. `GBIF/GBIFharvest.R` selects with `pred_in("taxonKey", taxon_keys)` = 20 LEGACY numeric phylum keys. Works while
+     rgbif defaults to the legacy backbone; when the default changes, the predicate may match nothing or other taxa.
+     FIX: pass the checklist explicitly (legacy backbone dataset d7dddbf4-2cf0-4f39-9b2a-bb099caae36c, or COL XR keys of
+     the 20 phyla + checklistKey 7ddf754f...), and STOP if a download has far fewer records than the previous harvest.
+  2. The harvest keeps `occurrenceStatus == "PRESENT"` (2 places): if the value becomes "Detected", EVERY record is
+     dropped silently. FIX: compare case-insensitively, accept PRESENT/Detected, stop when the result is empty or an
+     unknown status appears. Same for `Filters/absences.ipynb` (reads lower-cased status) and OGSL.ipynb.
+  3. `GBIF/gbifID_to_aphiaID.R`: acceptedTaxonKey -> rgbif::name_usage (legacy only) -> canonical name -> WoRMS
+     wm_records_name (first hit). With legacy keys it keeps working, but names added to GBIF after 2023 are not in the
+     legacy backbone (records fall back to a higher rank or stay without AphiaID); if the download returns COL XR keys
+     the script breaks (as.integer() of 'Q2M4' = NA -> no AphiaIDs, 100% of GBIF records) and the cache (numeric keys)
+     is useless; a full uncached run = 17,474 keys x ~0.8 s = ~4 h.
+     BETTER (suggested): take the AphiaID from the record where the publisher gives it: in the current harvest 43.7% of
+     GBIF records have a WoRMS LSID in scientificNameID (7,909 AphiaIDs); match the rest by name (scientificName /
+     verbatim) with WoRMS taxamatch in batches (wm_records_taxamatch, 50 names per call), cached by name. This removes the
+     GBIF taxonomy from the pipeline (OBIS records already come with WoRMS AphiaIDs). Compare old vs new AphiaIDs on the
+     current harvest before switching (expect differences where GBIF's backbone matched a different homonym/rank).
+  4. OBIS harvest (robis occurrence() by 19 WoRMS phylum AphiaIDs + MoF) is NOT affected by the GBIF change. It pages
+     through the API (millions of records with MoF: hours); OBIS full exports would be faster but lack the polygon
+     filter.
+- How cumbersome overall: the code changes above are ~half a day (1-2 are small; 3 is the main work + a comparison).
+  The curator review loop after a new harvest is the larger part and is already scripted (each stops with a file):
+  new datasets (Datasets/datasets_new.xlsx), new AphiaIDs (nomenclature, functional groups), low-resolution datasets,
+  new gear strings, count/density candidates, observedindividualcount, individuals-per-area datasets, absences
+  TABLE_DATASET_DECISIONS, Recovery orphan decisions, dataset metadata review. GAPS that do NOT stop: new duplicate
+  dataset titles in Deduplicate (all copies kept silently: should stop like the others), new stations for the land
+  check (listed only), hard-coded datasetKeys (break silently if a dataset is republished under a new key).
+  Expect 1-3 days of curator work for a harvest a year newer (mostly new datasets and AphiaIDs), + ~1 h runtime for
+  look-ups and the API caches.
 
 Previous START HERE (end of 2026-12-11; next chat = the REAL RUN, started by the user at home): everything is
 committed and pushed on `v2` (last commits 0ef1f98 dataset metadata [user], e4f7120 OGSL, 28f56f2 notes, then this
