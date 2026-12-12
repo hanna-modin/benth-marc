@@ -36,7 +36,8 @@ Harvest (`GBIF/GBIFharvest.R`, `OBIS/OBISharvest.R`, AphiaID list + `east.wkt`/`
 position/depth corrections from `Corrections/record_corrections_manual.xlsx`) →
 `Validate_nomenclature/validate_nomenclature.r` → `Functional_groups/functional_groups.r` →
 `Filters/filters.ipynb` (taxonomy from the accepted taxon's own row, specificEpithet; writes
-`Filters/merged_all_filtered.parquet`, then, last cell, `Filters/merged_all_lowres.parquet`) → `Date/date.ipynb` (since
+`Filters/merged_all_filtered.parquet`, then, last cell, low-resolution + medusa filters (`Filters/low_resolution_manual.xlsx`,
+`Filters/medusa_manual.xlsx`) -> `Filters/merged_all_lowres.parquet`) → `Date/date.ipynb` (since
 2026-12-10, ported from a-b-h: fills year/day/month, dateSource → `Date/merged_all_dated.parquet`) →
 `Recovery/recovery.ipynb` (reads `Date/merged_all_dated.parquet` → `Recovery/merged_recovered.parquet`; replaced
 `MoF/mof.ipynb`, now marked retired) → `Gear/gear.ipynb` (since 2026-12-10 right after Recovery: gearCategory,

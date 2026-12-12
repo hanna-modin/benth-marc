@@ -41,7 +41,12 @@ resolve_aphiaid_from_taxonkey <- function(taxon_key) {
 		))
 	}
 
-	worms_match <- try(worrms::wm_records_name(taxon_name, marine_only = FALSE), silent = TRUE)
+	# Exact name search only (fuzzy = FALSE). WoRMS often lists an unaccepted HOMONYM first (e.g. Spio Brady &
+	# Robertson 1876 = Delavalia, a copepod, before Spio Fabricius 1785, a polychaete; Alcyonium = Botryllus before
+	# Alcyonium Linnaeus): taking the first record gave unrelated taxa (fixed 2026-12-12). Choose, in this order:
+	# 1) accepted record in the same phylum as GBIF's classification, 2) any record in that phylum (its valid
+	# AphiaID), 3) an accepted record, 4) the first record.
+	worms_match <- try(worrms::wm_records_name(taxon_name, fuzzy = FALSE, marine_only = FALSE), silent = TRUE)
 	if (inherits(worms_match, "try-error") || nrow(worms_match) == 0) {
 		return(data.frame(
 			taxonKey = taxon_key,
@@ -50,10 +55,14 @@ resolve_aphiaid_from_taxonkey <- function(taxon_key) {
 			stringsAsFactors = FALSE
 		))
 	}
-
-	aphia_id <- worms_match$valid_AphiaID[1]
+	gbif_phylum <- tolower(taxon$data$phylum[1] %||% NA_character_)
+	same_phylum <- !is.na(gbif_phylum) & tolower(worms_match$phylum %||% NA_character_) %in% gbif_phylum
+	same_phylum[is.na(same_phylum)] <- FALSE
+	accepted <- worms_match$status %in% "accepted"
+	pick <- c(which(accepted & same_phylum), which(same_phylum), which(accepted), 1L)[1]
+	aphia_id <- worms_match$valid_AphiaID[pick]
 	if (is.na(aphia_id) || !nzchar(as.character(aphia_id))) {
-		aphia_id <- worms_match$AphiaID[1]
+		aphia_id <- worms_match$AphiaID[pick]
 	}
 
 	if (is.na(aphia_id) || !nzchar(as.character(aphia_id))) {

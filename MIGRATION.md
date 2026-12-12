@@ -22,7 +22,170 @@ user's OK; the script reads GBIF_USER/GBIF_PWD/GBIF_EMAIL from the environment, 
 HISTORY. USER MUST CHANGE THE GBIF PASSWORD (gbif.org). Removing it from the history needs a history rewrite + force
 push (not done; user's decision; changing the password makes the old one useless).
 
-START HERE (newest, 2026-12-12 day): user asked to commit/push (done: f79f585, incl. `git add -f`
+START HERE (newest, end of 2026-12-12; details in the three notes below: FIXED / BUG / NEW DEDUPLICATION WORKFLOW):
+- DONE today, NOT committed, NOT run for real: homonym fix (GBIF/gbifID_to_aphiaID.R + 143 cache rows), OG-20
+  longitude correction (4 rows) + record_corrections.py rerun fallback, SOURCE_ERRORS OG-20/21/22. Earlier uncommitted
+  files: see the older START HERE (merge_all, Recovery, OGSL, Corrections, filters, unique_stations_manual.csv ...).
+- Clone scratch test of the depth/medusa/Beaufort work PASSED; every difference vs baseline explained (simulated medusa
+  removals 4,183 + ~300 dedup copy swaps from the depth coverage rule; +26,330 depth flags; 133 S. Beaufort dredge
+  records). The clone (scratchpad 850089635808 `clone/`) NOW HOLDS PROTOTYPE DEDUP OUTPUTS for steps 17-21 (its
+  deduplicate.ipynb cell 11 replaced; originals in scratchpad 347243366742 `dedup_fill/clone_before/`).
+- WAITING FOR THE USER: new dedup workflow defaults (Claude explained them; user asked for the explanation, not yet
+  decided): (a) MIN_MATCH_SHARE 0.5 = same-title pairs below it are "not a copy" (both kept, no fill); test: 123 pairs
+  >= 90%, 5 at 50-90%, 9 < 50% (data_release_001, DFO Quebec 2 OBIS keys, Kröncke 1994/1998, HLY1601 ROV vs TRAWL =
+  not copies; Jivaluk = real copy that failed only by OG-20, now corrected; SMF Bryozoa/Porifera/Tunicata probably
+  copies; IceAGE Cumacea partial); (b) donor records with NO counterpart kept (2,026; Nansen Legacy GBIF 851, MAREANO
+  beamtrawl CB 225, CAS 158, Falk 118, Chukchi 89, Chirnov 65), ambiguous leftovers dropped (445); (c) donor flag
+  comments carried over only by topic keywords (496 records). FOUND AFTERWARDS (pairs 50-90%: Nansen Legacy CB vs
+  GBIF 60%, SMF Cnidaria 83%, SMF Polychaeta 88%, NIWA 89%, Belgian coastal area 80%): the Nansen Legacy copies have
+  the SAME 126 events and counts, but CB gives one position per station (15) and GBIF each grab's own position (33,
+  0.01-0.3 deg apart), so 847 GBIF records look like "no counterpart" although they are duplicates -> keeping
+  no-counterpart records (default b) is risky; match levels need a looser position (e.g. taxon + date + count without
+  position, or position within ~0.3 deg) before such records may be kept. CLAUDE'S RECOMMENDATION: one review file (one row per
+  pair, decision columns "copy / not a copy" and "keep / drop records without counterpart", Claude's suggestion) for
+  (a)+(b), pairs < 90% matched; keep (c). Then build it into Deduplicate/deduplicate.ipynb (replacing the manual title
+  choice; filledFrom column -> column_data_types.xlsx, glossary.xlsx), decide what happens to the station taxon-list
+  stage, scratch test, real run.
+- NEXT real run must start at step 8 (homonym fix) or earlier (`--from 4`, source notebooks changed); expect stops at
+  10-12 (new AphiaIDs), 17 (if the new dedup needs decisions), 18 (land check: Jivaluk 85.33 N 14.01 W, S. Beaufort
+  75-573).
+
+!! FIXED IN THE REPO 2026-12-12 (user: yes; NOT committed, NOT run): GBIF/gbifID_to_aphiaID.R has the homonym-safe
+rule; GBIF/gbif_aphiaid_cache.csv: the 143 wrong rows replaced (retrieved "2026-12-12 (homonym fix)"; the 41 WoRMS
+renames NOT changed). Backups scratchpad 347243366742 `backup/`. NEEDS a real run from step 8 (gbifID_to_aphiaID
+fills GBIF/gbif_final.parquet from the cache); new AphiaIDs may stop steps 10-12 for review. Also done the same time
+(user: yes): OG-20 corrected in Corrections/record_corrections_manual.xlsx (4 rows, step merge, matched by position
+85.33/14.009167: decimalLongitudeStart and footprintWKT of OBIS feb3d6a4 + GBIF 23a554c4 -> 14.009167 W);
+Corrections/record_corrections.py: rows whose records another row has moved are found by their comment on a rerun
+(tested on the clone's merge copy: 507 records, second run 0 changes). The land check (step 18) will list the new
+position 85.33 N 14.01 W once (GEBCO 1,079 m, water).
+BUG FOUND 2026-12-12 (Claude, while the user was away): WRONG GBIF AphiaIDs
+from HOMONYMS. `GBIF/gbifID_to_aphiaID.R` takes the valid_AphiaID of the FIRST record of worrms::wm_records_name(GBIF
+canonical name); WoRMS often lists an unaccepted homonym first, so GBIF records get unrelated taxa: Spio -> Delavalia
+(copepod), Alcyonium -> Botryllus (ascidian), Glycera -> Ichnopus, Janira -> Galathea, Phyllodoce -> Polyodontes,
+Buccinum scalariforme -> Tritia lima, Anonyx nugax -> Anonyx sarsi (1,012 records in the OBIS/GBIF copy pairs alone).
+The GBIF keys themselves are right. The wrong entries are in GBIF/gbif_aphiaid_cache.csv (seeded from the June
+gbif_final.parquet) and the current code repeats it for new keys. Found via OBIS/GBIF copies of the same occurrence
+(2,625 of 162,799 occurrenceID pairs with a different accepted taxon; 37 keys our mapping, the rest GBIF backbone
+choices). Check of the whole cache (publisher LSID + GBIF name vs cached AphiaID): 55 keys WRONG (14,279 harvest
+records), 30 suspect. Fix prepared in scratch: scratchpad 347243366742 `dedup_fill/gbifID_to_aphiaID_fixed.R`
+(fuzzy = FALSE; pick accepted record in GBIF's phylum, then same phylum, then accepted, then first; tested on 14 keys:
+all wrong ones fixed, others unchanged); full recheck of every cache key with this rule: `dedup_fill/recheck_cache.py`
+-> `cache_recheck.csv`; classified in `cache_changes_classified.csv`: 184 of 12,885 keys change; ERRORS 143 keys /
+16,302 harvest records (A homonym in another phylum 63 / 4,749, e.g. Edwardsia -> Sapphirina, Rossia (squid) -> a
+diatom genus, Caprella -> Plekocheilus (snail), Owenia -> Teuthowenia (squid); B same phylum, other genus 39 / 5,057,
+e.g. Hiatella -> Lyonsia, Prionospio plumosa -> Paraprionospio treadwelli; E misapplied "sensu" record listed first
+36 / 6,473, e.g. Anonyx nugax -> A. sarsi, Pista maculata -> P. elongata, Cuspidaria rostrata -> C. microrhina; D 5 /
+23 old id not checkable); NOT errors: F 41 keys / 23,362 records where WoRMS renamed the taxon since the June lookup
+(Thyasira obsoleta -> Thyasirella obsoleta 10,460, Parathyasira equalis -> Rhombaxinus equalis 9,270): leave these
+for a full nomenclature refresh (OBIS records with the same names still carry the old valid ids in
+validated_nomenclature_manual.xlsx). Scratch cache with ONLY the 143 error fixes:
+`dedup_fill/gbif_aphiaid_cache_homonym_fixed.csv`. To apply (user): replace the function in the repo script,
+replace the changed cache rows, rerun from step 8 (gbifID_to_aphiaID) -> new AphiaIDs may need nomenclature /
+functional-group review (steps 10-12 stop).
+
+NEW DEDUPLICATION WORKFLOW (user idea, 2026-12-12 late evening; scratch report only, nothing in the pipeline changed):
+per datasetTitle with >1 copy (copy = sourceDatabase + datasetKey) keep the copy with the MOST records and FILL its
+empty values from the other copies; user decision: a new column `filledFrom` (donor copy + columns filled), not
+flagged = True. DOI/citation/license/IDs/taxonomy stay with the kept record. Report script + output: scratchpad
+347243366742 `dedup_fill/fill_report.py`, `dedup_fill_report.xlsx` (input: clone deduplicate input, 3,982,198 records).
+Matching (version 2 of the report, same evening): occurrenceID (= verbatimID; shared by OBIS/GBIF copies, but 55 OBIS
++ 70 GBIF datasets have none, SOURCE_ERRORS OG-21; catalogNumber is NOT a link), then keys from most to least
+specific on the records still unmatched, accepted only where unique in both copies: taxon + year + day + position
+0.01 deg + min/max depth + count/density/biomass + lifeStage/sex, then fewer parts, then verbatimScientificName, then
+without the day (AMBON 2017 CB dates 1 day earlier at 31 stations, OG-22); last, identical records paired (base-key
+groups of equal size whose donor records are identical in every fill column). Matched 227,379 of 231,980 donor
+records (occurrenceID 170,961); unmatched 4,601 (no counterpart 4,112, ambiguous 489). Column groups filled as a unit,
+only if the filled members agree. Result: 132 titles, 269 copies; 83,141 kept records get values (depth 53,015, mesh
+29,430, counts 24,294 mostly Offshore reference stations, days 21,189, area 968, density 552); 742 blocked by
+contradictions (BOEM 2008 CB depth ranges). Open: (1) title groups that are NOT copies (9 pairs < 50% matched, e.g.
+data_release_001, DFO Quebec 2 OBIS keys, HLY1601 ROV vs TRAWL, Kröncke 1994 vs 1998, SMF collections) -> match-share
+threshold or review file; (2) 43 ties (tie-break OBIS); (3) keep donor records without counterpart (Jivaluk = OG-20
+longitude sign, Nansen Legacy CB 40%); (4) 1,533 occurrenceID matches with a different acceptedAphiaID (GBIF backbone
+route vs OBIS WoRMS; found to be partly OUR homonym bug, see the BUG note above); (5) donor flaggedComment carry-over
+must be per topic. Station taxon-list dedup and cross-title copies not covered yet.
+PROTOTYPE RUN (2026-12-12, Claude, user away): scratchpad 347243366742 `dedup_fill/dedup_fill.py` (defaults:
+MIN_MATCH_SHARE 0.5 = below it the donor is "not a copy" and kept; donor records without counterpart KEPT, ambiguous
+leftovers removed; filledFrom "<source> copy <datasetKey>: <columns>"; donor flaggedComment parts carried over only
+when their words match the filled group, then flagged) replaced cell 11 of the CLONE's deduplicate.ipynb (original +
+the clone's previous final in `dedup_fill/clone_before/`); clone `--from 17` passed (log `dedup_fill/proto_run.log`).
+Final vs current method (`dedup_fill/compare_methods.xlsx`): 2,740,780 vs 2,738,299 records (+2,481), 711 vs 670
+datasetKeys; filledFrom in 82,244 records; filled in the final: individualCount +25,223, startDayOfYear +24,251,
+meshSize +29,651, samplingEffort +22,870, depth +7,800, gear +3,504, area +2,163, density +2,027, biomass +1,159;
+flagged +901. Gains in records: kept donor records without counterpart (Jivaluk 1,140 = duplicates of station 41 with
+the OG-20 sign error; Nansen Legacy GBIF 851; MAREANO beamtrawl CB 225; CAS 158; SMF collections). Losses: station
+taxon-list dedup picks other winners because filled copies have more coverage (Arctic Ocean Diversity -526, ZIN -333:
+lost to AOOS / Lomonossov Ridge / Svalbard-Makarov). The CLONE now holds prototype outputs (steps 17-21).
+
+START HERE (2026-12-12 evening; depth columns, medusae, depth errors): the user committed most of it as 6df9b90
+("medusa and depth review"). NOT committed: All_data/merge_all.ipynb (S. Beaufort depth factor), Recovery/recovery.ipynb
+(PER_HAUL_RECORDS), OGSL/OGSL.ipynb (download fix), Corrections/record_corrections.py (rerun of position corrections) +
+record_corrections_manual.xlsx (4 new rows), Filters/filters.ipynb, SOURCE_ERRORS.md (OG-18, OG-19),
+LME_boundaries_2014/unique_stations_manual.csv (55 positions appended), CLAUDE.md, MIGRATION.md; `git add -f
+Filters/medusa_manual.xlsx` (decided). a-b-h NOT committed: AU_GINR_addition/AU.ipynb, GINR.ipynb, column_data_types.xlsx,
+Merge/merge_all.ipynb, Merge/column_data_types.xlsx (depth columns). Backups: scratchpad 988665366324 `backup/`.
+- Depth columns (user decision): depthA_m/depthAType/depthB_m/depthBType REPLACED by Darwin Core minimumDepthInMeters,
+  maximumDepthInMeters, verbatimDepth in all four source notebooks (GBIF: min/max = depth -/+ depthAccuracy, checked against
+  verbatim.txt; CB: min/max of DepthStart/DepthEnd, verbatimDepth "DepthStart X; DepthEnd Y"; OGSL likewise), merge_all,
+  Recovery, Deduplicate (coverage = max, else min), Final (stops on min > max or old columns), column_data_types,
+  glossary, column_mapping, Corrections (Carey 11940 row split). a-b-h: AU, GINR, Merge converted (v1 input converted too).
+- merge_all (new cell before the corrections): `DEPTH_FACTOR_BY_DATASET` x0.1 for ZIN (GBIF 5a0e9dc9, OBIS a145f369;
+  SOURCE_ERRORS OG-18) and Southern Beaufort Sea 1971-75 (OBIS ad96e7c9, GBIF f2fefe8b; Wacasey et al. 1977 Fish. Mar. Serv.
+  Data Rep. 41 Table 2, every depth = 1/10 of the data; OG-19); `DEPTH_MAX_M` 8109 (Aleutian Trench, user): deeper values
+  emptied + flagged; min > max swapped + flagged (OG-17). All user decisions.
+- Recovery: MoF depth (MOF_DEPTH) fills only records without depth; verbatimDepth text parsed (units m/ft/fathom; no unit =
+  m assumed, flagged; "ca." flagged; "1,250" decided by GEBCO: thousands if <= 1.5 x bottom + 100 m, flagged); unparsed
+  texts -> RECOVERY_DIR/verbatim_depth_unparsed.csv (785 word-only, e.g. "surface"). NEW `PER_HAUL_RECORDS` (user
+  2026-12-12): the three S. Beaufort 1975 dredge hauls (134 OBIS / 133 GBIF records) are count + g dry weight PER HAUL
+  (Wacasey Tables 109-111), not per m2: individualCount, biomassUnit g dw (-> g + dry), areaSampled 803 / 988 m2 (Table 3;
+  75-574 aborted, no area). The grab records already had the right areaSampled (samplesize = Table 2).
+- Corrections: S. Beaufort stations 75-572/75-573 (7 Aug 1975) have swapped longitudes in OBIS + GBIF (Table 1 + Fig. 1 +
+  depths + GEBCO agree): 4 rows (user 2026-12-12), 141 OBIS + 140 GBIF records; record_corrections.py now finds records at
+  the new position on a rerun (only those with the correction's comment). Tested on the clone's merge copy: 281 changed,
+  rerun 0.
+- Medusae (user: "medusa-dominated genera should be removed from plankton-type datasets"): NEW Filters/medusa_review.py +
+  review file Filters/medusa_manual.xlsx (65 datasets, 5,238 records; 40 hydromedusa genera whose WoRMS stages are larva/
+  polyp, Claude's list, check = x; suggestions: remove 4 (Arctic Ocean Diversity, WOD 2009, AOOS, ZMMU White Sea), keep 24,
+  check 37); filters.ipynb last cell removes decided datasets' medusa records and STOPS while a dataset is undecided.
+  USER: fill `decision` for all 65 and check the taxa sheet.
+- OGSL.ipynb bug (found in the clone test): it downloaded the export only when the folder was missing, but the csv files
+  are gitignored, so a fresh clone failed. Now downloads when one of the three csv is missing (tested: identical files).
+- SCRATCH TEST (clone, scratchpad 850089635808 `clone/`): baseline = HEAD before this work, run to final, saved in scratchpad
+  988665366324 `baseline/`. New code copied in (WITHOUT the 4 longitude rows: merge had already run), medusa decisions
+  SIMULATED in the clone (suggestions; check = keep), steps 4-7 run, GBIF aphiaID filled from scratchpad
+  `baseline_inputs/gbif_final.parquet` (instead of step 8), then `--from 9` (log scratchpad 988665366324 new_run_9.log):
+  steps 9-13 passed (12 with the simulated medusa decisions); step 14 Recovery FAILED in the new MoF depth block (Int64
+  series filled with floats: "cannot safely cast non-equivalent float64 to int64"); FIXED (`.astype("float64")` on the
+  MoF depth roles, Recovery/recovery.ipynb) and restarted `--from 14` (log new_run_14.log): PASSED to final (2026-12-12
+  09:58). RESULT vs baseline: 2,742,476 -> 2,738,299 records (GBIF -3,579, OBIS -598; CB, OGSL unchanged); -4,183 = the
+  simulated medusa removals (Arctic Ocean Diversity 3,243, WOD 2009 857, AOOS 45, ZMMU 38); some GBIF<->OBIS copy switches
+  in deduplicate (e.g. N. Atlantic POS196 echinoderms GBIF -> OBIS 219: coverage now counts min-only OBIS depths). Depth:
+  min > max 0; records with any depth 1,588,341 -> 1,671,408 (verbatimDepth parsing, OBIS min-only); 3,759 swapped +
+  flagged (Schulz Bank 3,174, Greenland 2006 555, ...); GBIF depth changed in 136,857 (old = mid-point, now min/max).
+  S. Beaufort (OBIS copy kept) depth/GEBCO median 1.06, max 441 m; ZIN (GBIF copy kept) 1.04, max 1,073 m; deepest
+  record 7,286 m (Murina hadal). Dredges: individualCount 1,162, areaSampled 803 / 988 m2, biomassUnit g. Value
+  differences otherwise only flags (26k: verbatimDepth without unit, swaps). Not yet reviewed record by record: the
+  copy switches (comparison script: scratchpad 988665366324 scripts/compare_final.py <old final> <new final>).
+- DONE end of 2026-12-12 (user): Filters/medusa_manual.xlsx decided (32 remove; the 33 left empty = keep, written by
+  Claude on the user's request); the 55 positions of LME_boundaries_2014/unique_stations_unreviewed.csv checked by the user
+  (none on land) and appended to unique_stations_manual.csv with `remove` empty (Claude; backups scratchpad 988665366324
+  backup/beaufort/). The next run will list one new position: S. Beaufort 75-573 corrected to 71.37 N 130.40 W (water,
+  GEBCO 67 m). ON HOLD (user): Deduplicate/titles_review_2026-12-12.xlsx: the user wants to test a NEW DEDUPLICATION
+  WORKFLOW first (next chat); don't transfer title decisions until then. NOTE: the clone test uses Claude's SIMULATED
+  medusa decisions (4 remove), not the user's (32 remove): its medusa removals differ from what the real run will do.
+- STILL OPEN after that: (1) DONE (medusa decisions); (2) user: commit both repos (`git add -f Filters/medusa_manual.xlsx`);
+  (3) real run `--from 4` (source notebooks changed; step 8 ~1 h), after the new deduplication workflow is settled
+  (possible stops: 17 titles, 18 land = the one new 75-573 position);
+  (4) report OG-18 (ZIN) and OG-19 (S. Beaufort depths, swapped longitudes) to the publishers; (5) optional: review
+  verbatim_depth_unparsed.csv; (6) the open items of the earlier START HERE below (land-check rows, titles review file).
+- LATER (user 2026-12-12): look into the PLANKTON-TYPE DATASETS in depth. Found so far: some OBIS/GBIF datasets
+  are mainly plankton surveys with benthic taxa (e.g. Arctic Ocean Diversity, World Ocean Database 2009, AOOS, ZMMU White
+  Sea), with hydromedusae, siphonophores and pelagic stages; NMNH 821cc27a has "surface" depths (shore collecting, but
+  medusae mixed in); the depth > 6,000 m screen hit plankton datasets already removed (Keep R). Questions: which datasets
+  are plankton tows (gear, depth = water column, abstract), whether their benthic taxa are real benthos or pelagic
+  larvae/medusa stages, and whether to keep the dataset, filter by taxon/stage, or remove it (review file, as for medusae).
+
+PREVIOUS START HERE (2026-12-12 day): user asked to commit/push (done: f79f585, incl. `git add -f`
 Final/datasets_metadata_manual.xlsx + suggestions csv; AU file NOT added: AU stays out of a-b-b) and to fix workflow review
 items 1-3. DONE (code), scratch test in scratchpad 850089635808 `clone/` (copy of the repo + data inputs):
 - Item 1 CB IDs: the 249 hand-added Kröncke rows (ARK-VIII/3 1991, 45 stations) got unique IDs from 9,000,001 up in all six
@@ -61,7 +224,7 @@ items 1-3. DONE (code), scratch test in scratchpad 850089635808 `clone/` (copy o
   European seas"; 11 trade-offs): USER DECIDES (decision column), Claude transfers. If Offshore reference stations
   switch to OBIS: add the OBIS keys to Recovery DATASET_GEAR. Found: OBIS records with only minimumDepthInMeters have
   depth in depthB_m only; deduplicate's coverage looks at depthA_m (convention question, not changed).
-- Depth columns (user asked 2026-12-12; nothing changed, decision open): depthA/B mean different things per source.
+- Depth columns (user asked 2026-12-12; DONE the same evening: replaced by Darwin Core min/max/verbatimDepth, see the newest START HERE): depthA/B mean different things per source.
   OBIS: A = maximumDepthInMeters ("maximum"), B = minimumDepthInMeters ("minimum") (final: both 218,929, only A 12,191,
   only B 10,445, none 32,838; A == B 151,671; A < B 3,759 = max < min, probably swapped in the source: suspected
   source error, SOURCE_ERRORS OG-17). CRITTERBASE: A = DepthStart ("start"), B = DepthEnd ("end") (A only 131,094,

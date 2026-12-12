@@ -31,6 +31,14 @@ NUMERIC_TOLERANCE = 1e-6
 POSITION_TOLERANCE = 0.005
 STEPS = ("merge", "gear")
 MATCH_COLUMNS = KEY_COLUMNS + ["latitude", "longitude"]
+# corrected columns that are also the match position: on a rerun the records are found at the new value
+POSITION_COLUMNS = {"decimalLatitudeStart": "latitude", "decimalLongitudeStart": "longitude"}
+
+
+def _near(data, latitude, longitude):
+    """Records whose start position is within POSITION_TOLERANCE degrees of latitude, longitude."""
+    return ((data["decimalLatitudeStart"].astype("float64") - latitude).abs().le(POSITION_TOLERANCE)
+            & (data["decimalLongitudeStart"].astype("float64") - longitude).abs().le(POSITION_TOLERANCE)).fillna(False)
 
 
 def _text(value):
@@ -120,9 +128,22 @@ def apply_record_corrections(data, path=MANUAL_PATH, log_path=LOG_PATH, step="me
             if key == "eventID" and pd.isna(row[key]):
                 continue
             match &= keys[key].eq(row[key]).fillna(False)
+        key_match = match
         if pd.notna(row["latitude"]):
-            match &= (data["decimalLatitudeStart"].astype("float64") - row["latitude"]).abs().le(POSITION_TOLERANCE).fillna(False)
-            match &= (data["decimalLongitudeStart"].astype("float64") - row["longitude"]).abs().le(POSITION_TOLERANCE).fillna(False)
+            match = key_match & _near(data, row["latitude"], row["longitude"])
+            if not match.any() and column in POSITION_COLUMNS:
+                # a position correction already applied: the records are now at the new position; only those that
+                # carry this correction's comment (records that were already there are not this row's)
+                moved = {"latitude": row["latitude"], "longitude": row["longitude"]}
+                moved[POSITION_COLUMNS[column]] = float(row["new_value"])
+                match = (key_match & _near(data, moved["latitude"], moved["longitude"])
+                         & data["flaggedComment"].astype("string").str.contains(correction_comment(row), regex=False)
+                         .fillna(False))
+            if not match.any():
+                # another row of the file has moved these records (e.g. footprintWKT corrected together with the
+                # longitude): the records this row already corrected carry its comment
+                match = (key_match & data["flaggedComment"].astype("string")
+                         .str.contains(correction_comment(row), regex=False).fillna(False))
         if not match.any():
             raise ValueError(f"correction matches no record: {dict(row[MATCH_COLUMNS])}, {column}")
         comment = correction_comment(row)

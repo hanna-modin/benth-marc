@@ -311,9 +311,81 @@ OG-18. **Depths about 10 times too large: Arctic benthic invertebrate collection
   (Kara Sea); 172 records are deeper than any point in the Arctic LMEs (> 6,000 m).
 - Evidence: comparison with GEBCO 2025 (scratch analysis, Claude, 2026-12-12); not checked against the collection
   catalogue. Probably depths published in decimetres, or a decimal point lost in the GBIF/OBIS export.
-- BENTH-MARC: not corrected yet. `DEPTH_FACTOR_BY_DATASET` in All_data/merge_all.ipynb can divide the dataset's depths
-  by 10 (flagged) when the curator decides; depths above 8,109 m are emptied and flagged by `DEPTH_MAX_M`.
+- BENTH-MARC: depths of both copies divided by 10 and flagged (user decision 2026-12-12; `DEPTH_FACTOR_BY_DATASET` in
+  All_data/merge_all.ipynb; not yet run for real).
 - Status: to check (ask ZIN / the GBIF publisher which unit the depth field uses), not reported.
+
+OG-19. **Depths 10 times too large: Zoobenthos data from the Southern Beaufort Sea, 1971-1975 (found 2026-12-12).**
+- Records: OBIS ad96e7c9-c136-4fa6-ac1c-5c15b328c1b5 (2,168 records, 94 positions, maximumDepthInMeters only) and its
+  GBIF copy f2fefe8b-58fa-4b2e-9ddd-756664b5ddd3 (2,126 records with depth, same values 18-4,410 m). Every value is a
+  multiple of 10 (or 18, 26, 28).
+- Evidence: the source report, Wacasey, Atkinson, Derick & Weinstein 1977, Zoobenthos data from the southern Beaufort
+  Sea, 1971-1975, Fish. Mar. Serv. Data Rep. 41, Table 2 "Depth (m)" (open access,
+  https://waves-vagues.dfo-mpo.gc.ca/library-bibliotheque/14239.pdf; no DOI found), gives one tenth of every data value:
+  1974 stations 74-553 215 m (data 2,150), 74-554 106 (1,060), 74-557 125 (1,250), 74-544 41 (410), 74-547 56 (560);
+  1975 stations 75-568 408 m (data 4,080), 75-569 441 (4,410), 75-566 318 (3,180), 75-572 65 (650), 75-573 70 (700);
+  shallow 1975 stations 1.8, 2.6, 2.8, 13.0 m (data 18, 26, 28, 130); 1971 71-505 17 m (data 170 at 70.22 N 131.10 W).
+  GEBCO agrees (median data/GEBCO ratio 10.2). Depths were probably published in decimetres.
+- Also in this dataset (same report): (a) the longitudes of stations 75-572 and 75-573 (7 Aug 1975) are swapped:
+  Table 1 gives 75-572 70°56'N 132°33'W (65 m) and 75-573 71°22'N 130°24'W (70 m); the data have 70.93 N 130.40 W
+  (59 records; GEBCO 43 m) and 71.37 N 132.55 W (82 records; GEBCO 509 m); at the report's positions GEBCO gives 63 and
+  67 m. One 75-572 record has the right position. (b) The three 1975 dredge hauls (gear "dredge", 134 records) hold
+  the number and dry weight per haul (Tables 109-111, "No.", "Dry Wt. (g)"), while the grab records hold values per m2
+  (Tables 8-108), in the same observedindividualcount / ObservedWeight fields without saying so.
+- BENTH-MARC: depths of both copies divided by 10 and flagged (user decision 2026-12-12; `DEPTH_FACTOR_BY_DATASET` in
+  All_data/merge_all.ipynb). Dredge records: count per haul, biomass g dry weight per haul and the area dredged (803 /
+  988 m2, Table 3) set in Recovery (`PER_HAUL_RECORDS`, user decision 2026-12-12). Swapped longitudes (a):
+  corrected to the report's values (130.40 W -> 132.55 W for 75-572, 132.55 W -> 130.40 W for 75-573; 141 OBIS + 140 GBIF
+  records, flagged; four rows in Corrections/record_corrections_manual.xlsx, user decision 2026-12-12). Not yet run
+  for real.
+- Status: to report to the OBIS/GBIF publisher, not reported.
+
+OG-20. **Longitude sign wrong: Morris Jesup Rise station 41, Comparative study of the meiobenthos in the Arctic region
+in 1991 (found 2026-12-12).**
+- Records: OBIS feb3d6a4-39b2-4d91-85eb-e7e98782c80a (256 records) and its GBIF copy
+  23a554c4-a5ba-4600-aa2c-fb44035b7f65 (251 records), eventIDs "Morris Jesup Rise_Station 41_...", 16 Sep 1991, depth
+  1,072 m: 85.33 N **14.009167 E**. The CRITTERBASE copy (Jivaluk & Vinckx 2016, 243 records) gives 85.3277 N
+  **14.022 W**, depth 1,073 m. The other five stations (Lomonosov Ridge 24-30) agree between all three copies.
+- Evidence: GEBCO 2025 gives 1,079 m at 14.02 W and 4,627 m at 14.01 E (Nansen Basin); the Morris Jesup Rise lies north
+  of Greenland, west of Greenwich. Not checked against the publication (Jivaluk & Vinckx 2016) or the cruise report
+  (Polarstern ARK-VIII/3 1991).
+- BENTH-MARC: longitude (decimalLongitudeStart and footprintWKT) of both copies corrected to 14.009167 W and flagged
+  (user decision 2026-12-12; 4 rows in Corrections/record_corrections_manual.xlsx, step merge; not yet run for real).
+- Status: to check (publication), not reported.
+
+OG-21. **Datasets without occurrenceID, and catalogNumbers that differ between the OBIS and GBIF copies (found
+2026-12-12).**
+- Records: in the 2026-05-05 harvests, 55 OBIS datasets (76,536 of 1,533,558 records) and 70 GBIF datasets (74,267 of
+  2,746,900) have no occurrenceID in ANY record (always the whole dataset). Largest: OBIS US-CAN-Transboundary BOEM
+  Beaufort Sea Epibenthos 2012-2014 837dff49 (19,360), NMNH Invertebrate Zoology 89e23fc8 (8,851), ZINRAS_Arctic_Benthos
+  544ffde0 (6,843), Arctic Ostracoda database 2010 f3748c6c (4,650), Tuktoyaktuk Harbor NOGAP acb3f792 (4,512), Greenlandic
+  shelf Amphipoda fd1d4384 (4,228), Chirnov Basin 598902d8 (3,297), Chukchi Sea 1986 3dbbeff2 (2,269), S. Beaufort
+  1971-1975 ad96e7c9 (2,168), BOLD d4605821 (1,802); GBIF Arctic Ocean Diversity 84b72ee4 (40,356), ZINRAS 6fddae5d
+  (6,982), Greenlandic shelf Amphipoda 0491f582 (4,284), Chirnov e2cde7e3 (3,077), Chukchi 1986 bffa8458 (2,225), S.
+  Beaufort f2fefe8b (2,126), Falk 1976 40ee219d (1,598), Lomonossov Ridge 4aeef7f2 (1,597). Full list: datasets
+  (dataset_id / datasetKey) whose occurrenceID is empty in OBIS/merged_OBIS.parquet / GBIF/merged_GBIF.parquet.
+- Evidence: occurrenceID empty in OBIS/merged_OBIS.parquet and GBIF/merged_GBIF.parquet (i.e. already in the
+  downloads, not lost in BENTH-MARC). OBIS requires occurrenceID (OBIS manual, Darwin Core required terms); GBIF
+  strongly recommends it. In these copy pairs the catalogNumber is filled in both copies and mostly shared (ZIN 6,645,
+  Chirnov 3,012, Chukchi 1986 2,135, S. Beaufort 2,116, Falk 1,480 values), but joined on catalogNumber the
+  scientificName agrees in only 0% (ZIN), 6% (S. Beaufort), 7% (Falk), 23% (Chukchi 1986), 61% (Chirnov) of rows: the
+  catalogNumber is a running row number that each copy assigned separately, not a stable record ID.
+- BENTH-MARC: nothing changed. Consequence: OBIS and GBIF copies of these datasets can only be matched on content
+  (taxon, date, position, depth, values) in deduplication; record-level links back to the source are weak.
+- Status: to check (suggest to the publishers / OBIS nodes that they add stable occurrenceIDs), not reported.
+
+OG-22. **Dates one day apart between copies: AMBON 2017 benthic epifauna (found 2026-12-12; suspected time-zone issue).**
+- Records: "Benthic Epifauna Biomass and Abundance Data, Arctic Marine Biodiversity Observing Network (AMBON) research
+  cruise, August 2017": OBIS c606c47a-3892-4645-9521-630c9085e59f, GBIF 9f9cf852-babb-4c52-b17f-f81dbe96c527 and
+  CRITTERBASE "AMBON 2017". At 31 of 81 stations (about 930 records per copy) CRITTERBASE gives the day BEFORE the
+  OBIS/GBIF date, e.g. DBO3.8 at 67.67 N 168.95 W: OBIS/GBIF eventDate 2017-08-07T04:16 (no time zone), CRITTERBASE
+  2017-08-06; DBO3.2 2017-08-08T00:01 vs 2017-08-07. All 31 have OBIS/GBIF times between 00:00 and 07:39; the other 50
+  stations agree.
+- Evidence: comparison of the three copies (scratch deduplication report, Claude). Times between 00:00 and ~08:00 UTC
+  are the previous evening in Alaska (AKDT = UTC-8), so OBIS/GBIF probably give UTC without saying so and CRITTERBASE
+  the local date (or the reverse); not checked against the AMBON cruise report / NCEI metadata.
+- BENTH-MARC: nothing changed. Deduplication matches these records without the day.
+- Status: to check (which date convention each copy uses), not reported.
 
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 
