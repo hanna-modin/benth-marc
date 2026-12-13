@@ -470,6 +470,10 @@ PLAN, AFTER THE REAL RUN (user 2026-12-11): check OGSL box cores against CRITTER
 duplicates? deduplicate's title dedup does not see them (different titles); its station taxon-list dedup might. If they
 are copies: decide which source to keep. Also the earlier trawl input overlapped CB "Megabenthos Canadian Arctic
 Archambault" 2007-2008 and the Beaufort 2009-2011 Agassiz trawls; no longer relevant while OGSL has no trawls.
+PLAN, AT RELEASE (user 2026-12-13, reviewer of the data paper): once the database is FINAL, link every source dataset
+to the Zenodo record with DataCite relatedIdentifiers relation IsDerivedFrom (DOI, else URL; built from
+Final/datasets.xlsx; also the GBIF download DOIs; via the Zenodo API, check its limit on related identifiers first) and
+register a GBIF derived dataset (GBIF dataset keys + record counts -> Zenodo DOI). Mention it in the reviewer response.
 PLAN, AT RELEASE (user 2026-12-11): update README line 21 ("Data from OGSL were obtained from the laboratory of P.
 Archambault (personal communication, 11 March 2026)") and the manuscript (describes the old OGSL trawl data): now the
 public Darwin Core export, box cores only, cite Archambault, Grant & Treau De Coeli (2026) doi

@@ -121,6 +121,15 @@ pointer here.
 - Gear decided by the user (status cleared; categories valid; 6 new "not a gear" strings, 551 records: <no data>,
   DOIs, ": seismic station", ">100"). Because Recovery empties "not a gear" strings, `--from 14` restarted
   (log logs/harvest/rerun_from14c.log).
+- 15:21 `--from 14`: Recovery passed; gear stopped on 1 new string "Underway cruise track measurements" (336, Pan-Atlantic
+  EBS GBIF 2534af01: own gear emptied as not a gear, then Recovery filled it from PANGAEA event metadata). User: not a
+  gear (entered by Claude; backup backup/gear_categories_manual_before_underway.xlsx). `--from 14` restarted 15:47
+  (log logs/harvest/rerun_from14d.log).
+- GEBCO (user 2026-12-13): GEBCO_2026 is on CEDA OPeNDAP
+  (https://dap.ceda.ac.uk/thredds/dodsC/bodc/gebco/global/gebco_2026/ice_surface_elevation/netcdf/GEBCO_2026.nc; grid
+  43200 x 86400 int16; tested with a plain .ascii request: works, < 1 s). USER DECISION: download ONLY THE STUDY AREA
+  (lat >= ~49.9, all longitudes, ~1.7 GB) by script instead of the manual global zip + GEBCO_prep tiles. Open: plain
+  HTTP vs xarray + netCDF4 in environment.yml (Claude recommends the latter, see chat). Not built yet.
 - DECISIONS OPEN (user): OBIS MoF without `level` (864,962 rows, 19 datasets) before Recovery (step 14): event level /
   occurrence where occurrenceID filled / per dataset; May mof_OBIS.parquet was overwritten by the harvest (user has a
   backup: ask for the path; permission if outside Code) to explain 4.57 M -> 1.44 M MoF rows; GEBCO 2026 or 2025;
