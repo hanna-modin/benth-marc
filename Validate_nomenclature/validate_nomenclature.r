@@ -15,26 +15,55 @@ setwd(file.path(root, "Validate_nomenclature"))
 # up in WoRMS. They are written to validated_nomenclature_new.xlsx: the curator reviews them (remove = x for taxa to
 # drop; flagged / flaggedComment) and appends the rows to validated_nomenclature_manual.xlsx. Filters/filters.ipynb
 # stops while an AphiaID of the data has no row there. (Until 2026-12-11 the input was a hand-made update_aphiaID.csv.)
-df <- read_csv(file.path(root, "All_data", "unique_aphiaIDs.csv"), show_col_types = FALSE)
+#
+# REFRESH MODE (added 2026-12-12, user: standardize all names against WoRMS at the same time after a new harvest):
+# `Rscript Validate_nomenclature/validate_nomenclature.r --refresh` looks up EVERY AphiaID of the input again (not only
+# the new ones) and writes validated_nomenclature_refresh.csv (one row per id, column `retrieved`). It changes nothing
+# else: the manual file stays as it is, and validated_nomenclature_new.xlsx is not written. Then
+# Functional_groups/functional_groups.r --refresh and Validate_nomenclature/worms_refresh_review.py build the review
+# file (worms_refresh_review.xlsx). The refresh has its own cache (validated_nomenclature_refresh_cache.rds), so an
+# interrupted run resumes; it is started afresh when older than REFRESH_MAX_AGE_DAYS. Environment variables for
+# tests: WORMS_REFRESH_IDS (input csv with column aphiaID), WORMS_REFRESH_DIR (output folder).
+refresh <- "--refresh" %in% commandArgs(trailingOnly = TRUE)
+REFRESH_MAX_AGE_DAYS <- 7
+input_csv <- if (refresh && nzchar(Sys.getenv("WORMS_REFRESH_IDS"))) Sys.getenv("WORMS_REFRESH_IDS") else
+	file.path(root, "All_data", "unique_aphiaIDs.csv")
+out_dir <- if (refresh && nzchar(Sys.getenv("WORMS_REFRESH_DIR"))) Sys.getenv("WORMS_REFRESH_DIR") else "."
+df <- read_csv(input_csv, show_col_types = FALSE)
 
 ids <- unique(df$aphiaID)
 ids <- as.integer(ids)
 ids <- ids[!is.na(ids)]
 manual_file <- "validated_nomenclature_manual.xlsx"
-if (file.exists(manual_file)) {
-	known <- suppressWarnings(as.integer(read_excel(manual_file)$AphiaID))
-	ids <- setdiff(ids, known)
-}
-message(length(ids), " AphiaIDs are not yet in ", manual_file)
-if (length(ids) == 0) {
-	message("Nothing to look up; validated_nomenclature_new.xlsx not written")
-	quit(save = "no")
+if (!refresh) {
+	if (file.exists(manual_file)) {
+		known <- suppressWarnings(as.integer(read_excel(manual_file)$AphiaID))
+		ids <- setdiff(ids, known)
+	}
+	message(length(ids), " AphiaIDs are not yet in ", manual_file)
+	if (length(ids) == 0) {
+		message("Nothing to look up; validated_nomenclature_new.xlsx not written")
+		quit(save = "no")
+	}
+} else {
+	message("REFRESH: looking up all ", length(ids), " AphiaIDs of ", input_csv, " in WoRMS")
 }
 
 # batching + caching parameters
 chunk_size <- 50L
-cache_file <- "validated_nomenclature_cache.rds"
-output_csv <- "validated_nomenclature_new.csv"
+cache_file <- if (refresh) file.path(out_dir, "validated_nomenclature_refresh_cache.rds") else "validated_nomenclature_cache.rds"
+output_csv <- if (refresh) file.path(out_dir, "validated_nomenclature_refresh.csv") else "validated_nomenclature_new.csv"
+if (refresh) {
+	started_file <- sub("\\.rds$", "_started.txt", cache_file)
+	if (file.exists(started_file) && Sys.Date() - as.Date(readLines(started_file, n = 1)) > REFRESH_MAX_AGE_DAYS) {
+		message("Refresh cache older than ", REFRESH_MAX_AGE_DAYS, " days: starting afresh")
+		file.remove(cache_file, started_file)
+	}
+	if (!file.exists(started_file)) {
+		if (file.exists(cache_file)) file.remove(cache_file)
+		writeLines(as.character(Sys.Date()), started_file)
+	}
+}
 
 # load existing cache (a named list saved as RDS) into an environment
 cache_env <- list2env(if (file.exists(cache_file)) readRDS(cache_file) else list(), parent = emptyenv())
@@ -109,6 +138,13 @@ for (i in seq_along(ids)) {
 
 results <- do.call(rbind, out_rows)
 results$AphiaID <- suppressWarnings(as.integer(as.character(results$AphiaID)))
+if (refresh) {
+	results$retrieved <- readLines(started_file, n = 1)
+	write.csv(results, output_csv, row.names = FALSE, fileEncoding = "UTF-8")
+	message("REFRESH: wrote ", nrow(results), " rows to ", output_csv, " (", sum(is.na(results$status)),
+		" ids without a WoRMS record). Next: Rscript Functional_groups/functional_groups.r --refresh")
+	quit(save = "no")
+}
 write.csv(results, output_csv, row.names = FALSE)
 message("Wrote ", nrow(results), " rows to ", output_csv)
 results$remove <- NA_character_

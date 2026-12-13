@@ -71,11 +71,155 @@ Nothing committed yet; harvests NOT run. In order:
      glossary.xlsx description + type updated (backups scratchpad `backup/`). gbif_aphiaid.py does not use keys.
 4. rgbif update NOT needed (the script adds the predicate checklistKey itself and works with 3.8.5.1; with a newer
    rgbif it only overwrites the same value). Still to do: document COL XR + the predicate checklistKey in the README.
-5. Run both harvests (GBIF with the user's account; OBIS). Copy the processed May files aside first if not done.
+5. Run both harvests (GBIF with the user's account; OBIS). May processed files copied to `GBIF/harvest_2026-05/`
+   and `OBIS/harvest_2026-05/`. STARTED 2026-12-12 evening (Claude, user's request), both in parallel; logs
+   `logs/harvest/gbif_2026-12-12.log`, `logs/harvest/obis_2026-12-12.log` (last line "exit <code>" when done).
+   GBIF downloads 0016365-261203113834103 (west, 662,294 records) and 0016366-261203113834103 (east, 2,525,838), both
+   RUNNING at GBIF at 19:30 (requested 19:29; not a download limit). OBIS west ~34k records/min (3.84 M), east after it.
+   OVERNIGHT PLAN (user OK 2026-12-12, user asleep; Claude works alone, saves progress HERE regularly):
+   (a) when both harvests end: read logs + harvest_west/east.txt; set PREVIOUS_FILTERED_RECORDS in GBIFharvest.R to
+   the new filtered total; compare with May (GBIF/OBIS harvest_2026-05/: records per phylum/dataset/source, new and
+   vanished datasets, gastrotrichs) -> notes here; (b) real run `python run_pipeline.py --from 3`
+   (BENTH_MARC_KERNEL=arctic-benthic-hotspots-conda, a-b-h .conda + Scripts on PATH); expected stop at step 12 (new
+   AphiaIDs; steps 10/11 write *_new.xlsx); (c) `Rscript Validate_nomenclature/validate_nomenclature.r --refresh`, then
+   `Rscript Functional_groups/functional_groups.r --refresh` (~3-5 h), then
+   `python Validate_nomenclature/worms_refresh_review.py` -> worms_refresh_review.xlsx. If something fails: stop, write
+   what happened here, no fixes that need the user's decision. Progress log:
+   - 20:57 GBIF HARVEST DONE (exit 0). west 0016365-261203113834103 DOI 10.15468/dl.kkesqf 662,294 records; east
+     0016366-261203113834103 DOI 10.15468/dl.sfad8q 2,525,838 (zips 165 + 843 MB, unzipped ~4.6 GB; downloads took
+     ~45 / ~85 min). All DETECTED; check_phylum_keys passed. Filters: 3,188,132 -> 3,049,743 (-138,389, all by the
+     coordinate/fossil filters: uncertainty >= 10 km 110,455, FOSSIL_SPECIMEN 14,205, precision >= 0.01 14,147,
+     uncertainty 301/3036/999/9999 522; the excluded-taxa net removed 0). merged_GBIF.parquet, datasets_GBIF.parquet
+     (988 datasets), metadata parquets written. PREVIOUS_FILTERED_RECORDS set to 3,049,743 in GBIFharvest.R.
+     vs May (GBIF/harvest_2026-05/merged_GBIF.parquet, 2,746,900): +302,843. Per phylum all up: Arthropoda +78,631,
+     Annelida +58,306, Cnidaria +41,607, Mollusca +38,632, Chordata +37,097, Porifera +27,194, ...; GASTROTRICHA 1,827
+     (new phylum). Datasets 922 -> 988: 103 new (86,716 records), 37 vanished (769 records). Largest gains: Vannmiljø
+     46293000 +66,211, ZMMU-SC Arctic Seas dbd8a5e8 +29,319, Norwegian Species Observation Service +22,315, NTNU
+     FRESHWATER pelagic invertebrates edd9b710 +22,130 (freshwater: check in Datasets review), new ROV Juvika
+     23dc2c64 20,378, Ecoscope 0e3d6f05 +13,392, new IMR fish 3f8c5321 12,261, Okeanos EX2304 10,495, CPR +10,102.
+     Largest losses small: OpenPSD bed78790 -2,125, ZMMU White Sea -1,024. Table: scratchpad 670221734528
+     `harvest_cmp/GBIF_datasets_may_vs_new.csv`.
+     FINDINGS (COL XR side effects; data not affected, removed downstream; for the NEXT harvest's exclusion list):
+     (1) Chordata 35,799 -> 72,896: COL XR has class Teleostei (33,874 records) and fish orders the Backbone list did
+     not have (Scombriformes 18,703: Thunnus, Scomber; Argentiniformes 10,875; Carangiformes, Alepocephaliformes,
+     Gobiiformes, Callionymiformes, Trachichthyiformes). Downstream: Filters/taxon_removals_manual.xlsx class
+     Teleostei rule removes them. Suggest adding COL XR class Teleostei to the exclusions. (2) "Reptilia" 5,395 =
+     DINOSAUR FOSSILS (Hadrosauridae 4,879, Phytosauridae, Ceratopsidae) as PRESERVED_SPECIMEN, not FOSSIL_SPECIMEN:
+     UAM Earth Sciences Collection (Arctos) 9a201e2f 5,054, NHMD Vertebrate Paleontology 8e1b54db 285, Paleobiology
+     Database 55. In May excluded by the Backbone class keys. Probably no WoRMS AphiaID -> may stop the merge/filters
+     step (gbif_missing_aphiaID_manual.xlsx) or need dataset removals (UAM Earth Sciences = palaeontology collection).
+     (3) Appendicularia 295 (planktonic; functional groups should remove).
+   - 21:14 OBIS HARVEST FAILED (exit 1) after the west download (3,841,912 records, 1 h 45 min; dataset_west.json
+     written, nothing else): robis 2.11.3 `unnest_extension()` stops with "Element `level` doesn't exist": its
+     clean_extension_table() drops all-NA columns of a record's MoF table and adds back the extension columns but not
+     `level`, so any record whose MoF has no level value breaks it (robis bug; reproduced in a small box west of
+     Svalbard, echinoderms + gastrotrichs: 9 of 1,526 MoF rows without level). The west records were only in memory.
+     FIX in OBIS/OBISharvest.R (backup scratchpad 670221734528 `OBISharvest_before_moffix.R`): new `flatten_mof()`
+     (rbindlist of the MoF tables, id + eventID, all columns as text, level integer/NA, same 16 columns as May's
+     mof_OBIS.parquet) replaces unnest_extension for west and east; new `download_occurrences()` saves the raw download
+     to OBIS/occurrences_<side>_raw.rds at once and reuses it if < 2 days old (deleted at the end of the script);
+     library(data.table) loaded before lubridate; .gitignore `OBIS/*_raw.rds`. Test (scratchpad `obis_test/`):
+     flatten_mof = robis with the level bug patched, identical content (1,526 rows). NOTE for Recovery: MoF rows with
+     level NA exist now; Recovery reads counts/biomass only at level 0, so they are not used (as before, when robis
+     would have failed on them anyway).
+   - 21:30 OBIS harvest RESTARTED, log `logs/harvest/obis_2026-12-12_run2.log`; expected end ~03:00-04:00.
+   - 00:40 (13 Dec) OBIS run 2 got through both downloads (west 3,841,912 at 23:03, east 4,045,735 at 00:36; raw rds
+     11.7 + 9.9 GB saved), MoF flattening, filters and merged_OBIS.parquet, then FAILED at the last MoF step: the
+     script re-read mof_OBIS.parquet and wrote over it, which Windows refuses while arrow 23 still memory-maps the file
+     ("user-mapped section open"). FIX: that step now uses mof_combined / filtered_merged from memory (no re-read).
+     Rerun 00:45 reusing the raw rds (no new download), log `logs/harvest/obis_2026-12-12_run3.log`.
+   - 00:49 OBIS HARVEST DONE (exit 0, run 3; harvest_date.txt says 2026-12-13 because run 3 ended after midnight; the
+     downloads are from 2026-12-12 22:00-00:36). Raw: west 3,841,912, east 4,045,735 records; after the script's
+     filters (polygon/fossil/coordinate) 567,598 + 1,292,543; merged_OBIS.parquet 1,700,662 (unique ids, quality
+     filters). vs May (OBIS/harvest_2026-05/merged_OBIS.parquet, 1,533,558; NOTE that file was written by OBIS.ipynb
+     after the harvest, so small differences are processing): +167,104; all phyla up (Mollusca +57,688, Annelida
+     +29,588, Arthropoda +28,064, Bryozoa +14,504, Echinodermata +12,663, Cnidaria +11,383); GASTROTRICHA 102.
+     Datasets 305 -> 344: 39 new (166,372 records: NTNU Marine invertebrate collection a5f015fd 91,535, UiB
+     Invertebrate collections 261ee566 18,315, iNaturalist marine subset eaea291a 11,926, Okeanos EX2304 76870ffd
+     10,495 (also in GBIF), UiT TSZ Crustacea/Gastropoda/Bryozoa collections, IO PAN Arctic Zooplankton, Aurora
+     seamount megafauna, Observation.org), none vanished. Table: scratchpad `harvest_cmp/OBIS_datasets_may_vs_new.csv`.
+     MoF: mof_OBIS.parquet 1,443,056 rows for 253,603 records. !! The May mof_OBIS.parquet on disk was OVERWRITTEN by
+     this harvest (it was not in harvest_2026-05/; the user's local backup has it). Read earlier on 2026-12-12: May
+     4,568,251 rows, level 0 2,896,215 / 1 1,052,918 / 2 617,201 / 3 1,917, no NA. New: NA 864,962 / 0 367,525 / 1
+     210,426 / 2 117 / 3 26. TO CHECK with the May backup: (a) why MoF rows fell from 4.57 M to 1.44 M; (b) LEVEL NA
+     = 19 whole datasets whose MoF now come without `level` (OBIS API; robis 2.11.3 crashed on exactly this): DFO Arctic
+     Metabarcoding COI e596c238 334,936 rows and 18S b7ae7a54 281,596, CPR 5c4667b8 162,108, Tara-type eukaryote size
+     fractions (cbd631ea, e8f6f42e, f180f1e9), DFO GRDI eDNA Iqaluit (14b4a383, cb46c8fa), Aurora megafauna ec6a83ca,
+     Jivaluk meiobenthos feb3d6a4 8,865, Pan-Atlantic EBS macrobenthos 8206e021 7,728, BIOICE Hydrozoa f70b8e4e 2,408,
+     ... DECISION NEEDED before Recovery (step 14): Recovery's rule `event_level = level != "0"` with NA -> False
+     treats NA-level rows as OCCURRENCE level (counts/biomass used), so event totals in these datasets could be read
+     as a taxon's value (the bug fixed on 2026-12-08). Options: NA = event level (safe, loses their counts), NA =
+     occurrence where occurrenceID is filled (79 % of NA rows), or per dataset. Not changed.
+   - 00:51 PIPELINE STARTED `python run_pipeline.py --from 3` (logs/pipeline/2026-12-13_0051/, console log
+     logs/harvest/pipeline_from3_2026-12-13.log). Expected stop at step 12. OBIS/*_raw.rds deleted by the script (21.6 GB freed).
+   - 01:11 steps 3-7 passed (datasets 0.1 min, GBIF.ipynb 0.3, OBIS.ipynb 1.0, CB 1.3, OGSL 0.1). STEP 8
+     gbif_aphiaid.py FAILED after 16.6 min: WoRMS AphiaRecordsByNames answered HTTP 500 five times for one batch of 50
+     names (between names 1,050 and 2,000 of 2,535 new spellings; 8,302 publisher ids, 446 new; 6,836 new names
+     parsed). Most likely one name makes the WoRMS server fail. FIX in GBIF/gbif_aphiaid.py (backup scratchpad
+     670221734528 `gbif_aphiaid_before_500fix.py`): new worms_name_batch() for AphiaRecordsByNames and
+     AphiaRecordsByMatchNames: a batch that still gives 5xx after the retries is asked name by name; a name that fails
+     alone counts as no record and is listed in GBIF/gbif_aphiaid_worms_errors.csv. Tested on 6 names (results as
+     before). The id and parser caches of the failed run were written (worms_aphiaid_cache +476 lines,
+     name_parser_cache +6,836); the name look-ups are redone. 01:20 rerun `--from 8` (logs/pipeline/<new folder>,
+     console log logs/harvest/pipeline_from8_2026-12-13.log).
+   - 01:17 rerun step 8 FAILED after 4.7 min: TimeoutError on the FIRST WoRMS name batch (5 tries x 120 s). WoRMS
+     answers single calls (0.5 s, once 15 s): slow at times, not down. FIX: worms_name_batch() now also treats timeouts
+     / connection errors like 5xx (batch -> name by name), 3 tries per batch instead of 5, and STOPS when more than 25
+     names fail (MAX_WORMS_FAILED: WoRMS down -> no false misses cached). 01:25 rerun `--from 8`, console log
+     logs/harvest/pipeline_from8b_2026-12-13.log.
+   - 01:30 PIPELINE STOPPED AT STEP 12 AS EXPECTED (logs/pipeline/2026-12-13_0118/). Step 8 gbif_aphiaid.py passed
+     (8 min; no WoRMS failures, no gbif_aphiaid_worms_errors.csv): aphiaID source name 1,737,894, scientificNameID
+     1,274,970, none 36,879 (5,346 names); routes differ in 3,813 records (91 combinations,
+     GBIF/gbif_aphiaid_conflicts.csv). Step 9 merge_all: 109 names to All_data/gbif_missing_aphiaID.xlsx; 35 names
+     (358 records) without aphiaID and without a decision in GBIF/gbif_missing_aphiaID_manual.xlsx; manual file
+     replaces the automatic id in 53 records. Step 3 datasets: 142 datasets not in the manual file ->
+     Datasets/datasets_new.xlsx (kept for now). Step 10: 1,207 new AphiaIDs -> Validate_nomenclature/
+     validated_nomenclature_new.xlsx (review, append). Step 11: 0 new (runs on the manual file: rerun after appending).
+     Step 12 filters: 4,456,404 -> 4,440,329 after nomenclature removals; STOP: 358 records without aphiaID, 69,803
+     records whose aphiaID has no nomenclature row (Filters/taxa_without_decision.csv).
+   - 01:32 WoRMS REFRESH started: validate_nomenclature.r --refresh on All_data/unique_aphiaIDs.csv (log
+     logs/harvest/refresh_nomenclature.log).
+   - 02:24 nomenclature refresh DONE (exit 0, 52 min): Validate_nomenclature/validated_nomenclature_refresh.csv, 13,877
+     ids, all with a WoRMS record, 13,730 accepted ids. Many AphiaRecordsByAphiaIDs batches gave HTTP 500; the script's
+     per-id fallback recovered them (WoRMS unstable tonight). 02:26 functional-group refresh started
+     (`Rscript Functional_groups/functional_groups.r --refresh`, ~13,730 ids, ~4 h; checkpoint
+     Functional_groups/functional_groups_refresh_checkpoint.csv, resumable; log logs/harvest/refresh_fg.log).
+   - 02:40 PREVIEW of the nomenclature part (worms_refresh_review.py now also runs without the functional-group file;
+     scratchpad 670221734528 `refresh_preview/preview.xlsx`): of 13,877 ids in the data, 1,207 new, 270 existing rows
+     CHANGED: valid id 68, order 80, family 36, status 38, valid_name 37, environment flags (isFreshwater 35,
+     isTerrestrial 33, isBrackish 26, isExtinct 14, isMarine 4), authority 51. Renames e.g. Thyasira obsoleta ->
+     Thyasirella obsoleta, Thyasira succisa -> Odontothyas succisa, Smittina rigida -> Raymondcia rigida, Goniada
+     pallida -> G. vorax, Metridium dianthus -> M. senile, Polydora aggregata -> P. limicola, Craniella arb/villosa ->
+     Tetilla, Lucinoma borealis -> L. boreale, Buccinum tumidulum now accepted (was B. hydrophanum). !! 36 rows where
+     WoRMS now gives NO valid id (nomen dubium / nomen nudum / unaccepted / uncertain without a valid name) but the
+     manual file has one (e.g. Turbellaria -> 793, Maxillopoda -> 1066, Gammaridea -> 1135, Zoanthus arcticus ->
+     206284): flagged in column `note`; the APPLY step must keep the old valid id there unless the curator decides
+     otherwise (taking WoRMS's empty value would drop the records' accepted taxon). Removal rules: 3 "match now" only
+     because new taxa came in (Lymnaeidae, Bryocamptus, Stylommatophora: freshwater/terrestrial, removed as intended);
+     no rule stops matching. merge_all ids: no issue.
 6. Pipeline rerun: expect review stops (new datasets, new AphiaIDs incl. gastrotrichs, the 4 undecided names of the
    manual missing-aphiaID file, gear strings, ...; see "After the harvest").
-7. SUGGESTED, not decided: refresh valid_AphiaID / valid_name of `Validate_nomenclature/validated_nomenclature_manual.xlsx`
-   from WoRMS during this rerun (WoRMS renames: OBIS and GBIF would otherwise disagree; see "AphiaID step").
+7. WoRMS refresh during this rerun (user 2026-12-12: yes in principle; timing agreed: AFTER the harvests, on the ids
+   of the new data). Plan (Claude): after the harvests run steps 3-9; then, on `All_data/unique_aphiaIDs.csv` (every id
+   in the new data, old and new), one pass of WoRMS look-ups -> review files only (manual files unchanged until the user
+   decides; curator columns kept): (1) nomenclature (status, valid id/name, classification, environment flags) for all
+   ids; (2) functional groups for every resulting accepted id (full refresh, ~3-5 h API); (3) name-based rules in
+   `Filters/taxon_removals_manual.xlsx` and the medusa genera checked against the refreshed names; (4) merge_all's
+   hard-coded AphiaID removals checked; (5) clear `Filters/specific_epithet_worms_cache.csv` /
+   `accepted_taxa_worms_cache.csv`. Ideally as a REFRESH option in validate_nomenclature.r / functional_groups.r so
+   later reruns can repeat it. BUILT 2026-12-12 evening (NOT committed, NOT run on the real data): `--refresh` in
+   `Validate_nomenclature/validate_nomenclature.r` (all ids of unique_aphiaIDs.csv -> validated_nomenclature_refresh.csv,
+   own resumable cache, restarts after 7 days) and `Functional_groups/functional_groups.r` (all accepted ids of that csv
+   -> functional_groups_refresh.csv, resumable checkpoint, failed ids retried once; ~1 s per id); NEW
+   `Validate_nomenclature/worms_refresh_review.py` -> `Validate_nomenclature/worms_refresh_review.xlsx` (sheets
+   nomenclature_changes with `decision`, nomenclature_new_ids, not_in_worms, functional_group_changes with `remove`,
+   removal_rules, merge_removal_ids, readme). Manual files untouched; the APPLY step (writing accepted changes into the
+   manual files) is not written yet. Test on 14 ids (scratchpad 670221734528 `refresh_test/`): Thyasira obsoleta ->
+   Thyasirella obsoleta and Parathyasira equalis -> Rhombaxinus equalis found (new accepted ids listed for functional
+   groups); WoRMS now gives Spio and Sige sigeformis adults "benthopelagic" (manual file: benthos); a fake rule
+   "Thyasira obsoleta" reported as no longer matching. Item (5) dropped: the two Filters caches are from 2026-12-10/11.
+   GEBCO: the GEBCO_2026 grid exists (released April 2026, https://www.gebco.net/news/release-gebco2026-grid); the
+   pipeline uses 2025. Switching = manual download of the tiles + GEBCO_prep.ipynb (GEBCO_YEAR) : user decides.
 8. Later / open: commit (when the user asks); delete the retired `GBIF/gbifID_to_aphiaID.R` + `gbif_aphiaid_cache.csv`
    (user decides); correct May DOIs in the README; README/manuscript at release.
 

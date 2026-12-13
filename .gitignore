@@ -115,3 +115,9 @@ Validate_nomenclature/*.rds
 !GBIF/name_parser_cache.csv
 !GBIF/worms_name_cache.csv
 !GBIF/worms_aphiaid_cache.csv
+
+# OBIS harvest: raw download with nested MoF, kept only until the harvest has finished
+OBIS/*_raw.rds
+
+# GBIF download archives (re-downloadable by their DOIs in GBIF/harvest_*.txt; > 100 MB, GitHub limit)
+GBIF/*.zip

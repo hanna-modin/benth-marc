@@ -284,6 +284,53 @@ read_unique_aphia_ids_input <- function(path) {
 	in_dat
 }
 
+# REFRESH MODE (added 2026-12-12): `Rscript Functional_groups/functional_groups.r --refresh` looks up the functional
+# groups of EVERY accepted AphiaID (valid_AphiaID) of Validate_nomenclature/validated_nomenclature_refresh.csv (written
+# by validate_nomenclature.r --refresh, i.e. today's accepted ids of all taxa in the data) and writes
+# functional_groups_refresh.csv (same columns as the manual file + retrieved). Nothing else changes; the comparison
+# with functional_groups_manual.xlsx is made by Validate_nomenclature/worms_refresh_review.py. Resumes from its own
+# checkpoint (functional_groups_refresh_checkpoint.csv); delete it to start afresh. ~1 s per id. Environment variable
+# for tests: WORMS_REFRESH_DIR (folder of the refresh csv files, input and output).
+if ("--refresh" %in% commandArgs(trailingOnly = TRUE)) {
+	refresh_dir <- if (nzchar(Sys.getenv("WORMS_REFRESH_DIR"))) Sys.getenv("WORMS_REFRESH_DIR") else "."
+	nomen_refresh_path <- if (nzchar(Sys.getenv("WORMS_REFRESH_DIR"))) file.path(refresh_dir, "validated_nomenclature_refresh.csv") else
+		file.path(root, "Validate_nomenclature", "validated_nomenclature_refresh.csv")
+	if (!file.exists(nomen_refresh_path)) stop("Run Validate_nomenclature/validate_nomenclature.r --refresh first: ", nomen_refresh_path, " not found")
+	nomen_refresh <- readr::read_csv(nomen_refresh_path, col_types = readr::cols(.default = "c"))
+	refresh_taxa <- nomen_refresh %>%
+		transmute(AphiaID = normalize_aphia_id(valid_AphiaID), scientificname = valid_name) %>%
+		filter(!is.na(AphiaID)) %>%
+		distinct(AphiaID, .keep_all = TRUE)
+	message("REFRESH: functional groups of ", nrow(refresh_taxa), " accepted AphiaIDs")
+	refresh_checkpoint <- file.path(refresh_dir, "functional_groups_refresh_checkpoint.csv")
+	refresh_results <- run_worms_fgrp_ids(
+		aphia_ids = refresh_taxa$AphiaID,
+		chunk_size = 250,
+		pause_sec = 0.3,
+		checkpoint_path = refresh_checkpoint,
+		reset_checkpoint = FALSE,
+		resume_from_checkpoint = TRUE
+	)
+	# ids whose query failed (rate limit, network) are retried once
+	failed <- refresh_results %>% filter(grepl("^Error|Query failed", note)) %>% distinct(AphiaID)
+	if (nrow(failed) > 0) {
+		message("Retrying ", nrow(failed), " failed ids")
+		retried <- purrr::map_dfr(failed$AphiaID, function(x) { Sys.sleep(1); get_worms_fgrp(AphiaID = x) }) %>%
+			coerce_worms_fgrp_schema()
+		refresh_results <- bind_rows(refresh_results %>% filter(!AphiaID %in% failed$AphiaID), retried)
+	}
+	refresh_out <- refresh_results %>%
+		left_join(refresh_taxa %>% mutate(AphiaID = as.numeric(AphiaID)), by = "AphiaID") %>%
+		mutate(aphiaID = AphiaID, retrieved = as.character(Sys.Date())) %>%
+		select(AphiaID, scientificname, aphiaID, stage, functional_group_raw, functional_group_normalized,
+			inherited, inherited_from_AphiaID, note, retrieved)
+	refresh_csv <- file.path(refresh_dir, "functional_groups_refresh.csv")
+	readr::write_csv(refresh_out, refresh_csv)
+	message("REFRESH: wrote ", nrow(refresh_out), " rows to ", refresh_csv, " (", sum(grepl("^Error|Query failed", refresh_out$note)),
+		" still failed). Next: python Validate_nomenclature/worms_refresh_review.py")
+	quit(save = "no")
+}
+
 # Input (since 2026-12-11): the accepted AphiaIDs (valid_AphiaID) of Validate_nomenclature/validated_nomenclature_manual.xlsx
 # whose rows are not marked remove = x, minus those already in functional_groups_manual.xlsx (the curator's file, read
 # by Filters/filters.ipynb). Results go to functional_groups_new.xlsx: the curator marks remove = x (e.g. pelagic

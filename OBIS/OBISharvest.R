@@ -14,8 +14,52 @@ setwd(file.path(root, "OBIS"))
 library(robis) # For downloading data from OBIS
 library(arrow) # For saving and reading Parquet files
 library(dplyr) # For data manipulation
+library(data.table) # flatten_mof() (rbindlist, :=); loaded before lubridate so year() etc. stay lubridate's
 library(lubridate) # For date parsing and extracting years
 library(jsonlite) # For saving nested objects as JSON
+
+
+# ---- Download + MoF helpers (2026-12-12) ----
+# robis 2.11.3 unnest_extension() stops with "Element `level` doesn't exist" when a record's MoF table has no level
+# value (its clean_extension_table() drops all-NA columns, adds back the extension columns but not `level`). This
+# stopped the harvest of 2026-12-12 after the west download (1 h 45 min lost). flatten_mof() does the same flattening
+# without dropping columns: one row per MoF row with the occurrence's id and eventID, all fields as text, level integer
+# (NA where the source has none), the same columns as before (mof_OBIS.parquet of May 2026).
+MOF_COLS <- c("id", "eventID", "measurementID", "occurrenceID", "measurementType", "measurementTypeID", "measurementValue",
+              "measurementValueID", "measurementAccuracy", "measurementUnit", "measurementUnitID",
+              "measurementDeterminedDate", "measurementDeterminedBy", "measurementMethod", "measurementRemarks", "level")
+flatten_mof <- function(occ) {
+  if (!"mof" %in% names(occ)) return(tibble())
+  has <- vapply(occ$mof, function(t) is.data.frame(t) && nrow(t) > 0, logical(1))
+  tabs <- lapply(occ$mof[has], function(t) {
+    t <- as.data.frame(t)
+    t[] <- lapply(names(t), function(col) if (col == "level") as.integer(t[[col]]) else as.character(t[[col]]))
+    t
+  })
+  n <- vapply(tabs, nrow, integer(1))
+  mof <- data.table::rbindlist(tabs, fill = TRUE, use.names = TRUE)
+  mof[, id := rep(as.character(occ$id[has]), n)]
+  mof[, eventID := rep(as.character(occ$eventID[has]), n)]
+  for (col in setdiff(MOF_COLS, names(mof))) mof[, (col) := if (col == "level") NA_integer_ else NA_character_]
+  extra <- setdiff(names(mof), MOF_COLS)
+  if (length(extra) > 0) message("MoF columns kept in addition: ", paste(extra, collapse = ", "))
+  cat("MoF:", nrow(mof), "rows from", sum(has), "occurrences;", sum(is.na(mof$level)), "rows without level\n")
+  as_tibble(mof[, c(MOF_COLS, extra), with = FALSE])
+}
+# The raw download (with nested MoF) is saved to occurrences_<side>_raw.rds right away, so a failure later in the
+# script does not lose it; a raw file younger than RAW_MAX_AGE_DAYS is reused instead of downloading again (delete it
+# to force a new download). The rds files are deleted when the harvest has finished.
+RAW_MAX_AGE_DAYS <- 2
+download_occurrences <- function(side, wkt) {
+  raw_file <- paste0("occurrences_", side, "_raw.rds")
+  if (file.exists(raw_file) && difftime(Sys.time(), file.mtime(raw_file), units = "days") < RAW_MAX_AGE_DAYS) {
+    message("Reusing ", raw_file, " (", format(file.mtime(raw_file)), ")")
+    return(readRDS(raw_file))
+  }
+  occ <- occurrence(taxonid = aphia_ids, geometry = wkt, mof = TRUE)
+  saveRDS(occ, raw_file, compress = FALSE)
+  occ
+}
 
 # Define the AphiaIDs for the phyla you want to download
 aphia_ids <- c(882, 51, 1065, 1806, 1267, 558, 146142, 1821, 1803, 799, 152391, 1276, 793, 1818, 101060, 101063, 101061, 1789, 1271, 2078) # Sipuncula is not recognized as phylum according to WoRMS; 2078 = Gastrotricha (added 2026-12-12, user) # nolint
@@ -91,21 +135,13 @@ dataset_west <- dataset(
 write_json(dataset_west, "dataset_west.json", pretty = TRUE, auto_unbox = TRUE)
 
 # Download occurrences for west wkt
-occurrences_west <- occurrence(
-  taxonid = aphia_ids,
-  geometry = west_wkt,
-  mof = TRUE
-)
+occurrences_west <- download_occurrences("west", west_wkt)
 
 cat("west Occurrence data downloaded:", nrow(occurrences_west), "records\n")
 str(occurrences_west)
 
 # Flatten the MoF data
-mof_west <- unnest_extension(
-  occurrences_west,
-  "MeasurementOrFact",
-  fields = c("id", "eventID")
-)
+mof_west <- flatten_mof(occurrences_west)
 
 # Save the mof data
 write_parquet(mof_west, "mof_west.parquet")
@@ -135,21 +171,13 @@ dataset_east <- dataset(
 write_json(dataset_east, "dataset_east.json", pretty = TRUE, auto_unbox = TRUE)
 
 # Download occurrences for east wkt
-occurrences_east <- occurrence(
-  taxonid = aphia_ids,
-  geometry = east_wkt,
-  mof = TRUE
-)
+occurrences_east <- download_occurrences("east", east_wkt)
 
 cat("east occurrence data downloaded:", nrow(occurrences_east), "records\n")
 str(occurrences_east)
 
 # Flatten the MoF data
-mof_east <- unnest_extension(
-  occurrences_east,
-  "MeasurementOrFact",
-  fields = c("id", "eventID")
-)
+mof_east <- flatten_mof(occurrences_east)
 
 # Save the mof data
 write_parquet(mof_east, "mof_east.parquet")
@@ -322,13 +350,11 @@ cat("Combined MoF data saved to 'mof_OBIS.parquet'\n")
 
 # ----------- Filter based on merged occurrence file --------------
 
-# Read the combined MoF file
-mof_combined <- read_parquet("mof_OBIS.parquet")
-# Read the filtered file
-merged_filtered <- read_parquet("merged_OBIS.parquet")
+# mof_combined and filtered_merged are still in memory: re-reading mof_OBIS.parquet and then writing over it failed
+# on Windows (2026-12-13, arrow 23: "user-mapped section open", the file was still memory-mapped by the read)
 # Filter the MoF data to keep only matching `id` values
 filtered_mof <- mof_combined %>%
-  filter(id %in% merged_filtered$id)
+  filter(id %in% filtered_merged$id)
 # Save the filtered MoF data
 write_parquet(filtered_mof, "mof_OBIS.parquet")
 cat("Filtered MoF data saved to 'mof_OBIS.parquet'\n")
@@ -399,3 +425,4 @@ cat("Merged dataset metadata filtered by merged_OBIS.parquet ids and saved to 'd
 # nolint end
 # Record the harvest date (robis has no download DOI; cite OBIS with the date)
 writeLines(paste("OBIS harvest date:", Sys.Date()), "harvest_date.txt")
+unlink(c("occurrences_west_raw.rds", "occurrences_east_raw.rds"))

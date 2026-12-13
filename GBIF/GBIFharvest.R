@@ -73,7 +73,7 @@ STATUS_DROP <- c("ABSENT", "NOT_DETECTED")
 
 # Filtered records of the previous harvest (east + west, after the filters below), to catch a download that went
 # wrong (e.g. a taxonomic filter that matched other taxa). Update after each harvest. 2026-05-05 harvest: 2,746,900.
-PREVIOUS_FILTERED_RECORDS <- 2746900
+PREVIOUS_FILTERED_RECORDS <- 3049743 # harvest of 2026-12-12 (COL XR; May 2026: 2,746,900)
 MIN_SHARE_OF_PREVIOUS <- 0.8
 
 check_status <- function(status, where) {

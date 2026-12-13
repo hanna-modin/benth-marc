@@ -142,13 +142,50 @@ def candidate_names(row) -> list[str]:
 
 
 # ----------------------------------------------------------------------------------------------- WoRMS
+# Some names make the WoRMS server answer HTTP 500 (or time out) for the whole batch (found 2026-12-13: the real run
+# stopped after 17 min, the rerun after 5 min). A batch that still fails after the retries is asked again name by name; names that fail on
+# their own count as "no record" and are listed in WORMS_ERRORS (they then go through taxamatch / the manual file).
+WORMS_ERRORS = Path(__file__).resolve().parent / "gbif_aphiaid_worms_errors.csv"
+_worms_failed: list[dict] = []
+MAX_WORMS_FAILED = 25      # more failures = WoRMS down: stop instead of caching hundreds of false misses
+
+
+def worms_name_batch(endpoint: str, chunk: list[str], params: list[tuple[str, str]]) -> list:
+    def ask(names, tries):
+        query = urllib.parse.urlencode([("scientificnames[]", n) for n in names] + params)
+        return http_json(f"{WORMS}/{endpoint}?{query}", tries=tries) or [[] for _ in names]
+    def server_problem(e):
+        # 5xx and timeouts (the second real run on 2026-12-13 timed out on its first batch); 4xx are real errors
+        return not (isinstance(e, urllib.error.HTTPError) and e.code < 500)
+    retryable = (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ConnectionError)
+    try:
+        return ask(chunk, 3)
+    except retryable as e:
+        if not server_problem(e):
+            raise
+        print(f"  WoRMS {endpoint}: {e!r} for a batch of {len(chunk)}; asking name by name")
+    result = []
+    for name in chunk:
+        try:
+            result.append(ask([name], 3)[0])
+        except retryable as e:
+            if not server_problem(e):
+                raise
+            print(f"  WoRMS {endpoint}: {e!r} for {name!r}: treated as no record")
+            _worms_failed.append({"endpoint": endpoint, "name": name, "error": repr(e), "date": TODAY})
+            pd.DataFrame(_worms_failed).to_csv(WORMS_ERRORS, index=False)
+            if len(_worms_failed) > MAX_WORMS_FAILED:
+                raise RuntimeError(f"More than {MAX_WORMS_FAILED} names failed at WoRMS ({WORMS_ERRORS}): the server "
+                                   "is probably down or overloaded. Rerun later (nothing was cached for these names).")
+            result.append([])
+    return result
+
+
 def worms_records_by_names(names: list[str]) -> dict[str, list[dict]]:
     out = {}
     names = list(names)
     for i, chunk in enumerate(batches(names, BATCH_WORMS)):
-        query = urllib.parse.urlencode([("scientificnames[]", n) for n in chunk] +
-                                       [("like", "false"), ("marine_only", "false")])
-        result = http_json(f"{WORMS}/AphiaRecordsByNames?{query}") or [[] for _ in chunk]
+        result = worms_name_batch("AphiaRecordsByNames", chunk, [("like", "false"), ("marine_only", "false")])
         if len(result) != len(chunk):
             raise RuntimeError("WoRMS AphiaRecordsByNames returned a list of another length")
         for name, records in zip(chunk, result):
@@ -184,8 +221,7 @@ def worms_taxamatch(names: list[str]) -> dict[str, list[dict]]:
     out = {}
     names = list(names)
     for i, chunk in enumerate(batches(names, BATCH_WORMS)):
-        query = urllib.parse.urlencode([("scientificnames[]", n) for n in chunk] + [("marine_only", "false")])
-        result = http_json(f"{WORMS}/AphiaRecordsByMatchNames?{query}") or [[] for _ in chunk]
+        result = worms_name_batch("AphiaRecordsByMatchNames", chunk, [("marine_only", "false")])
         if len(result) != len(chunk):
             raise RuntimeError("WoRMS AphiaRecordsByMatchNames returned a list of another length")
         for name, records in zip(chunk, result):
