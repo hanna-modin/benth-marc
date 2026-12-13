@@ -3,7 +3,8 @@
 The GEBCO global grid (ice-surface elevation, 15 arc-second) is read for the study area only (LAT_MIN - 90 N, all
 longitudes: the Arctic LMEs cross the antimeridian) via OPeNDAP from the NERC Centre for Environmental Data Analysis
 (CEDA), where GEBCO publishes its grids (https://www.gebco.net/data-products/gridded-bathymetry-data#opendap), and
-written band by band (one degree of latitude per request) to an LZW-compressed GeoTIFF. 2026: 9,840 x 86,400 cells.
+written band by band (one degree of latitude per request) to an LZW-compressed GeoTIFF. 2026: 9,840 x 86,400 cells;
+the download took ~3 h on 2026-12-13 (CEDA OPeNDAP ~160 kB/s; once per release, skipped afterwards).
 
 Used by Recovery/recovery.ipynb (verbatimDepth "1,250": thousands or decimal comma, decided by the GEBCO bottom depth)
 and GEBCO/GEBCO.ipynb (gebcoDepth of every record). It runs before Recovery so that both use the same grid.
@@ -51,6 +52,7 @@ def opendap_url(year):
 
 
 def download(url, output_path, lat_min, wanted):
+    """writes the GeoTIFF; returns the record for the .json (written by main only after the check passed)"""
     ds = xr.open_dataset(url, engine="netcdf4", decode_cf=False)
     lat = ds["lat"].values
     lon = ds["lon"].values
@@ -85,9 +87,7 @@ def download(url, output_path, lat_min, wanted):
             print(f"{-90 + bottom * CELL:6.2f}-{-90 + top * CELL:6.2f} N done ({time.time() - started:,.0f} s)", flush=True)
     ds.close()
     os.replace(tmp_path, output_path)
-    meta_path = output_path.with_name(output_path.name + ".json")
-    meta_path.write_text(json.dumps({**wanted, "downloaded": dt.date.today().isoformat(),
-                                     "rows": n_rows, "cols": n_cols}, indent=1))
+    return {**wanted, "downloaded": dt.date.today().isoformat(), "rows": n_rows, "cols": n_cols}
 
 
 def check(url, output_path, lat_min):
@@ -100,6 +100,8 @@ def check(url, output_path, lat_min):
         ds = xr.open_dataset(url, engine="netcdf4", decode_cf=False)
         for point_lat, point_lon in [(78.2, 15.6), (71.0, -150.0), (89.99, 0.0), (lat_min + 0.01, 179.99), (60.0, -179.99)]:
             i = int(np.floor((point_lat + 90) / CELL)); j = int(np.floor((point_lon + 180) / CELL))
+            # test the cell centre: a point on a cell edge (78.2 N = row edge) may fall into either neighbour
+            point_lat, point_lon = -90 + (i + 0.5) * CELL, -180 + (j + 0.5) * CELL
             remote = int(ds["elevation"].isel(lat=i, lon=j).values)
             local = int(next(out.sample([(point_lon, point_lat)]))[0])
             print(f"{point_lat:7.2f} N {point_lon:8.2f} E: OPeNDAP {remote}, GeoTIFF {local}")
@@ -130,8 +132,12 @@ def main():
             return
         print(f"{output_path} holds GEBCO {meta.get('gebco_year')} ({meta.get('lat_min')} - 90 N): downloading {args.year}")
     print(f"Downloading GEBCO {args.year} from {url}", flush=True)
-    download(url, output_path, args.lat_min, wanted)
+    if meta_path.exists():
+        meta_path.unlink()   # the old record must not survive a failed download or check
+    record = download(url, output_path, args.lat_min, wanted)
     check(url, output_path, args.lat_min)
+    meta_path.write_text(json.dumps(record, indent=1))
+    print(f"{meta_path} written")
 
 
 if __name__ == "__main__":

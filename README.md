@@ -85,17 +85,17 @@ before running a step.
 | 12 `Filters/filters.ipynb` | datasets with records named only by a phylum or Copepoda | stops | `python Filters/low_resolution_review.py`, fill `decision` in `Filters/low_resolution_manual.xlsx`, 12 |
 | 12 `Filters/filters.ipynb` | taxa that should be removed (pelagic, parasitic, non-marine, ...) | not detected | optional: add rules to `Filters/taxon_removals_manual.xlsx`, 12 |
 | 13 `Date/date.ipynb` | year conflicts | listed in `Date/date_conflicts.csv` | optional: lists in the notebook's first code cell, 13 |
-| 14 `Recovery/recovery.ipynb` | counts with decimals or density units | stops | `python Recovery/count_density_review.py`, decide in `Recovery/count_density_manual.xlsx`, 14 |
-| 14 `Recovery/recovery.ipynb` | datasets with `observedindividualcount` | stops | `python Recovery/observedindividualcount_review.py`, decide in `Recovery/observedindividualcount_manual.xlsx`, 14 |
-| 14 `Recovery/recovery.ipynb` | datasets with organismQuantityType "individuals per area" | stops | check the PANGAEA unit and add the dataset to `Recovery/individuals_per_area_units.csv`, 14 |
-| 14 `Recovery/recovery.ipynb` | a decided dataset republished under a new key | stops (decision matches no record) | add the new key to the decision or setting, 14 |
-| 15 `Gear/gear.ipynb` | gear strings | stops | `python Gear/gear_review.py`, decide the rows with `status` = new in `Gear/gear_categories_manual.xlsx`, 15 |
-| 16 `Filters/absences.ipynb` | station x taxon tables without counts or biomass | stops | add the dataset to `TABLE_DATASET_DECISIONS` in the notebook, 16 |
-| 17 `Deduplicate/deduplicate.ipynb` | copies of a dataset (same title) whose records match less than 90 % | stops; the copy with most records is kept and filled from the others (`filledFrom`) | decide `copy` / `not a copy` in `Deduplicate/copy_pairs_manual.xlsx` sheet `pairs` (the step adds new pairs); optional: sheet `titles`, column `keep` + `keep_why`, to keep another copy than the largest (`kept_because` says why each copy is kept), 17 |
-| 18 `LME_boundaries_2014/lme.ipynb` | positions not checked for land | listed in `LME_boundaries_2014/unique_stations_unreviewed.csv`; kept | check them in GIS, add them to `unique_stations_manual.csv` (`remove` = x on land), 18 |
+| 15 `Recovery/recovery.ipynb` | counts with decimals or density units | stops | `python Recovery/count_density_review.py`, decide in `Recovery/count_density_manual.xlsx`, 14 |
+| 15 `Recovery/recovery.ipynb` | datasets with `observedindividualcount` | stops | `python Recovery/observedindividualcount_review.py`, decide in `Recovery/observedindividualcount_manual.xlsx`, 14 |
+| 15 `Recovery/recovery.ipynb` | datasets with organismQuantityType "individuals per area" | stops | check the PANGAEA unit and add the dataset to `Recovery/individuals_per_area_units.csv`, 14 |
+| 15 `Recovery/recovery.ipynb` | a decided dataset republished under a new key | stops (decision matches no record) | add the new key to the decision or setting, 14 |
+| 16 `Gear/gear.ipynb` | gear strings | stops | `python Gear/gear_review.py`, decide the rows with `status` = new in `Gear/gear_categories_manual.xlsx`, 15 |
+| 17 `Filters/absences.ipynb` | station x taxon tables without counts or biomass | stops | add the dataset to `TABLE_DATASET_DECISIONS` in the notebook, 16 |
+| 18 `Deduplicate/deduplicate.ipynb` | copies of a dataset (same dataset title or same record-level `datasetName`) whose records match less than 90 %; pairs linked only by a `datasetName` and matching < 5 % are treated as not a copy | stops; the copy with most records is kept and filled from the others (`filledFrom`) | decide `copy` / `not a copy` in `Deduplicate/copy_pairs_manual.xlsx` sheet `pairs` (the step adds new pairs); optional: sheet `titles`, column `keep` + `keep_why`, to keep another copy than the largest (`kept_because` says why each copy is kept), 17 |
+| 19 `LME_boundaries_2014/lme.ipynb` | positions not checked for land | listed in `LME_boundaries_2014/unique_stations_unreviewed.csv`; kept | check them in GIS, add them to `unique_stations_manual.csv` (`remove` = x on land), 18 |
 
 Record errors found in the source data in `SOURCE_ERRORS.md`. Position and depth corrections go in
-`Corrections/record_corrections_manual.xlsx` (applied in steps 9 and 15).
+`Corrections/record_corrections_manual.xlsx` (applied in steps 9 and 16).
 
 # Data availability
 The data is primarily available as two separate files; one Parquet file with all occurrence records in a long format, and one CSV file with dataset-level metadata. The column datasetKey links these two files. Parquet is a column-oriented data storage format that facilitates efficient data processing and retrieval of big data. Unlike row-based formats like CSV, Parquet organizes data by columns, which allows for better compression and faster analytical queries of big datasets. Although there are no strict upper limits to how much data you can store in a CSV file, analyzing large CSV files requires significantly more processing power than Parquet files. To accommodate users who cannot access the data in Parquet format, the occurrence records are also available as one CSV file per LME. 

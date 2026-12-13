@@ -422,6 +422,25 @@ OG-23. **Coordinates of non-Arctic records that fall in the Arctic study area (f
   automatic rule: ~15-20 of the 168 are true Arctic records with only a wrong country), see HARVEST.md item 8.
 - Status: to check, not reported.
 
+OG-24. **OBIS copy of "Biological samples from the french oceanographic fleet's deep-sea cruises" has positions
+truncated to whole degrees (found 2026-12-13).**
+- Records: OBIS dataset b0a7add2-dd9e-4020-9ca4-5df048c8f6a2 (datasetName "Bigood", occurrenceIDs Ifremer_bio_dba_*,
+  1,153 records in the study area); the GBIF copy 96309e26-f762-11e1-a439-00145eb45e9a (occurrenceIDs occ_*, eventIDs
+  BIGOOD_NORBI_NRB-..., 1,678 records) gives the same stations to ~0.0001 deg.
+- Error: every OBIS decimalLatitude/decimalLongitude is a whole number (e.g. 66.0, -2.0); 99.4 % of the GBIF positions
+  TRUNCATED to whole degrees are OBIS positions (rounded: 25 %), so the OBIS positions are up to ~1 deg (~110 km) off.
+  Same stations and taxa otherwise: NORBI 1975 beam trawls "CP / CPH-5" = GBIF "NRB-CP/CPH5", Sanders sledges
+  "DS/E-18" = "DS18", 1969 Marinovitch trawl; 142 of the 143 OBIS taxa of 1975 are in the GBIF copy; with truncated
+  positions 77 % of the OBIS records have a GBIF record with the same taxon, date and position. The OBIS copy also has
+  ~250 records of a 2006 cruise (64 N 4-5 E, 72 N 14 E, days 142-159) that are not in the GBIF copy, and depths for all
+  records (GBIF 4 %). The OBIS map and the GBIF map look alike at small scale (user, 2026-12-13).
+- Evidence: Filters/merged_all_no_absences.parquet of the 2026-12-13 run (decimalLatitudeStart/LongitudeStart, eventID,
+  acceptedAphiaID, year, startDayOfYear); Deduplicate/copy_pairs_manual.xlsx pair GBIF 96309e26 / OBIS b0a7add2
+  (0 % matched: the matching uses positions to 0.01 deg).
+- BENTH-MARC: curator's decision in Deduplicate/copy_pairs_manual.xlsx ("copy" keeps the GBIF copy and drops all OBIS
+  records, also the 2006 ones; "not a copy" keeps both, i.e. duplicates with truncated positions).
+- Status: not reported (report to the OBIS node / Ifremer BIGOOD: positions truncated in the OBIS export).
+
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 
 OS-1. **`acceptedNameUsageID` is the genus's AphiaID for four accepted species (found 2026-12-11).**

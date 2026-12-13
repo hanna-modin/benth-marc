@@ -1,0 +1,8 @@
+{
+ "gebco_year": 2026,
+ "opendap_url": "https://dap.ceda.ac.uk/thredds/dodsC/bodc/gebco/global/gebco_2026/ice_surface_elevation/netcdf/GEBCO_2026.nc",
+ "lat_min": 49.0,
+ "downloaded": "2026-12-13",
+ "rows": 9840,
+ "cols": 86400
+}

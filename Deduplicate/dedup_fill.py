@@ -38,7 +38,8 @@ MIN_MATCH_SHARE = 0.9
 NAME_ONLY_MIN_SHARE = 0.05   # pairs linked only by a record datasetName and matching less: not a copy, no decision
 SOURCE_ORDER = {'OBIS': 0, 'GBIF': 1, 'CRITTERBASE': 2, 'OGSL': 3}
 DECISIONS = {'copy', 'not a copy'}
-MANUAL_COLUMNS = ['datasetTitle', 'linked_by', 'copy_a', 'copy_b', 'kept', 'kept_records', 'donor', 'donor_records', 'matched',
+MANUAL_COLUMNS = ['datasetTitle', 'linked_by', 'copy_a', 'copy_b', 'larger', 'larger_records', 'smaller', 'smaller_records',
+                  'also_copies', 'matched',
                   'match_share', 'donor_unmatched_no_counterpart', 'suggestion', 'decision', 'note']
 TITLE_COLUMNS = ['datasetTitle', 'copies', 'kept_by_rule', 'keep', 'keep_why', 'kept', 'kept_because',
                  'previous_choice', 'note']
@@ -396,6 +397,39 @@ def deduplicate_titles(df, decisions):
         raise ValueError('pairs decided "not a copy" whose copies are joined as copies through other copies (decide '
                          'the other pairs of the group "not a copy" too, or this pair "copy"):\n'
                          + conflict[['datasetTitle', 'copy_a', 'copy_b', 'match_share']].to_string(index=False))
+    # 2b. a question is asked per PAIR OF GROUPS (user 2026-12-13: a dataset published in OBIS and GBIF is one group, so
+    # its two copies against another dataset are one question): a curator's "not a copy" for any pair between two
+    # groups holds for all pairs between them; of the open pairs between two groups only one (the pair of the groups'
+    # largest copies, else the best-matching pair) is listed, the others wait for its decision
+    gm = {}
+    for c in sorted({r['copy_a'] for r in rows} | {r['copy_b'] for r in rows}):
+        gm.setdefault(g.find(c), []).append(c)
+    gm = {k: sorted(v, key=order) for k, v in gm.items()}
+    by_gpair = {}
+    for r in rows:
+        ga, gb = g.find(r['copy_a']), g.find(r['copy_b'])
+        others = []
+        for c, gx in [(r['copy_a'], ga), (r['copy_b'], gb)]:
+            rest = [x for x in gm[gx] if x != c]
+            if rest:
+                others.append(f"{c} = also {', '.join(rest)}")
+        r['also_copies'] = '; '.join(others)
+        if ga != gb:
+            by_gpair.setdefault(tuple(sorted([ga, gb])), []).append(r)
+    for (ga, gb), rs in by_gpair.items():
+        said = [r for r in rs if r['decision_used'] == 'not a copy']
+        open_ = [r for r in rs if r['decision_used'] == 'UNDECIDED']
+        if said:
+            for r in open_:
+                r['decision_used'] = f"not a copy (as decided for {said[0]['copy_a']} / {said[0]['copy_b']})"
+        elif len(open_) > 1:
+            heads = {gm[ga][0], gm[gb][0]}
+            rep = next((r for r in open_ if {r['copy_a'], r['copy_b']} == heads),
+                       max(open_, key=lambda r: r['match_share']))
+            for r in open_:
+                if r is not rep:
+                    r['decision_used'] = f"waits for the decision on {rep['copy_a']} / {rep['copy_b']}"
+    log = pd.DataFrame(rows)
     members = {}
     for c in sorted({r['copy_a'] for r in rows} | {r['copy_b'] for r in rows}):
         members.setdefault(g.find(c), []).append(c)
@@ -493,6 +527,8 @@ def update_manual(path, log, titles, suggestions=None, previous=None):
     low = (log[(log['table'] == 'pair') & (log['match_share'] < MIN_MATCH_SHARE) & review].copy() if len(log)
            else pd.DataFrame(columns=MANUAL_COLUMNS))
     low['_k'] = [pair_key(a, b) for a, b in zip(low['copy_a'], low['copy_b'])]
+    low = low.rename(columns={'kept': 'larger', 'kept_records': 'larger_records', 'donor': 'smaller',
+                              'donor_records': 'smaller_records'})
     keep_cols = ['suggestion', 'decision', 'note']
     if len(old):
         old['_k'] = [pair_key(a, b) for a, b in zip(old['copy_a'], old['copy_b'])]
@@ -554,10 +590,14 @@ def update_manual(path, log, titles, suggestions=None, previous=None):
         'Deduplicate/dedup_fill_log.csv).',
         'Copy = sourceDatabase|datasetKey (the pair is matched order-free: copy_a/copy_b sorted).',
         'Second copy of the pair.',
-        'Larger copy of the pair (the donor is matched against it; which copy of a group is kept: sheet titles).',
+        'Larger copy of the pair (the smaller is matched against it). NOT necessarily the copy that is kept: which copy '
+        'of a group is kept is in sheet titles.',
         'Records of the larger copy (input of Deduplicate).',
-        'Smaller copy of the pair: filled into the kept copy of the group and removed if decision = copy.',
-        'Records of the donor copy.',
+        'Smaller copy of the pair.',
+        'Records of the smaller copy.',
+        'Other copies of the same dataset (OBIS/GBIF/CRITTERBASE copies already matched >= 90 % or decided "copy"): '
+        'the decision holds for the two datasets, i.e. for every pair between these copies. Only one row is listed per '
+        'pair of datasets.',
         'Donor records matched to a kept record (occurrenceID, then taxon/date/position/depth/values keys).',
         f'matched / donor_records. Pairs with a share >= {MIN_MATCH_SHARE} are copies without a decision; only pairs '
         'below it are listed here.',

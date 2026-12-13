@@ -50,8 +50,10 @@ via OPeNDAP from CEDA when missing or of another release (`GEBCO_YEAR` in the sc
 `MoF/mof.ipynb`, now marked retired) → `Gear/gear.ipynb` (since 2026-12-10 right after Recovery: gearCategory,
 uncertain-category flags, gear removals from `Gear/gear_categories_manual.xlsx` → `Gear/merged_all_gear.parquet`) →
 `Filters/absences.ipynb` (→ `Filters/merged_all_no_absences.parquet`) → `Deduplicate/deduplicate.ipynb` (since
-2026-12-12: same-title copies: largest kept and filled from the others, `filledFrom`, `Deduplicate/dedup_fill.py`;
-pairs matching < 90 % decided in `Deduplicate/copy_pairs_manual.xlsx` (sheet `titles`: curator `keep` + `keep_why` overrides the largest copy, `kept_because`); then the station taxon-list stage) →
+2026-12-12: copies of one dataset (since 2026-12-13 found by a shared dataset title OR record-level `datasetName`, a new
+column written by OBIS.ipynb/GBIF.ipynb; OBIS datasetTitle = the dataset list's title): matched per pair, joined into
+groups, largest kept and filled from the others, `filledFrom`, `Deduplicate/dedup_fill.py`;
+pairs matching < 90 % decided (keyed by the two copies; name-only pairs < 5 % = not a copy) in `Deduplicate/copy_pairs_manual.xlsx` (sheet `titles`: curator `keep` + `keep_why` overrides the largest copy, `kept_because`); then the station taxon-list stage) →
 `LME_boundaries_2014/lme.ipynb` → `GEBCO/GEBCO.ipynb` (gebcoDepth from that grid; since 2026-12-13 OVERWRITES gebcoDepth;
 the two GEBCO steps replaced `GEBCO/GEBCO_prep.ipynb`) → `Geo/geo.ipynb` → `Final/final.ipynb`.
 
