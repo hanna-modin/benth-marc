@@ -387,6 +387,41 @@ OG-22. **Dates one day apart between copies: AMBON 2017 benthic epifauna (found 
 - BENTH-MARC: nothing changed. Deduplication matches these records without the day.
 - Status: to check (which date convention each copy uses), not reported.
 
+OG-23. **Coordinates of non-Arctic records that fall in the Arctic study area (found 2026-12-13, GBIF harvest of
+2026-12-12; suspected errors).**
+- Records (GBIF; single records of collections from elsewhere whose locality text contradicts the position):
+  - "Overlooked brachiopods from the Karubenthos & Madibenthos expeditions (French Caribbean)": 2 records of
+    Terebratulina cailleti at 61.416668 N 61.383335 W, country GP, locality "W of Marie Galante" (Guadeloupe, about
+    15.9 N 61.4 W): latitude probably copied from the longitude. The position is in the Labrador Sea (water), so the
+    land check does not catch it, and the taxon is a benthic brachiopod: it would stay in BENTH-MARC.
+  - Colección Ictiológica Museo de Ciencias Naturales de Guanare (Venezuela): 2 freshwater fish at 69.5444 N 7.5667 W,
+    state Apure (about 7.57 N 69.54 W): latitude and longitude swapped.
+  - Coleção de Ictiologia do MZUSP: Draconetta acanthopoma at 81.70 N 24.22 W, locality "Florida, Station C-436": swapped
+    (24.22 N 81.70 W).
+  - LSUMZ Fishes Collection: Benthodesmus tenuis at 88.254833 N 88.048833 W (Gulf of Mexico, about 28 N 88 W?).
+  - Illinois Natural History Survey Fish Collection: 2 records at 57.75222 N 89.34833 W, "Big Muddy River ...
+    Murphysboro, Illinois" (about 37.75 N 89.35 W): latitude wrong by 20 degrees.
+  - Bryozoa collection of the Royal Museum for Central Africa (GBIF 9ecc6179-3270-4dfb-9958-e36885e3cf03): 4 records
+    (Hippoporina americana, Membranipora annae x3; 1964) at 84.666667 N 2.416667 E, country BJ, locality "Dahomey,
+    Cotonou" (about 6.4 N 2.4 E): latitude wrong; GBIF flags COUNTRY_COORDINATE_MISMATCH. The Porifera collection of
+    the same museum has the same kind of error (TG at 84.87 N 1.23 E, CD at 88.5 N 27.6 E).
+  - GENERAL (2026-12-13): 168 records in 35 GBIF datasets carry GBIF's issue COUNTRY_COORDINATE_MISMATCH with a
+    countryCode outside the Arctic/North Atlantic (JP 25 NMNH at 67 N 2.3 E, TR 24 Paleobiology Database, PA 18 Coiba
+    reef fishes at 81.9 N, HT, CO, CR, BR, GY, LK, BS, VE, GP, BJ, TG, CD, ...). All checked examples are coordinate
+    errors. (Most COUNTRY_COORDINATE_MISMATCH records are ZZ = high seas: 16,228, not errors.)
+  Also name problems in the same list (GBIF classification, not coordinates): Canadian Museum of Nature HERBARIUM
+  record placed in the fish genus Argentina (a plant genus, Potentilla relatives); "Algae species checklist from
+  coastal Svalbard" and "Galls, mines and feeding tracks (Luomus)" records classified only as Arthropoda.
+- Evidence: GBIF/merged_GBIF.parquet of the 2026-12-12 harvest (decimalLatitude/Longitude, countryCode, stateProvince,
+  locality); scratch table of the 142 new datasets with their records inside the Arctic LMEs (scratchpad 670221734528
+  `new_datasets_in_lme.csv`: 11 datasets have 1 record inside, 22 have 2-5).
+- BENTH-MARC: nothing changed yet. The fish are removed by the taxon filters (class Teleostei); the Karubenthos
+  brachiopods are NOT removed by any filter: remove the dataset (Keep = R in Datasets/datasets_GBIF_OBIS_manual.xlsx)
+  or correct/remove the records. Curator's decision.
+  User 2026-12-13: for this run, handled in the dataset sorting (Keep = R). Later: a record-level review list (not an
+  automatic rule: ~15-20 of the 168 are true Arctic records with only a wrong country), see HARVEST.md item 8.
+- Status: to check, not reported.
+
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 
 OS-1. **`acceptedNameUsageID` is the genus's AphiaID for four accepted species (found 2026-12-11).**

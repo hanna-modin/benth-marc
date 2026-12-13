@@ -18,6 +18,38 @@ pointer here.
 - Taxonomy: **COL XR for this harvest** (user decision 2026-12-12, after Claude's revised advice; see "Taxonomy:
   suggestions"). Steps: see "State and to-do". GBIFharvest.R is STILL set to the Backbone until step 2 is done.
 
+## START HERE (2026-12-13 morning, before the chat auto-compacted)
+
+- Both harvests DONE (details in step 5's progress log below). User committed + pushed them as 1efd03e on v2 (the two
+  GBIF zips taken out of the commit, `GBIF/*.zip` in .gitignore; zips still on disk).
+- Pipeline `--from 3` stopped at step 12 as planned (logs/pipeline/2026-12-13_0118). USER IS REVIEWING: (1)
+  Datasets/datasets_new.xlsx (142 datasets; user adds a Keep column; Claude offered to append the rows to
+  datasets_GBIF_OBIS_manual.xlsx: backup first, keep the user's columns, check datasetKey unique; only datasetKey + Keep
+  are read). KEEP CODES (user 2026-12-13): F = full (benthic as a whole, kept), P = partial (kept), U = uncertain
+  (REMOVED), R = remove (removed), empty = kept; now written in merge_all.ipynb cell 4 and README (NOT committed).
+  Look at: UAM Earth Sciences 9a201e2f (dinosaur fossils 5,054), NTNU freshwater pelagic edd9b710 (22,130),
+  metabarcoding/eDNA datasets. All 142 have >= 1 record inside the Arctic LMEs, but 11 only 1 and 22 only 2-5
+  (global museum collections; several are coordinate errors: SOURCE_ERRORS OG-23, e.g. Karubenthos brachiopods
+  from Guadeloupe at 61.4 N 61.4 W would stay in BENTH-MARC; table scratchpad 670221734528
+  `new_datasets_in_lme.csv`; RMCA Bryozoa 9ecc6179: 4 records Cotonou at 84.67 N). User 2026-12-13: for THIS run
+  such datasets are handled in the dataset sorting (Keep = R); the record-level review list is for LATER (item 8).
+  (2) 35 names / 358 records without aphiaID (All_data/gbif_missing_aphiaID.xlsx ->
+  GBIF/gbif_missing_aphiaID_manual.xlsx). (3) 1,207 new AphiaIDs (Validate_nomenclature/validated_nomenclature_new.xlsx
+  -> append to the manual file). Then rerun `--from 3` (datasets changed) or at least `--from 11`, then 12.
+- RUNNING: functional-group refresh (`Rscript Functional_groups/functional_groups.r --refresh`, background, log
+  logs/harvest/refresh_fg.log; 07:13 chunk 28/55, ~8 min/chunk -> ~10:45; 5 failed ids retried at the end). WHEN DONE:
+  `python Validate_nomenclature/worms_refresh_review.py` (repo default paths; user must close the manual xlsx) ->
+  Validate_nomenclature/worms_refresh_review.xlsx; tell the user the counts. Nomenclature preview already in scratchpad
+  670221734528 `refresh_preview/preview.xlsx` (270 changed, 68 valid ids, 36 with NO valid id in WoRMS now -> APPLY
+  must keep the old valid id). APPLY step (write decisions into the manual files) NOT written yet.
+- DECISIONS OPEN for the user: OBIS MoF without `level` (19 datasets) before Recovery (step 14): event level /
+  occurrence where occurrenceID filled / per dataset; May mof_OBIS.parquet was overwritten (user's backup: ask for the
+  path, permission if outside Code) to explain 4.57 M -> 1.44 M MoF rows; GEBCO 2026 grid (exists) or stay on 2025;
+  COL XR exclusions for the next harvest (Teleostei, dinosaur fossils); `datasets.ipynb` could write datasets_new.xlsx
+  in the manual file's column layout (offered).
+- NOT committed since 1efd03e: All_data/merge_all.ipynb (Keep key), README.md (Keep key), HARVEST.md. (The overnight
+  code fixes: OBISharvest.R, gbif_aphiaid.py, the --refresh modes, worms_refresh_review.py are IN 1efd03e.)
+
 ## State and to-do (keep this list current)
 
 Nothing committed yet; harvests NOT run. In order:
@@ -220,7 +252,14 @@ Nothing committed yet; harvests NOT run. In order:
    "Thyasira obsoleta" reported as no longer matching. Item (5) dropped: the two Filters caches are from 2026-12-10/11.
    GEBCO: the GEBCO_2026 grid exists (released April 2026, https://www.gebco.net/news/release-gebco2026-grid); the
    pipeline uses 2025. Switching = manual download of the tiles + GEBCO_prep.ipynb (GEBCO_YEAR) : user decides.
-8. Later / open: commit (when the user asks); delete the retired `GBIF/gbifID_to_aphiaID.R` + `gbif_aphiaid_cache.csv`
+8. Later / open: FUTURE (user 2026-12-13: "remember the suggested addition"): a REVIEW LIST of GBIF records with
+   issue COUNTRY_COORDINATE_MISMATCH and a countryCode outside the Arctic/North Atlantic (and not ZZ): script lists
+   them with locality/stateProvince/waterBody, Claude's suggestion per row (coordinate error / keep), curator
+   `decision`, kept by gbifID across harvests, GBIF/GBIF.ipynb removes decided records and STOPS on undecided ones.
+   NOT an automatic rule: of the 168 records now, ~15-20 are true Arctic records with a wrong country only (AS for
+   the Commander Islands, JP for Aleutians/Chukchi with ship names as locality, AF Davis Strait, AQ Bering Sea, TC
+   Kiska, HR Oljutor Bay, SD Kovda); the flag is GBIF's (can change; OBIS copies have none); errors with an empty
+   or Arctic country are not caught. Details SOURCE_ERRORS OG-23. Also: commit (when the user asks); delete the retired `GBIF/gbifID_to_aphiaID.R` + `gbif_aphiaid_cache.csv`
    (user decides); correct May DOIs in the README; README/manuscript at release.
 
 ## May 2026 harvest (reference)
