@@ -100,6 +100,10 @@ pointer here.
   logs/harvest/rerun_from12.log); first real Recovery run with the level fix. Possible stops: Recovery (new
   count/density candidates, observedindividualcount, individuals-per-area datasets, orphan decisions), gear (new
   strings), absences (TABLE_DATASET_DECISIONS), deduplicate (copy pairs < 90 %), LME land check.
+- 13:58 `--from 12` STOPPED again in step 12, medusa filter: 15 datasets with medusa-dominated genera without a
+  decision. Claude reran Filters/medusa_review.py (backup scratchpad backup/medusa_manual_before_harvest2.xlsx): 79
+  datasets, old decisions/notes kept, 15 undecided (suggestion keep 2, remove 1 COMARGIS, check 12), 1 old row dropped
+  (50c9509d, no such records now). USER decides (sheet datasets + taxa sheet), then `--from 12`.
 - DECISIONS OPEN (user): OBIS MoF without `level` (864,962 rows, 19 datasets) before Recovery (step 14): event level /
   occurrence where occurrenceID filled / per dataset; May mof_OBIS.parquet was overwritten by the harvest (user has a
   backup: ask for the path; permission if outside Code) to explain 4.57 M -> 1.44 M MoF rows; GEBCO 2026 or 2025;
