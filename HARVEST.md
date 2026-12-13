@@ -68,6 +68,38 @@ pointer here.
   route matches GBIF's acceptedScientificName, so these records lose the genus. Suggested fix: also match
   verbatimScientificName when GBIF's accepted name is of a coarser rank, use it if WoRMS accepts it, log the cases
   (rerun from step 8). Offered first: a read-only count of affected records.
+- `--from 11` RESULT (13:01-13:04, logs/pipeline/2026-12-13_1301): 788 new accepted ids, 784 reused from the refresh,
+  4 from WoRMS -> Functional_groups/functional_groups_new.xlsx; stopped at 12 on 49,061 records without a functional-
+  group row (nomenclature and aphiaID checks now 0). NEXT (user): review (remove = x), append to
+  functional_groups_manual.xlsx, then `--from 12` (decide OBIS MoF without level before step 14 Recovery).
+- PARASITIC (user 2026-12-13): Functional_groups/functional_groups.r writes a new last column `parasitic` for every taxon
+  (WoRMS "Ecological interactions" containing "parasit", from the same wm_attr_data_ call: kind + "this taxon" /
+  "inherited from <id>"; empty = WoRMS states none; no hosts, user). Refresh/checkpoint files without the column are no
+  longer reused. Tested on 3 ids; NOT committed; backup scratchpad 670221734528 backup/functional_groups_before_parasitic.r.
+  `parasitic` header added as the last column of functional_groups_manual.xlsx (user's OK; data unchanged; backup
+  backup/functional_groups_manual_before_parasitic.xlsx). For THIS review: parasitism of the 132 "not applicable" taxa
+  of functional_groups_new.xlsx (122 copepods) fetched (scratchpad parasites2.py -> parasites_result.csv); first written into `note`, then MOVED (user) to a new
+  last column `parasitic` of functional_groups_new.xlsx (same format as the R script; notes restored; columns now equal
+  to the manual file's) -- earlier format in note ("WoRMS (2026-12-13): parasitic (<kind>; this taxon | inherited from <id>)"): 130 parasitic, 2 not
+  (Aphotopontius mammillatus, vent copepod; Loxana alabastrites, land snail); other cells unchanged; backup
+  backup/functional_groups_new_before_parasitic_notes.xlsx. User still reviewing the file.
+- 13:47 `--from 12 --to 13`: functional groups appended by the user (17,550 rows, 0 duplicate id+stage). Step 12
+  STOPPED at the low-resolution filter: 29 datasets with phylum-only records without a decision. Claude reran
+  Filters/low_resolution_review.py (backup scratchpad backup/low_resolution_manual_before_harvest2.xlsx): 182 datasets,
+  all old decisions/exceptions/notes kept, 29 undecided (suggestion accept 9, check 20), 11 old rows DROPPED by the
+  script (datasets without phylum-only records now; decisions only in the backup). USER decides, then `--from 12`.
+  OBIS MoF level NA: 830k of 865k rows are in removed (R) datasets; 34,076 rows in 7 kept datasets; every quantity row
+  there has an occurrenceID and one value per record -> Claude suggests: level NA + occurrenceID = occurrence level,
+  else event level. DONE (user OK) in Recovery/recovery.ipynb cell 14 (backup scratchpad backup/recovery_before_levelNA.ipynb).
+  !! FOUND while testing: the new mof_OBIS.parquet holds level as decimals ("0.0", "1.0"); Recovery's `level != "0"`
+  would have made EVERY OBIS MoF row event level (no counts/biomass from OBIS MoF at all). FIXED in the same cell: level
+  -> whole number first. Tested on the real MoF (read only): levels 0 1,054,599 / 1 379,471 / 2 117 / 3 26; NA rows
+  687,074 -> 0, 177,888 -> 1; count/abundance/biomass rows at occurrence level 159,716, event 32,021. Full Recovery not
+  yet run (needs steps 12-13 first). The harvest script writes level as integer; where it becomes float: not checked.
+- Low-resolution decisions done by the user (182: accept 114, reject 68). `--from 12` started (log
+  logs/harvest/rerun_from12.log); first real Recovery run with the level fix. Possible stops: Recovery (new
+  count/density candidates, observedindividualcount, individuals-per-area datasets, orphan decisions), gear (new
+  strings), absences (TABLE_DATASET_DECISIONS), deduplicate (copy pairs < 90 %), LME land check.
 - DECISIONS OPEN (user): OBIS MoF without `level` (864,962 rows, 19 datasets) before Recovery (step 14): event level /
   occurrence where occurrenceID filled / per dataset; May mof_OBIS.parquet was overwritten by the harvest (user has a
   backup: ask for the path; permission if outside Code) to explain 4.57 M -> 1.44 M MoF rows; GEBCO 2026 or 2025;

@@ -13,11 +13,29 @@ library(readr)
 library(writexl)
 library(tidyverse)
 
+# Parasitism (added 2026-12-13, user): WoRMS attribute "Ecological interactions" with a value containing "parasitic"
+# (e.g. "symbiotic > parasitic > ectoparasitic"), from the same wm_attr_data_ call (no extra query). One text per taxon:
+# kind (last part of the value) + where it is stated ("this taxon" or "inherited from <AphiaID>"), "; "-joined; hosts
+# are not listed (user). NA = WoRMS states no parasitism (attributes are incomplete: NA does not mean free-living).
+parasitic_summary <- function(attr_dat, AphiaID) {
+	if (is.null(attr_dat) || nrow(attr_dat) == 0 || !all(c("measurementType", "measurementValue") %in% names(attr_dat))) {
+		return(NA_character_)
+	}
+	ei <- attr_dat %>%
+		filter(measurementType == "Ecological interactions", grepl("parasit", measurementValue, ignore.case = TRUE))
+	if (nrow(ei) == 0) return(NA_character_)
+	from <- if ("AphiaID_Inherited" %in% names(ei)) suppressWarnings(as.numeric(ei$AphiaID_Inherited)) else rep(NA_real_, nrow(ei))
+	where <- ifelse(is.na(from) | from == as.numeric(AphiaID), "this taxon", paste("inherited from", from))
+	kind <- trimws(sub(".*>", "", ei$measurementValue))
+	paste(sort(unique(paste0(kind, " (", where, ")"))), collapse = "; ")
+}
+
 get_worms_fgrp <- function(AphiaID, max_retries = 3, base_wait = 0.5) {
 	for (attempt in 1:max_retries) {
 		tryCatch(
 			{
 				attr_dat <- worrms::wm_attr_data_(id = AphiaID, include_inherited = TRUE)
+				parasitic <- parasitic_summary(attr_dat, AphiaID)
 				
 				if (nrow(attr_dat) == 0) {
 					return(tibble(
@@ -27,7 +45,8 @@ get_worms_fgrp <- function(AphiaID, max_retries = 3, base_wait = 0.5) {
 						functional_group_normalized = NA_character_,
 						inherited = NA,
 						inherited_from_AphiaID = NA_character_,
-						note = "No attribute data found"
+						note = "No attribute data found",
+						parasitic = NA_character_
 					))
 				}
 
@@ -42,7 +61,8 @@ get_worms_fgrp <- function(AphiaID, max_retries = 3, base_wait = 0.5) {
 						functional_group_normalized = NA_character_,
 						inherited = NA,
 						inherited_from_AphiaID = NA_character_,
-						note = "No functional group found"
+						note = "No functional group found",
+						parasitic = parasitic
 					))
 				}
 
@@ -90,7 +110,8 @@ get_worms_fgrp <- function(AphiaID, max_retries = 3, base_wait = 0.5) {
 								TRUE ~ "Functional group for this life stage is directly associated with the queried AphiaID"
 							),
 							.groups = "drop"
-						))
+						) %>%
+						mutate(parasitic = parasitic))
 			},
 			error = function(e) {
 				err_msg <- as.character(e)
@@ -110,7 +131,8 @@ get_worms_fgrp <- function(AphiaID, max_retries = 3, base_wait = 0.5) {
 					functional_group_normalized = NA_character_,
 					inherited = NA,
 					inherited_from_AphiaID = NA_character_,
-					note = paste("Error:", err_msg)
+					note = paste("Error:", err_msg),
+					parasitic = NA_character_
 				))
 			}
 		)
@@ -123,7 +145,8 @@ get_worms_fgrp <- function(AphiaID, max_retries = 3, base_wait = 0.5) {
 		functional_group_normalized = NA_character_,
 		inherited = NA,
 		inherited_from_AphiaID = NA_character_,
-		note = "Query failed after max retries"
+		note = "Query failed after max retries",
+		parasitic = NA_character_
 	)
 }
 
@@ -134,10 +157,12 @@ worms_fgrp_col_types <- readr::cols(
 	functional_group_normalized = readr::col_character(),
 	inherited = readr::col_logical(),
 	inherited_from_AphiaID = readr::col_character(),
-	note = readr::col_character()
+	note = readr::col_character(),
+	parasitic = readr::col_character()
 )
 
 coerce_worms_fgrp_schema <- function(df) {
+	if (!"parasitic" %in% names(df)) df$parasitic <- NA_character_   # files written before 2026-12-13
 	df %>%
 		mutate(
 			AphiaID = as.numeric(AphiaID),
@@ -146,7 +171,8 @@ coerce_worms_fgrp_schema <- function(df) {
 			functional_group_normalized = as.character(functional_group_normalized),
 			inherited = as.logical(inherited),
 			inherited_from_AphiaID = as.character(inherited_from_AphiaID),
-			note = as.character(note)
+			note = as.character(note),
+			parasitic = as.character(parasitic)
 		) %>%
 		select(
 			AphiaID,
@@ -155,7 +181,8 @@ coerce_worms_fgrp_schema <- function(df) {
 			functional_group_normalized,
 			inherited,
 			inherited_from_AphiaID,
-			note
+			note,
+			parasitic
 		)
 }
 
@@ -323,7 +350,7 @@ if ("--refresh" %in% commandArgs(trailingOnly = TRUE)) {
 		left_join(refresh_taxa %>% mutate(AphiaID = as.numeric(AphiaID)), by = "AphiaID") %>%
 		mutate(aphiaID = AphiaID, retrieved = as.character(Sys.Date())) %>%
 		select(AphiaID, scientificname, aphiaID, stage, functional_group_raw, functional_group_normalized,
-			inherited, inherited_from_AphiaID, note, retrieved)
+			inherited, inherited_from_AphiaID, note, parasitic, retrieved)
 	refresh_csv <- file.path(refresh_dir, "functional_groups_refresh.csv")
 	readr::write_csv(refresh_out, refresh_csv)
 	message("REFRESH: wrote ", nrow(refresh_out), " rows to ", refresh_csv, " (", sum(grepl("^Error|Query failed", refresh_out$note)),
@@ -371,6 +398,11 @@ REUSE_MAX_AGE_DAYS <- 30
 reuse_file <- c("functional_groups_refresh.csv", "functional_groups_refresh_checkpoint.csv")
 reuse_file <- reuse_file[file.exists(reuse_file)][1]
 reused <- tibble()
+# Files written before the parasitic column existed (2026-12-13) are not reused, so every new taxon gets it.
+if (!is.na(reuse_file) && !"parasitic" %in% names(readr::read_csv(reuse_file, n_max = 0, show_col_types = FALSE))) {
+	message("Not reused (no parasitic column, written before 2026-12-13): ", reuse_file)
+	reuse_file <- NA
+}
 if (!is.na(reuse_file) && difftime(Sys.time(), file.mtime(reuse_file), units = "days") < REUSE_MAX_AGE_DAYS) {
 	reused <- readr::read_csv(reuse_file, col_types = readr::cols(.default = "c")) %>%
 		mutate(AphiaID = normalize_aphia_id(AphiaID)) %>%
@@ -482,7 +514,8 @@ stage_cols <- c(
 	"functional_group_normalized",
 	"inherited",
 	"inherited_from_AphiaID",
-	"note"
+	"note",
+	"parasitic"
 )
 
 taxonomic_filter_out <- input_taxa %>%
