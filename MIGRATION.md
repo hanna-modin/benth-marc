@@ -26,9 +26,8 @@ NEW HARVESTS (2026-12-12 evening): everything about the new OBIS/GBIF harvests (
 DETECTED, legacy Backbone vs COL XR, script changes, how to run, after-harvest checks, taxonomy suggestions) is in
 `HARVEST.md`. Keep it there, not here.
 
-CURRENT STATE (2026-12-13 ~20:00): the new harvests are in, all curator reviews done, GEBCO 2026 installed (own download
-step before Recovery), copies now found by dataset title or record datasetName; the real run stopped in deduplicate
-(step 18) for 10 new copy pairs (user decides), then `--from 18`. Read the START HERE section of `HARVEST.md` first; the notes below are older.
+CURRENT STATE (2026-12-13 ~21:30): new harvests in, all curator reviews and the 10 new copy-pair decisions done, GEBCO
+2026 installed; next: check the dedup_fill group-pair test, then `python run_pipeline.py --from 18`. Read the START HERE section of `HARVEST.md` first; the notes below are older.
 
 START HERE (end of 2026-12-12; details in the three notes below: FIXED / BUG / NEW DEDUPLICATION WORKFLOW):
 - DONE today, NOT committed, NOT run for real: homonym fix (GBIF/gbifID_to_aphiaID.R + 143 cache rows), OG-20

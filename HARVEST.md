@@ -18,28 +18,39 @@ pointer here.
 - Taxonomy: **COL XR for this harvest** (user decision 2026-12-12, after Claude's revised advice; see "Taxonomy:
   suggestions"). Steps: see "State and to-do". GBIFharvest.R is STILL set to the Backbone until step 2 is done.
 
-## START HERE (2026-12-13 ~20:00; details in the log below)
+## START HERE (2026-12-13 ~21:30; details in the log below)
 
-STATE: all reviews of the new harvest data done. Since the last START HERE: (1) GEBCO split: download = runner step 14
-(GEBCO/gebco_download.py, before Recovery), GEBCO 2026 grid INSTALLED in GEBCO/ (old 2025 grid kept as
-gebco_merged_2025.tif); runner has 22 steps. (2) datasetName (user "yes, implement this"): OBIS/GBIF record-level
-datasetName in its own column, OBIS datasetTitle = dataset list title; dedup copy pairs by shared dataset title OR
-datasetName (dedup_fill.py rewritten; scratch comparison of the whole step PASSED: old method kept both copies of DNV MOD
-(795,260), NTNU, UiB, UiT, MAREANO grab ...). Real run `--from 4 --to 13` and `--from 14` (log
-logs/harvest/rerun_from14.log): steps 14-17 PASSED, step 18 DEDUPLICATE STOPPED as expected: 10 new pairs need the
-user's decision in Deduplicate/copy_pairs_manual.xlsx (sheet pairs, Claude's suggestions in column `suggestion`):
-GBIF 3220-4-24K inside 8ff2fc9c (copy), 7 Scalidophora-project pairs (not a copy), French deep-sea cruises (check: same
-title/years, no shared position), MAREANO grab CB vs OBIS 83 % (copy). Earlier decisions were carried over (21 rows +
-Nansen Legacy keep).
+STATE: all reviews of the new harvest data done. GEBCO split: download = runner step 14 (GEBCO/gebco_download.py),
+GEBCO 2026 grid INSTALLED in GEBCO/ (old 2025 grid kept as gebco_merged_2025.tif); runner 22 steps. datasetName: OBIS/
+GBIF record-level datasetName in its own column, OBIS datasetTitle = dataset list title; copy pairs by shared dataset
+title OR datasetName (dedup_fill.py; scratch comparison of the whole step PASSED). Real run: steps 4-17 PASSED;
+step 18 deduplicate stopped for 10 new pairs: USER HAS DECIDED ALL (copy: GBIF 3220-4-24K, MAREANO grab CB/OBIS, French
+deep-sea GBIF 96309e26 / OBIS b0a7add2 (OBIS positions truncated to whole degrees: SOURCE_ERRORS OG-24); not a copy:
+7 Scalidophora-project pairs). Deduplicate/copy_pairs_manual.xlsx: 0 undecided, file saved and closed by the user.
+IN PROGRESS: dedup_fill.py change "one question per PAIR OF GROUPS" (user found GBIF 5861500b listed as "kept" twice:
+the sheet's kept/donor meant larger/smaller of the pair, and the 7 Scalidophora rows were 2 questions between 3
+datasets (HHUMTKT25 OBIS 87628b19 + GBIF 5861500b; TSZY GBIF b5a4d944 + OBIS 7a635fdf; HHUMLT24 GBIF b658be04 + OBIS
+b7201d95)). Done in code (backup scratchpad backup/dedup_fill_before_grouppairs.py): a curator's "not a copy" for any
+pair between two groups holds for all pairs between them ("not a copy (as decided for ...)"); of several open pairs
+between two groups only one is listed (pair of the groups' largest copies, else best share), the others "waits for the
+decision on ..." (no stop, not in the sheet); sheet columns kept/kept_records/donor/donor_records RENAMED larger/
+larger_records/smaller/smaller_records + NEW column also_copies (other copies of each side's group); readme texts
+updated. Scratch test RUNNING: scratchpad 670221734528 grouppairs/t.py -> t.log (real Filters/merged_all_no_absences.parquet,
+copy of the manual file taken BEFORE the user's decisions): PASSED (10 open rows -> 4, one per dataset pair; 3 rows
+"not a copy (as decided ...)", 3 "waits ..."). Real run `--from 18` STARTED ~21:45 (log logs/harvest/rerun_from18.log).
 
 NEXT:
-1. User: decide the 10 pairs, close the xlsx, then `python run_pipeline.py --from 18` (deduplicate, LME land check
-   stop expected, GEBCO depth 2026, geo, final).
+1. Check grouppairs/t.log (pass = readme length OK, undecided rows one per dataset pair). Then real run
+   `python run_pipeline.py --from 18` (kernel/PATH as in CLAUDE.md): deduplicate should pass with the user's decisions
+   (sheet rewritten in the new layout, decisions kept: keyed by the two copies), expected stop at LME land check (19),
+   then GEBCO depth 2026 (20), geo, final.
 2. After the run: compare the final file with the previous real final (2026-12-11): records per dataset, gebcoDepth
-   2025 -> 2026, the "1,250"-type depths; datasets.xlsx titles (now real dataset titles for OBIS).
-3. Optional / offered: Eumida/COL XR coarse names (gbif_aphiaid.py); 61 duplicate rows in
-   GBIF/gbif_missing_aphiaID_manual.xlsx; APPLY step for worms_refresh_review.xlsx.
-4. At release: DataCite IsDerivedFrom + GBIF derived dataset; README/manuscript numbers; GEBCO 2026 citation.
+   2025 -> 2026, "1,250"-type depths; datasets.xlsx titles (real dataset titles for OBIS now).
+3. Offered to the user, not decided: French pair: match without position for decided pairs so the OBIS depths can fill
+   GBIF; Eumida/COL XR coarse names (gbif_aphiaid.py); 61 duplicate rows in GBIF/gbif_missing_aphiaID_manual.xlsx;
+   APPLY step for worms_refresh_review.xlsx.
+4. At release: DataCite IsDerivedFrom + GBIF derived dataset; README/manuscript numbers; GEBCO 2026 citation; report
+   OG-24 to OBIS/Ifremer.
 
 datasetTitle/datasetName: DONE (see STATE), the paragraph that described the problem is in the log below.
 
@@ -246,6 +257,12 @@ backup/. Don't commit unless the user asks.
   not gitignored, small); old 2025 grid kept as GEBCO/gebco_merged_2025.tif (3.7 GB, gitignored; delete when not
   needed). Docs: README review table renumbered (Recovery 15 ... LME 19, corrections steps 9 and 16) + dedup row,
   CLAUDE.md, workflow.xlsx T5/B30/G5. Real run `--from 14` started (log logs/harvest/rerun_from14.log).
+
+- ~21:00 user decided the 10 pairs (see START HERE). French deep-sea checked on the user's hint (maps look the same):
+  OBIS b0a7add2 positions TRUNCATED to whole degrees (99.4 % of truncated GBIF positions are OBIS positions, rounded
+  25 %); same stations/taxa; with truncated positions 77 % of OBIS records match; OBIS has ~250 records of a 2006 cruise
+  not in GBIF and depths for all records (GBIF 4 %). SOURCE_ERRORS OG-24 added; suggestion updated; user: copy. Group-pair
+  change of dedup_fill.py (see START HERE), scratch test running.
 
 ## State and to-do (keep this list current)
 
