@@ -26,6 +26,9 @@ NEW HARVESTS (2026-12-12 evening): everything about the new OBIS/GBIF harvests (
 DETECTED, legacy Backbone vs COL XR, script changes, how to run, after-harvest checks, taxonomy suggestions) is in
 `HARVEST.md`. Keep it there, not here.
 
+CURRENT STATE (2026-12-13): the new harvests are in; pipeline rerun stopped at step 12 for the curator's name
+review. Read the START HERE section of `HARVEST.md` first; the notes below are older.
+
 START HERE (end of 2026-12-12; details in the three notes below: FIXED / BUG / NEW DEDUPLICATION WORKFLOW):
 - DONE today, NOT committed, NOT run for real: homonym fix (GBIF/gbifID_to_aphiaID.R + 143 cache rows), OG-20
   longitude correction (4 rows) + record_corrections.py rerun fallback, SOURCE_ERRORS OG-20/21/22. Earlier uncommitted

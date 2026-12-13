@@ -364,7 +364,23 @@ for (i in which(is.na(input_taxa$scientificname))) {
 }
 message(sum(is.na(input_taxa$scientificname)), " accepted AphiaIDs without a scientific name")
 
-aphia_ids <- input_taxa$AphiaID
+# Reuse of a recent --refresh run (added 2026-12-13): ids whose functional groups the refresh already fetched (its
+# output functional_groups_refresh.csv, else its checkpoint while it is still running), at most REUSE_MAX_AGE_DAYS
+# old, are taken from there instead of asking WoRMS again; failed queries are not reused. Only the rest is looked up.
+REUSE_MAX_AGE_DAYS <- 30
+reuse_file <- c("functional_groups_refresh.csv", "functional_groups_refresh_checkpoint.csv")
+reuse_file <- reuse_file[file.exists(reuse_file)][1]
+reused <- tibble()
+if (!is.na(reuse_file) && difftime(Sys.time(), file.mtime(reuse_file), units = "days") < REUSE_MAX_AGE_DAYS) {
+	reused <- readr::read_csv(reuse_file, col_types = readr::cols(.default = "c")) %>%
+		mutate(AphiaID = normalize_aphia_id(AphiaID)) %>%
+		filter(AphiaID %in% input_taxa$AphiaID, !grepl("^Error|Query failed", note)) %>%
+		coerce_worms_fgrp_schema()
+	message("Reused from ", reuse_file, " (", format(file.mtime(reuse_file)), "): ", n_distinct(reused$AphiaID),
+		" of ", nrow(input_taxa), " accepted AphiaIDs")
+}
+aphia_ids <- setdiff(input_taxa$AphiaID, reused$AphiaID)
+message(length(aphia_ids), " accepted AphiaIDs to look up in WoRMS")
 
 ## Wrapper with retry logic for rate-limit handling
 get_worms_attr_data_safe <- function(id, max_retries = 3, base_wait = 0.5) {
@@ -444,6 +460,8 @@ all_stage_fg_results <- run_worms_fgrp_ids(
 	reset_checkpoint = TRUE,
 	resume_from_checkpoint = TRUE
 )
+all_stage_fg_results <- bind_rows(all_stage_fg_results, reused) %>%
+	coerce_worms_fgrp_schema()
 
 all_stage_fg_results <- all_stage_fg_results %>%
 	left_join(

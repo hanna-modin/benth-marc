@@ -18,37 +18,63 @@ pointer here.
 - Taxonomy: **COL XR for this harvest** (user decision 2026-12-12, after Claude's revised advice; see "Taxonomy:
   suggestions"). Steps: see "State and to-do". GBIFharvest.R is STILL set to the Backbone until step 2 is done.
 
-## START HERE (2026-12-13 morning, before the chat auto-compacted)
+## START HERE (2026-12-13 ~11:00, end of the harvest chat; next chat starts here)
 
-- Both harvests DONE (details in step 5's progress log below). User committed + pushed them as 1efd03e on v2 (the two
-  GBIF zips taken out of the commit, `GBIF/*.zip` in .gitignore; zips still on disk).
-- Pipeline `--from 3` stopped at step 12 as planned (logs/pipeline/2026-12-13_0118). USER IS REVIEWING: (1)
-  Datasets/datasets_new.xlsx (142 datasets; user adds a Keep column; Claude offered to append the rows to
-  datasets_GBIF_OBIS_manual.xlsx: backup first, keep the user's columns, check datasetKey unique; only datasetKey + Keep
-  are read). KEEP CODES (user 2026-12-13): F = full (benthic as a whole, kept), P = partial (kept), U = uncertain
-  (REMOVED), R = remove (removed), empty = kept; now written in merge_all.ipynb cell 4 and README (NOT committed).
-  Look at: UAM Earth Sciences 9a201e2f (dinosaur fossils 5,054), NTNU freshwater pelagic edd9b710 (22,130),
-  metabarcoding/eDNA datasets. All 142 have >= 1 record inside the Arctic LMEs, but 11 only 1 and 22 only 2-5
-  (global museum collections; several are coordinate errors: SOURCE_ERRORS OG-23, e.g. Karubenthos brachiopods
-  from Guadeloupe at 61.4 N 61.4 W would stay in BENTH-MARC; table scratchpad 670221734528
-  `new_datasets_in_lme.csv`; RMCA Bryozoa 9ecc6179: 4 records Cotonou at 84.67 N). User 2026-12-13: for THIS run
-  such datasets are handled in the dataset sorting (Keep = R); the record-level review list is for LATER (item 8).
-  (2) 35 names / 358 records without aphiaID (All_data/gbif_missing_aphiaID.xlsx ->
-  GBIF/gbif_missing_aphiaID_manual.xlsx). (3) 1,207 new AphiaIDs (Validate_nomenclature/validated_nomenclature_new.xlsx
-  -> append to the manual file). Then rerun `--from 3` (datasets changed) or at least `--from 11`, then 12.
-- RUNNING: functional-group refresh (`Rscript Functional_groups/functional_groups.r --refresh`, background, log
-  logs/harvest/refresh_fg.log; 07:13 chunk 28/55, ~8 min/chunk -> ~10:45; 5 failed ids retried at the end). WHEN DONE:
-  `python Validate_nomenclature/worms_refresh_review.py` (repo default paths; user must close the manual xlsx) ->
-  Validate_nomenclature/worms_refresh_review.xlsx; tell the user the counts. Nomenclature preview already in scratchpad
-  670221734528 `refresh_preview/preview.xlsx` (270 changed, 68 valid ids, 36 with NO valid id in WoRMS now -> APPLY
-  must keep the old valid id). APPLY step (write decisions into the manual files) NOT written yet.
-- DECISIONS OPEN for the user: OBIS MoF without `level` (19 datasets) before Recovery (step 14): event level /
-  occurrence where occurrenceID filled / per dataset; May mof_OBIS.parquet was overwritten (user's backup: ask for the
-  path, permission if outside Code) to explain 4.57 M -> 1.44 M MoF rows; GEBCO 2026 grid (exists) or stay on 2025;
-  COL XR exclusions for the next harvest (Teleostei, dinosaur fossils); `datasets.ipynb` could write datasets_new.xlsx
-  in the manual file's column layout (offered).
-- NOT committed since 1efd03e: All_data/merge_all.ipynb (Keep key), README.md (Keep key), HARVEST.md. (The overnight
-  code fixes: OBISharvest.R, gbif_aphiaid.py, the --refresh modes, worms_refresh_review.py are IN 1efd03e.)
+- Harvests DONE and committed (1efd03e). User labelled the 142 new datasets (Keep F/P/U/R; U and R are removed by
+  merge_all) and committed them (8b92b83). KEEP CODES documented in All_data/merge_all.ipynb cell 4 + README.
+- RERUN `--from 3` (2026-12-13 10:42-10:48, logs/pipeline/2026-12-13_1042): steps 3-11 passed, merge 4,413,388
+  records; STOPPED at step 12 as expected (Filters/taxa_without_decision.csv). WoRMS was NOT asked again: step 10 used
+  validated_nomenclature_cache.rds; step 11 had 0 new accepted ids.
+- USER REVIEWS NOW: (1) 34 GBIF names / 350 records without aphiaID: All_data/gbif_missing_aphiaID.xlsx (rows with
+  aphiaID and remove empty) -> resolve in GBIF/gbif_missing_aphiaID_manual.xlsx (e.g. Chaetocirratulus abranchiatus
+  89, Cytherissa 79); (2) 1,055 new AphiaIDs / 57,862 records: Validate_nomenclature/validated_nomenclature_new.xlsx ->
+  append to validated_nomenclature_manual.xlsx. NOTE: All_data/gbif_missing_aphiaID.xlsx is REWRITTEN by every merge
+  (step 9) and only lists the names; decisions must go into GBIF/gbif_missing_aphiaID_manual.xlsx (columns
+  acceptedScientificName + phylum = key, aphiaID, remove = x, flagged, flaggedComment), which step 9 applies. So after
+  the names review the rerun must start at step 9 (`--from 9`; step 10 then lists the AphiaIDs the names add), not 11.
+  THEN `python run_pipeline.py --from 9` (was: --from 11) (functional_groups.r writes
+  functional_groups_new.xlsx for the new accepted ids: review, append to functional_groups_manual.xlsx), then
+  `--from 12` (if the names fix touches step 8's file, use `--from 8`). Run settings: BENTH_MARC_KERNEL=
+  arctic-benthic-hotspots-conda, a-b-h .conda + .conda/Scripts on PATH; close all xlsx first.
+- NEW (not committed): Functional_groups/functional_groups.r normal mode REUSES Functional_groups/functional_groups_refresh.csv
+  (else functional_groups_refresh_checkpoint.csv), max 30 days old, failed queries excluded; WoRMS only for the rest.
+  Tested on 3 refresh ids + 1 fake id. Backup scratchpad 670221734528 backup/functional_groups_before_reuse.r.
+- FG REFRESH DONE 11:19 (17,030 rows, 0 failed). Review file BUILT: Validate_nomenclature/worms_refresh_review.xlsx
+  (13,647 ids of the data, all in WoRMS): nomenclature_changes 268 (36 "WoRMS gives NO valid id now: keep old?"),
+  nomenclature_new_ids 1,055 (= validated_nomenclature_new.xlsx), functional_group_changes 2,707 (changed 1,490, e.g.
+  many polychaetes adult benthos -> benthopelagic, macrobenthos -> + meiobenthos; new accepted ids 1,217; NOTE the
+  remove column shows old 0 vs new empty in all 1,490 = no real difference, cosmetic bug in the review script),
+  removal_rules 3 now matching (Lymnaeidae, Bryocamptus, Stylommatophora), merge ids 0. USER fills `decision`; the
+  APPLY step (decisions -> manual files, keep the old valid id for the 36) is NOT written yet.
+- 2026-12-13 ~12:00: user finished GBIF/gbif_missing_aphiaID_manual.xlsx (540 rows). FOUND: 48 aphiaID cells end in a
+  non-breaking space (pasted from WoRMS) -> merge_all read them as EMPTY, silently (incl. older rows; 5 new non-removed
+  names affected: Latrunculia (Latrunculia), Aricidea (Strelzovia), Pleuroprion, Apionsoma misakianum, Tubiluchus).
+  FIX in All_data/merge_all.ipynb (fill cell): all whitespace removed from the manual aphiaID, STOPS on a value that is
+  still not a number (user's file unchanged; backup scratchpad 670221734528 backup/merge_all_before_nbsp.ipynb; tested
+  on the real file: 393 ids read). Duplicate name rows in the manual file all agree (no conflicts). Rerun `--from 9`
+  started (log logs/harvest/rerun_from9.log); expect stop at 12 (new AphiaIDs not yet appended).
+- RERUN `--from 9` RESULT (12:02-12:05, logs/pipeline/2026-12-13_1202): names DONE (0 records without aphiaID; merge
+  filled 811 blanks, 643 automatic ids replaced by the manual file, 155 names removed); stopped at 12 on 1,059 new
+  AphiaIDs / 58,474 records (Validate_nomenclature/validated_nomenclature_new.xlsx; +4 from the names). NEXT (user):
+  review + append, then `--from 11` (functional groups of the new accepted ids, mostly from the refresh), then `--from 12`.
+  OFFERED, waiting for the user: delete the 61 duplicate name rows of gbif_missing_aphiaID_manual.xlsx (old legacy key
+  vs new COL XR key; all agree or are remove = x) + make merge_all stop on conflicting duplicates.
+- 2026-12-13 afternoon: user reviewed validated_nomenclature_new.xlsx (1,059: remove x 253, kept 806); Claude
+  appended it to validated_nomenclature_manual.xlsx (user's OK; now 14,425 rows, 0 duplicate AphiaIDs; backup
+  scratchpad 670221734528 backup/validated_nomenclature_manual_before_new1059.xlsx). Run `--from 11` started (log
+  logs/harvest/rerun_from11.log): expect functional_groups_new.xlsx (mostly from the refresh) and a stop at 12.
+  FOUND (not fixed, user to decide): GBIF COL XR gives coarser accepted names than the publisher's verbatim name, e.g.
+  verbatim Eumida 1,547 / Pseudomystides 191 -> "Eteoninae", Gammaridea 47 -> "Gammaroidea"; gbif_aphiaid.py's name
+  route matches GBIF's acceptedScientificName, so these records lose the genus. Suggested fix: also match
+  verbatimScientificName when GBIF's accepted name is of a coarser rank, use it if WoRMS accepts it, log the cases
+  (rerun from step 8). Offered first: a read-only count of affected records.
+- DECISIONS OPEN (user): OBIS MoF without `level` (864,962 rows, 19 datasets) before Recovery (step 14): event level /
+  occurrence where occurrenceID filled / per dataset; May mof_OBIS.parquet was overwritten by the harvest (user has a
+  backup: ask for the path; permission if outside Code) to explain 4.57 M -> 1.44 M MoF rows; GEBCO 2026 or 2025;
+  COL XR exclusions for the next harvest (Teleostei 33,874, UAM dinosaur fossils); datasets.ipynb could write
+  datasets_new.xlsx in the manual layout (offered). LATER: COUNTRY_COORDINATE_MISMATCH review list (item 8, OG-23).
+- NOT committed: Functional_groups/functional_groups.r (reuse), HARVEST.md, notebook outputs of the rerun (CB, Datasets,
+  GBIF, OBIS, OGSL, merge_all, filters), All_data/gbif_missing_aphiaID.xlsx. Don't commit unless the user asks.
 
 ## State and to-do (keep this list current)
 
