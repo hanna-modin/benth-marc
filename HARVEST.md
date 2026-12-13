@@ -18,7 +18,57 @@ pointer here.
 - Taxonomy: **COL XR for this harvest** (user decision 2026-12-12, after Claude's revised advice; see "Taxonomy:
   suggestions"). Steps: see "State and to-do". GBIFharvest.R is STILL set to the Backbone until step 2 is done.
 
-## START HERE (2026-12-13 ~11:00, end of the harvest chat; next chat starts here)
+## START HERE (2026-12-13 ~17:00; details in the log below)
+
+STATE: harvests done (commit 1efd03e), new datasets labelled (8b92b83). All curator reviews of the new data are done
+and appended: names without aphiaID, 1,059 new AphiaIDs, 788 functional groups (+ `parasitic`), low-resolution (182),
+medusa (79), count/density (Luomus: leave empty), 134 new gear strings (+ "Underway cruise track measurements" = not a
+gear). Run `--from 14 --to 18` (old numbers; log logs/harvest/rerun_14_18.log) passed Recovery, gear, absences and
+STOPPED in deduplicate: 13 same-title copy pairs < 90 % without a decision (Deduplicate/copy_pairs_manual.xlsx, sheet
+pairs). All 13 are DIFFERENT datasets (UiT museum collections TSZ*, NTNU 'Norsk samling', UiB, Helmer Hanssen cruise
+lists) that share a record-level OBIS `datasetName` (project names "Artsprosjekt_7-24_Scalidophora_i_Noreg", "Ocean
+Census Arctic Deep", ...): Claude's suggestion "not a copy" for all 13; USER DECIDES.
+GEBCO SPLIT (user 2026-12-13): the download is now its own step `GEBCO/gebco_download.py` = runner STEP 14, right
+before Recovery (which reads the grid); GEBCO/GEBCO.ipynb (step 20) only extracts gebcoDepth (overwrites) and stops if
+the grid or its .json is missing. The runner has 22 steps now: Recovery 15, gear 16, absences 17, deduplicate 18,
+LME 19, GEBCO depth 20, geo 21, final 22. xarray 2026.9.0 + netCDF4 1.7.5.1.post1 installed in the shared env and
+pinned in environment.yml. Test download of GEBCO 2026 into scratchpad 670221734528 gebcotest/ running.
+
+NEXT:
+1. User: decide the 13 pairs. Then `python run_pipeline.py --from 14` (step 14 downloads GEBCO 2026 unless the tested
+   grid was moved into GEBCO/; Recovery then reads GEBCO 2026, so rerun from 14, not 18). Expect the LME land check stop.
+2. After the run: compare the final file with the previous real final (2026-12-11); check gebcoDepth changes (2025 ->
+   2026) and the "1,250"-type depths.
+3. Optional / offered: count GBIF records whose GBIF (COL XR) accepted name is coarser than the publisher's name (Eumida
+   -> Eteoninae) and fix gbif_aphiaid.py (rerun from step 8); delete the 61 duplicate rows of
+   GBIF/gbif_missing_aphiaID_manual.xlsx + make merge_all stop on conflicting duplicates; APPLY step for
+   Validate_nomenclature/worms_refresh_review.xlsx (user fills `decision`; keep the old valid id for the 36 without one).
+4. At release: DataCite IsDerivedFrom links + GBIF derived dataset (MIGRATION.md, memory); README/manuscript numbers;
+   GEBCO 2026 citation.
+
+FOUND (not changed): OBIS.ipynb maps the record-level `datasetName` to datasetTitle, and deduplicate fills only empty
+titles from the dataset list: 253,398 OBIS records in 40 datasets carry a title that is not their dataset's (MAREANO
+grab_2006-2022 etc. as before, NTNU 'Norsk samling' sub-collections, UiB/UiT project names); OBIS datasets with more
+than one title: 3 in the old final, 14 now. The MAREANO titles are what the title dedup relies on, so not changed;
+user may want a rule (e.g. dataset title for title dedup, record datasetName kept elsewhere).
+
+DECISIONS OPEN (user): COL XR exclusions for the next harvest (Teleostei 33,874, UAM dinosaur fossils); May
+mof_OBIS.parquet was overwritten (user's backup: path?) to explain 4.57 M -> 1.44 M MoF rows; datasets.ipynb could
+write datasets_new.xlsx in the manual layout; LATER: COUNTRY_COORDINATE_MISMATCH review list (item 8, SOURCE_ERRORS
+OG-23).
+DONE today (decided): OBIS MoF without level = occurrence level with occurrenceID, else event (Recovery); GEBCO 2026,
+study area only, own download step before Recovery, gebcoDepth overwritten; one shared env for a-b-b + a-b-h.
+
+NOT COMMITTED (since 8b92b83): Functional_groups/functional_groups.r (reuse of the refresh, parasitic column),
+All_data/merge_all.ipynb (non-breaking spaces in manual aphiaIDs), Recovery/recovery.ipynb (MoF level rule + decimal
+levels, GBIF MoF file name, GEBCO comment), GEBCO/gebco_download.py (NEW), GEBCO/GEBCO.ipynb (extract + overwrite) and
+GEBCO/GEBCO_prep.ipynb (deleted), run_pipeline.py (22 steps), environment.yml, README.md, CLAUDE.md, MIGRATION.md,
+HARVEST.md, workflow.xlsx (new column P + row 26), the manual xlsx files the user and Claude updated
+(validated_nomenclature, functional_groups, gbif_missing_aphiaID, low_resolution, medusa, count_density,
+gear_categories), notebook outputs. Backups of every file Claude changed: scratchpad 670221734528 backup/. Don't
+commit unless the user asks.
+
+## Log 2026-12-13 (review loop after the harvests; newest at the end)
 
 - Harvests DONE and committed (1efd03e). User labelled the 142 new datasets (Keep F/P/U/R; U and R are removed by
   merge_all) and committed them (8b92b83). KEEP CODES documented in All_data/merge_all.ipynb cell 4 + README.
@@ -130,13 +180,47 @@ pointer here.
   43200 x 86400 int16; tested with a plain .ascii request: works, < 1 s). USER DECISION: download ONLY THE STUDY AREA
   (lat >= ~49.9, all longitudes, ~1.7 GB) by script instead of the manual global zip + GEBCO_prep tiles. Open: plain
   HTTP vs xarray + netCDF4 in environment.yml (Claude recommends the latter, see chat). Not built yet.
-- DECISIONS OPEN (user): OBIS MoF without `level` (864,962 rows, 19 datasets) before Recovery (step 14): event level /
-  occurrence where occurrenceID filled / per dataset; May mof_OBIS.parquet was overwritten by the harvest (user has a
-  backup: ask for the path; permission if outside Code) to explain 4.57 M -> 1.44 M MoF rows; GEBCO 2026 or 2025;
-  COL XR exclusions for the next harvest (Teleostei 33,874, UAM dinosaur fossils); datasets.ipynb could write
-  datasets_new.xlsx in the manual layout (offered). LATER: COUNTRY_COORDINATE_MISMATCH review list (item 8, OG-23).
-- NOT committed: Functional_groups/functional_groups.r (reuse), HARVEST.md, notebook outputs of the rerun (CB, Datasets,
-  GBIF, OBIS, OGSL, merge_all, filters), All_data/gbif_missing_aphiaID.xlsx. Don't commit unless the user asks.
+- 15:5x (user: stop the run before GEBCO, build the new GEBCO code; one shared env for a-b-b + a-b-h, keep a-b-b's
+  environment.yml, add xarray + netCDF4): run stopped in early Recovery (nothing written; no leftover processes),
+  restarted `--from 14 --to 18` (log logs/harvest/rerun_14_18.log). GEBCO/GEBCO_prep.ipynb REWRITTEN (backup scratchpad
+  backup/GEBCO_prep_before_opendap.ipynb): OPeNDAP download of GEBCO_2026 49-90 N, all longitudes, band by band ->
+  GEBCO/gebco_merged.tif (same file GEBCO.ipynb reads) + gebco_merged.tif.json (release, URL, area, date; skip if same);
+  checks grid spacing and 5 cells GeoTIFF vs OPeNDAP. NOT yet tested (xarray/netCDF4 to be installed into the a-b-h env
+  after the run). Still to do: environment.yml, README line 53, run_pipeline docstring, runner step?; note: GEBCO.ipynb
+  only FILLS gebcoDepth where empty (fillna), so old values in the input would survive a grid change (check).
+- GEBCO (user 2026-12-13: "the new gebco step can replace the old; old values should be overwritten"): the download is
+  now PART 1 of GEBCO/GEBCO.ipynb (step 19; parameters GEBCO_YEAR 2026, LAT_MIN 49, OUTPUT_PATH, OPENDAP_URL, FORCE;
+  GeoTIFF nodata -32768); GEBCO/GEBCO_prep.ipynb DELETED (in git history; copy scratchpad
+  backup/GEBCO_prep_opendap_version.ipynb); part 2 OVERWRITES gebcoDepth (was fillna) and prints how many values changed.
+  Updated: README input table, run_pipeline.py docstring, Recovery comment (Recovery reads the grid for "1,250"-type
+  verbatimDepth; on a fresh clone the grid does not exist yet at step 14 -> those stay undecided: open point).
+  Backups in scratchpad backup/ (GEBCO_before_merge.ipynb, README_before_gebco.md, run_pipeline_before_gebco.py,
+  recovery_before_gebcoref.ipynb). NOT tested yet (waits for the 14-18 run, then xarray + netCDF4 install).
+- ~16:30 (user: "yes" to splitting GEBCO): NEW GEBCO/gebco_download.py (part 1 of GEBCO.ipynb as a script; --year,
+  --lat-min, --output, --url, --force; skip when the .json matches), runner step 14 before Recovery (22 steps);
+  GEBCO.ipynb = extraction only (stops without grid/.json); workflow.xlsx new column P (GEBCO, gebco_download.py) + row
+  26, rows renumbered; README, CLAUDE.md, run_pipeline docstring, Recovery comment updated; xarray + netCDF4 installed
+  + environment.yml. Run 14-18 stopped in deduplicate (13 pairs, see START HERE). Backups scratchpad backup/
+  (*_before_split*, workflow_before_gebco_split.xlsx, environment_before_gebco.yml).
+
+- ~17:30 DATASET TITLE vs datasetName (user: "yes, implement this"; NOT run for real): OBIS.ipynb mapped the record-level
+  datasetName into datasetTitle (253,398 OBIS records in 40 datasets had a sub-collection/project name there), so the
+  title dedup paired unrelated datasets (the 13 pairs) and MISSED real copies. Now: OBIS.ipynb + GBIF.ipynb write a new
+  column `datasetName` (column_data_types.xlsx, glossary.xlsx); datasetTitle of OBIS/GBIF = the dataset list's title
+  (filled in deduplicate cell 3 as for GBIF before). Deduplicate/dedup_fill.py REWRITTEN grouping: candidate pairs =
+  two copies sharing the dataset title OR a datasetName; each pair matched (smaller against larger); copies (>= 90 % or
+  decided) are joined into groups (union-find); per group the largest (or the curator's keep) is kept and filled.
+  Decisions keyed by the two copies only (pair_key(a, b)); a keep (full copy) follows its copy when the group label
+  changes; label = dataset title of the group's largest copy. NEW rule (Claude's default, NAME_ONLY_MIN_SHARE 0.05):
+  pairs linked ONLY by a datasetName and matching < 5 % are "not a copy" without a decision (253 pairs in this
+  harvest, all <= 3.3 %: project names shared by unrelated datasets). A pair inside a group needs no decision; a
+  "not a copy" pair inside a group stops the step. copy_pairs_manual.xlsx gets a `linked_by` column.
+  Scan of all 454 candidate pairs (scratchpad 670221734528 dsname/pair_shares.csv; ~6.5 min): 32 name-only pairs
+  >= 90 % = REAL copies missed so far (e.g. UiB invertebrates OBIS 261ee566 = GBIF ce697b4c 17,901 records; UiT TSZ
+  collections OBIS = GBIF; ICES VME; DFO Quebec; HACON; GBIF 8ff2fc9c contains GBIF station datasets 3053-3-24K etc.);
+  new title pairs: MAREANO grab CB vs OBIS 83 %, French deep-sea cruises GBIF vs OBIS 0 %. Backups scratchpad
+  backup/*_before_dsname*, dedup_fill_before_names.py. Rerun needs step 4/5 (GBIF, OBIS) or later.
+  GEBCO test download: ~260 s per degree (CEDA OPeNDAP ~160 kB/s) = ~3 h for 49-90 N.
 
 ## State and to-do (keep this list current)
 

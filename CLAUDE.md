@@ -12,16 +12,19 @@ what both repos share is in `MIGRATION.md` (imported below).
 Anyone who clones the GitHub repo must be able to rerun the whole pipeline, at intervals, with the NEWEST data from the
 same sources (new GBIF/OBIS harvests, new CRITTERBASE/OGSL exports, newest GEBCO grid), not to reproduce one version
 exactly. So: no absolute paths, a documented environment, scripted downloads where possible, written instructions
-where not (CRITTERBASE portal, GEBCO; OGSL is downloaded by `OGSL/OGSL.ipynb`), and clear stops with review files where new datasets, names,
+where not (CRITTERBASE portal, geomorphology layers; OGSL is downloaded by `OGSL/OGSL.ipynb`, the GEBCO grid of the study
+area by `GEBCO/gebco_download.py` via OPeNDAP), and clear stops with review files where new datasets, names,
 gear strings or count/density candidates need a curator's decision. API caches are in git (they only speed up reruns).
 
 ## Environment
 
 - Python used here: `C:\Users\hamod4691\Code\arctic-benthic-hotspots\.conda\python.exe` (a-b-h's conda env; a-b-b's own
-  `.conda/` is not used). For others: `environment.yml` (env + kernel "benth-marc"), `install_R_packages.R`.
+  `.conda/` is not used). User decision 2026-12-13: ONE shared env for a-b-b and a-b-h; a-b-b's `environment.yml` stays the
+  definition of what a-b-b needs: a package a-b-b needs goes into `environment.yml` AND the shared env at the same time;
+  compare the env's versions with `environment.yml` before a release. For others: `environment.yml` (env + kernel "benth-marc"), `install_R_packages.R`.
   R: `Rscript` (R 4.5.2). Notebooks and R scripts find the repo root themselves (the folder with `run_pipeline.py`;
   no absolute paths since 2026-12-11).
-- Runner `run_pipeline.py` (21 steps, harvest to final; default from step 3; `--list`, `--from`, `--to`; logs in
+- Runner `run_pipeline.py` (22 steps, harvest to final; GEBCO download = step 14 before Recovery, GEBCO depth = step 20; default from step 3; `--list`, `--from`, `--to`; logs in
   `logs/pipeline/`). Here run with `BENTH_MARC_KERNEL=arctic-benthic-hotspots-conda` and the a-b-h .conda on PATH.
   First real runs 2026-12-11 (from the merge). README "Running the pipeline" = setup, inputs, review loop. Data files are gitignored;
   `*.xlsx` is in `.gitignore` too, but 19 manual xlsx files are tracked anyway. New ones (e.g.
@@ -32,20 +35,25 @@ gear strings or count/density candidates need a curator's decision. API caches a
 
 Harvest (`GBIF/GBIFharvest.R`, `OBIS/OBISharvest.R`, AphiaID list + `east.wkt`/`west.wkt`, with MoF) →
 `Datasets/datasets.ipynb` (keep/remove per dataset: `Datasets/datasets_GBIF_OBIS_manual.xlsx`) →
-`GBIF.ipynb`, `OBIS.ipynb`, `CB.ipynb`, `OGSL.ipynb`, `gbifID_to_aphiaID.R` → `All_data/merge_all.ipynb` (last cell:
+`GBIF.ipynb`, `OBIS.ipynb`, `CB.ipynb`, `OGSL.ipynb`, `GBIF/gbif_aphiaid.py` (AphiaIDs from the publisher's
+scientificNameID, else WoRMS name match; replaced `gbifID_to_aphiaID.R` 2026-12-12) → `All_data/merge_all.ipynb` (last cell:
 position/depth corrections from `Corrections/record_corrections_manual.xlsx`) →
-`Validate_nomenclature/validate_nomenclature.r` → `Functional_groups/functional_groups.r` →
+`Validate_nomenclature/validate_nomenclature.r` → `Functional_groups/functional_groups.r` (new ids -> `*_new.xlsx`, curator
+appends to the manual files; `--refresh` in both = all ids again + `Validate_nomenclature/worms_refresh_review.py`;
+functional groups also write a `parasitic` column from WoRMS, 2026-12-13) →
 `Filters/filters.ipynb` (taxonomy from the accepted taxon's own row, specificEpithet; writes
 `Filters/merged_all_filtered.parquet`, then, last cell, low-resolution + medusa filters (`Filters/low_resolution_manual.xlsx`,
 `Filters/medusa_manual.xlsx`) -> `Filters/merged_all_lowres.parquet`) → `Date/date.ipynb` (since
-2026-12-10, ported from a-b-h: fills year/day/month, dateSource → `Date/merged_all_dated.parquet`) →
+2026-12-10, ported from a-b-h: fills year/day/month, dateSource → `Date/merged_all_dated.parquet`) → `GEBCO/gebco_download.py` (since 2026-12-13: GEBCO grid of the study area, 49-90 N,
+via OPeNDAP from CEDA when missing or of another release (`GEBCO_YEAR` in the script); before Recovery, which reads it) →
 `Recovery/recovery.ipynb` (reads `Date/merged_all_dated.parquet` → `Recovery/merged_recovered.parquet`; replaced
 `MoF/mof.ipynb`, now marked retired) → `Gear/gear.ipynb` (since 2026-12-10 right after Recovery: gearCategory,
 uncertain-category flags, gear removals from `Gear/gear_categories_manual.xlsx` → `Gear/merged_all_gear.parquet`) →
 `Filters/absences.ipynb` (→ `Filters/merged_all_no_absences.parquet`) → `Deduplicate/deduplicate.ipynb` (since
 2026-12-12: same-title copies: largest kept and filled from the others, `filledFrom`, `Deduplicate/dedup_fill.py`;
 pairs matching < 90 % decided in `Deduplicate/copy_pairs_manual.xlsx` (sheet `titles`: curator `keep` + `keep_why` overrides the largest copy, `kept_because`); then the station taxon-list stage) →
-`LME_boundaries_2014/lme.ipynb` → `GEBCO/GEBCO.ipynb` → `Geo/geo.ipynb` → `Final/final.ipynb`.
+`LME_boundaries_2014/lme.ipynb` → `GEBCO/GEBCO.ipynb` (gebcoDepth from that grid; since 2026-12-13 OVERWRITES gebcoDepth;
+the two GEBCO steps replaced `GEBCO/GEBCO_prep.ipynb`) → `Geo/geo.ipynb` → `Final/final.ipynb`.
 
 ## New harvests (2026-12)
 

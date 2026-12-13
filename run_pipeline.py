@@ -5,15 +5,16 @@ the first failing step. Logs go to logs/pipeline/<date_time>/ (one file per step
 
 Setup (once): see "Running the pipeline" in README.md: conda env create -f environment.yml, the Jupyter kernel
 (python -m ipykernel install --user --name benth-marc), Rscript install_R_packages.R, a GBIF account in GBIF_USER /
-GBIF_PWD / GBIF_EMAIL, and the inputs that cannot be downloaded by a script (CRITTERBASE export, GEBCO grid,
-geomorphology layers; see the README). OGSL/OGSL.ipynb downloads the OGSL Darwin Core archive when its folder is missing.
+GBIF_PWD / GBIF_EMAIL, and the inputs that cannot be downloaded by a script (CRITTERBASE export, geomorphology
+layers; see the README). OGSL/OGSL.ipynb downloads the OGSL Darwin Core archive when its folder is missing;
+GEBCO/gebco_download.py downloads the GEBCO grid of the study area (OPeNDAP, CEDA) when it is missing or of another release.
 
 Usage (from the repository root):
     python run_pipeline.py --list              # show the steps and their numbers
     python run_pipeline.py                     # everything after the harvests (step 3 to the end)
     python run_pipeline.py --from 1            # new harvests from GBIF and OBIS first (hours; needs the GBIF account)
     python run_pipeline.py --from 12           # restart at a step, e.g. after filling a review file
-    python run_pipeline.py --from 14 --to 16   # only some steps
+    python run_pipeline.py --from 15 --to 17   # only some steps
 
 Steps that need a curator's decision STOP with a message that names the review file (new names:
 Filters/taxa_without_decision.csv; new gear strings, count/density candidates, low-resolution datasets,
@@ -52,12 +53,13 @@ STEPS = [
     ("Functional_groups/functional_groups.r", "functional groups of NEW accepted taxa -> functional_groups_new.xlsx"),
     ("Filters/filters.ipynb", "taxonomy, specificEpithet, taxon rules, low-resolution filter"),
     ("Date/date.ipynb", "fill dates"),
+    ("GEBCO/gebco_download.py", "download the GEBCO grid of the study area (skipped when it is there)"),
     ("Recovery/recovery.ipynb", "counts, densities, biomass, areas, gear from the sources"),
     ("Gear/gear.ipynb", "gear categories, uncertain flags, gear removals"),
     ("Filters/absences.ipynb", "remove absences"),
     ("Deduplicate/deduplicate.ipynb", "remove duplicate datasets and stations"),
     ("LME_boundaries_2014/lme.ipynb", "LMEs, land positions"),
-    ("GEBCO/GEBCO.ipynb", "GEBCO depth"),
+    ("GEBCO/GEBCO.ipynb", "GEBCO depth of every record (overwrites gebcoDepth)"),
     ("Geo/geo.ipynb", "geomorphology"),
     ("Final/final.ipynb", "final file, dataset table, per-LME csv"),
 ]
