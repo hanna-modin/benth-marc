@@ -104,6 +104,23 @@ pointer here.
   decision. Claude reran Filters/medusa_review.py (backup scratchpad backup/medusa_manual_before_harvest2.xlsx): 79
   datasets, old decisions/notes kept, 15 undecided (suggestion keep 2, remove 1 COMARGIS, check 12), 1 old row dropped
   (50c9509d, no such records now). USER decides (sheet datasets + taxa sheet), then `--from 12`.
+- 14:05 `--from 12` (medusa decided by the user: keep 40, remove 39): steps 12-13 passed; step 14 Recovery FAILED:
+  GBIF/*_data/verbatim/dwc_measurementorfact.txt missing: the 2026-12 GBIF downloads name it measurementorfact.txt
+  (same columns). FIX: Recovery GBIF_MOF takes whichever name exists per download, stops if none (backup scratchpad
+  backup/recovery_before_mofname.ipynb). `--from 14` started (log logs/harvest/rerun_from14.log).
+- 14:31 Recovery stopped on 1 count/density candidate: Mollusca (Luomus) GBIF e5d2aed2, "GBIF organismQuantity
+  (individuals)", 1 record with 4.5 (probably valves / 2). count_density_review.py rerun (backup scratchpad
+  backup/count_density_manual_before_harvest2.xlsx; critterbase sheet 193 -> 195 rows, none undecided); decision
+  `leave empty` (user, entered by Claude). `--from 14` restarted (log logs/harvest/rerun_from14b.log).
+- 14:34 `--from 14`: Recovery PASSED (18 min). Step 15 Gear STOPPED: 133 new gear strings (44,453 records). Claude ran
+  Gear/gear_review.py (backup scratchpad backup/gear_categories_manual_before_harvest2.xlsx): 1,018 rows, old
+  decisions kept, 133 status new with suggestions (90 suggested, 43 none; NOTE: gear_review.py suggests "dive", which is
+  not in gear.ipynb's CATEGORIES list -> must become e.g. "by hand" or be added to the list). Biggest: ROV dive 18,832
+  (OBIS+GBIF Okeanos), Aurora seafloor images 5,984, Day Grab 3,586, Scuba-diving 2,273, sigsbee trawl 2,035,
+  S-teine 140+ (traps?) ~700, DOIs/<no data>. USER decides, clears status, then `--from 15`.
+- Gear decided by the user (status cleared; categories valid; 6 new "not a gear" strings, 551 records: <no data>,
+  DOIs, ": seismic station", ">100"). Because Recovery empties "not a gear" strings, `--from 14` restarted
+  (log logs/harvest/rerun_from14c.log).
 - DECISIONS OPEN (user): OBIS MoF without `level` (864,962 rows, 19 datasets) before Recovery (step 14): event level /
   occurrence where occurrenceID filled / per dataset; May mof_OBIS.parquet was overwritten by the harvest (user has a
   backup: ask for the path; permission if outside Code) to explain 4.57 M -> 1.44 M MoF rows; GEBCO 2026 or 2025;
