@@ -11,6 +11,9 @@ with the metadata fixes (`logs/harvest/rerun_22_metadata.log`).
 
 ## 1. Land check (step 19, LME)
 
+DONE 2026-12-14: user marked 43 positions (46 rows) remove = x in `LME_boundaries_2014/checked_land_manual.xls`;
+all 26,155 rows appended to `unique_stations_manual.csv` by Claude. Next: `python run_pipeline.py --from 19`.
+
 - 25,908 new positions (26,155 station rows; new harvest) are not in `LME_boundaries_2014/unique_stations_manual.csv`.
   List: `LME_boundaries_2014/unique_stations_unreviewed.csv` (as the step writes it, `remove` empty).
 - Helper (Claude, read-only screen): `LME_boundaries_2014/unique_stations_unreviewed_gebco_screen.csv` = the same rows
@@ -23,10 +26,21 @@ with the metadata fixes (`logs/harvest/rerun_22_metadata.log`).
 
 ## 2. Dataset metadata (DOI, license, bibliographicCitation)
 
+NEW LAYOUT (2026-12-14 midday): `Final/datasets_metadata_manual.xlsx` has ONE ROW PER DATASET (675), pre-filled;
+change values in place (they turn yellow on the next build and stay yours), `checked` = row done, `issue` = what is
+missing, `suggestion` = candidate related publications etc. (copy into the column to accept). Readme sheet explains.
+The items below are still the open look-ups (now: rows with an `issue`). Older text:
 Review file: `Final/datasets_metadata_manual.xlsx` (135 rows: OBIS 117, CRITTERBASE 15, GBIF 3). Fill the curator
 columns (DOI, license, bibliographicCitation, ... + curatorSource); step 22 applies them on the next run.
 Every dataset now HAS a bibliographicCitation. Still empty: DOI 127 (OBIS 115, CB 10, GBIF 2), license 16 (CB 15,
 OBIS 1).
+
+PANABIO check (2026-12-14, PANGAEA 10.1594/PANGAEA.963640, 27 child datasets, all CC-BY-4.0): only the two Archambault &
+Cusson datasets of this file are PANABIO datasets: filled (Megabenthos 964258: DOI, license, citation; Macrobenthos
+964260: citation added to your DOI/license). The other 13 CB rows are not in PANABIO. OPEN QUESTION: Carroll,
+Wlodarska-Kowalczuk and Sirenko (b) carry 10.1594/pangaea.910004 (Hansen et al. 2019 compilation), Renaud 877932 and
+Degen 828348 (both CC-BY-3.0 originals); PANABIO has its own exports: 964128, 964119, 964105, 964121, 962760.
+DONE (user: yes): these 5 rows added to the manual file with the PANABIO DOIs.
 
 ### 2a. CRITTERBASE licences (15 datasets: no source states one)
 CRITTERBASE's export says only AccessLevelData = "free"; the CRITTERBASE paper (Teschke et al. 2022, Sci Data 9, 483,
@@ -85,3 +99,12 @@ leave empty?
   worms_refresh_review (see HARVEST.md START HERE).
 - Report OG-24 (and the older OG/CB entries) to the data holders.
 - Commit when you want (nothing committed tonight).
+
+## Plankton-type datasets (added 2026-12-14)
+
+DONE: user reviewed, 80 keep, WOD 2009 remove (Keep = R). Rerun from step 3/4 still to do.
+
+`Filters/plankton_manual.xlsx` (built by `python Filters/plankton_review.py`; rerun keeps `decision`/`note`): 81 datasets,
+evidence columns + Claude's suggestion. Fill `decision` = remove dataset / remove pelagic stages / keep. No pipeline
+step reads it yet: once decided, Claude wires it into the filter step (or 'remove dataset' as Keep = R). World Ocean
+Database 2009 is already Keep = R: needs a rerun from step 3/4.

@@ -18,6 +18,12 @@ library(data.table) # flatten_mof() (rbindlist, :=); loaded before lubridate so 
 library(lubridate) # For date parsing and extracting years
 library(jsonlite) # For saving nested objects as JSON
 
+# Blank text ("" or only whitespace) -> NA in every text column before a parquet is written (2026-12-14, user: fix the
+# "" problem): later steps and the dataset table then see "no value" as missing, not as a value.
+blank_to_na <- function(df) {
+  dplyr::mutate(df, dplyr::across(dplyr::where(is.character), ~ replace(.x, !is.na(.x) & trimws(.x) == "", NA_character_)))
+}
+
 
 # ---- Download + MoF helpers (2026-12-12) ----
 # robis 2.11.3 unnest_extension() stops with "Element `level` doesn't exist" when a record's MoF table has no level
@@ -314,7 +320,7 @@ merged_data <- rbind(occurrences_west, occurrences_east)
 merged_data <- merged_data %>%
   distinct(id, .keep_all = TRUE)
 # Save the merged dataset to a Parquet file
-write_parquet(merged_data, "merged_OBIS.parquet")
+write_parquet(blank_to_na(merged_data), "merged_OBIS.parquet")
 cat("Merged dataset saved to 'merged_OBIS.parquet' with unique entries in the 'id' column.\n")
 
 # -------------------- Data quality filters -------------------------
@@ -329,7 +335,7 @@ filtered_merged <- merged_data %>%
       (!coordinateUncertaintyInMeters %in% c(301, 3036, 999, 9999) | is.na(coordinateUncertaintyInMeters))
   )
 # Save the filtered data with UTF-8 encoding
-write_parquet(filtered_merged, "merged_OBIS.parquet")
+write_parquet(blank_to_na(filtered_merged), "merged_OBIS.parquet")
 
 
 # /////////////////////// MOF WORKFLOW /////////////////////////////
@@ -345,7 +351,7 @@ mof_combined <- bind_rows(mof_west, mof_east)
 mof_combined <- mof_combined %>%
   distinct()
 # Save the combined MoF data
-write_parquet(mof_combined, "mof_OBIS.parquet")
+write_parquet(blank_to_na(mof_combined), "mof_OBIS.parquet")
 cat("Combined MoF data saved to 'mof_OBIS.parquet'\n")
 
 # ----------- Filter based on merged occurrence file --------------
@@ -356,7 +362,7 @@ cat("Combined MoF data saved to 'mof_OBIS.parquet'\n")
 filtered_mof <- mof_combined %>%
   filter(id %in% filtered_merged$id)
 # Save the filtered MoF data
-write_parquet(filtered_mof, "mof_OBIS.parquet")
+write_parquet(blank_to_na(filtered_mof), "mof_OBIS.parquet")
 cat("Filtered MoF data saved to 'mof_OBIS.parquet'\n")
 
 

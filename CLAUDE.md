@@ -33,7 +33,7 @@ gear strings or count/density candidates need a curator's decision. API caches a
 
 ## Current pipeline (from `workflow.xlsx`)
 
-Harvest (`GBIF/GBIFharvest.R`, `OBIS/OBISharvest.R`, AphiaID list + `east.wkt`/`west.wkt`, with MoF) →
+Harvest (`GBIF/GBIFharvest.R` (dataset metadata from the EML: `GBIF/gbif_dataset_metadata.R`, since 2026-12-14), `OBIS/OBISharvest.R`, AphiaID list + `east.wkt`/`west.wkt`, with MoF) →
 `Datasets/datasets.ipynb` (keep/remove per dataset: `Datasets/datasets_GBIF_OBIS_manual.xlsx`) →
 `GBIF.ipynb`, `OBIS.ipynb`, `CB.ipynb`, `OGSL.ipynb`, `GBIF/gbif_aphiaid.py` (AphiaIDs from the publisher's
 scientificNameID, else WoRMS name match; replaced `gbifID_to_aphiaID.R` 2026-12-12) → `All_data/merge_all.ipynb` (last cell:
@@ -43,7 +43,8 @@ appends to the manual files; `--refresh` in both = all ids again + `Validate_nom
 functional groups also write a `parasitic` column from WoRMS, 2026-12-13) →
 `Filters/filters.ipynb` (taxonomy from the accepted taxon's own row, specificEpithet; writes
 `Filters/merged_all_filtered.parquet`, then, last cell, low-resolution + medusa filters (`Filters/low_resolution_manual.xlsx`,
-`Filters/medusa_manual.xlsx`) -> `Filters/merged_all_lowres.parquet`) → `Date/date.ipynb` (since
+`Filters/medusa_manual.xlsx`) -> `Filters/merged_all_lowres.parquet`; plankton-type datasets: screen only,
+`Filters/plankton_review.py` -> `Filters/plankton_manual.xlsx`, removals done as Keep = R, no step reads it) → `Date/date.ipynb` (since
 2026-12-10, ported from a-b-h: fills year/day/month, dateSource → `Date/merged_all_dated.parquet`) → `GEBCO/gebco_download.py` (since 2026-12-13: GEBCO grid of the study area, 49-90 N,
 via OPeNDAP from CEDA when missing or of another release (`GEBCO_YEAR` in the script); before Recovery, which reads it) →
 `Recovery/recovery.ipynb` (reads `Date/merged_all_dated.parquet` → `Recovery/merged_recovered.parquet`; replaced

@@ -20,9 +20,16 @@ from the harvest metadata (Datasets/datasets_GBIF_OBIS.xlsx), the GBIF/OBIS reco
    2026-12-11); accessRights keeps the source's rights statement; DOI bare and lowercase (no https://doi.org/);
    published = YYYY-MM-DD (YYYY where only the year is known); publishingCountry = ISO 3166-1 alpha-2 (GBIF's
    ZZ = unknown -> empty); HTML tags and repeated whitespace removed from text.
+   Since 2026-12-14 (user decisions): datasetTitle = the registry title of the whole dataset (GBIF/OBIS API; the
+   harvest list joins project/collection names onto GBIF titles); OBIS publishingCountry, where empty, from the IPT
+   EML (country of the creator's address, else the contact's); candidate related publications (GBIF
+   bibliographicCitations, EML bibliography, DOIs in the abstract, DataCite References/IsReferencedBy) are only
+   SUGGESTED in the manual file, never filled.
 4. applies the curator's values from Final/datasets_metadata_manual.xlsx (they win over everything) and rebuilds that
-   file: one row per dataset still without DOI, license or bibliographicCitation, or with a conflict; the curator's
-   columns are kept.
+   file: since 2026-12-14 ONE ROW PER DATASET (user: every dataset is curated), the editable columns pre-filled with
+   the automatic values. A cell whose value differs from the automatic value of the previous run is the curator's
+   (listed in sheet curator_cells, highlighted, kept on every rebuild); a row with `checked` filled is the curator's
+   as a whole. Writing `auto` in a cell hands it back to the automatic value.
 5. writes Final/datasets.xlsx with the sheets datasets, sources (where each filled or changed value comes from) and
    readme.
 
@@ -38,6 +45,8 @@ import re
 import time
 from datetime import date, datetime
 from pathlib import Path
+
+import xml.etree.ElementTree as ET
 
 import pandas as pd
 import requests
@@ -56,13 +65,58 @@ COLUMNS = [
     "published", "relatedPublication", "relatedPublicationDOI",
 ]
 CHECKED_COLUMNS = ["DOI", "license", "bibliographicCitation"]  # a dataset without one of these goes to the manual file
-CURATOR_COLUMNS = [
-    "DOI", "license", "bibliographicCitation", "url", "published", "publisher", "publishingCountry",
-    "relatedPublicationDOI", "relatedPublication", "curatorSource", "curatorNote",
+# Final/datasets.xlsx: the user's columns first, in the user's order (2026-12-14), then the other columns.
+OUTPUT_COLUMNS = [
+    "datasetKey", "datasetTitle", "DOI", "url", "license", "bibliographicCitation", "published", "numberOfRecords",
+    "publisher", "publishingCountry", "rightsHolder", "relatedPublication", "relatedPublicationDOI", "curatorSource",
+    "curatorNote", "sourceDatabase", "abstract", "licenseURL", "accessRights",
 ]
-INFO_COLUMNS = ["datasetKey", "datasetTitle", "sourceDatabase", "numberOfRecords", "issue", "current_DOI",
-                "current_license", "current_accessRights", "current_url", "hint", "suggestion"]
+# Manual file: columns the curator may change (pre-filled with the automatic values) ...
+EDITABLE_COLUMNS = [
+    "datasetTitle", "DOI", "url", "license", "bibliographicCitation", "publisher", "publishingCountry",
+    "rightsHolder", "relatedPublication", "relatedPublicationDOI", "abstract", "published",
+]
+# ... columns that are always the curator's ...
+# remove = x: the dataset is removed from BENTH-MARC in All_data/merge_all.ipynb (user 2026-12-14: e.g. no licence).
+NOTE_COLUMNS = ["curatorSource", "curatorNote", "checked", "remove"]
+# ... and information columns, rebuilt each run.
+INFO_COLUMNS = ["sourceDatabase", "issue", "rightsHolderBasis", "suggestion"]
+# order as the user arranged the file (2026-12-14): remove first, abstract last
+MANUAL_COLUMNS = ["remove", "datasetKey", "datasetTitle", "DOI", "url", "license", "bibliographicCitation",
+                  "published", "numberOfRecords", "publisher", "publishingCountry", "rightsHolder", "relatedPublication",
+                  "relatedPublicationDOI", "curatorSource", "curatorNote", "checked", "sourceDatabase", "issue",
+                  "rightsHolderBasis", "suggestion", "abstract"]
+CURATOR_COLUMNS = EDITABLE_COLUMNS + NOTE_COLUMNS[:2]  # kept for older callers
+AUTO_KEYWORD = "auto"
+CHECKED_MARKER = "(row checked)"  # curator_cells entry: the row's filled cells were taken when it was checked  # written in a curator cell: hand the cell back to the automatic value
 RELATION_TYPES = ("IsSupplementTo", "IsDescribedBy", "IsDocumentedBy")
+# rightsHolder (dcterms: "a person or organization owning or managing rights over the resource"; the reviewer asks
+# for one per dataset). User decision 2026-12-14: where the source states none, take the first of
+#   1 stated in the records (rightsHolder) -> 2 owner named in the metadata (GBIF contact OWNER, OBIS/EML role owner)
+#   -> 3 owner institution (ownerInstitutionCode, one value in all records of the dataset; CRITTERBASE export
+#   Institution, given with OwnerCountry) -> 4 dataset creators (organizations, else persons: GBIF ORIGINATOR, OBIS
+#   creators, DataCite creators, CRITTERBASE PrincipalInvestigator) -> 5 publisher, without hosting nodes;
+# the basis is written to rightsHolderBasis (manual file) and the sources sheet.
+RIGHTS_HOLDER_BASIS = {1: "stated in the records", 2: "owner named in the dataset metadata",
+                       3: "owner institution", 4: "dataset creators", 5: "publisher"}
+# Publishers that host data for others (OBIS nodes, data services): never taken as rightsHolder.
+HOSTING_PUBLISHERS = (
+    "vlaams instituut voor de zee", "flanders marine institute", "intergovernmental oceanographic commission",
+    "csiro national collections and marine infrastructure data centre", "conservation of arctic flora and fauna",
+    "u.s. geological survey", "ocean biodiversity information system", "obis",
+)
+OWNER_RECORD_FILES = {"GBIF": ("GBIF/merged_GBIF.parquet", "datasetKey"),
+                      "OBIS": ("OBIS/merged_OBIS.parquet", "dataset_id")}
+# Abstracts (user 2026-12-14: "fill in all the abstracts you can find"): where the dataset has none, the abstract of
+# its parent dataset (DataCite IsPartOf, e.g. PANGAEA tables), else of its source publication (DataCite References/
+# IsSupplementTo/IsDescribedBy/IsDocumentedBy or relatedPublicationDOI; Crossref, else OpenAlex), each with a prefix
+# naming it. Publication abstracts can be the publisher's copyright: set False to leave them out.
+PUBLICATION_ABSTRACTS = True
+BOILERPLATE_ABSTRACT = re.compile(r"^This dataset is about:", re.I)  # PANGAEA's generated text, not an abstract
+
+# DataCite relations shown only as suggestions for relatedPublication (they can point to other datasets or to
+# papers that merely use the data): user decision 2026-12-14, suggestions only.
+SUGGESTION_RELATION_TYPES = ("References", "IsReferencedBy")
 
 COUNTRY_NAMES = {
     "germany": "DE", "usa": "US", "united states": "US", "united states of america": "US", "russia": "RU",
@@ -88,6 +142,7 @@ class Fetcher:
         self.session = requests.Session()
         self.session.headers["User-Agent"] = USER_AGENT
         self.fetched = 0
+        self.failed = []  # optional URLs that could not be fetched this run
 
     def _fresh(self, key):
         entry = self.cache.get(key)
@@ -96,12 +151,13 @@ class Fetcher:
         age = (date.today() - date.fromisoformat(entry["fetched"])).days
         return age <= self.max_age
 
-    def get(self, key, url, trim=None, accept=None, text=False):
-        """Return the cached value for key, fetching url if needed. 404 is cached as None."""
+    def get(self, key, url, trim=None, accept=None, text=False, optional=False):
+        """Return the cached value for key, fetching url if needed. 404 is cached as None. optional=True: a server
+        that cannot be reached gives None with a warning (not cached: tried again next run) instead of an error."""
         if not self._fresh(key):
             headers = {"Accept": accept} if accept else {}
             value, last = None, None
-            for attempt in range(4):
+            for attempt in range(2 if optional else 4):
                 try:
                     r = self.session.get(url, headers=headers, timeout=60, allow_redirects=True)
                 except requests.RequestException as err:
@@ -120,6 +176,10 @@ class Fetcher:
                 last = f"HTTP {r.status_code}"
                 time.sleep(2 * (attempt + 1))
             else:
+                if optional:
+                    print(f"  WARNING: could not fetch {url} ({str(last)[:120]}); skipped, tried again next run")
+                    self.failed.append(url)
+                    return None
                 raise RuntimeError(f"Could not fetch {url} ({last}); rerun later (cached answers are kept).")
             self.cache[key] = {"fetched": date.today().isoformat(), "value": value}
             self.fetched += 1
@@ -128,6 +188,12 @@ class Fetcher:
                 print(f"  fetched {self.fetched} ...")
             time.sleep(0.1)
         return self.cache[key]["value"]
+
+    def require(self, key, field):
+        """Drop a cached dict that lacks `field` (written by an older trim function), so get() fetches it again."""
+        entry = self.cache.get(key)
+        if entry and isinstance(entry.get("value"), dict) and field not in entry["value"]:
+            del self.cache[key]
 
     def fetched_on(self, key):
         entry = self.cache.get(key)
@@ -142,6 +208,11 @@ def _trim_gbif(d):
     out = {k: d.get(k) for k in keep}
     out["citation"] = (d.get("citation") or {}).get("text")
     out["dois"] = [i.get("identifier") for i in d.get("identifiers") or [] if i.get("type") == "DOI"]
+    out["biblio"] = [{"text": b.get("text"), "identifier": b.get("identifier")}
+                     for b in d.get("bibliographicCitations") or [] if b.get("text") or b.get("identifier")]
+    out["contacts"] = [{"type": c.get("type"), "organization": c.get("organization"), "first": c.get("firstName"),
+                        "last": c.get("lastName")} for c in d.get("contacts") or []
+                       if c.get("type") in ("OWNER", "ORIGINATOR")]
     return out
 
 
@@ -159,6 +230,8 @@ def _trim_obis(d):
     out["institutes"] = [i.get("name") for i in (res.get("institutes") or []) if i.get("name")]
     out["creators"] = [{"given": c.get("givenname"), "surname": c.get("surname"), "organization": c.get("organization")}
                        for c in res.get("contacts") or [] if c.get("type") == "creator"]
+    out["owners"] = [{"given": c.get("givenname"), "surname": c.get("surname"), "organization": c.get("organization")}
+                     for c in res.get("contacts") or [] if "owner" in str(c.get("role") or c.get("type") or "").lower()]
     return out
 
 
@@ -242,14 +315,26 @@ def _trim_datacite(d):
         "related": [{"type": x.get("relationType"), "id": x.get("relatedIdentifier")}
                     for x in a.get("relatedIdentifiers") or []
                     if x.get("relatedIdentifierType") == "DOI" and x.get("relationType") in RELATION_TYPES],
+        "related_all": [{"type": x.get("relationType"), "id": x.get("relatedIdentifier")}
+                        for x in a.get("relatedIdentifiers") or [] if x.get("relatedIdentifierType") == "DOI"],
         "abstract": next((x.get("description") for x in a.get("descriptions") or []
                           if x.get("descriptionType") == "Abstract"), None),
+        "creators": [{"name": c.get("name"), "type": c.get("nameType"),
+                      "affiliation": [x.get("name") if isinstance(x, dict) else x for x in c.get("affiliation") or []]}
+                     for c in a.get("creators") or []],
     }
 
 
 def _trim_crossref(d):
     m = d["message"]
-    return {"type": m.get("type"), "title": (m.get("title") or [""])[0]}
+    return {"type": m.get("type"), "title": (m.get("title") or [""])[0], "abstract": m.get("abstract")}
+
+
+def _trim_openalex(d):
+    """Abstract text rebuilt from OpenAlex's inverted index."""
+    inv = d.get("abstract_inverted_index") or {}
+    pos = sorted((i, w) for w, idx in inv.items() for i in idx)
+    return {"abstract": " ".join(w for _, w in pos) or None}
 
 
 GBIF_DOI_PREFIX = "10.15468/"     # DOIs minted by GBIF
@@ -282,6 +367,41 @@ def ipt_eml_url(url):
         return None
     m = re.search(r"(https?://\S+?/)resource(?:\.do)?\?r=([\w.-]+)", str(url))
     return f"{m.group(1)}eml.do?r={m.group(2)}" if m else None
+
+
+def eml_info(text):
+    """From an IPT EML document: countries of the creators' and contacts' addresses (in order) and the citations of
+    its <bibliography> (text, identifier). metadataProvider is left out: in OBIS IPTs it is often the node's staff."""
+    out = {"creator": [], "contact": [], "biblio": [], "owner": []}
+    if not text:
+        return out
+    try:
+        root = ET.fromstring(text.encode("utf-8"))
+    except ET.ParseError:
+        return out
+    for e in root.iter():
+        if isinstance(e.tag, str) and "}" in e.tag:
+            e.tag = e.tag.split("}", 1)[1]
+    ds = root.find("dataset")
+    if ds is not None:
+        for role in ("creator", "contact"):
+            for p in ds.findall(role):
+                for c in p.iter("country"):
+                    v = normalize_country(c.text)
+                    if v and v not in out[role]:
+                        out[role].append(v)
+        for p in ds.findall("associatedParty"):
+            if (p.findtext("role") or "").strip().lower() == "owner":
+                name = clean_text(p.findtext("organizationName")) or clean_text(
+                    " ".join(filter(None, [p.findtext("individualName/givenName"), p.findtext("individualName/surName")])))
+                if name and name not in out["owner"]:
+                    out["owner"].append(name)
+    for b in root.iter("bibliography"):
+        for c in b.iter("citation"):
+            t = clean_text("".join(c.itertext()))
+            if t or c.get("identifier"):
+                out["biblio"].append((t, c.get("identifier")))
+    return out
 
 
 def _trim_search(d):
@@ -420,7 +540,7 @@ def normalize_country(v):
         return None
     if re.fullmatch(r"[A-Za-z]{2}", s):
         return s.upper()
-    return COUNTRY_NAMES.get(s.lower(), s)
+    return COUNTRY_NAMES.get(s.lower().replace("_", " "), s)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -460,9 +580,11 @@ def complete_datasets(datasets_df: pd.DataFrame, fetcher: Fetcher | None = None,
         return "earlier cells of Final/final.ipynb"
 
     manual = read_manual(manual_path)
+    owned, notes, prev_auto = curator_cells(manual)
     cb_datasets = read_critterbase_datasets()
-    curator_doi = {m["datasetKey"]: (normalize_doi(m["DOI"]), clean_text(m.get("curatorSource")))
-                   for _, m in manual.iterrows() if not is_empty(m.get("DOI"))}
+    owner_codes = record_owner_codes()
+    curator_doi = {k: (normalize_doi(v), clean_text(notes.get(k, {}).get("curatorSource")))
+                   for (k, c), v in owned.items() if c == "DOI" and not is_empty(v)}
     out_rows = []
     for _, row in df.iterrows():
         r = row.to_dict()
@@ -477,12 +599,22 @@ def complete_datasets(datasets_df: pd.DataFrame, fetcher: Fetcher | None = None,
         # --- API records -------------------------------------------------------------------------------------
         gbif = obis = org = None
         if src_db == "GBIF":
+            f.require(f"gbif:{key}", "contacts")
             gbif = f.get(f"gbif:{key}", f"https://api.gbif.org/v1/dataset/{key}", _trim_gbif)
         elif src_db == "OBIS":
+            f.require(f"obis:{key}", "owners")
             obis = f.get(f"obis:{key}", f"https://api.obis.org/v3/dataset/{key}", _trim_obis)
             if obis and obis.get("gbif_uuid"):
+                f.require(f"gbif:{obis['gbif_uuid']}", "contacts")
                 gbif = f.get(f"gbif:{obis['gbif_uuid']}", f"https://api.gbif.org/v1/dataset/{obis['gbif_uuid']}",
                              _trim_gbif)
+        # datasetTitle = the registry title of the whole dataset (user decision 2026-12-14): the harvest list joins
+        # project/collection names (EML) onto GBIF titles, e.g. "Invertebrate collections, UiB; Invertebrate ...".
+        reg = gbif if src_db == "GBIF" else obis
+        reg_title = clean_text((reg or {}).get("title"))
+        if reg_title and reg_title != clean_text(r["datasetTitle"]):
+            r["datasetTitle"] = reg_title
+            origin["datasetTitle"] = f"{src_db} API title (whole dataset) ({f.fetched_on(f'{src_db.lower()}:{key}')})"
         if gbif and gbif.get("publishingOrganizationKey"):
             ok = gbif["publishingOrganizationKey"]
             org = f.get(f"gbiforg:{ok}", f"https://api.gbif.org/v1/organization/{ok}", _trim_org)
@@ -530,10 +662,12 @@ def complete_datasets(datasets_df: pd.DataFrame, fetcher: Fetcher | None = None,
                     note_issue(key, f"DOI {d} ({s}) is known to neither DataCite nor Crossref")
 
         take(candidates_doi)
-        url_for_eml = r["url"] if not is_empty(r["url"]) else (obis or {}).get("url")
+        # the IPT address (OBIS API url, else the url column) leads to the EML; the url column of OBIS datasets
+        # becomes the OBIS dataset page below
+        url_for_eml = (obis or {}).get("url") if src_db == "OBIS" and (obis or {}).get("url") else r["url"]
         if not r["DOI"] and src_db in ("OBIS", "GBIF") and ipt_eml_url(url_for_eml):
             eml_url = ipt_eml_url(url_for_eml)
-            eml = f.get(f"eml:{eml_url}", eml_url, text=True) or ""
+            eml = f.get(f"eml:{eml_url}", eml_url, text=True, optional=True) or ""
             found = sorted({normalize_doi(x) for x in DOI_RE.findall(eml)} - {None})
             take([(d, f"IPT EML ({f.fetched_on('eml:' + eml_url)}): {eml_url}") for d in found
                   if not d.startswith(GBIF_DOI_PREFIX)])
@@ -547,6 +681,8 @@ def complete_datasets(datasets_df: pd.DataFrame, fetcher: Fetcher | None = None,
                 r["relatedPublicationDOI"] = "; ".join(have + [d])
                 origin["relatedPublicationDOI"] = "; ".join(filter(None, [origin["relatedPublicationDOI"], s]))
 
+        if r["DOI"]:
+            f.require(f"datacite:{r['DOI']}", "creators")
         datacite = classify_doi(f, r["DOI"])[1] if r["DOI"] else None
         dday = f.fetched_on(f"datacite:{r['DOI']}") if r["DOI"] else ""
 
@@ -585,6 +721,40 @@ def complete_datasets(datasets_df: pd.DataFrame, fetcher: Fetcher | None = None,
                 r["relatedPublicationDOI"] = "; ".join(have + rel)
                 origin["relatedPublicationDOI"] = "; ".join(filter(None, [
                     origin["relatedPublicationDOI"], label + ": relatedIdentifiers (" + "/".join(RELATION_TYPES) + ")"]))
+
+        # --- IPT EML (OBIS): publishingCountry, bibliography ----------------------------------------------------
+        eml = {"creator": [], "contact": [], "biblio": [], "owner": []}
+        eml_label = None
+        if src_db == "OBIS" and ipt_eml_url(url_for_eml):
+            eu = ipt_eml_url(url_for_eml)
+            eml = eml_info(f.get(f"eml:{eu}", eu, text=True, optional=True))
+            eml_label = f"IPT EML ({f.fetched_on('eml:' + eu)}): {eu}"
+            # user decision 2026-12-14: OBIS publishingCountry from the EML where GBIF gives none
+            for role in ("creator", "contact"):
+                if eml[role]:
+                    fill("publishingCountry", eml[role][0], f"{eml_label}: country of the {role}'s address"
+                         + (f" (other {role}s: {', '.join(eml[role][1:])})" if len(eml[role]) > 1 else ""))
+                    break
+
+        # --- abstract: parent dataset, else source publication (user 2026-12-14) ------------------------------
+        if is_empty(r["abstract"]) or BOILERPLATE_ABSTRACT.match(str(r["abstract"])):
+            r["abstract"], origin["abstract"] = None, None
+            text, src = borrowed_abstract(f, r, datacite)
+            fill("abstract", text, src)
+
+        # --- related publications: candidates, shown as suggestions only (user decision 2026-12-14) -------------
+        cands = []  # (doi or None, text or None, source)
+        for b in (gbif or {}).get("biblio") or []:
+            cands.append((normalize_doi(b.get("identifier")) or normalize_doi(b.get("text")), clean_text(b.get("text")),
+                          "GBIF API bibliographicCitations" + ("" if src_db == "GBIF" else " (GBIF registration)")))
+        for t, i in eml["biblio"]:
+            cands.append((normalize_doi(i) or normalize_doi(t), t, "IPT EML bibliography"))
+        for d in DOI_RE.findall(r["abstract"] or ""):
+            cands.append((normalize_doi(d), None, "DOI in the abstract"))
+        for x in (datacite or {}).get("related_all") or []:
+            if x.get("type") in SUGGESTION_RELATION_TYPES:
+                cands.append((normalize_doi(x.get("id")), None, f"DataCite relatedIdentifiers ({x['type']})"))
+        r["_pub_candidates"] = cands
 
         # --- license -----------------------------------------------------------------------------------------
         candidates = []  # (code, source)
@@ -658,110 +828,403 @@ def complete_datasets(datasets_df: pd.DataFrame, fetcher: Fetcher | None = None,
         if not r["publishingCountry"]:
             origin["publishingCountry"] = None
 
+        # --- url: OBIS datasets link to their OBIS dataset page (user decision 2026-12-14), not the IPT --------
+        if src_db == "OBIS":
+            r["url"], origin["url"] = f"https://obis.org/dataset/{key}", "OBIS dataset page (user decision 2026-12-14)"
+
+        # --- rightsHolder: ranked sources (user decision 2026-12-14) -------------------------------------------
+        r["rightsHolderBasis"] = None
+        if r["rightsHolder"]:
+            r["rightsHolderBasis"] = RIGHTS_HOLDER_BASIS[1]
+        else:
+            for level, value, src in rights_holder_candidates(r, src_db, gbif, obis, datacite, eml, eml_label,
+                                                             owner_codes, cb_datasets.get(str(key).strip())):
+                if value:
+                    r["rightsHolder"], origin["rightsHolder"] = value, f"rightsHolder basis {level} " \
+                        f"({RIGHTS_HOLDER_BASIS[level]}): {src}"
+                    r["rightsHolderBasis"] = RIGHTS_HOLDER_BASIS[level]
+                    break
+            else:
+                note_issue(key, "no rightsHolder: no source names one (publisher is a hosting node or empty)")
+
         r["_origin"] = origin
         out_rows.append(r)
 
     # --- curator's values ---------------------------------------------------------------------------------------
     by_key = {r["datasetKey"]: r for r in out_rows}
-    for _, m in manual.iterrows():
-        r = by_key.get(m["datasetKey"])
-        if r is None:
+    auto_values = {k: {c: r[c] for c in EDITABLE_COLUMNS} for k, r in by_key.items()}  # before the curator's values
+    changed_auto = {}  # datasetKey -> texts: automatic value changed since the last run in a curator cell
+    for (key, col), v in owned.items():
+        r = by_key.get(key)
+        if r is None or col == CHECKED_MARKER:
             continue
-        for col in CURATOR_COLUMNS[:-2]:
-            v = m.get(col)
-            if is_empty(v):
-                continue
+        if key in prev_auto and _norm(prev_auto[key].get(col)) != _norm(auto_values[key][col]) \
+                and _norm(v) != _norm(auto_values[key][col]):
+            changed_auto.setdefault(key, []).append(
+                f"automatic {col} changed since the last run, now: {_short(auto_values[key][col]) or '(empty)'}")
+        if is_empty(v):
+            r[col] = None
+            r["_origin"].pop(col, None)
             if col == "license":
-                code = license_code(v) or (v if license_url(v) else None)
-                if not code:
-                    raise ValueError(f"{manual_path}: license '{v}' for {m['datasetKey']} is not a known code "
-                                     "(use e.g. CC-BY-4.0, CC0-1.0, CC-BY-NC-4.0)")
-                r["license"], r["licenseURL"] = code, license_url(code)
-                r["_origin"]["licenseURL"] = "from license"
-            elif col == "DOI":
-                r["DOI"] = normalize_doi(v) or v
-            elif col == "relatedPublicationDOI":
-                r[col] = "; ".join(filter(None, (normalize_doi(x) for x in str(v).split(";"))))
-            elif col == "published":
-                r[col] = normalize_date(v)
-            elif col == "publishingCountry":
-                r[col] = normalize_country(v)
-            else:
-                r[col] = clean_text(v)
-            src = clean_text(m.get("curatorSource"))
-            r["_origin"][col] = f"curator ({manual_path.as_posix()})" + (f": {src}" if src else "")
+                r["licenseURL"] = None
+                r["_origin"]["licenseURL"] = None
+            continue
+        if col == "license":
+            code = license_code(v) or (v if license_url(v) else None)
+            if not code:
+                raise ValueError(f"{manual_path}: license '{v}' for {key} is not a known code "
+                                 "(use e.g. CC-BY-4.0, CC0-1.0, CC-BY-NC-4.0)")
+            r["license"], r["licenseURL"] = code, license_url(code)
+            r["_origin"]["licenseURL"] = "from license"
+        elif col == "DOI":
+            r["DOI"] = normalize_doi(v) or v
+        elif col == "relatedPublicationDOI":
+            r[col] = "; ".join(filter(None, (normalize_doi(x) for x in str(v).split(";"))))
+        elif col == "publishingCountry":
+            r[col] = normalize_country(v)
+        elif col == "published":
+            r[col] = normalize_date(v)
+        else:
+            r[col] = clean_text(v)
+        src = clean_text(notes.get(key, {}).get("curatorSource"))
+        r["_origin"][col] = f"curator ({Path(manual_path).as_posix()})" + (f": {src}" if src else "")
+        if col == "rightsHolder":
+            r["rightsHolderBasis"] = "curator" if r[col] else None
+    # curator_cells lists the value as applied (normalized), the value the datasets sheet shows
+    owned = {(k, c): (by_key[k][c] if k in by_key and c != CHECKED_MARKER else v) for (k, c), v in owned.items()}
+    for key, r in by_key.items():
+        for c in NOTE_COLUMNS[:2]:
+            r[c] = clean_text(notes.get(key, {}).get(c))
 
     # --- outputs ------------------------------------------------------------------------------------------------
     for r in out_rows:
         for col, s in r.pop("_origin").items():
-            if s and not is_empty(r[col]):
+            if s and not is_empty(r.get(col)):
                 sources.append((r["datasetKey"], col, s))
-    result = pd.DataFrame(out_rows)[COLUMNS]
+    result = pd.DataFrame(out_rows)[OUTPUT_COLUMNS]
     sources_df = pd.DataFrame(sources, columns=["datasetKey", "column", "source"])
 
     suggested = {}
     if Path(suggestions_path).exists():
         sg = pd.read_csv(suggestions_path, dtype=str)
         for k, g in sg.groupby("datasetKey"):
-            suggested[k] = " | ".join(f"{x.column} = {x.value} ({x.evidence})" for x in g.itertuples())
+            suggested[k] = [f"{x.column} = {x.value} ({x.evidence})" for x in g.itertuples()]
     manual_rows = []
     for r in out_rows:
+        key = r["datasetKey"]
         missing = [c for c in CHECKED_COLUMNS if is_empty(r[c])]
-        texts = ([f"no {', no '.join(missing)}"] if missing else []) + issues.get(r["datasetKey"], [])
-        if texts or r["datasetKey"] in suggested:
-            hints = []
-            if "DOI" in missing and r["relatedPublicationDOI"]:
-                hints.append("only a publication DOI is known (relatedPublicationDOI)")
-            if r["datasetKey"] in SUGGESTIONS:
-                hints.append(SUGGESTIONS[r["datasetKey"]])
-            hint = "; ".join(hints)
-            manual_rows.append({"datasetKey": r["datasetKey"], "datasetTitle": r["datasetTitle"],
-                                "sourceDatabase": r["sourceDatabase"], "numberOfRecords": r["numberOfRecords"],
-                                "issue": "; ".join(texts), "current_DOI": r["DOI"], "current_license": r["license"],
-                                "current_accessRights": r["accessRights"], "current_url": r["url"], "hint": hint,
-                                "suggestion": suggested.get(r["datasetKey"])})
+        texts = ([f"no {', no '.join(missing)}"] if missing else []) + issues.get(key, []) + changed_auto.get(key, [])
+        if "DOI" in missing and r["relatedPublicationDOI"]:
+            texts.append("only a publication DOI is known (relatedPublicationDOI)")
+        if not is_empty(notes.get(key, {}).get("remove")):
+            texts.insert(0, "remove = x: still in this final file; removed in All_data/merge_all.ipynb on the next "
+                            "run from the merge")
+        sugg = list(suggested.get(key, []))
+        if key in SUGGESTIONS:
+            sugg.append(SUGGESTIONS[key])
+        sugg += publication_suggestions(f, r)
+        manual_rows.append({**{c: r.get(c) for c in MANUAL_COLUMNS if c in r},
+                            "checked": notes.get(key, {}).get("checked"),
+                            "remove": notes.get(key, {}).get("remove"),
+                            "issue": "; ".join(texts) or None, "suggestion": " || ".join(sugg) or None})
+    manual_df = pd.DataFrame(manual_rows)
+    # rows of datasets no longer in the data: kept while they hold curator values
+    gone = sorted(({k for k, _ in owned} | {k for k, n in notes.items() if any(not is_empty(v) for v in n.values())})
+                  - set(by_key))
+    if gone:
+        old_rows = manual["rows"].set_index("datasetKey") if len(manual["rows"]) else pd.DataFrame()
+        extra = []
+        for k in gone:
+            row = {c: (old_rows.at[k, c] if k in old_rows.index and c in old_rows.columns else None)
+                   for c in MANUAL_COLUMNS if c != "datasetKey"}
+            row.update({c: v for (kk, c), v in owned.items() if kk == k})
+            removed = not is_empty(notes.get(k, {}).get("remove"))
+            row.update({"datasetKey": k, "suggestion": None,
+                        "issue": "removed from the data (remove = x)" if removed else
+                        "not in the current final data (curator values kept)"})
+            extra.append(row)
+        manual_df = pd.concat([manual_df, pd.DataFrame(extra)], ignore_index=True)
+    for c in MANUAL_COLUMNS:
+        if c not in manual_df.columns:
+            manual_df[c] = None
+    manual_df = manual_df[MANUAL_COLUMNS]
+    manual_df.attrs["automatic"] = pd.DataFrame([{"datasetKey": k, **v} for k, v in auto_values.items()],
+                                                columns=["datasetKey", *EDITABLE_COLUMNS])
+    manual_df.attrs["curator_cells"] = pd.DataFrame(
+        [{"datasetKey": k, "column": c, "value": v} for (k, c), v in sorted(owned.items())],
+        columns=["datasetKey", "column", "value"])
     f.save()
-    return result, sources_df, pd.DataFrame(manual_rows, columns=INFO_COLUMNS)
+    return result, sources_df, manual_df
 
 
-def read_manual(path: Path = MANUAL_PATH) -> pd.DataFrame:
+def _norm(v):
+    """Value as compared between runs: text, whitespace collapsed, empty -> ''."""
+    if is_empty(v):
+        return ""
+    if isinstance(v, float) and v.is_integer():
+        v = int(v)
+    return re.sub(r"\s+", " ", str(v)).strip()
+
+
+def _short(v, n=150):
+    s = _norm(v)
+    return s if len(s) <= n else s[:n] + " ..."
+
+
+def _person(given, surname):
+    return clean_text(" ".join(filter(None, [given, surname])))
+
+
+def _orgs_else_persons(orgs, persons):
+    orgs = list(dict.fromkeys(filter(None, (clean_text(o) for o in orgs))))
+    persons = list(dict.fromkeys(filter(None, persons)))
+    return "; ".join(orgs) if orgs else ("; ".join(persons) if persons else None)
+
+
+def strip_hosting(publisher):
+    """The publisher without hosting nodes/data services (HOSTING_PUBLISHERS); None if nothing is left."""
+    if is_empty(publisher):
+        return None
+    parts = [p.strip() for p in str(publisher).split(";") if p.strip()]
+    kept = [p for p in parts if not any(h == p.lower() or p.lower().startswith(h) for h in HOSTING_PUBLISHERS)]
+    return "; ".join(kept) or None
+
+
+def record_owner_codes():
+    """{datasetKey: ownerInstitutionCode} for datasets whose records (harvest files) give exactly one value."""
+    out = {}
+    for src, (path, key_col) in OWNER_RECORD_FILES.items():
+        if not Path(path).exists():
+            continue
+        x = pd.read_parquet(path, columns=[key_col, "ownerInstitutionCode"])
+        v = x["ownerInstitutionCode"].astype("string").str.strip().replace("", pd.NA)
+        g = v.groupby(x[key_col].astype(str)).agg(lambda s: list(s.dropna().unique()))
+        out.update({k: clean_text(vals[0]) for k, vals in g.items() if len(vals) == 1})
+    return out
+
+
+def rights_holder_candidates(r, src_db, gbif, obis, datacite, eml, eml_label, owner_codes, cb_row):
+    """(level, value, source) in the order of RIGHTS_HOLDER_BASIS, levels 2-5."""
+    key = r["datasetKey"]
+    gl = "GBIF API contacts" + ("" if src_db == "GBIF" else " (GBIF registration of the same dataset)")
+    gc = (gbif or {}).get("contacts") or []
+    owners = [x for x in gc if x["type"] == "OWNER"]
+    yield 2, _orgs_else_persons([x["organization"] for x in owners], [_person(x["first"], x["last"]) for x in owners]), \
+        gl + " (type OWNER)"
+    ob = (obis or {}).get("owners") or []
+    yield 2, _orgs_else_persons([x["organization"] for x in ob], [_person(x["given"], x["surname"]) for x in ob]), \
+        "OBIS API contacts (role owner)"
+    yield 2, "; ".join(eml.get("owner") or []) or None, f"{eml_label}: associatedParty role owner"
+    yield 3, owner_codes.get(str(key)), f"{src_db} records: ownerInstitutionCode (one value in all records)"
+    if cb_row:
+        inst = clean_text(cb_row.get("Institution"))
+        yield 3, inst, "CRITTERBASE export (CB/original.xlsx, sheet Dataset): Institution (data owner, with OwnerCountry)"
+    orig = [x for x in gc if x["type"] == "ORIGINATOR"]
+    creators_gbif = (_orgs_else_persons([x["organization"] for x in orig], [_person(x["first"], x["last"]) for x in orig]),
+                     gl + " (type ORIGINATOR = EML creator; organizations, else persons)")
+    cr = (obis or {}).get("creators") or []
+    creators_obis = (_orgs_else_persons([x["organization"] for x in cr], [_person(x["given"], x["surname"]) for x in cr]),
+                     "OBIS API contacts (type creator; organizations, else persons)")
+    dc = (datacite or {}).get("creators") or []
+    creators_dc = (_orgs_else_persons([c["name"] for c in dc if c.get("type") == "Organizational"]
+                                      + [a for c in dc for a in c.get("affiliation") or []],
+                                      [c["name"] for c in dc if c.get("type") != "Organizational"]),
+                   "DataCite API creators (organizations and affiliations, else persons)")
+    order = {"GBIF": [creators_gbif, creators_dc], "OBIS": [creators_obis, creators_gbif, creators_dc]}.get(
+        src_db, [creators_dc])
+    for value, src in order:
+        yield 4, value, src
+    if cb_row:
+        pi = clean_text(cb_row.get("PrincipalInvestigator"))
+        yield 4, pi if pi and " " in pi else None, "CRITTERBASE export: PrincipalInvestigator"
+    yield 5, strip_hosting(r["publisher"]), "publisher (hosting nodes left out)"
+
+
+def borrowed_abstract(f, r, datacite):
+    """(text, source) for a dataset without an abstract: its parent dataset's abstract, else (PUBLICATION_ABSTRACTS)
+    its source publication's; the text starts with a prefix naming where it comes from."""
+    rel = (datacite or {}).get("related_all") or []
+    for x in rel:
+        d = normalize_doi(x.get("id"))
+        if x.get("type") != "IsPartOf" or not d:
+            continue
+        f.require(f"datacite:{d}", "creators")
+        kind, dc = classify_doi(f, d)
+        a = clean_text((dc or {}).get("abstract")) if kind == "dataset" else None
+        if a and not BOILERPLATE_ABSTRACT.match(a):
+            return (f"Abstract of the parent dataset (https://doi.org/{d}): {a}",
+                    f"DataCite API: abstract of the parent dataset {d} (IsPartOf)")
+    if not PUBLICATION_ABSTRACTS:
+        return None, None
+    pubs = [normalize_doi(x.get("id")) for x in rel if x.get("type") in ("References", *RELATION_TYPES)]
+    pubs += str(r.get("relatedPublicationDOI") or "").split("; ")
+    for d in dict.fromkeys(filter(None, (normalize_doi(p) for p in pubs))):
+        f.require(f"crossref:{d}", "abstract")
+        cr = f.get(f"crossref:{d}", f"https://api.crossref.org/works/{d}", _trim_crossref)
+        a, src = clean_text(re.sub(r"<[^>]+>", " ", (cr or {}).get("abstract") or "")), "Crossref API"
+        if not a:
+            oa = f.get(f"openalex:{d}", f"https://api.openalex.org/works/doi:{d}", _trim_openalex)
+            a, src = clean_text((oa or {}).get("abstract")), "OpenAlex API"
+        if a:
+            a = re.sub(r"^abstract\s*[:.]?\s*", "", a, flags=re.I)
+            return (f"Abstract of the source publication (https://doi.org/{d}): {a}",
+                    f"{src}: abstract of the source publication {d} (PUBLICATION_ABSTRACTS = True)")
+    return None, None
+
+
+MAX_PUBLICATION_SUGGESTIONS = 10
+
+
+def publication_suggestions(f, r):
+    """Candidate related publications of a dataset (r['_pub_candidates']) that are not yet in relatedPublicationDOI:
+    publications only (DOIs that DataCite knows as datasets are left out), with their APA citation."""
+    have = set(filter(None, str(r.get("relatedPublicationDOI") or "").split("; "))) | {r.get("DOI")}
+    out, seen = [], set()
+    for d, text, src in r.pop("_pub_candidates", []):
+        if d:
+            if d in have or d in seen or d.startswith(GBIF_DOI_PREFIX):
+                continue
+            seen.add(d)
+            kind, _ = classify_doi(f, d)
+            if kind != "publication":
+                continue
+            cit = clean_text(f.get(f"apa:{d}", f"https://doi.org/{d}",
+                                   accept="text/x-bibliography; style=apa; locale=en-US", text=True)) or text
+            out.append(f"relatedPublicationDOI {d}: {_short(cit, 300)} [{src}]")
+        elif text:
+            if text in seen:
+                continue
+            seen.add(text)
+            out.append(f"relatedPublication (no DOI): {_short(text, 300)} [{src}]")
+    if len(out) > MAX_PUBLICATION_SUGGESTIONS:
+        out = out[:MAX_PUBLICATION_SUGGESTIONS] + [f"... {len(out) - MAX_PUBLICATION_SUGGESTIONS} more"]
+    return out
+
+
+def read_manual(path: Path = MANUAL_PATH) -> dict:
+    """Sheets of the manual file: rows (datasets), automatic (hidden: the automatic values of the last run),
+    curator_cells; old = True for the file before 2026-12-14 (only datasets with an issue, curator columns empty
+    unless filled by the curator)."""
+    empty = {"rows": pd.DataFrame(columns=MANUAL_COLUMNS), "automatic": None, "curator_cells": None, "old": False}
     if not Path(path).exists():
-        return pd.DataFrame(columns=INFO_COLUMNS + CURATOR_COLUMNS)
-    return pd.read_excel(path, sheet_name="datasets", dtype=object)
+        return empty
+    # keep_default_na=False: "NA" (Namibia) and other texts stay text; empty cells come as "" (is_empty)
+    sheets = pd.read_excel(path, sheet_name=None, dtype=object, keep_default_na=False, na_values=[""])
+    rows = sheets.get("datasets", empty["rows"])
+    return {"rows": rows, "automatic": sheets.get("automatic"), "curator_cells": sheets.get("curator_cells"),
+            "old": "automatic" not in sheets}
+
+
+def curator_cells(manual: dict):
+    """Return (owned, notes, prev_auto): owned = {(datasetKey, column): value} cells that are the curator's;
+    notes = {datasetKey: {curatorSource, curatorNote, checked}}; prev_auto = {datasetKey: {column: value}} of the
+    last run (empty for the old file)."""
+    rows = manual["rows"]
+    owned, notes, prev_auto = {}, {}, {}
+    if rows is None or not len(rows):
+        return owned, notes, prev_auto
+    for _, m in rows.iterrows():
+        notes[m["datasetKey"]] = {c: (None if is_empty(m.get(c)) else m.get(c)) for c in NOTE_COLUMNS}
+    if manual["old"]:
+        # file before 2026-12-14: every filled curator column is the curator's value
+        for _, m in rows.iterrows():
+            for c in EDITABLE_COLUMNS:
+                if c != "datasetTitle" and c in rows.columns and not is_empty(m.get(c)):
+                    owned[(m["datasetKey"], c)] = m.get(c)
+        return owned, notes, prev_auto
+    auto = manual["automatic"]
+    if auto is not None and len(auto):
+        prev_auto = {a["datasetKey"]: {c: a.get(c) for c in EDITABLE_COLUMNS} for _, a in auto.iterrows()}
+    recorded = {}
+    if manual["curator_cells"] is not None and len(manual["curator_cells"]):
+        recorded = {(x["datasetKey"], x["column"]): x["value"] for _, x in manual["curator_cells"].iterrows()}
+    in_sheet = set()
+    for _, m in rows.iterrows():
+        key = m["datasetKey"]
+        checked = not is_empty(m.get("checked"))
+        for c in EDITABLE_COLUMNS:
+            if c not in rows.columns:
+                continue
+            in_sheet.add((key, c))
+            v = None if is_empty(m.get(c)) else m.get(c)
+            if _norm(v).lower() == AUTO_KEYWORD:
+                continue  # handed back to the automatic value
+            changed = _norm(v) != _norm(prev_auto.get(key, {}).get(c))
+            # a row checked since the last run takes its filled cells once; columns added or cells emptied later
+            # stay automatic unless the curator changes them (marker CHECKED_MARKER in sheet curator_cells)
+            newly_checked = checked and (key, CHECKED_MARKER) not in recorded
+            if (key, c) in recorded or changed or (newly_checked and v is not None):
+                owned[(key, c)] = v
+        if checked:
+            owned[(key, CHECKED_MARKER)] = "x"
+    for kc, v in recorded.items():  # rows the curator deleted from the sheet: the recorded value stays
+        if kc not in in_sheet and kc[1] != CHECKED_MARKER:
+            owned[kc] = None if is_empty(v) else v
+    return owned, notes, prev_auto
 
 
 MANUAL_README = [
-    ("purpose", "Dataset metadata that no API gives, for Final/datasets.xlsx. Rebuilt by the dataset cell of "
-                "Final/final.ipynb (Final/dataset_metadata.py); the curator's columns are kept."),
-    ("rows", "One row per dataset still without DOI, license or bibliographicCitation, or with a conflict (column "
-             "issue). Rows where a curator column is filled stay, also when the issue is gone."),
-    ("curator columns", ", ".join(CURATOR_COLUMNS) + ". A filled value REPLACES the value in Final/datasets.xlsx."),
+    ("purpose", "Curated dataset metadata for Final/datasets.xlsx: one row per dataset of the final data (user "
+                "decision 2026-12-14: every dataset is curated). Rebuilt by the dataset cell of Final/final.ipynb "
+                "(Final/dataset_metadata.py)."),
+    ("editable columns", ", ".join(EDITABLE_COLUMNS) + ": pre-filled with the automatic values (APIs, harvest "
+                         "metadata). Change a value in place; Final/datasets.xlsx takes the value of this file."),
+    ("which cells are yours", "A cell whose value differs from the automatic value of the previous run is the "
+                              "curator's: it is listed in sheet curator_cells, shown yellow, and kept on every rebuild "
+                              "(also an emptied cell: the value stays empty). A row with 'checked' filled (e.g. date "
+                              "or initials) takes all its filled cells the first run after it was checked (entry "
+                              "'(row checked)' in curator_cells); empty cells and columns added later stay automatic. Write 'auto' in a cell to hand it back to the "
+                              "automatic value."),
+    ("remove", "x = remove the dataset from BENTH-MARC (All_data/merge_all.ipynb, right after the Keep = R removal; "
+               "user decision 2026-12-14, e.g. datasets without a licence). The row stays in this file."),
+    ("abstract", "Where the dataset has no abstract of its own: the abstract of its parent dataset, else of its source "
+                 "publication, starting with 'Abstract of the parent dataset (DOI):' / 'Abstract of the source "
+                 "publication (DOI):' (PUBLICATION_ABSTRACTS in Final/dataset_metadata.py)."),
+    ("rightsHolder", "Where the source states none: 2 owner named in the metadata, 3 owner institution "
+                     "(ownerInstitutionCode, CRITTERBASE Institution), 4 dataset creators (organizations, else "
+                     "persons), 5 publisher without hosting nodes; column rightsHolderBasis says which (user decision "
+                     "2026-12-14)."),
+    ("curatorSource, curatorNote, checked", "Always the curator's. curatorSource = where your values come from (URL, "
+                                            "DOI, e-mail from the data holder, ...), shown in the sources sheet of "
+                                            "Final/datasets.xlsx; curatorSource and curatorNote are also columns of "
+                                            "Final/datasets.xlsx."),
     ("license", "SPDX code: CC-BY-4.0, CC-BY-NC-4.0, CC-BY-SA-4.0, CC0-1.0, CC-BY-3.0, ... (licenseURL is derived)."),
     ("DOI", "Only a DOI of the dataset itself; a DOI of a paper goes to relatedPublicationDOI (user decision "
             "2026-12-11). OBIS datasets: only a DOI of the publisher, not the DOI GBIF mints (user decision "
             "2026-12-11)."),
-    ("curatorSource", "Where the value comes from (URL, DOI, e-mail from the data holder, ...); shown in the sources "
-                      "sheet of Final/datasets.xlsx."),
-    ("information columns", "datasetKey ... hint: rebuilt each run (current_* = value before the curator's values)."),
+    ("published", "Publication date of the dataset (version): YYYY-MM-DD, or YYYY where only the year is known."),
+    ("datasetTitle", "Title of the whole dataset as registered in GBIF/OBIS (user decision 2026-12-14); record-level "
+                     "names (datasetName) are not used."),
+    ("information columns", "numberOfRecords, sourceDatabase, issue, suggestion: rebuilt each run. issue = what is "
+                            "missing or conflicts, and where a source now gives another value for one of your cells. "
+                            "suggestion = candidates found by Claude or the step, e.g. related publications (GBIF "
+                            "bibliographicCitations, IPT EML bibliography, DOIs in the abstract, DataCite "
+                            "References/IsReferencedBy): copy one into the column to accept it."),
+    ("automatic (hidden sheet)", "The automatic values of the last run, used to tell your changes from them. Do not "
+                                 "edit."),
 ]
 
 
 def write_manual(manual_rows: pd.DataFrame, path: Path = MANUAL_PATH):
-    old = read_manual(path)
-    curator = [c for c in CURATOR_COLUMNS if c in old.columns]
-    decided = old[old[curator].notna().any(axis=1)] if curator and len(old) else old.iloc[0:0]
-    new = manual_rows.merge(old[["datasetKey", *curator]], on="datasetKey", how="left") if curator else manual_rows
-    kept = decided[~decided["datasetKey"].isin(new["datasetKey"])].copy()
-    if len(kept):
-        kept["issue"] = "resolved (curator values kept)"
-    out = pd.concat([new, kept], ignore_index=True)
-    for c in INFO_COLUMNS + CURATOR_COLUMNS:
-        if c not in out.columns:
-            out[c] = None
-    out = out[INFO_COLUMNS + CURATOR_COLUMNS].sort_values(["sourceDatabase", "datasetTitle"])
-    with pd.ExcelWriter(path) as w:
+    from openpyxl.styles import PatternFill
+
+    out = manual_rows.sort_values(["sourceDatabase", "datasetTitle"], na_position="last").reset_index(drop=True)
+    cells = manual_rows.attrs.get("curator_cells", pd.DataFrame(columns=["datasetKey", "column", "value"]))
+    auto = manual_rows.attrs.get("automatic", pd.DataFrame(columns=["datasetKey", *EDITABLE_COLUMNS]))
+    with pd.ExcelWriter(path, engine="openpyxl") as w:
         out.to_excel(w, sheet_name="datasets", index=False)
+        cells.to_excel(w, sheet_name="curator_cells", index=False)
         pd.DataFrame(MANUAL_README, columns=["topic", "text"]).to_excel(w, sheet_name="readme", index=False)
+        auto.to_excel(w, sheet_name="automatic", index=False)
+        ws = w.sheets["datasets"]
+        yellow = PatternFill("solid", fgColor="FFF2CC")
+        col_idx = {c: i + 1 for i, c in enumerate(out.columns)}
+        row_idx = {k: i + 2 for i, k in enumerate(out["datasetKey"])}
+        for _, x in cells.iterrows():
+            if x["datasetKey"] in row_idx and x["column"] in col_idx:
+                ws.cell(row=row_idx[x["datasetKey"]], column=col_idx[x["column"]]).fill = yellow
+        ws.freeze_panes = "C2"
+        w.sheets["automatic"].sheet_state = "hidden"
     return out
 
 
@@ -776,6 +1239,12 @@ DATASETS_README = [
             "holds their citations (APA, from doi.org), several separated by ' | '."),
     ("published", "Publication date of the dataset version, YYYY-MM-DD (YYYY where only the year is known)."),
     ("publishingCountry", "ISO 3166-1 alpha-2 code of the publishing organization."),
+    ("url", "OBIS datasets: their OBIS dataset page https://obis.org/dataset/<datasetKey> (user decision 2026-12-14)."),
+    ("rightsHolder", "As the source states it; else (user decision 2026-12-14) the owner named in the dataset metadata, "
+                     "the owner institution (ownerInstitutionCode, CRITTERBASE Institution), the dataset creators, or "
+                     "the publisher (hosting nodes excluded), in that order. The sources sheet gives the basis."),
+    ("abstract", "The dataset's abstract; where it has none, the abstract of its parent dataset or source publication, "
+                 "marked by a prefix."),
 ]
 
 

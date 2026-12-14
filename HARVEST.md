@@ -18,7 +18,53 @@ pointer here.
 - Taxonomy: **COL XR for this harvest** (user decision 2026-12-12, after Claude's revised advice; see "Taxonomy:
   suggestions"). Steps: see "State and to-do". GBIFharvest.R is STILL set to the Backbone until step 2 is done.
 
-## START HERE (2026-12-13 ~21:30; details in the log below)
+## START HERE (2026-12-14 ~10:00; details in the last log bullets below)
+
+DATASET TABLE (2026-12-14 midday chat; user decisions; NOT committed; Final/datasets.xlsx and the manual file written
+for real from the old Final/datasets.xlsx, identical to the scratch test; backups scratchpad 412798448663 `backup/`):
+- Final/datasets_metadata_manual.xlsx is now ONE ROW PER DATASET (675; user: "I will need to curate every dataset
+  first"): columns in the user's order datasetKey, datasetTitle, DOI, url, license, bibliographicCitation,
+  numberOfRecords, publisher, publishingCountry, rightsHolder, relatedPublication, relatedPublicationDOI, curatorSource,
+  curatorNote, then checked, sourceDatabase, issue, suggestion. Editable cells pre-filled with the automatic values; a
+  cell that differs from the last run's automatic value (hidden sheet `automatic`) becomes the curator's (sheet
+  `curator_cells`, yellow, kept forever; `auto` hands it back); `checked` filled = whole row the curator's; issue says
+  when a source changed under a curator cell. The 136 filled cells of the old file (122 licences, 7 DOIs, 7 citations)
+  migrated as curator cells. Final/datasets.xlsx: the same 14 columns first, then sourceDatabase, abstract,
+  licenseURL, accessRights, published (nothing dropped).
+- datasetTitle = registry title of the whole dataset (GBIF/OBIS API; 168 changed). OBIS publishingCountry from the
+  IPT EML (creator, else contact): 617 -> 638 filled. Related publications only as SUGGESTIONS (186 datasets: DataCite
+  References/IsReferencedBy, GBIF bibliographicCitations, IPT EML bibliography, DOIs in abstracts). rightsHolder: no
+  further source (DataCite RightsHolder contributors: 1 of 548 DOIs); not inferred. No new DOIs possible (OBIS GBIF
+  registrations only have GBIF-minted DOIs). Optional EML fetches no longer stop the step (JAMSTEC IPT unreachable).
+- ROOT CAUSE FIXED (user: "fix it"): GBIF/GBIFharvest.R joined every <title>/<citation>/<url> in the EML ("; "), so
+  386 of 988 GBIF titles had project/collection titles appended, 109 citations the bibliography, 609 urls every link.
+  Extraction moved to NEW GBIF/gbif_dataset_metadata.R (dataset element only; sourced by GBIFharvest.R, runs alone);
+  GBIF/datasets_GBIF.parquet + east/west_data_metadata.parquet rebuilt from the EML files on disk (titles now = GBIF
+  API title for all 587 checked; 264 abstracts filled). Takes effect in `--from 3` (Datasets step -> GBIF.ipynb record
+  titles -> deduplicate): GBIF copies now carry the same title as their OBIS copies more often, so deduplicate may find
+  NEW copy groups and stop for decisions in Deduplicate/copy_pairs_manual.xlsx (titles sheet keyed by title).
+
+NEWEST (end of the 2026-12-14 morning chat): REAL RUN `--from 19` DONE 08:19 (logs/pipeline/2026-12-14_0752): land
+check with the user's review (43 positions remove = x; all 26,155 rows appended to unique_stations_manual.csv) ->
+FINAL 2,842,060 records, 675 datasets. Since then, decided but NOT YET RUN:
+- World Ocean Database 2009 (OBIS 80479e14, 41,523 final records, plankton tows) Keep = R in
+  Datasets/datasets_GBIF_OBIS_manual.xlsx (user).
+- Plankton screen: NEW Filters/plankton_review.py -> Filters/plankton_manual.xlsx (81 datasets; user reviewed: 80 keep,
+  WOD 2009 remove = the Keep R). No pipeline step reads it (none needed); rerun the script after a new harvest.
+- Final/datasets_metadata_manual.xlsx: 7 PANABIO rows (PANGAEA collection 10.1594/PANGAEA.963640): Archambault & Cusson
+  Megabenthos 964258 + Macrobenthos 964260 citations; NEW rows Carroll 964128, Wlodarska-Kowalczuk 964119, Sirenko (b)
+  964105 (were 910004), Renaud 964121 (was 877932), Degen 962760 (was 828348); all CC-BY-4.0 + PANGAEA citation.
+NEXT: (1) real run `python run_pipeline.py --from 3` (step 3 rebuilds Datasets/datasets_GBIF_OBIS.xlsx from the Keep
+codes; OBIS.ipynb (5) and merge (9) read it; ~2 h; close all xlsx; kernel/PATH as in CLAUDE.md); expect the final
+about 41.5k records lower (WOD 2009) and possible stops at the usual review points; (2) after the run: check that WOD
+2009 is gone and the 7 PANABIO DOIs are in Final/datasets.xlsx (sources sheet); (3) still open in
+MANUAL_LOOKUPS_2026-12-14.md section 2: metadata of the 13 other CB datasets (licences, DOIs) + OBIS DOIs;
+(4) commit when the user asks (NOTHING committed today: unique_stations_manual.csv, datasets_GBIF_OBIS_manual.xlsx,
+datasets_metadata_manual.xlsx, Filters/plankton_review.py + plankton_manual.xlsx (tracked via !*_manual.xlsx), notebook
+outputs 19-22, md files; LME_boundaries_2014/checked_land_manual.xls = the user's GIS export, ask whether to keep it).
+Reading .xls needs xlrd, which is NOT in the shared env (installed only in a scratchpad for this chat).
+
+## OLDER START HERE (2026-12-13 ~21:30)
 
 NEWEST (2026-12-13 ~22:10, before a computer restart): steps 18-22 RUN as a TEST with the land check bypassed
 (lme.ipynb ALLOW_UNREVIEWED = True via papermill only; default False): test final 2,842,323 records, 675 datasets.
@@ -301,6 +347,35 @@ backup/. Don't commit unless the user asks.
   file 135 rows. Land pre-screen (Claude, helper only): LME_boundaries_2014/unique_stations_unreviewed_gebco_screen.csv
   (GEBCO >= 0 m 346 positions, >= -5 m 480, >= -20 m 910). ALL MANUAL LOOK-UPS FOR THE USER:
   MANUAL_LOOKUPS_2026-12-14.md (repo root). Next real run after the land review: `--from 19` (ALLOW_UNREVIEWED False).
+- 2026-12-14 LAND CHECK DONE (user): user reviewed all 26,155 rows of unique_stations_unreviewed.csv in GIS
+  (LME_boundaries_2014/checked_land_manual.xls, ArcGIS export of the GEBCO screen) and marked 46 rows / 43 positions
+  remove = x (all GEBCO above sea level; mostly Norwegian museum collections, Jordal, NINA Vanndata, Vannmiljo; 263
+  records in the test LME output). Claude appended all 26,155 rows to unique_stations_manual.csv (252,544 -> 278,699
+  rows; coordinates taken from the step's csv, marks from the xls after checking both are identical; backup scratchpad
+  747312512030 backup/). No unreviewed positions left. Next: real run `--from 19`.
+- 2026-12-14 08:19 REAL RUN `--from 19` PASSED (logs/pipeline/2026-12-14_0752): land check removed 8,852 (= 8,589 +
+  the 263 at the user's 43 new positions), no unreviewed positions. FINAL 2,842,060 records, 675 datasets (GBIF
+  2,376,998, OBIS 307,696, CB 155,035, OGSL 2,331), flagged 158,585. Open: dataset metadata review (MANUAL_LOOKUPS 2);
+  user suspects World Ocean Database 2009 (OBIS 80479e14, 41,523 final records) is plankton: Claude's check agrees
+  (67 % larval stages, tow intervals 0-65 m, no gear/counts; abstract = WOD09 plankton data); suggested Keep = R or a
+  plankton-dataset review file. DECIDED (user, 2026-12-14): WOD 2009 Keep = R in datasets_GBIF_OBIS_manual.xlsx (takes
+  effect from the merge: rerun from step 3/4 needed).
+- 2026-12-14 PLANKTON REVIEW (user asked): NEW Filters/plankton_review.py -> Filters/plankton_manual.xlsx (81 datasets
+  with a plankton sign: larval/pelagic lifeStage >= 5 %, samples (>= 5 m) above half the GEBCO bottom, net gear,
+  plankton words, medusa decision remove, taxon filters removed >= 30 %; input Gear/merged_all_gear.parquet). Claude's
+  suggestions: remove dataset 1 (WOD 2009, already R), check 26, keep 54. Arctic Ocean Diversity / AOOS / ZMMU: mostly
+  preserved benthic specimens, medusae handled by the medusa filter. USER fills decision (remove dataset / remove
+  pelagic stages / keep). NOT WIRED into the pipeline yet (no step reads it).
+  DECIDED (user 2026-12-14: reviewed, nothing changed): 80 keep, WOD 2009 remove dataset (= Keep R); written into the
+  file by Claude on the user's request. No filter step needed. NEXT: real rerun from step 3/4 (WOD 2009 out, metadata rows).
+- 2026-12-14 PANABIO (user asked): Final/datasets_metadata_manual.xlsx: Megabenthos CAA Archambault Cusson DOI
+  10.1594/PANGAEA.964258 + CC-BY-4.0 + PANGAEA citation, Macrobenthos CAA Archambault Cusson citation (964260; the
+  user had entered DOI/license); curatorSource says so. Backup scratchpad 747312512030 backup/. Only these 2 of the 15
+  CB review rows are PANABIO datasets. Suggested to the user, not done: PANABIO child DOIs for Carroll (964128),
+  Wlodarska-Kowalczuk (964119), Sirenko (b) (964105) instead of 910004, Renaud (964121), Degen (962760).
+  DONE (user: yes, 2026-12-14): 5 rows appended to the manual file (DOI, CC-BY-4.0, PANGAEA citation, curatorSource,
+  curatorNote naming the replaced DOI); matched by the PANABIO overview table, whose dataset names = CB names. Backup
+  scratchpad 747312512030 backup/datasets_metadata_manual_before_panabio5.xlsx. Takes effect at the next step 22 run.
 
 ## State and to-do (keep this list current)
 

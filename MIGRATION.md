@@ -19,14 +19,14 @@ aa3dda7 = Recovery replaces MoF; don't commit unless asked).
 text (Sys.setenv), committed since d2199b7 and pushed to the PUBLIC repo hanna-modin/benth-marc (branches main and v2).
 Removed from the current files on both branches (v2: user's commit 69aafbc; main: a2d60b0, pushed 2026-12-11 night,
 user's OK; the script reads GBIF_USER/GBIF_PWD/GBIF_EMAIL from the environment, e.g. ~/.Renviron). STILL IN THE GIT
-HISTORY. USER MUST CHANGE THE GBIF PASSWORD (gbif.org). Removing it from the history needs a history rewrite + force
+HISTORY. The user CHANGED THE GBIF PASSWORD (confirmed 2026-12-14), so the old one is useless. Removing it from the history needs a history rewrite + force
 push (not done; user's decision; changing the password makes the old one useless).
 
 NEW HARVESTS (2026-12-12 evening): everything about the new OBIS/GBIF harvests (Gastrotricha, GBIF occurrenceStatus
 DETECTED, legacy Backbone vs COL XR, script changes, how to run, after-harvest checks, taxonomy suggestions) is in
 `HARVEST.md`. Keep it there, not here.
 
-CURRENT STATE (2026-12-13 ~22:10): full TEST run to the final file done with the land check bypassed (lme.ipynb ALLOW_UNREVIEWED, default False): 2,842,323 records, 675 datasets. Open: land review of 25,908 new positions (helper screen csv), dataset metadata look-ups; everything for the user is in MANUAL_LOOKUPS_2026-12-14.md; then the real run `--from 19`. Read the START HERE section and the last log bullets of `HARVEST.md` first; the notes below are older.
+CURRENT STATE (2026-12-14 ~10:00): real run `--from 19` done (land check reviewed by the user): final 2,842,060 records, 675 datasets. Decided since, NOT run: World Ocean Database 2009 Keep = R (plankton; Filters/plankton_manual.xlsx reviewed), 7 PANABIO DOI rows in Final/datasets_metadata_manual.xlsx. Since then (2026-12-14 midday, NOT run in the pipeline): dataset table rework (Final/dataset_metadata.py; manual file one row per dataset) and GBIF EML metadata fix (NEW GBIF/gbif_dataset_metadata.R): see HARVEST.md START HERE "DATASET TABLE". NEXT: `python run_pipeline.py --from 3`. Read the START HERE section of `HARVEST.md` first; open look-ups in MANUAL_LOOKUPS_2026-12-14.md; the notes below are older.
 
 START HERE (end of 2026-12-12; details in the three notes below: FIXED / BUG / NEW DEDUPLICATION WORKFLOW):
 - DONE today, NOT committed, NOT run for real: homonym fix (GBIF/gbifID_to_aphiaID.R + 143 cache rows), OG-20
@@ -220,7 +220,7 @@ Merge/merge_all.ipynb, Merge/column_data_types.xlsx (depth columns). Backups: sc
   (possible stops: 17 titles, 18 land = the one new 75-573 position);
   (4) report OG-18 (ZIN) and OG-19 (S. Beaufort depths, swapped longitudes) to the publishers; (5) optional: review
   verbatim_depth_unparsed.csv; (6) the open items of the earlier START HERE below (land-check rows, titles review file).
-- LATER (user 2026-12-12): look into the PLANKTON-TYPE DATASETS in depth. Found so far: some OBIS/GBIF datasets
+- (2026-12-14: review file Filters/plankton_manual.xlsx built, see HARVEST.md; WOD 2009 Keep = R) LATER (user 2026-12-12): look into the PLANKTON-TYPE DATASETS in depth. Found so far: some OBIS/GBIF datasets
   are mainly plankton surveys with benthic taxa (e.g. Arctic Ocean Diversity, World Ocean Database 2009, AOOS, ZMMU White
   Sea), with hydromedusae, siphonophores and pelagic stages; NMNH 821cc27a has "surface" depths (shore collecting, but
   medusae mixed in); the depth > 6,000 m screen hit plankton datasets already removed (Keep R). Questions: which datasets
