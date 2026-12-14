@@ -185,6 +185,48 @@ def constructed_citation(obis, publisher):
     return " ".join(parts)
 
 
+# CRITTERBASE datasets without a dataset DOI (e.g. digitized from a paper) have no citation anywhere: one is
+# constructed from the export's sheet Dataset (user request 2026-12-13: every dataset needs a citation). Update
+# CB_EXPORT_DATE with every new export (README: "downloaded ... on 2026-02-06").
+CB_EXPORT_PATH = Path("CB/original.xlsx")
+CB_EXPORT_DATE = "2026-02-06"
+CRITTERBASE_REFERENCE = ("Teschke, K., et al. (2022). CRITTERBASE, a science-driven data warehouse for marine biota. "
+                         "Scientific Data, 9, 483. https://doi.org/10.1038/s41597-022-01590-1")
+
+
+def read_critterbase_datasets(path: Path = CB_EXPORT_PATH) -> dict:
+    """Name -> row of the CRITTERBASE export's sheet Dataset (empty dict if the file is missing)."""
+    if not Path(path).exists():
+        return {}
+    cb = pd.read_excel(path, sheet_name="Dataset", dtype=str)
+    return {str(r["Name"]).strip(): r.to_dict() for _, r in cb.dropna(subset=["Name"]).iterrows()}
+
+
+def critterbase_citation(cb_row, publisher=None):
+    """Citation for a CRITTERBASE dataset from the export: 'PI (n.d.). Title [CRITTERBASE dataset "Name", version V].
+    Publisher. Dataset. https://critterbase.awi.de (exported DATE). In: <CRITTERBASE paper>'. Returns (citation,
+    issue); the PI is left out when the export gives only a user name (no space), with an issue."""
+    if not cb_row:
+        return None, None
+    title = clean_text(cb_row.get("Title"))
+    name = clean_text(cb_row.get("Name"))
+    if not title and not name:
+        return None, None
+    pi = clean_text(cb_row.get("PrincipalInvestigator"))
+    issue = None
+    if pi and " " not in pi:
+        issue = f"CRITTERBASE PrincipalInvestigator is a user name ('{pi}'): constructed citation has no author"
+        pi = None
+    version = clean_text(cb_row.get("Version"))
+    head = f"{pi} (n.d.). " if pi else ""
+    label = f'CRITTERBASE dataset "{name}"' + (f", version {version}" if version else "")
+    parts = [f"{head}{(title or name).rstrip('.')} [{label}]."]
+    if not is_empty(publisher):
+        parts.append(f"{publisher}.")
+    parts.append(f"Dataset. https://critterbase.awi.de (exported {CB_EXPORT_DATE}). In: {CRITTERBASE_REFERENCE}")
+    return " ".join(parts), issue
+
+
 def _trim_datacite(d):
     a = d["data"]["attributes"]
     issued = [x.get("date") for x in a.get("dates") or [] if x.get("dateType") == "Issued"]
@@ -229,6 +271,8 @@ def classify_doi(f, doi):
         return "publication", f"DataCite type {dc.get('type')}"
     cr = f.get(f"crossref:{doi}", f"https://api.crossref.org/works/{doi}", _trim_crossref)
     if cr is not None:
+        if cr.get("type") == "grant":  # funding DOIs (e.g. FCT 10.54499/...) in EML files: neither dataset nor publication
+            return "grant", f"Crossref type grant"
         return "publication", f"Crossref type {cr.get('type')}"
     return None, None
 
@@ -301,7 +345,12 @@ def normalize_doi(v):
     if is_empty(v):
         return None
     m = DOI_RE.search(str(v))
-    return m.group(1).rstrip(".").lower() if m else None
+    if not m:
+        return None
+    d = m.group(1).rstrip(".")
+    while d.endswith(")") and d.count(")") > d.count("("):  # "(doi 10.x/y)" in a text
+        d = d[:-1].rstrip(".")
+    return d.lower()
 
 
 def license_code(text):
@@ -316,11 +365,11 @@ def license_code(text):
     m = re.search(r"licenses/(by(?:-nc)?(?:-sa|-nd)?)/(\d\.\d)", t)
     if m:
         return f"CC-{m.group(1).upper()}-{m.group(2)}"
-    m = re.search(r"\bcc[ _-]?(by(?:[ _-]?nc)?(?:[ _-]?(?:sa|nd))?)[ _-]?(\d\.\d)", t)
+    m = re.search(r"\bcc[ _-]?(by(?:[ _-]?nc)?(?:[ _-]?(?:sa|nd))?)[ _-]?(\d)[._](\d)", t)  # 4.0 or 4_0 (CC_BY_4_0)
     if m:
         parts = re.split(r"[ _-]", m.group(1))
         parts = [p for p in re.findall(r"by|nc|sa|nd", "".join(parts))]
-        return "CC-" + "-".join(p.upper() for p in parts) + "-" + m.group(2)
+        return "CC-" + "-".join(p.upper() for p in parts) + "-" + m.group(2) + "." + m.group(3)
     if "creative commons" in t and "attribution" in t:
         v = re.search(r"(\d\.\d)", t)
         if not v:
@@ -411,6 +460,7 @@ def complete_datasets(datasets_df: pd.DataFrame, fetcher: Fetcher | None = None,
         return "earlier cells of Final/final.ipynb"
 
     manual = read_manual(manual_path)
+    cb_datasets = read_critterbase_datasets()
     curator_doi = {m["datasetKey"]: (normalize_doi(m["DOI"]), clean_text(m.get("curatorSource")))
                    for _, m in manual.iterrows() if not is_empty(m.get("DOI"))}
     out_rows = []
@@ -590,6 +640,13 @@ def complete_datasets(datasets_df: pd.DataFrame, fetcher: Fetcher | None = None,
                 if cit:
                     cits.append(clean_text(cit))
             fill("relatedPublication", " | ".join(cits), "doi.org citation of relatedPublicationDOI, APA")
+        if src_db == "CRITTERBASE" and is_empty(r["bibliographicCitation"]):
+            cit, cit_issue = critterbase_citation(cb_datasets.get(str(key).strip()), r["publisher"])
+            fill("bibliographicCitation", cit, f"constructed from the CRITTERBASE export ({CB_EXPORT_PATH.as_posix()}, "
+                 f"sheet Dataset: PrincipalInvestigator, Title, Name, Version; exported {CB_EXPORT_DATE}) + publisher: "
+                 "no dataset DOI with a citation")
+            if cit_issue:
+                note_issue(key, cit_issue)
 
         # --- standardize what came from the earlier cells ------------------------------------------------------
         for col in ("abstract", "bibliographicCitation", "accessRights", "rightsHolder", "publisher", "url"):

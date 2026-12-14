@@ -20,6 +20,15 @@ pointer here.
 
 ## START HERE (2026-12-13 ~21:30; details in the log below)
 
+NEWEST (2026-12-13 ~22:10, before a computer restart): steps 18-22 RUN as a TEST with the land check bypassed
+(lme.ipynb ALLOW_UNREVIEWED = True via papermill only; default False): test final 2,842,323 records, 675 datasets.
+WHAT THE USER DOES NEXT: everything is listed in MANUAL_LOOKUPS_2026-12-14.md (repo root): (1) land review of 25,908
+new positions (helper LME_boundaries_2014/unique_stations_unreviewed_gebco_screen.csv: GEBCO >= 0 m 346 positions);
+(2) dataset metadata look-ups in Final/datasets_metadata_manual.xlsx (CB licences, CB authors, DOIs; no GBIF DOIs for
+OBIS). Then the real run `python run_pipeline.py --from 19`. Uncommitted changes tonight: LME_boundaries_2014/lme.ipynb
+(switch), Final/dataset_metadata.py (CB citations + DOI/licence parsing fixes), HARVEST.md, MIGRATION.md, the new
+md/csv files. Scratchpad backups (670221734528 backup/) may be gone after the restart: git HEAD has the older versions.
+
 STATE: all reviews of the new harvest data done. GEBCO split: download = runner step 14 (GEBCO/gebco_download.py),
 GEBCO 2026 grid INSTALLED in GEBCO/ (old 2025 grid kept as gebco_merged_2025.tif); runner 22 steps. datasetName: OBIS/
 GBIF record-level datasetName in its own column, OBIS datasetTitle = dataset list title; copy pairs by shared dataset
@@ -263,6 +272,35 @@ backup/. Don't commit unless the user asks.
   25 %); same stations/taxa; with truncated positions 77 % of OBIS records match; OBIS has ~250 records of a 2006 cruise
   not in GBIF and depths for all records (GBIF 4 %). SOURCE_ERRORS OG-24 added; suggestion updated; user: copy. Group-pair
   change of dedup_fill.py (see START HERE), scratch test running.
+
+- ~22:00 USER TO BED: "keep going while I sleep; skip the land check now (assume all stations are in the sea), run the
+  full process; make sure every dataset in the final datasets file has DOI, license and bibliographicCitation
+  (citations to be created for CRITTERBASE and OGSL); land check tomorrow". Plan: lme.ipynb gets an ALLOW_UNREVIEWED
+  switch (default False = stops as before), set True only for tonight's run (papermill -p), unique_stations_manual.csv
+  untouched; then steps 20-22; then dataset metadata (Final/dataset_metadata.py, Final/datasets_metadata_manual.xlsx).
+  USER (later): OBIS datasets must NOT get GBIF-minted DOIs (confirms the 2026-12-11 decision): find another DOI or
+  note it; save a list of manual look-ups for tomorrow.
+- ~21:50 step 18 Deduplicate PASSED (2,913,014 records after the copy + station taxon-list stages; station stage
+  removed 137,790: GBIF 89,346, OBIS 47,109, CB 1,335). Step 19 LME STOPPED: 25,908 positions (26,155 station rows)
+  not reviewed for land (new harvest) -> far too many by hand: tomorrow needs a pre-screen (e.g. GEBCO elevation > 0
+  / distance to coast) before the user reviews. DONE: lme.ipynb new parameters cell `ALLOW_UNREVIEWED = False`
+  (True: unreviewed positions kept = treated as in the water, warning printed, review csv still written); papermill
+  error cell removed (backup scratchpad 670221734528 backup/lme_before_allow_unreviewed.ipynb). Run started: lme with
+  `-p ALLOW_UNREVIEWED True`, then `run_pipeline.py --from 20` (log logs/harvest/rerun_from19_bypass.log).
+  Final/dataset_metadata.py: NEW constructed citation for CRITTERBASE datasets without a DOI citation
+  (`critterbase_citation`: PI (n.d.). Title [CRITTERBASE dataset "Name", version V]. Publisher. Dataset.
+  https://critterbase.awi.de (exported CB_EXPORT_DATE 2026-02-06). In: Teschke et al. 2022 Sci Data 9, 483, doi
+  10.1038/s41597-022-01590-1 (Crossref-checked)); PI left out when the export gives a user name (issue noted).
+  CRITTERBASE data licence: NOT FOUND (AccessLevelData only "free"; paper PDF/portal blocked here) -> manual list.
+- ~22:05 FULL TEST RUN DONE (land check bypassed): lme 21:37 (removed 8,589 at reviewed land positions + 380
+  unmatched; 25,908 unreviewed positions KEPT), GEBCO 20, Geo 21, Final 22 all passed. FINAL (TEST) 2,842,323
+  records, 675 datasets (GBIF 2,377,261, OBIS 307,696, CB 155,035, OGSL 2,331), flagged 158,585. Every dataset has a
+  bibliographicCitation; DOI empty 127 (OBIS 115, CB 10, GBIF 2; no GBIF DOIs for OBIS, user rule), license empty 16
+  (CB 15, OBIS 1). dataset_metadata.py fixes (backup scratchpad 670221734528 backup/dataset_metadata_before_doi_fixes.py):
+  trailing ")" stripped from DOIs, CC_BY_4_0 read, Crossref grant DOIs ignored; step 22 rerun (22:04) passed; manual
+  file 135 rows. Land pre-screen (Claude, helper only): LME_boundaries_2014/unique_stations_unreviewed_gebco_screen.csv
+  (GEBCO >= 0 m 346 positions, >= -5 m 480, >= -20 m 910). ALL MANUAL LOOK-UPS FOR THE USER:
+  MANUAL_LOOKUPS_2026-12-14.md (repo root). Next real run after the land review: `--from 19` (ALLOW_UNREVIEWED False).
 
 ## State and to-do (keep this list current)
 
