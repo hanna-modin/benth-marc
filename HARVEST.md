@@ -20,6 +20,86 @@ pointer here.
 
 ## START HERE (2026-12-14 ~10:00; details in the last log bullets below)
 
+AFTERNOON 2026-12-14 (user away; Claude; NOT committed). Order of work: (1) dataset table finished + written for real,
+(2) Darwin Core renames, (3) FULL RERUN `python run_pipeline.py --from 3` started (see RUN LOG below).
+- Dataset table (user requests, all done; Final/datasets.xlsx + Final/datasets_metadata_manual.xlsx written ~15:51 from
+  the scratch test test4, which passed twice: second run identical; backups scratchpad 412798448663
+  `backup/before_real_1600/`):
+  - `remove` column (user): x = dataset removed in NEW cells 8-9 of All_data/merge_all.ipynb (right after Keep = R;
+    log All_data/datasets_removed_by_curator.csv). Now Vedenin et al 2015 (1,283 records) + Vedenin et al 2022 (Subset
+    Quantitative Samples) (357): no licence. The manual row stays (issue "removed from the data (remove = x)").
+  - `abstract` column (user): filled where the dataset has none: parent dataset's abstract (DataCite IsPartOf, 49) or
+    the source publication's (Crossref/OpenAlex, 32; switch PUBLICATION_ABSTRACTS: publisher abstracts may be
+    copyrighted), prefixed "Abstract of the parent dataset (DOI): ..." / "... source publication ...". 20 without any.
+    The user's 42 own abstracts kept (only whitespace/HTML normalized).
+  - rightsHolder (user: "go ahead with your suggested workflow"): ranked, basis in column rightsHolderBasis (manual
+    file) and the sources sheet: 1 stated in the records (71), 2 owner in the dataset metadata (2), 3 owner institution
+    (ownerInstitutionCode single value / CRITTERBASE Institution, 79), 4 dataset creators (organisations/affiliations,
+    else persons; 523), 5 publisher without hosting nodes (0). All 675 filled.
+  - "" FIX (user: "fix the \"\" problem"): GBIF/merged_GBIF.parquet blank strings -> null (172 columns, 416 M values;
+    original in scratchpad `backup/merged_GBIF_with_blanks.parquet`, delete after a good run); GBIFharvest.R and
+    OBISharvest.R write blank_to_na() from now on (OBIS files had none).
+  - OBIS url = https://obis.org/dataset/<datasetKey> (user), except the CHECKED row e72b87e0 (Malaysia; keeps its IPT
+    url: checked rows keep their values; write `auto` in the cell to take the new url).
+  - `published` column (user: full date is fine): YYYY-MM-DD, editable.
+  - Ownership fix: a `checked` row now takes its FILLED cells once (marker "(row checked)" in curator_cells); empty
+    cells and columns added later stay automatic (before: the 14 checked rows blocked rightsHolder/published).
+  - The user typed paper DOIs into DOI for some CB datasets (Charrier, Chikina, HLY1601 ROV/TRAWL, Vedenin 2015/2020):
+    their value wins (the 2026-12-11 rule says DOI = dataset DOI only): TELL THE USER.
+- Darwin Core renames (reviewer: dwc:acceptedScientificName deprecated since 2009 -> dwc:acceptedNameUsage; user: also
+  verbatimScientificName -> dwc:verbatimIdentification). CHECKED: both terms exist in the downloads but the PUBLISHERS
+  rarely fill them (GBIF acceptedNameUsage 21,893 / verbatimIdentification 71,325 of 3,049,743; OBIS 43,369 / 31,703 of
+  1,700,662); BENTH-MARC's value is OUR WoRMS accepted name, so no "smooth transition" from source columns: RENAMED.
+  How (Claude's choice, user away): renamed ONCE at the end, Final/final.ipynb cell 50 ("Darwin Core names ... and ID",
+  DWC_RENAMES; stops if both or neither name exist; rerun-safe; tested on the current final in memory). All steps
+  before keep the old internal names (25 files + manual xlsx; a-b-h imports Filters/low_resolution_review.py), and
+  column_data_types.xlsx keeps them (read by merge_all). Updated: glossary.xlsx (rows + 5 descriptions),
+  column_mapping.xlsx (column A only), Manuscript/data_paper_manuscript.ipynb (2 x taxon_col). a-b-h CONSEQUENCE:
+  a-b-h reads the final file with the old names: rename back on load (or update a-b-h) when it moves to v2.
+  Backups scratchpad 412798448663 `backup/rename/`.
+- RUN LOG: `python run_pipeline.py --from 3` started ~16:00 (Claude; env as in CLAUDE.md; console log scratchpad
+  412798448663 `run_from3.log`, step logs logs/pipeline/<date_time>/). Expected stops: 3 (new datasets?), 10-12 (new
+  AphiaIDs), 18 (deduplicate: new copy groups from the fixed GBIF titles), 19 (land check).
+  Progress (logs/pipeline/2026-12-14_1553): steps 3-17 PASSED by 16:20 (no new datasets, no new AphiaIDs; merge
+  removed the 2 Vedenin datasets: 1,289 + 357 records, All_data/datasets_removed_by_curator.csv; Recovery 17.8 min).
+  STOPPED 16:30 at step 18 (deduplicate) as designed: 1 NEW copy pair < 90 % without decision in
+  Deduplicate/copy_pairs_manual.xlsx (sheet pairs; 32 pairs < 90 %, 197 copy groups): "Macrobenthos of the Nansen and
+  Amundsen Basins ... JC2-2 ..." CRITTERBASE "Nansen Legacy (AeN) - JC2-2" vs GBIF 7476db25 (27 vs 27 records, 6
+  matched = 22 %; linked now because the fixed GBIF title = the CB title). Claude's check: SAME samples (same 5
+  stations/dates/depths, taxa, counts, biomass 0.0001); CB gives one position per station, GBIF each box core's own
+  position (0.01-0.3 deg apart), and CB names differ in 3 (Ampharetinae vs Ampharetidae, Nephtyidae vs Micronephthys).
+  SUGGESTION: decision = copy (as the user's Nansen Legacy NW Barents pair 2026-12-12: GBIF kept for per-core
+  positions; here GBIF is already the kept copy). USER decides; then `python run_pipeline.py --from 18` (~20 min;
+  land check step 19 may stop for new positions).
+  USER decided "copy" (evening); `--from 18` started 18:51 (log scratchpad 412798448663 `run_from18.log`): 18 dedup
+  12.0 min, 19 LME, 20 GEBCO passed ...
+- eventDate (user decisions 2026-12-14 evening): NEW column eventDate, ISO 8601-1:2019, dates only (no times), month
+  form where the source gives months only (DNV MOD "2012-05/2012-06"); interval end before start -> next year +
+  flag (never needed: all 882 such records carry a valid cross-year interval in verbatimDate, e.g. ARMS-MBON
+  2019-08-05/2020-08-01 with year = 2020); DROPPED from the published file: startDayOfYear, endDayOfYear,
+  startMonthOfYear, endMonthOfYear, dateSource (year kept). NEW Final/event_date.py (rules in its docstring): ISO
+  verbatimDate that agrees with year taken as is (time dropped), else built from year + day/month of year; reversed
+  source interval swapped + flagged (2 Lophelia records, SOURCE_ERRORS OG-25). Test on the previous final (scratchpad
+  `final_before_eventdate.parquet`): verbatim 2,744,887, columns 35,436, empty 61,735 (year empty; 205 records
+  without year get an interval from verbatimDate), ISO check passed; verbatim single days = startDayOfYear 100 %.
+  Applied in Final/final.ipynb cell 50 by scratchpad `patch_final_eventdate.py` (AFTER step 22 of the running run:
+  papermill writes the notebook in place) + cell 56 station table keyed by eventDate instead of startDayOfYear; then
+  `--from 22`. glossary.xlsx: eventDate row replaces the 5 rows, year note; column_mapping.xlsx: eventDate row
+  replaces start/endDayOfYear. Backups scratchpad `backup/eventdate/`. NOT changed: Manuscript/data_paper_manuscript.ipynb
+  (station keys use startDayOfYear with to_numeric: needs eventDate or the date step's file), a-b-h
+  (station_definition.py uses startDayOfYear: derive it from eventDate on load when a-b-h moves to v2).
+- RUN RESULT (2026-12-14 evening): `--from 18` passed 18:51-19:25; then final.ipynb patched (eventDate) and `--from 22`
+  (first try FAILED: df.attrs held a Series, to_parquet cannot store it; line removed from Final/event_date.py) passed
+  19:41 (logs/pipeline/2026-12-14_1926 failed, the rerun's log is the next folder). FINAL: 2,787,759 records, 653
+  datasets, 70 columns (acceptedNameUsage, verbatimIdentification, eventDate after year; the 4 day/month columns and
+  dateSource gone); eventDate 97.79 % (= year 97.78 % + 205 intervals without year; 2 swapped, flagged); flagged
+  157,524; Final/all_stations.parquet keyed by eventDate (222,581 rows); datasets.xlsx 653 rows. vs the previous final
+  (2,842,060 / 675): WOD 2009 -41,523, Vedenin x2 -1,615, and 19 copies now recognised through the fixed GBIF titles
+  (92,760 -> 81,591 records: 11,169 duplicates gone, e.g. NOAA Deep-Sea Coral OBIS 66,060 + GBIF 6,076 -> GBIF 66,062;
+  table scratchpad 412798448663 `final_compare_by_dataset_2026-12-14.csv`). Nansen Legacy GBIF double registrations:
+  SOURCE_ERRORS OG-26. NOT committed. NEXT: user reviews; commit when asked; manuscript notebook station keys
+  (startDayOfYear -> eventDate); Final/datasets_metadata_manual.xlsx curation goes on.
+
 DATASET TABLE (2026-12-14 midday chat; user decisions; NOT committed; Final/datasets.xlsx and the manual file written
 for real from the old Final/datasets.xlsx, identical to the scratch test; backups scratchpad 412798448663 `backup/`):
 - Final/datasets_metadata_manual.xlsx is now ONE ROW PER DATASET (675; user: "I will need to curate every dataset

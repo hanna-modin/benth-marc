@@ -441,6 +441,41 @@ truncated to whole degrees (found 2026-12-13).**
   records, also the 2006 ones; "not a copy" keeps both, i.e. duplicates with truncated positions).
 - Status: not reported (report to the OBIS node / Ifremer BIGOOD: positions truncated in the OBIS export).
 
+OG-25. **Reversed date interval: Lophelia pertusa reefs in Norwegian seawaters (found 2026-12-14, while building
+eventDate).**
+- Records: OBIS dataset 37e512e6-732f-49fb-a4bd-544522b42b25, occurrenceIDs IMR-Coral-393 and IMR-Coral-394
+  (Desmophyllum pertusum, 70.93 N 22.19 E and 70.45 N 21.18 E), 2 records.
+- Error: eventDate "2006-08-06/2006-06-16" ends before it starts; probably start and end swapped (2006-06-16/2006-08-06).
+- Evidence: verbatimDate of the two records in Final/merged_all_final.parquet (run 2026-12-14); every other date of the
+  dataset is a single date or year.
+- BENTH-MARC: eventDate = the interval with start and end swapped, flagged ("start and end swapped (assumed)";
+  Final/event_date.py).
+- Status: to check, not reported (report to IMR via the OBIS dataset contact).
+
+OG-26. **Nansen Legacy datasets registered twice in GBIF, from two IPTs (found 2026-12-14).**
+- Records: publisher "The Nansen Legacy Project" (GBIF organization 028abbad-5db9-48a3-98dd-9ee456b60f0d; 53 datasets: 43
+  from the GBIF Norway IPT ipt.gbif.no, 10 from the IMR IPT gbif.imr.no since 2024-2025). Three datasets exist on both:
+  (1) "Marine invertebrates registered on the Nansen Legacy JC3 Winter Gaps cruise 19th February - 11th March 2022":
+  6bae1725-5a4d-4e69-8ac2-968a7f091124 (ipt.gbif.no r=aen_jc3, registered 2022-09-19, version 1.8, 3 originators) and
+  131ffe09-2aa2-4323-b467-7774ef0be0eb (gbif.imr.no r=aen_uit_marine_invertebrates_jc3, registered 2025-04-03, 1
+  originator); same DOI 10.21335/nmdc-821760066, 41 occurrences each, all 41 occurrenceIDs identical, same events,
+  dates, positions; differences: basisOfRecord HUMAN_OBSERVATION vs MACHINE_OBSERVATION, the 44 images only in 6bae1725.
+  (2) "Carbon and nitrogen stable isotope values ... JC2-2 cruise (2021)": 9dc3268c-cfba-4215-9a87-be934bda8324
+  (ipt.gbif.no, DOI 10.15468/x8yqy7) and 81044171-0e8c-4f51-9189-e78ce612b06b (gbif.imr.no, DOI 10.21335/nmdc-1888717245).
+  (3) "Quantitative Invertebrate megabenthic data ... 2018 cruise JC2-1 with bottom Campelen trawl ...":
+  dcfa7cc5-7f7d-40e6-af72-d92791aee08a (DOI 10.15468/jupfkf) and 72d6f103-d48d-43e2-9742-10f293513c98 (DOI
+  10.15468/4ybgsr), both registered 2024-10-17.
+- Error: the datasets were apparently moved to the IMR IPT and registered as new GBIF datasets instead of migrating
+  the existing registrations (GBIF lets a publisher change a dataset's installation/endpoint, keeping key and DOI);
+  the old registrations were not deleted, so GBIF counts every occurrence twice; pair (3) even has two DOIs.
+- Evidence: GBIF API /v1/dataset/<key> and /v1/occurrence/search?datasetKey=<key> (2026-12-14); GBIF API
+  /v1/organization/028abbad-.../publishedDataset.
+- BENTH-MARC: (1) and (2) are harvested (36 + 33 and 50 + 50 records); Deduplicate/deduplicate.ipynb finds them by their
+  identical title and keeps one copy each (JC3: 6bae1725 with 36 records, 131ffe09 removed; isotopes: 81044171 with 47
+  records). (3) is not in the harvest.
+- Status: not reported (report to the Nansen Legacy data managers / GBIF Norway helpdesk: delete or mark the old
+  registrations as duplicates, e.g. GBIF's duplicateOfDatasetKey).
+
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 
 OS-1. **`acceptedNameUsageID` is the genus's AphiaID for four accepted species (found 2026-12-11).**
