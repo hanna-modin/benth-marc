@@ -97,8 +97,13 @@ AFTERNOON 2026-12-14 (user away; Claude; NOT committed). Order of work: (1) data
   (2,842,060 / 675): WOD 2009 -41,523, Vedenin x2 -1,615, and 19 copies now recognised through the fixed GBIF titles
   (92,760 -> 81,591 records: 11,169 duplicates gone, e.g. NOAA Deep-Sea Coral OBIS 66,060 + GBIF 6,076 -> GBIF 66,062;
   table scratchpad 412798448663 `final_compare_by_dataset_2026-12-14.csv`). Nansen Legacy GBIF double registrations:
-  SOURCE_ERRORS OG-26. NOT committed. NEXT: user reviews; commit when asked; manuscript notebook station keys
-  (startDayOfYear -> eventDate); Final/datasets_metadata_manual.xlsx curation goes on.
+  SOURCE_ERRORS OG-26. NOT committed. NEXT: user reviews; commit when asked; Final/datasets_metadata_manual.xlsx
+  curation goes on.
+- Manuscript/data_paper_manuscript.ipynb UPDATED (user, evening): station keys (cells 6, 20, 33, 35) use `startDate` =
+  eventDate before '/' instead of startDayOfYear (tested on the new final: 2,787,759 records, 211,332 stations; on the
+  previous final startDate gives 217,263 vs 217,384 stations: the 121 merged are same-month records of which only some
+  had days, e.g. MOD "1982-08"). Not rerun as a whole. a-b-h CLAUDE.md: to-do "COLUMN NAMES MUST BE UPDATED" with the
+  file list (15 a-b-h files use the old names).
 
 DATASET TABLE (2026-12-14 midday chat; user decisions; NOT committed; Final/datasets.xlsx and the manual file written
 for real from the old Final/datasets.xlsx, identical to the scratch test; backups scratchpad 412798448663 `backup/`):
