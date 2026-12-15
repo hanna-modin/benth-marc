@@ -20,6 +20,84 @@ pointer here.
 
 ## START HERE (2026-12-14 ~10:00; details in the last log bullets below)
 
+COLUMN NAMES AND verbatimDepth (2026-12-15, user decisions; NOT committed, NOT run for real). Changed where the columns are
+made, so the pipeline is easy to follow for others:
+- verbatimID -> occurrenceID (Darwin Core) in GBIF.ipynb, OBIS.ipynb, CB.ipynb (empty), OGSL.ipynb (now FILLED with the
+  export's occurrenceID; was empty) and dedup_fill.py.
+- filledFrom -> filledFromDuplicate in Deduplicate/dedup_fill.py + deduplicate.ipynb.
+- verbatimDepth holds only the publisher's own text: CB.ipynb, OGSL.ipynb and Recovery (MOF_DEPTH) no longer build texts
+  ("DepthStart X", "depth X", "sampling_depth X"). In the final of 2026-12-14 these were 182,023 of the 323,508 texts
+  (28,944 of them copied into OBIS/GBIF records by deduplication). min/max depth unchanged.
+- column_data_types.xlsx, column_mapping.xlsx, glossary.xlsx updated. acceptedNameUsage / verbatimIdentification are still
+  renamed at the end of Final/final.ipynb.
+- Needs `python run_pipeline.py --from 4`. a-b-h (AU, GINR, gear_categories, image_transects, subspecies) uses the old
+  names: change when it moves to v2.
+- Open: 4,657 OBIS records whose verbatimDepth and min/max disagree: not looked into.
+
+DUPLICATES REMOVED BY HAND IN final.ipynb (2026-12-15, user: make the changes; NOT committed, NOT run for real):
+- Found: the final of 2026-12-14 lost ~4,085 records because deduplication kept one copy and Final/final.ipynb then removed
+  that copy by key: DFO Quebec MLI museum collection 2,061 (the dataset has NO records in that final), MAREANO grab 1,828,
+  MAREANO beam trawl 196. The DNV removal did nothing any more (stage 1 finds that copy).
+- Changed: the section "Manually remove duplicated datasets" deleted from Final/final.ipynb (DNV and DFO Quebec are found by
+  title); NEW sheet `extra_pairs` (copy_a, copy_b, why) in Deduplicate/copy_pairs_manual.xlsx for copies whose titles and
+  datasetNames differ: MAREANO grab, beam trawl, RP-sledge (OBIS older version, GBIF newer). dedup_fill.py matches and
+  decides them like other pairs, stops when a copy named there is not in the data.
+- DFO Quebec is a tie (2,289 both): the rule keeps OBIS (the hand removal had kept GBIF).
+- SCRATCH TEST PASSED (2026-12-15, steps 4-22 in a copy of the repo, renames + this change): final 2,787,759 -> 2,792,079
+  records (+4,320: DFO Quebec 2,274, MAREANO grab 1,842, beam trawl 204; no record lost), 653 -> 654 datasets, 70 columns.
+  Otherwise changed only: verbatimDepth 182,023 emptied; OGSL occurrenceID filled (2,331); MAREANO grab GBIF filled from
+  its CRITTERBASE copy (remarks 38,378, sieveFraction 38,362); density filled in 3 beam trawl records.
+- Station stage checked (final of 2026-12-14: 66,998 removed): 46,551 are MAREANO OBIS/GBIF pairs (now stage 1); of the other
+  20,446, 11,648 have no year (missing = missing matches), 348 contradict the kept record in count/density/biomass/depth,
+  1,627 have nothing to compare. Suggested, user has NOT decided: review file for contradicting stations, confidence levels.
+
+DUPLICATE COLUMNS + STATION RULES (2026-12-15, user decisions; BUILT, scratch test PASSED, NOT committed, NOT run for real):
+- User decisions: station stage stays; stations whose values contradict the kept one go to a review file and are NOT removed
+  until decided; stations with one taxon and no year are removed only when the two datasets share >= 10 better-supported
+  stations (3+ taxa, or 2+ taxa and a full date; the cut-off 10 is Claude's, with 1 only 37 more records), else review;
+  all station duplicates are listed, with a confidence label. Names chosen: duplicateRecords, duplicateDatasets.
+- NEW Deduplicate/dedup_stations.py (station rules, links, review file); dedup_fill.py returns the links of stage 1 (6th
+  return value); deduplicate.ipynb cell 11 (temporary column record_row, dataset_copy_links.parquet) and cells 17-18.
+  Output Deduplicate/duplicates.parquet: one row per removed record.
+- NEW manual file Deduplicate/station_duplicates_manual.xlsx, made by the step: sheets stations (duplicate / not a duplicate)
+  and undated_pairs (copy / not a copy). The step does not stop on open rows: those stations stay in the data.
+- NEW Final/duplicates.py + section "Duplicates" in Final/final.ipynb (before the dataset table): Final/duplicates.parquet
+  (only duplicates of what is in the final), column duplicateRecords (OGSL key AmdBenthos), duplicateDatasets in
+  Final/datasets.xlsx. Docs: glossary.xlsx (2 rows + sheet Duplicates), column_data_types.xlsx, README, CLAUDE.md.
+- Contradiction tolerances (Claude's choice): count/density/biomass 1 %, depth ranges overlap within 1 m or 2 %; stations sharing
+  >= 90 % of their occurrenceIDs are the same records whatever their values.
+- Evidence for the 2,794 undated one-taxon records: 2,250 come from pairs with >= 10 better-supported stations (Alaska Ocean
+  Observing System / Arctic Ocean Diversity / ZINRAS); 544 not, of which 409 Lophelia pertusa reefs in Norwegian seawaters /
+  Vulnerable Marine Ecosystems (origin to be checked in the dataset descriptions).
+- STATION RULE FIXED (2026-12-15, user: yes; found because a record had 24 entries in duplicateRecords): the rule compares the
+  LIST of taxa, not the number of records, and kept the station with the best coverage, so a station with 1 specimen could
+  replace one with 12-16 (Ophiura robusta White Sea 1940, Lebbeus groenlandicus 1985 Canadian Museum of Nature, Mysis
+  segerstralei 1987 Luomus). 64 kept records affected, >= 165 records wrongly removed; the old rule did the same, so the final of
+  2026-12-14 has it too. Now: (1) the station with the MOST RECORDS is kept, coverage breaks ties (deduplicate.ipynb cell 14);
+  (2) records are paired ONE TO ONE (_link_records, LINK_LEVELS: occurrenceID, then values/depth, then order), records without
+  their own counterpart stay in the data; (3) the step stops when a kept record gets two duplicates from one dataset.
+- First test of step 18 (FAULTY rule, for comparison): stations removed 6,802 (19,745 records), kept because values contradict
+  89 (180), undated without support 494 (522; 409 of them Lophelia reefs / Vulnerable Marine Ecosystems); duplicates table
+  1,448,460 rows, 14,210 without a matching record (whole copies). Steps 19-22 of that test were aborted.
+- SCRATCH TEST OF THE FIXED RULE PASSED (2026-12-15 10:33, steps 18-22 in scratchpad 270987802875 `clone/`, log run18b.log; steps
+  4-17 had passed there before). Step 18: stations removed 6,803 (19,631 records); kept because values contradict 88 (170),
+  undated one-taxon without support 494 (498); at most 4 duplicates per record (was 24).
+  Final: 2,792,867 records (+788 vs the test before, final_test1.parquet; +5,108 vs the real final of 2026-12-14), 658 datasets,
+  71 columns (new: duplicateRecords, filled in 1,346,507). 1,270 records came back, 482 left; all 482 are in
+  Final/duplicates.parquet with a counterpart in the final (mostly "Natural history museum data on Canadian Arctic marine
+  benthos" -> Canadian Museum of Nature, because the station with the most records now wins). Final/duplicates.parquet:
+  1,446,098 rows, 14,210 without a matching record, every other one points to a record in the final; duplicateDatasets filled
+  for 250 of 658 datasets. Built verbatimDepth texts left: 0.
+- REVIEWER COMMENT ON UNDATED STATIONS (2026-12-15; numbers of step 18, station stage only, UPDATE AFTER THE REAL RUN): old rule
+  (real run 2026-12-14): 8,159 stations removed (66,998 records), 4,406 of them without year (11,648 records; 2,360 with one taxon,
+  3,324 with one phylum). New rule (scratch): 3,908 without year (11,119 records; 1,862 one taxon, 2,826 one phylum), 498 undated
+  stations now kept. Depth comparable in ~10,400 of the 11,648 records, > 99 % agree. The count for the version the reviewer read
+  cannot be recovered (stations.parquet overwritten). Only datasets with different titles are compared in this stage. Draft reply
+  given in the chat; the Methods paragraph in Manuscript/BENTH-MARC.docx still describes the old rule and must be rewritten.
+- AFTER THE TEST: (1) user fills station_duplicates_manual.xlsx (optional); (2) commit (asked, user has not answered); (3) real
+  run `python run_pipeline.py --from 4` (~70 min, close all xlsx files); (4) a-b-h: names to change are in its CLAUDE.md.
+- Backups of files before today's edits: scratchpad 270987802875 backup/, backup2/, backup3/, backup4/ (and git HEAD 7d41fc2).
+
 AFTERNOON 2026-12-14 (user away; Claude; NOT committed). Order of work: (1) dataset table finished + written for real,
 (2) Darwin Core renames, (3) FULL RERUN `python run_pipeline.py --from 3` started (see RUN LOG below).
 - Dataset table (user requests, all done; Final/datasets.xlsx + Final/datasets_metadata_manual.xlsx written ~15:51 from

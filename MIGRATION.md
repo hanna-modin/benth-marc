@@ -26,6 +26,10 @@ NEW HARVESTS (2026-12-12 evening): everything about the new OBIS/GBIF harvests (
 DETECTED, legacy Backbone vs COL XR, script changes, how to run, after-harvest checks, taxonomy suggestions) is in
 `HARVEST.md`. Keep it there, not here.
 
+NEWEST (2026-12-15): column names (occurrenceID, filledFromDuplicate), verbatimDepth = publisher's text only, ~4,300 records lost by
+the hand removals in Final/final.ipynb recovered, duplicate columns + station rules: see HARVEST.md START HERE. NOT committed,
+NOT run for real (needs `--from 4`).
+
 CURRENT STATE (2026-12-14 ~10:00): real run `--from 19` done (land check reviewed by the user): final 2,842,060 records, 675 datasets. Decided since, NOT run: World Ocean Database 2009 Keep = R (plankton; Filters/plankton_manual.xlsx reviewed), 7 PANABIO DOI rows in Final/datasets_metadata_manual.xlsx. Since then (2026-12-14 midday, NOT run in the pipeline): dataset table rework (Final/dataset_metadata.py; manual file one row per dataset) and GBIF EML metadata fix (NEW GBIF/gbif_dataset_metadata.R): see HARVEST.md START HERE "DATASET TABLE". AFTERNOON 2026-12-14 (user away): dataset table finished, remove column (Vedenin 2015/2022), Darwin Core renames acceptedNameUsage/verbatimIdentification (in Final/final.ipynb only), FULL RERUN `--from 3` ran steps 3-17, STOPPED at 18 (1 copy pair to decide, JC2-2 CB vs GBIF; suggestion copy), then `--from 18` + `--from 22` DONE 19:41: final 2,787,759 records, 653 datasets, 70 columns with eventDate (date day/month columns and dateSource dropped): see HARVEST.md START HERE "AFTERNOON 2026-12-14" + RUN LOG. Read the START HERE section of `HARVEST.md` first; open look-ups in MANUAL_LOOKUPS_2026-12-14.md; the notes below are older.
 
 START HERE (end of 2026-12-12; details in the three notes below: FIXED / BUG / NEW DEDUPLICATION WORKFLOW):

@@ -1,0 +1,390 @@
+"""Station stage of the deduplication: the same station published in two datasets with different titles.
+
+Used by Deduplicate/deduplicate.ipynb after the copies of whole datasets are joined (Deduplicate/dedup_fill.py).
+
+Candidates (found in the notebook): stations with the same position (4 decimals), year, day of year and COMPLETE list of
+accepted taxa but another dataset title; the station with the MOST RECORDS is the one to keep (tie: best coverage; until
+2026-12-15 coverage came first, so a station with 1 specimen could replace one with 12). A missing year or day
+counts as equal to a missing year or day. User decisions 2026-12-15 on which candidates are removed:
+
+- Contradicting stations are NOT removed until the curator decides: a taxon whose count, density, biomass or depth is
+  given in both datasets and differs (see _contradictions). Review file Deduplicate/station_duplicates_manual.xlsx,
+  sheet `stations`, decision "duplicate" / "not a duplicate". Stations whose records share their occurrenceIDs are
+  the same records, whatever their values.
+- Stations with ONE taxon and NO year are weak evidence: they are removed only when the two datasets share at least
+  MIN_SUPPORTED_STATIONS better-supported stations (3 or more taxa, or 2 or more taxa and a full date), or when the
+  curator decides "copy" for the two datasets (sheet `undated_pairs`, "copy" / "not a copy").
+- All other candidates are removed.
+Both sheets are filled by this step (decisions and notes are kept). Candidates without a decision stay in the data; the
+step does not stop for them, it prints how many are open.
+
+Records are paired ONE TO ONE: a record is removed only when it has its own counterpart of the same taxon at the kept
+station; records left over stay in the data. The step stops when a kept record would get two duplicates from one
+dataset (user decision 2026-12-15). Column duplicateRecords of a kept
+record lists the records removed for it ("<sourceDatabase>:<datasetKey>:<sourceID>", separated by " | "), from both
+stages; the table Deduplicate/duplicates.parquet has one row per removed record.
+"""
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+MIN_SUPPORTED_STATIONS = 10
+REL_TOLERANCE = 0.01          # counts, densities, biomass: equal within 1 %
+DEPTH_TOLERANCE_M = 1.0       # depth ranges must overlap within 1 m or 2 % of the depth (feet/fathoms, rounding)
+DEPTH_TOLERANCE_REL = 0.02
+SAME_ID_SHARE = 0.9           # station whose records share >= 90 % of their occurrenceIDs: the same records
+CONF_ID = 'same occurrence ID'
+CONF_DATE = 'same station, date and taxa'
+CONF_YEAR = 'same station, year and taxa, no day'
+CONF_NO_DATE = 'same station and taxa, no date'
+STATION_COLUMNS = ['dataset_a', 'dataset_b', 'latitude', 'longitude', 'year', 'startDayOfYear', 'taxa',
+                   'records_removed', 'kept_if_duplicate', 'differences', 'decision', 'note']
+PAIR_COLUMNS = ['dataset_a', 'dataset_b', 'undated_one_taxon_stations', 'records', 'supported_stations',
+                'example_taxa', 'decision', 'note']
+STATION_DECISIONS = {'duplicate', 'not a duplicate'}
+PAIR_DECISIONS = {'copy', 'not a copy'}
+KEYS = ['lat_round4', 'lon_round4', 'year_key', 'day_key', 'title_key']
+MISSING = -999999
+
+
+def _pair(a, b):
+    return tuple(sorted([str(a), str(b)]))
+
+
+def _add_keys(t):
+    t['year_key'] = t['year'].astype('Int64').fillna(MISSING).astype('int64')
+    t['day_key'] = t['startDayOfYear'].astype('Int64').fillna(MISSING).astype('int64')
+    t['title_key'] = t['datasetTitle'].astype('string').fillna('<MISSING>').astype(str)
+    return t
+
+
+def read_manual(path):
+    """{'stations': ..., 'undated_pairs': ...} of station_duplicates_manual.xlsx; stops on an unknown decision"""
+    out = {'stations': pd.DataFrame(columns=STATION_COLUMNS), 'undated_pairs': pd.DataFrame(columns=PAIR_COLUMNS)}
+    if Path(path).exists():
+        sheets = pd.read_excel(path, sheet_name=None)
+        out = {k: sheets[k].reindex(columns=v.columns) if k in sheets else v for k, v in out.items()}
+    for sheet, allowed in [('stations', STATION_DECISIONS), ('undated_pairs', PAIR_DECISIONS)]:
+        d = out[sheet]['decision']
+        bad = d.notna() & ~d.astype(str).str.strip().isin(allowed)
+        if bad.any():
+            raise ValueError(f"{path} (sheet {sheet}): decision must be one of {sorted(allowed)} (or empty):\n"
+                             f"{out[sheet].loc[bad, ['dataset_a', 'dataset_b', 'decision']].to_string()}")
+    return out
+
+
+def _station_key(a, b, lat, lon, year, day):
+    def whole(v):
+        return MISSING if pd.isna(v) else int(v)
+    return (*_pair(a, b), f'{float(lat):.4f}', f'{float(lon):.4f}', whole(year), whole(day))
+
+
+def _contradictions(R, K):
+    """removed records R and kept records K (column kept_station) -> station_id, acceptedAphiaID, text for every taxon
+    whose values are given in both stations and differ. A value agrees when any record pair of the taxon agrees, or
+    the sums of the taxon agree (one dataset may give the taxon in several records)."""
+    out = []
+    by = ['station_id', 'acceptedAphiaID']
+    name = R.groupby(by)['acceptedScientificName'].first()
+    for column, units in [('individualCount', []), ('density', ['densityUnit']),
+                          ('biomass', ['biomassUnit', 'biomassType'])]:
+        on = ['kept_station', 'acceptedAphiaID'] + units
+        r = R.loc[R[column].notna(), ['station_id'] + on + [column]].copy()
+        k = K.loc[K[column].notna(), on + [column]].copy()
+        for t in (r, k):
+            t[column] = t[column].astype('float64')
+            for u in units:
+                t[u] = t[u].astype('string').fillna('')
+        j = r.merge(k, on=on, suffixes=('', '_kept'))
+        if j.empty:
+            continue
+        j['ok'] = np.isclose(j[column], j[column + '_kept'], rtol=REL_TOLERANCE, atol=1e-9)
+        ok = j.groupby(by)['ok'].any()
+        sum_k = k.groupby(['kept_station', 'acceptedAphiaID'])[column].sum()
+        sums = r.groupby(by).agg(s=(column, 'sum'), kept_station=('kept_station', 'first')).reindex(ok.index)
+        sums['k'] = sum_k.reindex(pd.MultiIndex.from_arrays(
+            [sums['kept_station'], sums.index.get_level_values('acceptedAphiaID')])).to_numpy()
+        bad = ok.index[~ok.to_numpy() & ~np.isclose(sums['s'], sums['k'], rtol=REL_TOLERANCE)]
+        for i in bad:
+            out.append((*i, f"{column} {sums.at[i, 's']:g} vs {sums.at[i, 'k']:g} ({name.get(i)})"))
+
+    def low(t):
+        return t['minimumDepthInMeters'].fillna(t['maximumDepthInMeters']).astype('float64')
+
+    def high(t):
+        return t['maximumDepthInMeters'].fillna(t['minimumDepthInMeters']).astype('float64')
+
+    def span(a, b):
+        return f'{a:g}' if a == b else f'{a:g}-{b:g}'
+
+    r = R[by + ['kept_station']].assign(lo=low(R), hi=high(R)).dropna(subset=['lo'])
+    k = K[['kept_station', 'acceptedAphiaID']].assign(lo_kept=low(K), hi_kept=high(K)).dropna(subset=['lo_kept'])
+    j = r.merge(k, on=['kept_station', 'acceptedAphiaID'])
+    if len(j):
+        tol = np.maximum(DEPTH_TOLERANCE_M, DEPTH_TOLERANCE_REL * j[['hi', 'hi_kept']].max(axis=1))
+        j['ok'] = (j['lo'] - tol <= j['hi_kept']) & (j['lo_kept'] - tol <= j['hi'])
+        g = j.groupby(by)
+        ok, first = g['ok'].any(), g.first()
+        for i in ok.index[~ok]:
+            f = first.loc[i]
+            out.append((*i, f"depth {span(f['lo'], f['hi'])} vs {span(f['lo_kept'], f['hi_kept'])} m ({name.get(i)})"))
+    return pd.DataFrame(out, columns=by + ['text'])
+
+
+def _copy(frame):
+    return frame['sourceDatabase'].astype(str) + '|' + frame['datasetKey'].astype(str)
+
+
+def _id(frame):
+    return (frame['sourceDatabase'].astype(str) + ':' + frame['datasetKey'].astype(str) + ':'
+            + frame['sourceID'].astype(str))
+
+
+# what a removed and a kept record of one taxon at one station must share, most specific first; the last level pairs the
+# records that are left in order
+LINK_LEVELS = [['occurrenceID'], ['individualCount', 'density', 'biomass', 'minimumDepthInMeters'],
+               ['individualCount', 'minimumDepthInMeters'], ['minimumDepthInMeters'], ['individualCount'], []]
+
+
+def _link_records(R, K, confidence):
+    """pairs each record of the removed stations one to one with a record of its taxon at the kept station
+    (LINK_LEVELS); records without a counterpart are not in the result (they stay in the data)"""
+    by = ['kept_station', 'acceptedAphiaID']
+    values = sorted({c for level in LINK_LEVELS for c in level})
+    r = R[by + ['record_row', 'station_id'] + values].sort_values('record_row')
+    # one copy of the kept station per removed station, so that every removed station is paired on its own
+    k = K[by + ['record_row'] + values].assign(kept_copy=_copy(K)).sort_values('record_row')
+    k = k.merge(r[['station_id', 'kept_station']].drop_duplicates(), on='kept_station')
+    by = ['station_id'] + by
+    for t in (r, k):
+        for c in values:
+            t[c] = t[c].astype('string') if c == 'occurrenceID' else t[c].astype('float64').round(3)
+    out = []
+    for level in LINK_LEVELS:
+        keys = by + level
+        a, b = r.dropna(subset=level[:1]), k.dropna(subset=level[:1])   # the first value of a level must be given
+        a = a.assign(_i=a.groupby(keys, dropna=False).cumcount())
+        b = b.assign(_i=b.groupby(keys, dropna=False).cumcount())
+        m = a[keys + ['_i', 'record_row']].merge(b[keys + ['_i', 'record_row', 'kept_copy']], on=keys + ['_i'],
+                                                 suffixes=('', '_kept'))
+        out.append(pd.DataFrame({
+            'removed_row': m['record_row'], 'kept_row': m['record_row_kept'], 'kept_copy': m['kept_copy'],
+            'stage': 'same station', 'matchedOn': 'occurrenceID' if level == ['occurrenceID'] else 'position, date and taxon',
+            'confidence': m['station_id'].map(confidence)}))
+        r = r[~r['record_row'].isin(set(m['record_row']))]
+        used = pd.MultiIndex.from_frame(m[['station_id', 'record_row_kept']])
+        k = k[~pd.MultiIndex.from_frame(k[['station_id', 'record_row']]).isin(used)]
+    return pd.concat(out, ignore_index=True)
+
+
+def remove_station_duplicates(df, stations, links, manual):
+    """df: records after the dataset stage, with column record_row (their row in the input of Deduplicate); stations: the
+    notebook's station table (duplicate = candidate); links: dedup_fill's table of removed records; manual:
+    read_manual(). Returns (records kept, stations with the decision, all links, {sheet: rows for the review file})."""
+    df = df.copy()
+    df['lat_round4'] = df['decimalLatitudeStart'].round(4)
+    df['lon_round4'] = df['decimalLongitudeStart'].round(4)
+    df = _add_keys(df)
+    st = _add_keys(stations.copy())
+    st['_g'] = list(zip(st['lat_round4'].astype(str), st['lon_round4'].astype(str), st['year_key'], st['day_key'],
+                        [tuple(int(x) for x in t) for t in st['taxonList']]))
+    st['taxa'] = st['taxonList'].map(len)
+    keeper = st[~st['duplicate']].set_index('_g')['station_id']
+    title = st.set_index('station_id')['title_key']
+    st['kept_station'] = st['_g'].map(keeper).where(st['duplicate'])
+    st = st.drop(columns='_g')
+    n = len(df)
+    df = df.merge(st[KEYS + ['station_id']], on=KEYS, how='left', validate='many_to_one')
+    if len(df) != n or df['station_id'].isna().any():
+        raise ValueError('records without a station: the station table does not belong to these records')
+
+    cand = st[st['duplicate']].copy()
+    cand['kept_station'] = cand['kept_station'].astype('int64')
+    cand['kept_title'] = cand['kept_station'].map(title)
+    cand['_pair'] = [_pair(a, b) for a, b in zip(cand['title_key'], cand['kept_title'])]
+    R = df[df['station_id'].isin(set(cand['station_id']))].copy()
+    R['kept_station'] = R['station_id'].map(cand.set_index('station_id')['kept_station'])
+    K = df[df['station_id'].isin(set(cand['kept_station']))].copy()
+    K['kept_station'] = K['station_id']
+
+    # same records: the occurrenceIDs are in the kept station
+    ids = set(zip(K['kept_station'], K['occurrenceID'].astype('string').fillna('')))
+    R['_same_id'] = [o != '' and (s, o) in ids
+                     for s, o in zip(R['kept_station'], R['occurrenceID'].astype('string').fillna(''))]
+    cand['same_id'] = cand['station_id'].map(R.groupby('station_id')['_same_id'].mean()) >= SAME_ID_SHARE
+
+    # values that contradict the kept station
+    text = _contradictions(R, K).groupby('station_id')['text'].agg(
+        lambda s: '; '.join(s.head(5)) + (f' (+{len(s) - 5} more)' if len(s) > 5 else ''))
+    cand['differences'] = cand['station_id'].map(text)
+    contradicts = cand['differences'].notna() & ~cand['same_id']
+    said = {_station_key(r['dataset_a'], r['dataset_b'], r['latitude'], r['longitude'], r['year'], r['startDayOfYear']):
+            str(r['decision']).strip() for _, r in manual['stations'].iterrows() if pd.notna(r['decision'])}
+    cand['_key'] = [_station_key(*v) for v in zip(cand['title_key'], cand['kept_title'], cand['lat_round4'],
+                                                  cand['lon_round4'], cand['year'], cand['startDayOfYear'])]
+    station_decision = cand['_key'].map(said)
+
+    # one taxon and no year: supported by the other stations the two datasets share?
+    undated = cand['year'].isna() & cand['taxa'].eq(1) & ~cand['same_id']
+    full_date = cand['year'].notna() & cand['startDayOfYear'].notna()
+    supported = (cand['taxa'].ge(3) | (cand['taxa'].ge(2) & full_date)) & ~contradicts
+    n_supported = cand.loc[supported, '_pair'].value_counts().to_dict()
+    cand['supported_stations'] = [n_supported.get(p, 0) for p in cand['_pair']]
+    pair_said = {_pair(r['dataset_a'], r['dataset_b']): str(r['decision']).strip()
+                 for _, r in manual['undated_pairs'].iterrows() if pd.notna(r['decision'])}
+    pair_copy = pd.Series([pair_said.get(p) == 'copy' for p in cand['_pair']], index=cand.index)
+    weak = undated & cand['supported_stations'].lt(MIN_SUPPORTED_STATIONS)
+
+    cand['result'] = 'removed'
+    cand.loc[weak & ~pair_copy, 'result'] = 'kept: one taxon, no date, the datasets share too few other stations'
+    cand.loc[contradicts & ~station_decision.eq('duplicate'), 'result'] = 'kept: values contradict'
+    cand['confidence'] = np.select(
+        [cand['same_id'], cand['year'].isna(), cand['startDayOfYear'].isna()], [CONF_ID, CONF_NO_DATE, CONF_YEAR],
+        CONF_DATE)
+
+    # rows for the review file
+    c = cand[contradicts]
+    station_rows = pd.DataFrame({
+        'dataset_a': [p[0] for p in c['_pair']], 'dataset_b': [p[1] for p in c['_pair']],
+        'latitude': c['lat_round4'].to_numpy(), 'longitude': c['lon_round4'].to_numpy(), 'year': c['year'].to_numpy(),
+        'startDayOfYear': c['startDayOfYear'].to_numpy(), 'taxa': c['taxa'].to_numpy(),
+        'records_removed': c['recordCount'].to_numpy(), 'kept_if_duplicate': c['kept_title'].to_numpy(),
+        'differences': c['differences'].to_numpy(), '_key': c['_key'].to_numpy()})
+    name = R.groupby('station_id')['acceptedScientificName'].first()
+    w = cand[weak & ~contradicts]
+    w = w.assign(_name=w['station_id'].map(name))
+    pair_rows = pd.DataFrame([
+        {'dataset_a': p[0], 'dataset_b': p[1], 'undated_one_taxon_stations': len(g), 'records': int(g['recordCount'].sum()),
+         'supported_stations': int(g['supported_stations'].iloc[0]),
+         'example_taxa': '; '.join(g['_name'].value_counts().head(5).index), '_key': p}
+        for p, g in w.groupby('_pair')], columns=PAIR_COLUMNS[:6] + ['_key'])
+
+    # remove, and link every removed record to a kept record of the same taxon
+    gone = cand[cand['result'].eq('removed')].set_index('station_id')
+    R = R[R['station_id'].isin(set(gone.index))]
+    new = _link_records(R, K, gone['confidence'])
+    links = links.assign(via=pd.Series(pd.NA, index=links.index, dtype='object'))
+    through = links['kept_row'].isin(set(new['removed_row']))   # duplicates of a record that is now removed itself
+    if through.any():
+        step = new.set_index('removed_row')
+        row = links.loc[through, 'kept_row']
+        ids_removed = _id(R)
+        ids_removed.index = R['record_row']
+        links.loc[through, 'via'] = ids_removed.reindex(row).to_numpy()
+        links.loc[through, 'confidence'] = (links.loc[through, 'confidence'] + '; then: '
+                                            + step['confidence'].reindex(row).to_numpy())
+        links.loc[through, 'kept_copy'] = step['kept_copy'].reindex(row).to_numpy()
+        links.loc[through, 'kept_row'] = step['kept_row'].reindex(row).to_numpy()
+    links = pd.concat([links, new.assign(via=pd.NA)], ignore_index=True)
+    removed = df['record_row'].isin(set(new['removed_row']))
+    n_removed = df.loc[removed, 'station_id'].value_counts()
+    kept = df[~removed].drop(columns=[*KEYS, 'station_id'])
+    st = st.drop(columns=['year_key', 'day_key', 'title_key', 'taxa']).merge(
+        cand[['station_id', 'result', 'confidence', 'differences']], on='station_id', how='left')
+    st['duplicate'] = st['result'].eq('removed')
+    st['recordsRemoved'] = st['station_id'].map(n_removed).fillna(0).astype('int64')
+    return kept, st, links, {'stations': station_rows, 'undated_pairs': pair_rows}
+
+
+def add_duplicate_columns(kept, links, source):
+    """(kept + column duplicateRecords, duplicates table with one row per removed record). source: identifiers of the
+    input of Deduplicate (index = record_row)."""
+    links = links.copy()
+    links['kept_row'] = links['kept_row'].astype('Int64')
+    rows = set(kept['record_row'])
+    lost = set(links['kept_row'].dropna()) - rows
+    if (lost or links['removed_row'].duplicated().any() or set(links['removed_row']) & rows
+            or len(kept) + len(links) != len(source)):
+        raise ValueError(f'the links do not fit the records: {len(lost)} links to records that are not kept; '
+                         f'{len(kept):,} kept + {len(links):,} removed, {len(source):,} in the input')
+    removed = source.loc[links['removed_row']]
+    links['removed'] = _id(removed).to_numpy()
+    matched = links.dropna(subset=['kept_row'])
+    per_dataset = pd.DataFrame({'kept_row': matched['kept_row'].to_numpy(),
+                                'copy': _copy(source.loc[matched['removed_row']]).to_numpy()})
+    twice = per_dataset[per_dataset.duplicated()]
+    if len(twice):
+        raise ValueError(f'{twice["kept_row"].nunique()} kept records have more than one duplicate from the same dataset, '
+                         f'e.g. from {twice["copy"].iloc[0]}')
+    listed = (links.dropna(subset=['kept_row']).sort_values(['kept_row', 'removed_row'])
+              .groupby('kept_row')['removed'].agg(' | '.join))
+    listed.index = listed.index.astype('int64')
+    kept = kept.copy()
+    kept['duplicateRecords'] = kept['record_row'].map(listed).astype('string')
+    copy = links['kept_copy'].str.split('|', n=1, expand=True)
+
+    def text(values):
+        return pd.Series(values).astype('string').to_numpy()
+
+    source_id = source['sourceID'].astype('string')
+    has = links['kept_row'].notna()
+    kept_id = pd.Series(pd.NA, index=links.index, dtype='string')
+    kept_id[has] = source_id.loc[links.loc[has, 'kept_row'].astype('int64')].to_numpy()
+    table = pd.DataFrame({
+        'removedSourceDatabase': text(removed['sourceDatabase'].to_numpy()),
+        'removedDatasetKey': text(removed['datasetKey'].to_numpy()),
+        'removedDatasetTitle': text(removed['datasetTitle'].to_numpy()),
+        'removedSourceID': text(removed['sourceID'].to_numpy()),
+        'removedOccurrenceID': text(removed['occurrenceID'].to_numpy()),
+        'keptSourceDatabase': text(copy[0].to_numpy()), 'keptDatasetKey': text(copy[1].to_numpy()),
+        'keptSourceID': kept_id.to_numpy(), 'stage': text(links['stage'].to_numpy()),
+        'matchedOn': text(links['matchedOn'].to_numpy()), 'confidence': text(links['confidence'].to_numpy()),
+        'via': text(links['via'].to_numpy())})
+    return kept.drop(columns='record_row'), table
+
+
+def update_manual(path, rows, manual):
+    """Write station_duplicates_manual.xlsx when its content changes; decisions and notes are kept; rows with a decision
+    or note that are no longer current go to sheet not_current. Returns True if the file was written."""
+    path = Path(path)
+    new, gone = {}, []
+    for sheet, cols in [('stations', STATION_COLUMNS), ('undated_pairs', PAIR_COLUMNS)]:
+        old = manual[sheet].copy()
+        if sheet == 'stations':
+            old['_key'] = [_station_key(*v) for v in zip(old['dataset_a'], old['dataset_b'], old['latitude'],
+                                                         old['longitude'], old['year'], old['startDayOfYear'])]
+        else:
+            old['_key'] = [_pair(a, b) for a, b in zip(old['dataset_a'], old['dataset_b'])]
+        cur = rows[sheet].drop_duplicates('_key').copy()
+        first = old.drop_duplicates('_key')
+        for c in ['decision', 'note']:
+            values = {k: v for k, v in zip(first['_key'], first[c]) if pd.notna(v)}
+            cur[c] = pd.Series([values.get(k) for k in cur['_key']], index=cur.index, dtype='object')
+        left = old[~old['_key'].isin(set(cur['_key'])) & (old['decision'].notna() | old['note'].notna())]
+        gone.append(left.drop(columns='_key').assign(sheet=sheet))
+        new[sheet] = cur[cols].sort_values(cols[:6]).reset_index(drop=True)
+
+    def text(t):
+        return t.astype(object).map(lambda v: '' if pd.isna(v) else f'{v:.6g}'
+                                    if isinstance(v, (int, float, np.number)) else str(v)).to_numpy()
+    if path.exists() and all(new[s].shape == manual[s].shape and (text(new[s]) == text(manual[s])).all() for s in new):
+        return False
+    earlier = pd.read_excel(path, sheet_name=None).get('not_current', pd.DataFrame()) if path.exists() else pd.DataFrame()
+    gone = [g for g in [earlier, *gone] if len(g)]
+    readme = pd.DataFrame([
+        ('file', '', 'Written by Deduplicate/deduplicate.ipynb (Deduplicate/dedup_stations.py). CURATOR columns: decision, '
+                     'note; they are kept when the step runs again. Stations listed here stay in the data until you '
+                     'decide.'),
+        ('stations', '', 'Same position, date and complete taxon list in two datasets, but values that differ.'),
+        ('stations', 'records_removed', 'Records of that station (those with a counterpart are removed when the decision is "duplicate").'),
+        ('stations', 'kept_if_duplicate', 'Dataset whose station is kept when the decision is "duplicate" (most records, then best coverage).'),
+        ('stations', 'differences', 'Value of the station that would be removed vs the kept one (up to 5). Counts, densities '
+                                    f'and biomass differ by more than {REL_TOLERANCE:.0%}; depth ranges do not overlap '
+                                    f'within {DEPTH_TOLERANCE_M:g} m or {DEPTH_TOLERANCE_REL:.0%}.'),
+        ('stations', 'decision', 'CURATOR: "duplicate" = remove the station of the other dataset; "not a duplicate" = keep '
+                                 'both.'),
+        ('undated_pairs', '', 'Pairs of datasets that share stations with one taxon and no year, but fewer than '
+                              f'{MIN_SUPPORTED_STATIONS} better-supported stations (3 or more taxa, or 2 or more taxa and '
+                              'a full date).'),
+        ('undated_pairs', 'decision', 'CURATOR: "copy" = remove these stations from one of the two datasets; "not a copy" '
+                                      '= keep both.'),
+        ('not_current', '', 'Rows with a decision or note that no longer occur in the data; not read.')],
+        columns=['sheet', 'column', 'meaning'])
+    with pd.ExcelWriter(path) as xw:
+        for s, t in new.items():
+            t.to_excel(xw, sheet_name=s, index=False)
+        if gone:
+            pd.concat(gone, ignore_index=True).to_excel(xw, sheet_name='not_current', index=False)
+        readme.to_excel(xw, sheet_name='readme', index=False)
+    return True

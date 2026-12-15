@@ -1245,6 +1245,8 @@ DATASETS_README = [
                      "the publisher (hosting nodes excluded), in that order. The sources sheet gives the basis."),
     ("abstract", "The dataset's abstract; where it has none, the abstract of its parent dataset or source publication, "
                  "marked by a prefix."),
+    ("duplicateDatasets", "Datasets whose records were removed as duplicates of this dataset: whole copies of the dataset, "
+                          "or records at the same stations. Record by record: Final/duplicates.parquet."),
 ]
 
 

@@ -53,8 +53,8 @@ uncertain-category flags, gear removals from `Gear/gear_categories_manual.xlsx` 
 `Filters/absences.ipynb` (→ `Filters/merged_all_no_absences.parquet`) → `Deduplicate/deduplicate.ipynb` (since
 2026-12-12: copies of one dataset (since 2026-12-13 found by a shared dataset title OR record-level `datasetName`, a new
 column written by OBIS.ipynb/GBIF.ipynb; OBIS datasetTitle = the dataset list's title): matched per pair, joined into
-groups, largest kept and filled from the others, `filledFrom`, `Deduplicate/dedup_fill.py`;
-pairs matching < 90 % decided (keyed by the two copies; name-only pairs < 5 % = not a copy) in `Deduplicate/copy_pairs_manual.xlsx` (sheet `titles`: curator `keep` + `keep_why` overrides the largest copy, `kept_because`); then the station taxon-list stage) →
+groups, largest kept and filled from the others, `filledFromDuplicate`, `Deduplicate/dedup_fill.py`;
+pairs matching < 90 % decided (keyed by the two copies; name-only pairs < 5 % = not a copy) in `Deduplicate/copy_pairs_manual.xlsx` (sheet `titles`: curator `keep` + `keep_why` overrides the largest copy, `kept_because`; sheet `extra_pairs`, since 2026-12-15: copies whose names differ, e.g. MAREANO OBIS/GBIF); then the station taxon-list stage (`Deduplicate/dedup_stations.py`, since 2026-12-15: station with the most records kept, records paired one to one, contradicting and weakly supported undated stations are kept until decided in `Deduplicate/station_duplicates_manual.xlsx`); removed records are listed in column `duplicateRecords`, `Final/duplicates.parquet` and, per dataset, `duplicateDatasets` (`Final/duplicates.py`)) →
 `LME_boundaries_2014/lme.ipynb` → `GEBCO/GEBCO.ipynb` (gebcoDepth from that grid; since 2026-12-13 OVERWRITES gebcoDepth;
 the two GEBCO steps replaced `GEBCO/GEBCO_prep.ipynb`) → `Geo/geo.ipynb` → `Final/final.ipynb`.
 
