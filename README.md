@@ -106,6 +106,14 @@ All files are available on Zenodo at https://doi.org/10.5281/zenodo.20782806. Us
 # Code availability
 The R, Python and LaTeX code that was used to create the database BENTH-MARC and to generate this manuscript can be found in the GitHub repository benth-marc at https://github.com/hanna-modin/benth-marc. The workflow behind the database includes 19 scripts, of which five are in R and 14 in Python. Note that certain scripts are computationally intensive and require substantial CPU and memory resources. In the main folder of the GitHub repository and on Zenodo are also Excel files that give an overview of the workflow, glossary, mapping of columns from source databases to BENTH-MARC, and the main taxonomic filter. In workflow.xlsx, we have described the execution order, purpose, location, potential input and output files, and potential requirement of manual work associated with each script. The full process can be repeated without any new manual work if the same input occurrence data is used, but if new harvests from OBIS and GBIF are performed, there will be a need to manually update the filters and MoF selection based on the new datasets. In glossary.xlsx, there is an overview of all 67 columns in BENTH-MARC's main occurrence file and the 12 columns in the dataset-level file. We have specified the data types and data coverage of each column, added explanations, and marked which columns are valid Darwin Core terms. The file column_mapping.xlsx describes which column in the source databases has been mapped to which column in BENTH-MARC, whereas taxonomic_filter.xlsx gives an overview of the main taxonomic filter and its validation through WoRMS.
 
+# License and citation
+- **Code** (scripts and notebooks): MIT License, see `LICENSE`.
+- **Curated tables and documentation made for BENTH-MARC** (the decisions in the `*_manual.xlsx` files, the glossary, the workflow and column overviews, and the `.md` files): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), by Hanna Modin, Jannik Schnier and Bodil Bluhm.
+- **Material from others** is not covered by these licenses and keeps its own terms. This includes the CRITTERBASE export (`CB/original.xlsx`) and files derived from it, the OGSL files (`OGSL/`), the Large Marine Ecosystem boundaries (`LME_boundaries_2014/`), cached answers from GBIF, OBIS, WoRMS, PANGAEA and DataCite, and the citation style and LaTeX packages in `Manuscript/`.
+- **The BENTH-MARC database** is published separately on Zenodo under its own license, see "Data availability".
+
+To cite the software, use `CITATION.cff` (on GitHub: "Cite this repository"). If you use the data, cite the database: https://doi.org/10.5281/zenodo.20782806.
+
  	Hanna Modin
 PhD Candidate
 P: +47 77 64 50 27

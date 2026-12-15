@@ -121,3 +121,6 @@ OBIS/*_raw.rds
 
 # GBIF download archives (re-downloadable by their DOIs in GBIF/harvest_*.txt; > 100 MB, GitHub limit)
 GBIF/*.zip
+
+# Contact list in the OGSL export (personal data): not redistributed
+OGSL/**/*contacts*.ods

@@ -1,0 +1,43 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below. If you use the data, please cite the BENTH-MARC database (see references)."
+type: software
+title: "BENTH-MARC pipeline: building a pan-Arctic database of zoobenthic occurrence records"
+authors:
+  - family-names: Modin
+    given-names: Hanna
+    affiliation: "UiT The Arctic University of Norway"
+    orcid: "https://orcid.org/0009-0004-7095-5299"
+  - family-names: Schnier
+    given-names: Jannik
+    affiliation: "Alfred Wegener Institute"
+  - family-names: Bluhm
+    given-names: Bodil
+    affiliation: "UiT The Arctic University of Norway"
+# Fill in at each release:
+# version: 2.0.0
+# date-released: YYYY-MM-DD
+# doi: (DOI of the software on Zenodo, not of the database)
+license: MIT
+repository-code: "https://github.com/hanna-modin/benth-marc"
+keywords:
+  - Arctic
+  - benthos
+  - biodiversity
+  - Darwin Core
+  - species occurrences
+references:
+  - type: data
+    title: "BENTH-MARC: Georeferenced zoobenthic biodiversity data from the marine Arctic"
+    doi: 10.5281/zenodo.20782806
+    authors:
+      - {family-names: Modin, given-names: Hanna}
+      - {family-names: Schnier, given-names: Jannik}
+      - {family-names: Dannheim, given-names: Jennifer}
+      - {family-names: Renaud, given-names: Paul}
+      - {family-names: Primicerio, given-names: Raul}
+      - {family-names: Sejr, given-names: Mikael}
+      - {family-names: Poitrimol, given-names: Camille}
+      - {family-names: Grant, given-names: Cindy}
+      - {family-names: Treau De Coeli, given-names: Lisa}
+      - {family-names: Archambault, given-names: Philippe}
+      - {family-names: Bluhm, given-names: Bodil}
