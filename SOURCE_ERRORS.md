@@ -69,7 +69,7 @@ CB-6. **Abundance / SumWet basis differs from the stated unit.**
   per sampled area", but in many datasets both are per ReferenceArea (or per sample), not per m2: MAREANO Grab and
   Beamtrawl (per 100 m2), AMBON 2017, Feder 1976, ANIMIDA III trawls, TUNU, HLY1601 TRAWL, Bluhm & Iken (per 1000 m2),
   Vedenin 2020 seeps (per 0.1 m2 grab), Jivaluk & Vinckx (per 10 cm2). SumWet's mass unit is not always g (Bodur 2024
-  mg per sample; Jivaluk ug). Evidence per dataset: MIGRATION.md (biomass work 2026-12-09).
+  mg per sample; Jivaluk ug). Evidence per dataset: MIGRATION_ARCHIVE.md (biomass work 2026-12-09).
 - BENTH-MARC: decided per dataset (`Recovery/count_density_manual.xlsx`, Recovery settings).
 - Status: not reported.
 
@@ -419,7 +419,7 @@ OG-23. **Coordinates of non-Arctic records that fall in the Arctic study area (f
   brachiopods are NOT removed by any filter: remove the dataset (Keep = R in Datasets/datasets_GBIF_OBIS_manual.xlsx)
   or correct/remove the records. Curator's decision.
   User 2026-12-13: for this run, handled in the dataset sorting (Keep = R). Later: a record-level review list (not an
-  automatic rule: ~15-20 of the 168 are true Arctic records with only a wrong country), see HARVEST.md item 8.
+  automatic rule: ~15-20 of the 168 are true Arctic records with only a wrong country), see HARVEST_ARCHIVE.md, "State and to-do" item 8.
 - Status: to check, not reported.
 
 OG-24. **OBIS copy of "Biological samples from the french oceanographic fleet's deep-sea cruises" has positions

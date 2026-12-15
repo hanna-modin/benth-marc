@@ -1,0 +1,1455 @@
+# Shared notes: a-b-b and a-b-h (migration of the clean-up into BENTH-MARC)
+
+Loaded by both `CLAUDE.md` files (`@MIGRATION.md` in a-b-b, `@../arctic-benthic-biodiversity/MIGRATION.md` in a-b-h).
+Holds what concerns both repos: the migration plan, the user's decisions, shared conventions and manual files, what
+is done, what is next and the pitfalls. Each repo's own `CLAUDE.md` keeps only that repo's environment, pipeline and
+methods. Write shared things here, once. Repos: a-b-b = `C:\Users\hamod4691\Code\arctic-benthic-biodiversity`
+(builds BENTH-MARC, owns this file), a-b-h = `C:\Users\hamod4691\Code\arctic-benthic-hotspots`. Paths without a
+repo name are a-b-b paths. After the v2 release most of this becomes history: shrink it to a summary then.
+
+## Goal and state (started 2026-12-07)
+
+Goal: BENTH-MARC should already carry the cleaning that a-b-h now redoes after the fact. AU and GINR data must NOT
+be added to a-b-b. Overview page (workflow of both repos, change list, new order, pitfalls, decisions):
+https://claude.ai/artifact/X8sNZH3CGVNxwF4QR9ogP7 (artifact slug f40b68a9-1b54-4f4e-b9de-5223d249c56e).
+Work is on branch **`v2`** (named `low-resolution-filter` until 2026-12-10) (commits bf02479 = low-resolution filter, absences, taxon rules;
+aa3dda7 = Recovery replaces MoF; don't commit unless asked).
+
+!! SECURITY (found 2026-12-11 night): `GBIF/GBIFharvest.R` had the user's GBIF username, PASSWORD and e-mail in plain
+text (Sys.setenv), committed since d2199b7 and pushed to the PUBLIC repo hanna-modin/benth-marc (branches main and v2).
+Removed from the current files on both branches (v2: user's commit 69aafbc; main: a2d60b0, pushed 2026-12-11 night,
+user's OK; the script reads GBIF_USER/GBIF_PWD/GBIF_EMAIL from the environment, e.g. ~/.Renviron). STILL IN THE GIT
+HISTORY. The user CHANGED THE GBIF PASSWORD (confirmed 2026-12-14), so the old one is useless. Removing it from the history needs a history rewrite + force
+push (not done; user's decision; changing the password makes the old one useless).
+
+NEW HARVESTS (2026-12-12 evening): everything about the new OBIS/GBIF harvests (Gastrotricha, GBIF occurrenceStatus
+DETECTED, legacy Backbone vs COL XR, script changes, how to run, after-harvest checks, taxonomy suggestions) is in
+`HARVEST.md`. Keep it there, not here.
+
+NEWEST (2026-12-15): column names (occurrenceID, filledFromDuplicate), verbatimDepth = publisher's text only, ~4,300 records lost by
+the hand removals in Final/final.ipynb recovered, duplicate columns + station rules: see HARVEST.md START HERE. Committed
+7024ef8, REAL RUN DONE 12:05: final 2,792,867 records, 658 datasets, 71 columns. A NEW RUN `--from 4` is needed for
+benthmarcID (c1476d7): see NEXT STEPS at the top of HARVEST.md START HERE.
+
+CURRENT STATE (2026-12-14 ~10:00): real run `--from 19` done (land check reviewed by the user): final 2,842,060 records, 675 datasets. Decided since, NOT run: World Ocean Database 2009 Keep = R (plankton; Filters/plankton_manual.xlsx reviewed), 7 PANABIO DOI rows in Final/datasets_metadata_manual.xlsx. Since then (2026-12-14 midday, NOT run in the pipeline): dataset table rework (Final/dataset_metadata.py; manual file one row per dataset) and GBIF EML metadata fix (NEW GBIF/gbif_dataset_metadata.R): see HARVEST.md START HERE "DATASET TABLE". AFTERNOON 2026-12-14 (user away): dataset table finished, remove column (Vedenin 2015/2022), Darwin Core renames acceptedNameUsage/verbatimIdentification (in Final/final.ipynb only), FULL RERUN `--from 3` ran steps 3-17, STOPPED at 18 (1 copy pair to decide, JC2-2 CB vs GBIF; suggestion copy), then `--from 18` + `--from 22` DONE 19:41: final 2,787,759 records, 653 datasets, 70 columns with eventDate (date day/month columns and dateSource dropped): see HARVEST.md START HERE "AFTERNOON 2026-12-14" + RUN LOG. Read the START HERE section of `HARVEST.md` first; open look-ups in MANUAL_LOOKUPS_2026-12-14.md; the notes below are older.
+
+START HERE (end of 2026-12-12; details in the three notes below: FIXED / BUG / NEW DEDUPLICATION WORKFLOW):
+- DONE today, NOT committed, NOT run for real: homonym fix (GBIF/gbifID_to_aphiaID.R + 143 cache rows), OG-20
+  longitude correction (4 rows) + record_corrections.py rerun fallback, SOURCE_ERRORS OG-20/21/22. Earlier uncommitted
+  files: see the older START HERE (merge_all, Recovery, OGSL, Corrections, filters, unique_stations_manual.csv ...).
+- Clone scratch test of the depth/medusa/Beaufort work PASSED; every difference vs baseline explained (simulated medusa
+  removals 4,183 + ~300 dedup copy swaps from the depth coverage rule; +26,330 depth flags; 133 S. Beaufort dredge
+  records). The clone (scratchpad 850089635808 `clone/`) NOW HOLDS PROTOTYPE DEDUP OUTPUTS for steps 17-21 (its
+  deduplicate.ipynb cell 11 replaced; originals in scratchpad 347243366742 `dedup_fill/clone_before/`).
+- NEW DEDUP STEP BUILT (user decisions 2026-12-12: (a) 90 % cut-off + review file for pairs below it, (b) DROP all
+  donor records as before, (c) topic-based comment carry-over as is). NOT committed: Deduplicate/dedup_fill.py (new),
+  Deduplicate/deduplicate.ipynb cell 11 replaced (dataset_deduplication_manual.xlsx no longer read), NEW manual file
+  Deduplicate/copy_pairs_manual.xlsx (14 pairs < 90 %, Claude's suggestion per pair: 9 copy, 5 not a copy; decision
+  EMPTY -> USER fills; `git add -f`), filledFrom added to column_data_types.xlsx + glossary.xlsx, README review table,
+  workflow.xlsx S5, CLAUDE.md. Backups scratchpad 347243366742 `backup/`. Scratch test in the clone: first run stopped
+  as designed (14 undecided); then rerun with SIMULATED decisions (= suggestions, clone only) `--from 17`, log
+  `dedup_fill/final_run.log` -> compare with `dedup_fill/clone_before/merged_all_final.parquet` (compare_methods.py).
+  PASSED (13:24): final 2,738,468 vs 2,738,299 (+169), 670 datasets both; filledFrom 82,255; individualCount +24,302,
+  samplingEffort +22,854, meshSize +29,402, startDayOfYear +21,935, depth +5,800, area +972, density +514, gear +993,
+  flagged +727. Record changes = copy switches: "most records" replaces the old manual title choices (ZIN GBIF 13,360
+  -> OBIS 13,458; Nansen Legacy NW Barents GBIF 2,510 -> CB 2,514 although the USER had chosen GBIF for its per-grab
+  positions (positions are not filled: ask the user); ~25 small GBIF -> OBIS switches, "Deep-sea fauna" x13, JAMSTEC
+  OBIS -> GBIF, Deep-sea Meiobenthos GBIF -> OBIS); SMF Tunicata +5 (not a copy: both kept); the rest from the station
+  taxon-list stage. Script `dedup_fill/why_titles.py`, table `dedup_fill/compare_final_decided.xlsx`.
+  KEEP COLUMN ADDED (user 2026-12-12: "add the keep column, also an explanation why that copy is kept"; NOT committed,
+  NOT run in the clone): copy_pairs_manual.xlsx NEW sheet `titles` (all 132 multi-copy titles: copies + records,
+  kept_by_rule, CURATOR keep (full copy or a sourceDatabase with one copy) + keep_why (required), kept, kept_because =
+  "most records (n vs m in copy)" / "tie in records: source order" / "curator's choice: <keep_why>", previous_choice =
+  old method's source (information), note); kept_because also in Deduplicate/dedup_fill_log.csv. Seeded on the clone's
+  input (scratch script dedup_fill/seed_titles.py): Nansen Legacy NW Barents keep = GBIF d08d1487 (user's earlier
+  choice: per-grab positions; then the pair CB->GBIF matches 59 %, still undecided); 30 titles differ from the old
+  choice, 29 of them ties (old GBIF by coverage, now OBIS by order; values are filled either way). The file is now
+  written only when its content changes; not_current keeps earlier rows. Tests (keeptest/t.py): stops on a bad keep and
+  on keep without keep_why; source-only keep works; second write = no change.
+  DECISIONS FILLED (user 2026-12-12): all 14 pairs decided: copy 9, not a copy 5 (Collection Tunicata SMF first "copy", changed to
+  "not a copy" on the user's request: both copies kept; the others: DFO Quebec 2 OBIS keys, HLY1601 ROV vs
+  TRAWL, Kröncke 1994 vs 1998, data_release_001); titles: only the Nansen Legacy keep = GBIF (confirmed). File valid
+  (read_decisions passes).
+  GIT (end of 2026-12-12): everything committed and pushed on v2: 3a8b546 (user), 5b49b05 (.gitignore `!*_manual.xlsx`:
+  every curator file tracked, AU/ stays ignored; copy_pairs_manual.xlsx, medusa_manual.xlsx), 92ca74d (user: keep
+  column code + docs), then Claude's commit with workflow.xlsx S5 (keep column) + this note.
+  NEXT CHAT: (1) DONE (committed); (2) real run `python run_pipeline.py --from 4` (close xlsx; kernel/PATH as in
+  CLAUDE.md; ~2 h); expected stops 10-12 (new AphiaIDs from the homonym fix), 18 (land check: 85.33 N 14.01 W,
+  S. Beaufort 75-573); step 17 should pass (Jivaluk pair should now match >= 90 % -> moves to not_current);
+  (3) after the run: check the dedup log (kept_because, filledFrom counts), compare the final with the previous real
+  final; commit Recovery/cache/critterbase_fields_v2.sha256 + rebuilt cache when the user asks.
+- (superseded by the line above) new dedup workflow defaults (Claude explained them; user decided (a)-(c) as above): (a) MIN_MATCH_SHARE 0.5 = same-title pairs below it are "not a copy" (both kept, no fill); test: 123 pairs
+  >= 90%, 5 at 50-90%, 9 < 50% (data_release_001, DFO Quebec 2 OBIS keys, Kröncke 1994/1998, HLY1601 ROV vs TRAWL =
+  not copies; Jivaluk = real copy that failed only by OG-20, now corrected; SMF Bryozoa/Porifera/Tunicata probably
+  copies; IceAGE Cumacea partial); (b) donor records with NO counterpart kept (2,026; Nansen Legacy GBIF 851, MAREANO
+  beamtrawl CB 225, CAS 158, Falk 118, Chukchi 89, Chirnov 65), ambiguous leftovers dropped (445); (c) donor flag
+  comments carried over only by topic keywords (496 records). FOUND AFTERWARDS (pairs 50-90%: Nansen Legacy CB vs
+  GBIF 60%, SMF Cnidaria 83%, SMF Polychaeta 88%, NIWA 89%, Belgian coastal area 80%): the Nansen Legacy copies have
+  the SAME 126 events and counts, but CB gives one position per station (15) and GBIF each grab's own position (33,
+  0.01-0.3 deg apart), so 847 GBIF records look like "no counterpart" although they are duplicates -> keeping
+  no-counterpart records (default b) is risky; match levels need a looser position (e.g. taxon + date + count without
+  position, or position within ~0.3 deg) before such records may be kept. CLAUDE'S RECOMMENDATION: one review file (one row per
+  pair, decision columns "copy / not a copy" and "keep / drop records without counterpart", Claude's suggestion) for
+  (a)+(b), pairs < 90% matched; keep (c). Then build it into Deduplicate/deduplicate.ipynb (replacing the manual title
+  choice; filledFrom column -> column_data_types.xlsx, glossary.xlsx), decide what happens to the station taxon-list
+  stage, scratch test, real run.
+- NEXT real run must start at step 8 (homonym fix) or earlier (`--from 4`, source notebooks changed); expect stops at
+  10-12 (new AphiaIDs), 17 (if the new dedup needs decisions), 18 (land check: Jivaluk 85.33 N 14.01 W, S. Beaufort
+  75-573).
+
+!! FIXED IN THE REPO 2026-12-12 (user: yes; NOT committed, NOT run): GBIF/gbifID_to_aphiaID.R has the homonym-safe
+rule; GBIF/gbif_aphiaid_cache.csv: the 143 wrong rows replaced (retrieved "2026-12-12 (homonym fix)"; the 41 WoRMS
+renames NOT changed). Backups scratchpad 347243366742 `backup/`. NEEDS a real run from step 8 (gbifID_to_aphiaID
+fills GBIF/gbif_final.parquet from the cache); new AphiaIDs may stop steps 10-12 for review. Also done the same time
+(user: yes): OG-20 corrected in Corrections/record_corrections_manual.xlsx (4 rows, step merge, matched by position
+85.33/14.009167: decimalLongitudeStart and footprintWKT of OBIS feb3d6a4 + GBIF 23a554c4 -> 14.009167 W);
+Corrections/record_corrections.py: rows whose records another row has moved are found by their comment on a rerun
+(tested on the clone's merge copy: 507 records, second run 0 changes). The land check (step 18) will list the new
+position 85.33 N 14.01 W once (GEBCO 1,079 m, water).
+BUG FOUND 2026-12-12 (Claude, while the user was away): WRONG GBIF AphiaIDs
+from HOMONYMS. `GBIF/gbifID_to_aphiaID.R` takes the valid_AphiaID of the FIRST record of worrms::wm_records_name(GBIF
+canonical name); WoRMS often lists an unaccepted homonym first, so GBIF records get unrelated taxa: Spio -> Delavalia
+(copepod), Alcyonium -> Botryllus (ascidian), Glycera -> Ichnopus, Janira -> Galathea, Phyllodoce -> Polyodontes,
+Buccinum scalariforme -> Tritia lima, Anonyx nugax -> Anonyx sarsi (1,012 records in the OBIS/GBIF copy pairs alone).
+The GBIF keys themselves are right. The wrong entries are in GBIF/gbif_aphiaid_cache.csv (seeded from the June
+gbif_final.parquet) and the current code repeats it for new keys. Found via OBIS/GBIF copies of the same occurrence
+(2,625 of 162,799 occurrenceID pairs with a different accepted taxon; 37 keys our mapping, the rest GBIF backbone
+choices). Check of the whole cache (publisher LSID + GBIF name vs cached AphiaID): 55 keys WRONG (14,279 harvest
+records), 30 suspect. Fix prepared in scratch: scratchpad 347243366742 `dedup_fill/gbifID_to_aphiaID_fixed.R`
+(fuzzy = FALSE; pick accepted record in GBIF's phylum, then same phylum, then accepted, then first; tested on 14 keys:
+all wrong ones fixed, others unchanged); full recheck of every cache key with this rule: `dedup_fill/recheck_cache.py`
+-> `cache_recheck.csv`; classified in `cache_changes_classified.csv`: 184 of 12,885 keys change; ERRORS 143 keys /
+16,302 harvest records (A homonym in another phylum 63 / 4,749, e.g. Edwardsia -> Sapphirina, Rossia (squid) -> a
+diatom genus, Caprella -> Plekocheilus (snail), Owenia -> Teuthowenia (squid); B same phylum, other genus 39 / 5,057,
+e.g. Hiatella -> Lyonsia, Prionospio plumosa -> Paraprionospio treadwelli; E misapplied "sensu" record listed first
+36 / 6,473, e.g. Anonyx nugax -> A. sarsi, Pista maculata -> P. elongata, Cuspidaria rostrata -> C. microrhina; D 5 /
+23 old id not checkable); NOT errors: F 41 keys / 23,362 records where WoRMS renamed the taxon since the June lookup
+(Thyasira obsoleta -> Thyasirella obsoleta 10,460, Parathyasira equalis -> Rhombaxinus equalis 9,270): leave these
+for a full nomenclature refresh (OBIS records with the same names still carry the old valid ids in
+validated_nomenclature_manual.xlsx). Scratch cache with ONLY the 143 error fixes:
+`dedup_fill/gbif_aphiaid_cache_homonym_fixed.csv`. To apply (user): replace the function in the repo script,
+replace the changed cache rows, rerun from step 8 (gbifID_to_aphiaID) -> new AphiaIDs may need nomenclature /
+functional-group review (steps 10-12 stop).
+
+NEW DEDUPLICATION WORKFLOW (user idea, 2026-12-12 late evening; scratch report only, nothing in the pipeline changed):
+per datasetTitle with >1 copy (copy = sourceDatabase + datasetKey) keep the copy with the MOST records and FILL its
+empty values from the other copies; user decision: a new column `filledFrom` (donor copy + columns filled), not
+flagged = True. DOI/citation/license/IDs/taxonomy stay with the kept record. Report script + output: scratchpad
+347243366742 `dedup_fill/fill_report.py`, `dedup_fill_report.xlsx` (input: clone deduplicate input, 3,982,198 records).
+Matching (version 2 of the report, same evening): occurrenceID (= verbatimID; shared by OBIS/GBIF copies, but 55 OBIS
++ 70 GBIF datasets have none, SOURCE_ERRORS OG-21; catalogNumber is NOT a link), then keys from most to least
+specific on the records still unmatched, accepted only where unique in both copies: taxon + year + day + position
+0.01 deg + min/max depth + count/density/biomass + lifeStage/sex, then fewer parts, then verbatimScientificName, then
+without the day (AMBON 2017 CB dates 1 day earlier at 31 stations, OG-22); last, identical records paired (base-key
+groups of equal size whose donor records are identical in every fill column). Matched 227,379 of 231,980 donor
+records (occurrenceID 170,961); unmatched 4,601 (no counterpart 4,112, ambiguous 489). Column groups filled as a unit,
+only if the filled members agree. Result: 132 titles, 269 copies; 83,141 kept records get values (depth 53,015, mesh
+29,430, counts 24,294 mostly Offshore reference stations, days 21,189, area 968, density 552); 742 blocked by
+contradictions (BOEM 2008 CB depth ranges). Open: (1) title groups that are NOT copies (9 pairs < 50% matched, e.g.
+data_release_001, DFO Quebec 2 OBIS keys, HLY1601 ROV vs TRAWL, Kröncke 1994 vs 1998, SMF collections) -> match-share
+threshold or review file; (2) 43 ties (tie-break OBIS); (3) keep donor records without counterpart (Jivaluk = OG-20
+longitude sign, Nansen Legacy CB 40%); (4) 1,533 occurrenceID matches with a different acceptedAphiaID (GBIF backbone
+route vs OBIS WoRMS; found to be partly OUR homonym bug, see the BUG note above); (5) donor flaggedComment carry-over
+must be per topic. Station taxon-list dedup and cross-title copies not covered yet.
+PROTOTYPE RUN (2026-12-12, Claude, user away): scratchpad 347243366742 `dedup_fill/dedup_fill.py` (defaults:
+MIN_MATCH_SHARE 0.5 = below it the donor is "not a copy" and kept; donor records without counterpart KEPT, ambiguous
+leftovers removed; filledFrom "<source> copy <datasetKey>: <columns>"; donor flaggedComment parts carried over only
+when their words match the filled group, then flagged) replaced cell 11 of the CLONE's deduplicate.ipynb (original +
+the clone's previous final in `dedup_fill/clone_before/`); clone `--from 17` passed (log `dedup_fill/proto_run.log`).
+Final vs current method (`dedup_fill/compare_methods.xlsx`): 2,740,780 vs 2,738,299 records (+2,481), 711 vs 670
+datasetKeys; filledFrom in 82,244 records; filled in the final: individualCount +25,223, startDayOfYear +24,251,
+meshSize +29,651, samplingEffort +22,870, depth +7,800, gear +3,504, area +2,163, density +2,027, biomass +1,159;
+flagged +901. Gains in records: kept donor records without counterpart (Jivaluk 1,140 = duplicates of station 41 with
+the OG-20 sign error; Nansen Legacy GBIF 851; MAREANO beamtrawl CB 225; CAS 158; SMF collections). Losses: station
+taxon-list dedup picks other winners because filled copies have more coverage (Arctic Ocean Diversity -526, ZIN -333:
+lost to AOOS / Lomonossov Ridge / Svalbard-Makarov). The CLONE now holds prototype outputs (steps 17-21).
+
+START HERE (2026-12-12 evening; depth columns, medusae, depth errors): the user committed most of it as 6df9b90
+("medusa and depth review"). NOT committed: All_data/merge_all.ipynb (S. Beaufort depth factor), Recovery/recovery.ipynb
+(PER_HAUL_RECORDS), OGSL/OGSL.ipynb (download fix), Corrections/record_corrections.py (rerun of position corrections) +
+record_corrections_manual.xlsx (4 new rows), Filters/filters.ipynb, SOURCE_ERRORS.md (OG-18, OG-19),
+LME_boundaries_2014/unique_stations_manual.csv (55 positions appended), CLAUDE.md, MIGRATION.md; `git add -f
+Filters/medusa_manual.xlsx` (decided). a-b-h NOT committed: AU_GINR_addition/AU.ipynb, GINR.ipynb, column_data_types.xlsx,
+Merge/merge_all.ipynb, Merge/column_data_types.xlsx (depth columns). Backups: scratchpad 988665366324 `backup/`.
+- Depth columns (user decision): depthA_m/depthAType/depthB_m/depthBType REPLACED by Darwin Core minimumDepthInMeters,
+  maximumDepthInMeters, verbatimDepth in all four source notebooks (GBIF: min/max = depth -/+ depthAccuracy, checked against
+  verbatim.txt; CB: min/max of DepthStart/DepthEnd, verbatimDepth "DepthStart X; DepthEnd Y"; OGSL likewise), merge_all,
+  Recovery, Deduplicate (coverage = max, else min), Final (stops on min > max or old columns), column_data_types,
+  glossary, column_mapping, Corrections (Carey 11940 row split). a-b-h: AU, GINR, Merge converted (v1 input converted too).
+- merge_all (new cell before the corrections): `DEPTH_FACTOR_BY_DATASET` x0.1 for ZIN (GBIF 5a0e9dc9, OBIS a145f369;
+  SOURCE_ERRORS OG-18) and Southern Beaufort Sea 1971-75 (OBIS ad96e7c9, GBIF f2fefe8b; Wacasey et al. 1977 Fish. Mar. Serv.
+  Data Rep. 41 Table 2, every depth = 1/10 of the data; OG-19); `DEPTH_MAX_M` 8109 (Aleutian Trench, user): deeper values
+  emptied + flagged; min > max swapped + flagged (OG-17). All user decisions.
+- Recovery: MoF depth (MOF_DEPTH) fills only records without depth; verbatimDepth text parsed (units m/ft/fathom; no unit =
+  m assumed, flagged; "ca." flagged; "1,250" decided by GEBCO: thousands if <= 1.5 x bottom + 100 m, flagged); unparsed
+  texts -> RECOVERY_DIR/verbatim_depth_unparsed.csv (785 word-only, e.g. "surface"). NEW `PER_HAUL_RECORDS` (user
+  2026-12-12): the three S. Beaufort 1975 dredge hauls (134 OBIS / 133 GBIF records) are count + g dry weight PER HAUL
+  (Wacasey Tables 109-111), not per m2: individualCount, biomassUnit g dw (-> g + dry), areaSampled 803 / 988 m2 (Table 3;
+  75-574 aborted, no area). The grab records already had the right areaSampled (samplesize = Table 2).
+- Corrections: S. Beaufort stations 75-572/75-573 (7 Aug 1975) have swapped longitudes in OBIS + GBIF (Table 1 + Fig. 1 +
+  depths + GEBCO agree): 4 rows (user 2026-12-12), 141 OBIS + 140 GBIF records; record_corrections.py now finds records at
+  the new position on a rerun (only those with the correction's comment). Tested on the clone's merge copy: 281 changed,
+  rerun 0.
+- Medusae (user: "medusa-dominated genera should be removed from plankton-type datasets"): NEW Filters/medusa_review.py +
+  review file Filters/medusa_manual.xlsx (65 datasets, 5,238 records; 40 hydromedusa genera whose WoRMS stages are larva/
+  polyp, Claude's list, check = x; suggestions: remove 4 (Arctic Ocean Diversity, WOD 2009, AOOS, ZMMU White Sea), keep 24,
+  check 37); filters.ipynb last cell removes decided datasets' medusa records and STOPS while a dataset is undecided.
+  USER: fill `decision` for all 65 and check the taxa sheet.
+- OGSL.ipynb bug (found in the clone test): it downloaded the export only when the folder was missing, but the csv files
+  are gitignored, so a fresh clone failed. Now downloads when one of the three csv is missing (tested: identical files).
+- SCRATCH TEST (clone, scratchpad 850089635808 `clone/`): baseline = HEAD before this work, run to final, saved in scratchpad
+  988665366324 `baseline/`. New code copied in (WITHOUT the 4 longitude rows: merge had already run), medusa decisions
+  SIMULATED in the clone (suggestions; check = keep), steps 4-7 run, GBIF aphiaID filled from scratchpad
+  `baseline_inputs/gbif_final.parquet` (instead of step 8), then `--from 9` (log scratchpad 988665366324 new_run_9.log):
+  steps 9-13 passed (12 with the simulated medusa decisions); step 14 Recovery FAILED in the new MoF depth block (Int64
+  series filled with floats: "cannot safely cast non-equivalent float64 to int64"); FIXED (`.astype("float64")` on the
+  MoF depth roles, Recovery/recovery.ipynb) and restarted `--from 14` (log new_run_14.log): PASSED to final (2026-12-12
+  09:58). RESULT vs baseline: 2,742,476 -> 2,738,299 records (GBIF -3,579, OBIS -598; CB, OGSL unchanged); -4,183 = the
+  simulated medusa removals (Arctic Ocean Diversity 3,243, WOD 2009 857, AOOS 45, ZMMU 38); some GBIF<->OBIS copy switches
+  in deduplicate (e.g. N. Atlantic POS196 echinoderms GBIF -> OBIS 219: coverage now counts min-only OBIS depths). Depth:
+  min > max 0; records with any depth 1,588,341 -> 1,671,408 (verbatimDepth parsing, OBIS min-only); 3,759 swapped +
+  flagged (Schulz Bank 3,174, Greenland 2006 555, ...); GBIF depth changed in 136,857 (old = mid-point, now min/max).
+  S. Beaufort (OBIS copy kept) depth/GEBCO median 1.06, max 441 m; ZIN (GBIF copy kept) 1.04, max 1,073 m; deepest
+  record 7,286 m (Murina hadal). Dredges: individualCount 1,162, areaSampled 803 / 988 m2, biomassUnit g. Value
+  differences otherwise only flags (26k: verbatimDepth without unit, swaps). Not yet reviewed record by record: the
+  copy switches (comparison script: scratchpad 988665366324 scripts/compare_final.py <old final> <new final>).
+- DONE end of 2026-12-12 (user): Filters/medusa_manual.xlsx decided (32 remove; the 33 left empty = keep, written by
+  Claude on the user's request); the 55 positions of LME_boundaries_2014/unique_stations_unreviewed.csv checked by the user
+  (none on land) and appended to unique_stations_manual.csv with `remove` empty (Claude; backups scratchpad 988665366324
+  backup/beaufort/). The next run will list one new position: S. Beaufort 75-573 corrected to 71.37 N 130.40 W (water,
+  GEBCO 67 m). ON HOLD (user): Deduplicate/titles_review_2026-12-12.xlsx: the user wants to test a NEW DEDUPLICATION
+  WORKFLOW first (next chat); don't transfer title decisions until then. NOTE: the clone test uses Claude's SIMULATED
+  medusa decisions (4 remove), not the user's (32 remove): its medusa removals differ from what the real run will do.
+- STILL OPEN after that: (1) DONE (medusa decisions); (2) user: commit both repos (`git add -f Filters/medusa_manual.xlsx`);
+  (3) real run `--from 4` (source notebooks changed; step 8 ~1 h), after the new deduplication workflow is settled
+  (possible stops: 17 titles, 18 land = the one new 75-573 position);
+  (4) report OG-18 (ZIN) and OG-19 (S. Beaufort depths, swapped longitudes) to the publishers; (5) optional: review
+  verbatim_depth_unparsed.csv; (6) the open items of the earlier START HERE below (land-check rows, titles review file).
+- (2026-12-14: review file Filters/plankton_manual.xlsx built, see HARVEST.md; WOD 2009 Keep = R) LATER (user 2026-12-12): look into the PLANKTON-TYPE DATASETS in depth. Found so far: some OBIS/GBIF datasets
+  are mainly plankton surveys with benthic taxa (e.g. Arctic Ocean Diversity, World Ocean Database 2009, AOOS, ZMMU White
+  Sea), with hydromedusae, siphonophores and pelagic stages; NMNH 821cc27a has "surface" depths (shore collecting, but
+  medusae mixed in); the depth > 6,000 m screen hit plankton datasets already removed (Keep R). Questions: which datasets
+  are plankton tows (gear, depth = water column, abstract), whether their benthic taxa are real benthos or pelagic
+  larvae/medusa stages, and whether to keep the dataset, filter by taxon/stage, or remove it (review file, as for medusae).
+
+PREVIOUS START HERE (2026-12-12 day): user asked to commit/push (done: f79f585, incl. `git add -f`
+Final/datasets_metadata_manual.xlsx + suggestions csv; AU file NOT added: AU stays out of a-b-b) and to fix workflow review
+items 1-3. DONE (code), scratch test in scratchpad 850089635808 `clone/` (copy of the repo + data inputs):
+- Item 1 CB IDs: the 249 hand-added Kröncke rows (ARK-VIII/3 1991, 45 stations) got unique IDs from 9,000,001 up in all six
+  sheets of `CB/original.xlsx` + new column `BENTHMARC_note` (user: rows stay in the export, with a comment); CB.ipynb no
+  longer fills IDs or writes the export (old cell 3 deleted), it STOPS on empty IDs, duplicate BiotaIDs, IDs missing
+  from a parent sheet, or note rows with IDs below 9,000,001. Found: these records were filed under "Benthos ArcOD
+  Sirenko (a)" (Project via the copied SubsetID 7827); they now move to "Kröncke (1994)" 99 + "(1998)" 147 records,
+  values identical; all other CB records unchanged (SOURCE_ERRORS CB-5). Repair script scratchpad `cbids/repair.py`.
+  Also fixed: Recovery's cache `Recovery/cache/critterbase_fields_v2.parquet` was never rebuilt when the export changed
+  (now rebuilt when the export's sha256, stored in `critterbase_fields_v2.sha256`, differs).
+- Item 2 stops: (a) Deduplicate cell 11 STOPS when a title in >1 source lacks a row for every copy or has no choice,
+  or when the preferred source is no longer in the data (would have removed EVERY copy of the title); review file
+  `Deduplicate/titles_without_decision.xlsx` (deleted when nothing is open). Now 11 titles (GBIF copies without a row;
+  Claude's comparison scratchpad `titles11.csv`: keep OBIS 8, GBIF for Vestbrona + Delaware Mollusks (supersets),
+  Nansen Legacy NW Barents CB->GBIF? (49 vs 19 positions)): USER DECIDES. (b) LME land check STOPS on positions not in
+  unique_stations_manual.csv (OGSL exempt: `NO_LAND_CHECK_SOURCES`); now 11 positions / 15 rows (13 Shirshov GBIF,
+  Vedenin + Carey corrected positions): USER REVIEWS, appends to the manual csv. (c) NEW `dataset_keys.py`
+  (`check_dataset_keys`: UUIDs anywhere in UPPER-case settings + CRITTERBASE names in `CB_*` settings must be in
+  All_data/merged_all.parquet), called in Recovery (settings cell + NOT_COUNT_VALUES), Date, absences, final (5 removal
+  cells); all 77 Recovery keys found.
+- Item 3: new cell in All_data/merge_all.ipynb (after the dtype cell, before corrections): empty/whitespace text -> NA in
+  every text column, -999/-9999 -> NA in numbers (19 columns; gear 1,381,897, eventID 622,376, individualCount 35,749 ...).
+  Checked first: station_definition/absences/Recovery group with dropna=False; no code compares with "" in a way that
+  breaks. The -999 code in Deduplicate and Final stays (now no-ops).
+- SCRATCH TEST PASSED (clone, steps 6 + 9-21; stops at 17 and 18 worked; decisions simulated in the clone only): final
+  2,742,473 records as the real run, same count per source, 679 datasets (+ the two Kröncke datasets: 146 + 98 records
+  moved from Sirenko (a) -244), no "" left (real final: gear "" 1,180,480, eventID "" 498,379 ...), counts/density/
+  biomass/area/gearCategory/year/flagged identical.
+- Later the same day: user decided the 11 titles (filled in the review file; Claude copied them into the manual file,
+  sheet all_datasetTitles_summary 578 -> 589 rows; GBIF for Nansen Legacy NW Barents, Delaware Mollusks, Vestbrona; OBIS
+  for the other 8; backup scratchpad backup/dataset_deduplication_manual_before_11titles.xlsx). Recovery: "cm^2" added to
+  SAMPLE_SIZE_AREA_UNITS (only the GBIF Nansen Legacy copy d08d1487: 107.51 cm2 per core; SOURCE_ERRORS CB-16).
+  User asked whether other title choices should change: screen of all 127 multi-source titles ->
+  `Deduplicate/titles_review_2026-12-12.xlsx` (24 suggested switches GBIF -> OBIS: same records, OBIS has counts/day/
+  area, e.g. Arctic soft-sediment macrobenthos 991, Nematodes central Arctic 494, RBINS x5, 13 "Deep-sea fauna of
+  European seas"; 11 trade-offs): USER DECIDES (decision column), Claude transfers. If Offshore reference stations
+  switch to OBIS: add the OBIS keys to Recovery DATASET_GEAR. Found: OBIS records with only minimumDepthInMeters have
+  depth in depthB_m only; deduplicate's coverage looks at depthA_m (convention question, not changed).
+- Depth columns (user asked 2026-12-12; DONE the same evening: replaced by Darwin Core min/max/verbatimDepth, see the newest START HERE): depthA/B mean different things per source.
+  OBIS: A = maximumDepthInMeters ("maximum"), B = minimumDepthInMeters ("minimum") (final: both 218,929, only A 12,191,
+  only B 10,445, none 32,838; A == B 151,671; A < B 3,759 = max < min, probably swapped in the source: suspected
+  source error, SOURCE_ERRORS OG-17). CRITTERBASE: A = DepthStart ("start"), B = DepthEnd ("end") (A only 131,094,
+  A+B 42,335, none 5,447). GBIF: A = GBIF's processed `depth` (how GBIF derives it from min/max not checked), no type,
+  B never filled (A 1,168,506, none 1,118,357). OGSL: A = the export's single depth, no type (2,331). Suggested: one
+  "sample depth" column filled the same way for all sources (e.g. maximum, else start, else single), and/or count
+  depthB_m in deduplicate's coverage.
+- STILL OPEN / NEXT (in order): (1) user: append the 15 land-check rows (LME_boundaries_2014/unique_stations_unreviewed.csv,
+  remove = x on land) to unique_stations_manual.csv; (2) user: fill `decision` in Deduplicate/titles_review_2026-12-12.xlsx,
+  Claude transfers to dataset_deduplication_manual.xlsx (openpyxl, backup first, verify with the step's check);
+  (3) DONE: all fixes committed and pushed on v2 (user's bd1e058 + Claude's 50a2509, 2026-12-12; review xlsx files are
+  gitignored, not needed in git). After the real Recovery run, commit the new Recovery/cache/critterbase_fields_v2.sha256
+  with the rebuilt cache (when the user asks). NO real run since 2026-12-11_2138 (all real outputs are from before the fixes);
+  (4) real run: BENTH_MARC_KERNEL=arctic-benthic-hotspots-conda, a-b-h .conda (+Scripts) on PATH, close xlsx files,
+  `python run_pipeline.py --from 6 --to 6` then `--from 9` (~1 h; step 8 not needed). Scratch copy of the repo for tests:
+  scratchpad 850089635808 `clone/` (5 GB; needs GBIF/*_data/verbatim/dwc_measurementorfact.txt copied in, done).
+- Real run needed from step 6 (CB) after the user's decisions (titles, land positions): `--from 6 --to 6`, then
+  `--from 9` (step 7 OGSL / 8 gbifID_to_aphiaID unchanged). Expect stops at 17 and 18 until decided.
+
+PREVIOUS START HERE (morning 2026-12-12): THE REAL RUN IS DONE. Final/merged_all_final.parquet = 2,742,473 records, 677
+datasets, 73 columns (run 2026-12-11_2102 steps 12-21 -> 2,742,374; then `--from 17` 2026-12-11_2138 with the
+deduplicate fixes + 8 title choices -> 2,742,473). Sources: GBIF 2,286,863, OBIS 274,403, CRITTERBASE 178,876, OGSL 2,331.
+Checks passed: 0 records without acceptedScientificName; year missing 1.86%; flagged 124,623. OGSL: 2,331 box-core
+records, all areaSampled 0.125 (flagged as assumed), gearCategory corer, density ind/m2 + count 2,138, biomass wet 2,331.
+Dedup fix effect on the final file vs the first run: gearCategory +2,053, density +91, individualCount -1,342 (record
+mix of titles; NOT a loss of counts: see -999 below). Land check: 55 unreviewed positions (OGSL 40 = no check, user;
+CB 2 = the two corrected positions Vedenin/Carey; GBIF 13 = Shirshov collections, as in the dress rehearsal).
+Final/datasets_metadata_manual.xlsx created by the first real run of final cell 48 (111 rows: OBIS 92, CB 15, GBIF 4):
+curator review + `git add -f`. MoF/mof.ipynb DELETED (user decision 2026-12-10; in git history).
+Corrections found after the first notes below were written: (1) the "+28,868 counts" of the deduplicate test were
+mostly -999 placeholders (NOAA Deep-Sea Coral OBIS copy, 35,749 values; Final/final.ipynb empties -999 only at the end):
+real counts after dedup old 2,792,490 vs fixed 2,792,477. Deduplicate cells 10 + 14 now also treat -999 as missing
+(scratch test: same station choices as the real rerun, so no further rerun needed). Better: empty -999 right after the
+merge, so Recovery can fill those counts (review item 3). (2) SOURCE_ERRORS CB-5 is NOT a CRITTERBASE error (see review
+item 1). (3) GBIF password in the public repo: see SECURITY above.
+NOT COMMITTED (user commits): Deduplicate/deduplicate.ipynb (fixes), notebook outputs of steps 17-21,
+Final/dataset_metadata_cache.json, MIGRATION.md, SOURCE_ERRORS.md, MoF/mof.ipynb deletion; Final/datasets_metadata_manual.xlsx
+needs `git add -f`. Copy of the first final file (before the dedup fix): scratchpad 850089635808 final_before_dedupfix.parquet.
+NEXT: read "Workflow review" and "New OBIS/GBIF harvest" below and decide; then the AFTER THE RUN items (2) OGSL vs CB
+Archambault box cores, (4) commit.
+
+Night notes 2026-12-11/12 (Claude worked alone while the user slept):
+- Real run 2026-12-11 evening: `--from 4` (logs/pipeline/2026-12-11_1959) stopped at step 12 as planned (29 new AphiaIDs);
+  user appended validated_nomenclature_new.xlsx -> `--from 11` (2026-12-11_2048) stopped at 12 (16 accepted ids) -> user
+  appended functional_groups_new.xlsx (Halocypridina 150187 remove = x, user: consistent with Halocyprididae; suborder
+  also has rare benthic Thaumatocypridoidea) -> `--from 12` (2026-12-11_2102) running steps 12-21 with the OLD
+  deduplicate code. USER REQUEST: when it ends, rerun `--from 17` (deduplicate fix + 8 title choices below), then (a)
+  review what should still be improved in the workflow, (b) assess how cumbersome a new OBIS/GBIF harvest is now that
+  GBIF has changed its taxonomic backbone; write both into the md files (this file; a separate review section).
+- Changes made tonight (NOT committed): validate_nomenclature.r and functional_groups.r write the *_new.xlsx with the
+  manual file's columns in its order (paste as is; tested); functional_groups.r fills scientificname (valid_name of the
+  nomenclature file, else WoRMS wm_id2name; was always empty; tested); functional_groups_manual.xlsx: all 16,609
+  scientificname filled (13,317 own row, 6 valid_name, 6 WoRMS API; backup scratchpad 850089635808 backup/);
+  validated_nomenclature_manual.xlsx: non-breaking spaces removed from valid_name L5386 Desmacidon, L5815 Leptognathia
+  (only 2 cells; data was not affected); SOURCE_ERRORS CB-5 extended (Sirenko (a) ARK-VIII/3: 253 records of 46 stations
+  share SubsetID 7827 = one eventID; their BiotaIDs collide with TD1 etc.).
+- DEDUPLICATE BUG FIXED (cells 10 + 14 of Deduplicate/deduplicate.ipynb): coverage counted gear '' (1.29 M records) as
+  filled, so the station dedup kept GBIF copies with '' gear over OBIS copies with counts. Scratch test (scratchpad
+  850089635808 dedup_test/, old code = real step 17 exactly): kept records -22, individualCount +28,868, real gear +749,
+  density +91; 62 titles change copy. Deduplicate/dataset_deduplication_manual.xlsx: 8 title choices changed (user,
+  2026-12-11, Claude's check of the 18 titles whose June choice differs from the new report): GBIF for Collection
+  Bryozoa/Cnidaria/Polychaeta/Porifera/Tunicata SMF and Crustacea ZMK (GBIF copy is a superset: more specimens; June file
+  had no GBIF row for them; GBIF rows added) and DFO Central and Arctic Multi-species (same 4,194 events, GBIF +1,312
+  records incl. 1,041 Strongylocentrotus absent from the OBIS harvest); OBIS for ZISH (OBIS has counts). The other 10:
+  OBIS kept (same records; OBIS has startDayOfYear/counts). Table: scratchpad titles18.csv. Backup:
+  backup/dataset_deduplication_manual_before_titles.xlsx. Not changed: conflicting_datasetTitles sheet (not read).
+
+## Workflow review: what should still be improved (Claude, 2026-12-11 night, after the real run; nothing decided)
+
+Ranked by risk to the data. Each item: problem -> suggested fix. Items 1-3 DONE 2026-12-12 (see START HERE).
+1. `CB/CB.ipynb` makes wrong IDs and changes its input: `fill_ids` (cell 2) gives rows without IDs the ID of an
+   unrelated row with the same local number (249 Kröncke ARK-VIII/3 records: duplicate BiotaIDs, one SubsetID = one
+   eventID for 46 stations; SOURCE_ERRORS CB-5, now marked as OUR error) and cells 2-3 write the result back into the
+   CRITTERBASE export `CB/original.xlsx`. -> new unique IDs only (above the maximum, one per station/device/sample/
+   subsample/subset/biota), never overwrite the export (write a new file), and keep hand-added rows in a separate file
+   instead of editing the export (a new CRITTERBASE export would otherwise lose them). Needs a rerun from step 6; the
+   249 records get new sourceID/eventID.
+2. Silent gaps (should STOP with a review file, like the other steps): (a) Deduplicate: a title in >1 source without a
+   row in `dataset_deduplication_manual.xlsx` keeps all copies; the June file had no GBIF row for 7 titles, so those
+   choices were made without seeing the GBIF copy -> stop on titles without a decision for every copy, and on a decided
+   source that is no longer in the data; (b) land check: new positions only listed; (c) hard-coded datasetKeys in
+   Recovery/Date/absences/final settings break silently when a dataset is republished -> one check that every key in
+   the settings exists in the input (Recovery does this for its decision files only).
+3. Empty text vs missing: 1.29 M records have gear "" (not NA); coverage counted it as filled (deduplicate fixed
+   2026-12-11, cells 10 + 14). Other text columns probably have the same (final file: 1,180,480 gear ""). -> turn "" /
+   whitespace into NA once, right after the merge (check station_definition.py and a-b-h first: gear is part of a-b-h's
+   station key), so the final file has no "". Same for numeric -999 (individualCount, NOAA Deep-Sea Coral OBIS 35,749):
+   empty it right after the merge instead of in Final/final.ipynb (to-do 8): Recovery fills only empty values, so it
+   cannot fill counts that are -999 now, and every step before final sees -999 as a value.
+4. GBIF harvest robustness (see the next section): explicit checklist for the taxonKey predicate, occurrenceStatus
+   PRESENT/Detected, AphiaIDs from scientificNameID + WoRMS taxamatch instead of the frozen GBIF backbone.
+5. Reruns from the middle are fragile because notebooks overwrite their input or write the same file several times
+   (deduplicate cells 2/6 write into Filters/merged_all_no_absences.parquet; LME, GEBCO, Geo, final overwrite
+   theirs; MoF/Final cells applied twice if rerun). -> one new output file per step (to-do 8), then any `--from` is safe.
+6. Review loop ergonomics: (a) when nothing is new, validate_nomenclature.r/functional_groups.r leave the OLD *_new.xlsx
+   on disk (risk of pasting twice) -> delete it when nothing is new; (b) functional groups: `remove` = x on ANY stage row
+   removes the whole taxon (filters cell) -> say so in the file's readme, or decide per stage; (c) runner: check for
+   Excel lock files (~$*.xlsx) of the manual files before starting, and print which review file to open when a step
+   stops (it already names the log).
+7. Run-to-run comparison: after final, write a report of records per dataset vs the previous release and flag large
+   changes (the v1-vs-v2 table was made by hand; with new harvests this is the main check).
+8. Tidy: (`MoF/mof.ipynb` deleted 2026-12-12), `GBIF/gbif_final - Copy (2).parquet`, the old
+   OGSL csv once the release is out; README section on GBIF credentials in ~/.Renviron (security note at the top).
+9. Still open from before (decisions): flag categories (user: wait); biomass unit conversion (deferred); stable record
+   IDs (sourceDatabase + sourceID, v1->v2 lookup); a-b-h reading a-b-b's manual files; areaSampled unit Falk 1976 /
+   Megabenthos Greenland; PANGAEA_LICENSE_FROM; curator review of Final/datasets_metadata_manual.xlsx; OGSL vs CB
+   Archambault box cores (duplicates?); report OS-1/OS-2 to OGSL; README/glossary/manuscript numbers at release.
+
+## New OBIS/GBIF harvest: how much work, and GBIF's new taxonomic backbone (assessment 2026-12-11 night)
+
+User asked: how cumbersome is a new harvest now that GBIF changed its backbone? Sources: GBIF data blog (J. Waller)
+"How to migrate from the legacy GBIF Backbone Taxonomy to Catalogue of Life Extended Release" 2026-06-23
+(https://data-blog.gbif.org/post/catalogue-of-life-taxonomic-backbone/) and "Recent breaking changes to SQL downloads
+to support the COL XR" 2026-10-14 (https://data-blog.gbif.org/post/sql-downloads-col-xr/); COL news 2026-06-18
+(https://www.catalogueoflife.org/2026/06/18/col_taxonomic_reference_gbif). Not confirmed here (test needed): the
+current default of rgbif occ_download and which taxonomy the DwC-A occurrence.txt columns use.
+- Facts: GBIF.org uses the Catalogue of Life eXtended Release (COL XR, checklistKey 7ddf754f-d193-4cc9-b351-99906754a03b,
+  alphanumeric keys, e.g. Q2M4) as its default since June 2026. The legacy GBIF backbone (numeric keys) was last updated
+  in 2023 and is frozen. Occurrences are classified against both. As of 2026-06 rgbif/pygbif still default to the
+  legacy backbone ("will likely switch ... in the near future"); SQL downloads switched on 2026-10-14 (numeric-key
+  queries return 0 records). rgbif name_usage()/name_lookup() serve only the legacy backbone (no checklistKey); COL XR
+  names via the rcol package (col_usage). Announced for SQL downloads: occurrenceStatus PRESENT/ABSENT -> Detected/
+  NotDetected (unclear whether DwC-A downloads follow).
+- What this means for our code:
+  1. `GBIF/GBIFharvest.R` selects with `pred_in("taxonKey", taxon_keys)` = 20 LEGACY numeric phylum keys. Works while
+     rgbif defaults to the legacy backbone; when the default changes, the predicate may match nothing or other taxa.
+     FIX: pass the checklist explicitly (legacy backbone dataset d7dddbf4-2cf0-4f39-9b2a-bb099caae36c, or COL XR keys of
+     the 20 phyla + checklistKey 7ddf754f...), and STOP if a download has far fewer records than the previous harvest.
+  2. The harvest keeps `occurrenceStatus == "PRESENT"` (2 places): if the value becomes "Detected", EVERY record is
+     dropped silently. FIX: compare case-insensitively, accept PRESENT/Detected, stop when the result is empty or an
+     unknown status appears. Same for `Filters/absences.ipynb` (reads lower-cased status) and OGSL.ipynb.
+  3. `GBIF/gbifID_to_aphiaID.R`: acceptedTaxonKey -> rgbif::name_usage (legacy only) -> canonical name -> WoRMS
+     wm_records_name (first hit). With legacy keys it keeps working, but names added to GBIF after 2023 are not in the
+     legacy backbone (records fall back to a higher rank or stay without AphiaID); if the download returns COL XR keys
+     the script breaks (as.integer() of 'Q2M4' = NA -> no AphiaIDs, 100% of GBIF records) and the cache (numeric keys)
+     is useless; a full uncached run = 17,474 keys x ~0.8 s = ~4 h.
+     BETTER (suggested): take the AphiaID from the record where the publisher gives it: in the current harvest 43.7% of
+     GBIF records have a WoRMS LSID in scientificNameID (7,909 AphiaIDs); match the rest by name (scientificName /
+     verbatim) with WoRMS taxamatch in batches (wm_records_taxamatch, 50 names per call), cached by name. This removes the
+     GBIF taxonomy from the pipeline (OBIS records already come with WoRMS AphiaIDs). Compare old vs new AphiaIDs on the
+     current harvest before switching (expect differences where GBIF's backbone matched a different homonym/rank).
+  4. OBIS harvest (robis occurrence() by 19 WoRMS phylum AphiaIDs + MoF) is NOT affected by the GBIF change. It pages
+     through the API (millions of records with MoF: hours); OBIS full exports would be faster but lack the polygon
+     filter.
+- How cumbersome overall: the code changes above are ~half a day (1-2 are small; 3 is the main work + a comparison).
+  The curator review loop after a new harvest is the larger part and is already scripted (each stops with a file):
+  new datasets (Datasets/datasets_new.xlsx), new AphiaIDs (nomenclature, functional groups), low-resolution datasets,
+  new gear strings, count/density candidates, observedindividualcount, individuals-per-area datasets, absences
+  TABLE_DATASET_DECISIONS, Recovery orphan decisions, dataset metadata review. GAPS that do NOT stop: new duplicate
+  dataset titles in Deduplicate (all copies kept silently: should stop like the others), new stations for the land
+  check (listed only), hard-coded datasetKeys (break silently if a dataset is republished under a new key).
+  Expect 1-3 days of curator work for a harvest a year newer (mostly new datasets and AphiaIDs), + ~1 h runtime for
+  look-ups and the API caches.
+
+Previous START HERE (end of 2026-12-11; next chat = the REAL RUN, started by the user at home): everything is
+committed and pushed on `v2` (last commits 0ef1f98 dataset metadata [user], e4f7120 OGSL, 28f56f2 notes, then this
+START HERE update); working tree clean. Nothing has been run for real since the 07:12 run of 2026-12-11 (final 2,747,279 with the OLD OGSL trawl data).
+HOW TO RUN: close all xlsx files; from the repo root, BENTH_MARC_KERNEL=arctic-benthic-hotspots-conda and the a-b-h
+.conda (+ .conda/Scripts) on PATH; `python run_pipeline.py --from 4` (`--list` shows the 21 steps; logs in
+logs/pipeline/<date_time>/progress.txt). ~2 h (step 8 gbifID_to_aphiaID.R ~1 h of uncached GBIF look-ups).
+EXPECTED STOP at step 12 (Filters/filters.ipynb, taxa_without_decision.csv): ~30 new OGSL AphiaIDs (scientificNameID).
+Step 10 will have written Validate_nomenclature/validated_nomenclature_new.xlsx: user reviews (remove/flagged), appends
+to validated_nomenclature_manual.xlsx; then `--from 11` (functional_groups.r -> functional_groups_new.xlsx, review,
+append to functional_groups_manual.xlsx); then `--from 12`. Other possible stops: a step's own message (new gear
+string, count/density candidate, low-resolution dataset...). If a step fails: read its log, fix, rerun with --from
+(from step 17 if deduplicate failed, from 18 if LME..final failed: those overwrite their input).
+EXPECT: final count LOWER than 2,747,279 (OGSL 7,236 trawl records in the old final -> up to 2,334 box-core records;
+user: fewer is OK); also repairs OBIS/merged_OBIS.parquet (Disko Fan counts 3x; see "Done: rerunnable by others").
+First real run of final.ipynb cell 48 (dataset metadata): creates Final/datasets_metadata_manual.xlsx (needs `git add
+-f`) and Final/datasets_metadata_suggestions.csv.
+AFTER THE RUN: (1) check the OGSL records in the final file (count, flags "areaSampled 0.125 m2 ... assumed", density/
+biomass, gearCategory corer, AphiaIDs resolved); (2) PLAN item below: OGSL vs CRITTERBASE Archambault Beaufort box
+cores (duplicates?); (3) unique_stations_unreviewed.csv: ignore OGSL positions (user: all in the water); (4) commit the
+notebook outputs if the user wants; (5) delete MoF/mof.ipynb (user decision 2026-12-10).
+STILL OPEN (from the metadata session, not decided): areaSampled without unit for Falk 1976 / Megabenthos Greenland
+(unit or empty); PANGAEA_LICENSE_FROM gbif vs datacite (Final/dataset_metadata.py, SOURCE_ERRORS PG-4); the
+curator review of Final/datasets_metadata_manual.xlsx after the run (109 rows in the scratch test); report OS-1/OS-2
+(SOURCE_ERRORS) to OGSL.
+
+Done: OGSL INPUT REPLACED (2026-12-11 evening, user; committed e4f7120, NOT run for real): input is now the public Darwin Core
+export `OGSL/DwC_ulaval_biome_amd_v1/` (doi 10.26071/805a32b6-347b-49e0, CC-BY 4.0), replacing
+`Archambault_biodiversity_data_long_2026_03_11_CP.csv` (7,257 trawl records; file still on disk, no longer read).
+v1 = 2,334 box-core occurrences at 43 events (2007-2018; the export's trawl events have no species yet). `OGSL/OGSL.ipynb`
+REWRITTEN (old version in git; builder script in scratchpad 806277054152 `build_ogsl_nb.py`): downloads the zip when the
+folder is missing; aphiaID = scientificNameID (acceptedNameUsageID wrong for 4 species: SOURCE_ERRORS OS-1); measurements
+matched on eventID + sequence number where the occurrenceID differs (OS-2); writes density/densityUnit ind/m2,
+biomass g/m2 + biomassType wet directly (Recovery's old OGSL rule REMOVED, user 2026-12-11);
+ASSUMED + FLAGGED (user 2026-12-11): box cores 0.125 m2 -> areaSampled 0.125 m2 (all 2,334 records), individualCount =
+density x 0.125 (2,141; all whole; the lab's CB box cores Beaufort 2009-2011 Archambault are 0.125 m2); setting
+SAMPLED_AREA_M2; old csv KEPT on disk (user); taxa inquirenda the export raises to genus (Halitholus yoldiaearcticae 17,
+Aricidea nolani 6, Nuculana radiata 1) KEPT AT SPECIES (user 2026-12-11, option A: as for all sources; WoRMS status shows
+in taxonomicStatus);
+sieveFraction_µm 500; gear boxcore -> gearCategory corer. Scratch test passed (local files and download identical).
+final.ipynb abstract + "Limitations" sentence; dataset_info.xlsx citation (user's English one) + published 2026-04-20.
+Gear/gear_categories_manual.xlsx: row `boxcore` (corer, infauna) added on the user's request (backup scratchpad
+806277054152 `backup/`). The real run will STOP for review at: ~30 new
+AphiaIDs (validate_nomenclature.r / functional_groups.r -> *_new.xlsx, filters stops until appended).
+PLAN, AFTER THE REAL RUN (user 2026-12-11): check OGSL box cores against CRITTERBASE "Benthos Beaufort Sea 2009/2010/
+2011 Archambault" box corers (same lab, 0.125 m2; OGSL has amd2010 31 and amd2011 331 records): same station + date ->
+duplicates? deduplicate's title dedup does not see them (different titles); its station taxon-list dedup might. If they
+are copies: decide which source to keep. Also the earlier trawl input overlapped CB "Megabenthos Canadian Arctic
+Archambault" 2007-2008 and the Beaufort 2009-2011 Agassiz trawls; no longer relevant while OGSL has no trawls.
+PLAN, AT RELEASE (user 2026-12-13, reviewer of the data paper): once the database is FINAL, link every source dataset
+to the Zenodo record with DataCite relatedIdentifiers relation IsDerivedFrom (DOI, else URL; built from
+Final/datasets.xlsx; also the GBIF download DOIs; via the Zenodo API, check its limit on related identifiers first) and
+register a GBIF derived dataset (GBIF dataset keys + record counts -> Zenodo DOI). Mention it in the reviewer response.
+PLAN, AT RELEASE (user 2026-12-11): update README line 21 ("Data from OGSL were obtained from the laboratory of P.
+Archambault (personal communication, 11 March 2026)") and the manuscript (describes the old OGSL trawl data): now the
+public Darwin Core export, box cores only, cite Archambault, Grant & Treau De Coeli (2026) doi
+10.26071/805a32b6-347b-49e0; mention the assumed 0.125 m2 box-core area. OGSL positions need NO land check (user: all
+in the water); ignore them in `LME_boundaries_2014/unique_stations_unreviewed.csv`.
+
+Previous START HERE (2026-12-11 afternoon; metadata work since committed in 0ef1f98): the dataset-metadata work (section "Done: dataset table metadata" below)
+is NOT committed: Final/final.ipynb (new cell 48), Final/dataset_metadata.py, Final/dataset_metadata_cache.json,
+Final/datasets_metadata_suggestions.csv (gitignored: `git add -f`), glossary.xlsx, SOURCE_ERRORS.md (CB-15, PG-4,
+OG-16), MIGRATION.md; a-b-h: environmental_position_checks.ipynb `citation` removed from its column list (not
+committed; a-b-h also has an unrelated uncommitted change in Presentation/status_overview_2026-12-10.html, not
+Claude's). The user cannot start the real run yet. Suggested to the user BEFORE the run (none decided yet): (1) DONE (OGSL input replaced, see above); (2) unit for areaSampled of Falk
+1976 / Megabenthos Greenland (or empty); (3) PANGAEA_LICENSE_FROM gbif vs datacite; (4) offered: copy the scratch
+review file (scratchpad 237456955061 `nbtest/Final/datasets_metadata_manual.xlsx`, 109 rows; may be gone: then
+rebuild by running cell 48's code on a scratch copy) to `Final/datasets_metadata_manual.xlsx` so the user can fill it
+before the run; (5) commit first if the user asks. Run time `--from 4`: ~2 h (step 8 ~1 h of uncached GBIF look-ups,
+other steps ~1 h, metadata step a few minutes with the cache). Close all xlsx files before the run.
+Previous START HERE (end of 2026-12-11 morning): last commit 38b5ead on `v2` (pushed): all "rerunnable by others" work committed, fresh-clone
+test PASSED (see "CLONE TEST PASSED" in "Done: rerunnable by others"). NEXT: (1) real rerun `python run_pipeline.py
+--from 4` (BENTH_MARC_KERNEL=arctic-benthic-hotspots-conda, a-b-h .conda on PATH; ~2 h, step 8 ~1 h of GBIF look-ups):
+repairs OBIS/merged_OBIS.parquet (Disko Fan counts 3x) and fills the GBIF copy's counts; expect final 2,747,279;
+then commit the notebook outputs if the user wants; (2) open: areaSampled without unit for Falk 1976 and Megabenthos
+Greenland (both copies); (3) OGSL input replacement (reminder above) before the manuscript; delete MoF/mof.ipynb
+after the rerun (user decision).
+Older state: (state at the end of 2026-12-10, last commit 28255db on `v2`, pushed; NIGHT WORK below committed as 3458d8d, pushed:
+specificEpithet + taxonomy fix, date step, record-level gear fixes, runner draft, full scratch dress rehearsal passed;
+read its OPEN QUESTIONS first): Recovery's count/density and
+biomass work is done (see the "Done" sections; biomass unit conversion deferred by the user). Record corrections
+(positions/depths) are set up in `Corrections/` and applied at the end of the merge step. Nothing has been run for
+real since the merge: the full rerun from `All_data/merge_all.ipynb` is still to come. Gear step (item 3d) built
+2026-12-10 and FULLY DECIDED the same day, see "Done: gear step" and "Done: gear decisions". Item 2 flag categories waits for the user. Errors found in the source data are listed in
+`SOURCE_ERRORS.md` (add every new one there; the user reports them). Latest Recovery scratch output (may be gone):
+scratchpad 329098462897 `test/` (Recovery + gear step, 2026-12-10).
+
+## Done: dataset table metadata (session 2026-12-11 afternoon; NOT committed, NOT run for real)
+
+User asked to fill and standardize `Final/datasets.xlsx` (DOI, license, bibliographicCitation above all). User
+decisions 2026-12-11: license = SPDX code + new column `licenseURL` (accessRights keeps the source statement);
+CRITTERBASE license from the dataset DOI, else the curator fills it; DOIs of papers -> new `relatedPublicationDOI`
++ `relatedPublication` (APA citations; replaces the always-empty `citation`); OBIS datasets: only their own DOI, NOT
+the DOI GBIF mints (GBIF datasets do use GBIF's DOI, e.g. Plazi datasets whose `doi` field is the article).
+- NEW `Final/dataset_metadata.py` (`complete_datasets`, `write_datasets`, `write_manual`), called by a NEW cell 48 of
+  `Final/final.ipynb` (after the dataset removals; must stay the last cell writing datasets.xlsx: it adds sheets
+  `sources` + `readme`). Fills only empty values: GBIF dataset/organization API, OBIS API (+ its GBIF registration for
+  license/publisher/country), DataCite (license, date, related publications), IPT EML DOIs, DataCite title search
+  (identical title >= 40 characters, Dataset/Collection, not GBIF/re3data; Zenodo concept+version -> newest version),
+  doi.org APA citations; OBIS datasets without a citation get one constructed from OBIS creators/date/title (14).
+  Standardizes DOI (bare, lowercase), dates, ISO countries (ZZ -> empty), HTML/whitespace. Cache
+  `Final/dataset_metadata_cache.json` (NEW, 3.3 MB, seeded 2026-12-11, refetch after 365 days).
+- NEW manual file `Final/datasets_metadata_manual.xlsx` (curator columns DOI, license, bibliographicCitation, url,
+  published, publisher, publishingCountry, relatedPublicationDOI/Publication, curatorSource, curatorNote win; a curator
+  DOI is looked up first so its license/citation follow; invalid license code stops the step) and NEW
+  `Final/datasets_metadata_suggestions.csv` (Claude's findings, shown in column `suggestion`). Both gitignored types:
+  `git add -f`. The manual xlsx does not exist in the repo yet: the first real run of final.ipynb creates it.
+- Scratch result (input: current Final/datasets.xlsx, 678 datasets; scratchpad 237456955061 `nbtest/`, `run1/`):
+  empty DOI CB 2->10 (article DOIs moved out; 41 of 51 now dataset DOIs, 21 PANABIO PANGAEA exports + Cold seep
+  Zenodo found by title), GBIF 0->2, OBIS 121->89; license CB 51->15, OBIS 106->1, OGSL 1->0; citation CB 51->10,
+  OBIS 15->0; publisher OBIS 97->5; abstract GBIF 204->107. Licenses: CC-BY-4.0 452, CC0-1.0 135, CC-BY-NC-4.0 72,
+  CC-BY-3.0 3, empty 16. Review file: 109 rows (CB 15, GBIF 4, OBIS 90; mostly "no DOI").
+- OPEN FOR THE USER: (a) `PANGAEA_LICENSE_FROM` in dataset_metadata.py: 108 old PANGAEA datasets are CC-BY-3.0 in
+  PANGAEA's DataCite metadata but CC-BY-4.0 in GBIF (GBIF's 2016 import script; SOURCE_ERRORS PG-4); now "gbif";
+  (b) suggestions to accept (Archambault & Cusson DOIs 10.1594/pangaea.964260 / .964258, TUNU CC-BY-4.0); (c) licenses
+  not findable here: AMBON 2015/2017 + ANIMIDA III (NCEI: no licence stated), BLE-LTER (EDI blocks bots), 8 CB
+  datasets digitized from papers (Chikina, HLY1601 x3, Vedenin 2015/2020/2022, Charrier): ask CRITTERBASE; the
+  CRITTERBASE portal (critterbase.awi.de) refused connections from here; (d) license conflicts SOURCE_ERRORS OG-16;
+  (e) OBIS publisher from the GBIF registration's publishing organization (else OBIS institutes): OK?
+- glossary.xlsx sheet Datasets updated (new rows sourceDatabase, licenseURL, relatedPublication(DOI); accessRights and
+  rightsHolder descriptions were SWAPPED, fixed; 'published ' trailing space). Backup scratchpad `backup/`.
+- a-b-h consequence: `Environmental_position/environmental_position_checks.ipynb` required a `citation` column in
+  `BENTH-MARC/BENTH-MARC_datasets.xlsx`: removed from its column list (user, 2026-12-11; works on v1 and v2; a-b-h
+  not committed).
+
+## NIGHT WORK 2026-12-10/11 (Claude alone while the user sleeps; progress log, update after each part)
+
+User's request (2026-12-10 evening): work self-sufficiently through pipeline steps that need no decisions; save
+progress here regularly. Rules: scratch copies only (scratchpad
+`C:/Users/hamod4691/AppData/Local/Temp/claude/s/329098462897/scratchpad/`), never overwrite pipeline data, never edit
+the user's manual xlsx (new review files are fine), no commits; open questions go to a list for the user.
+Plan: (1) specificEpithet step (decision 2); (2) port a-b-h `Date/date.ipynb` (to-do 6), compare on scratch;
+(3) if time: pipeline runner draft (to-do 8).
+Uncommitted before the night: record-level gear fixes + Degen (see "Done: record-level gear fixes").
+Progress:
+- Degen 2012 PS80/165-9 gear GKG -> Box corer: decision apply (user, before bed); tested in memory (9 records).
+- (1) specificEpithet: NEW `Filters/taxonomy.py` (accepted_taxonomy, fill_specific_epithet) + `Filters/filters.ipynb`
+  new cells 9-10 after the taxonomy cell. BUG FOUND AND FIXED in filters cell 8: taxonomy was mapped from the FIRST
+  row per valid_AphiaID of validated_nomenclature_manual.xlsx, which is a synonym's row for 45 accepted taxa: taxonRank
+  wrong in 17,262 records (e.g. Tisbe furcata furcata = Species), taxonomicStatus 20,066 (e.g. 'alternative
+  representation', 'superseded combination' on accepted names), genus 1,841 (Conasellus phreaticus had Caecidotea),
+  family 81, isMarine 1,135, isBrackish 209, taxonomicIssue 3,524. Now the accepted taxon's own row (13 accepted ids
+  have none: first row, listed). Explains a-b-h's hand rank fixes in Subspecies/subspecies.ipynb (136229 etc.).
+  Epithet test on Filters/merged_all_filtered.parquet: filled 2,785,513, replaced 12,788 (OBIS whole names
+  'Balanus crenatus' -> crenatus, spellings holmi -> holmii, gaimardii -> belcheri), emptied above species 41,126;
+  153 infraspecific taxa all with a species parent (39 via WoRMS API, cache `Filters/specific_epithet_worms_cache.csv`,
+  new). Old (HEAD) vs new filters notebook, full scratch runs (scratchpad `epithet/`, paths replaced): both pass;
+  same records removed (rule logs identical; 4,037,174 after low-res); differences only taxonRank 17,262 (Species ->
+  Subspecies 14,487, Subspecies -> Species 1,268, Species -> Genus 1,133 = Leptognathia, Infraorder -> Superfamily 358),
+  taxonomicStatus 20,066 (-> accepted / temporary name), genus 1,841, family 81, taxonomicIssue 3,524 (synonym reasons
+  gone), isMarine 1,135, isBrackish 209, validAuthority 1,133 (Leptognathia gets Sars, 1882), specificEpithet.
+  After: 2,875,331 of 2,875,351 records at species rank or below have an epithet; none above. glossary.xlsx
+  specificEpithet description updated (coverage % still v1). FOR THE USER: 19 records (6 accepted AphiaIDs: 206284,
+  128497, 131943, 182832, 182904, 101070) whose accepted taxon has no own row in validated_nomenclature_manual.xlsx and
+  whose synonym rows have no valid_name: acceptedScientificName empty (Desmacidon excepted), rank = synonym's
+  (pre-existing; fix = add the accepted taxa to the nomenclature file / rerun validate_nomenclature.r for them).
+  (1) DONE (not committed).
+- (2) dates: NEW `Date/date.ipynb` = a-b-h's step with a papermill parameters cell and a-b-b paths (reads
+  `Filters/merged_all_lowres.parquet`, writes `Date/merged_all_dated.parquet`); `VERBATIM_DATE_OVERRIDES` emptied (AU
+  only); caches seeded from a-b-h `Date/` (obis/gbif). Scratch run on the new filters output: scratchpad `date/`
+  passes (first try failed at step 5: OBIS/GBIF datasetTitle empty in a-b-b before deduplicate; now titles from
+  Datasets/datasets_GBIF_OBIS.xlsx for the step, restored to empty before saving). Result on 4,037,174 records: year
+  missing 3.31% -> 2.30% (40,401 filled: verbatimDate 15,328, OBIS 18,410, GBIF verbatim 5,012, same eventID 11,
+  dataset year 1,640), startDayOfYear 24.57% -> 23.44% (45,688), endDayOfYear 26.61% -> 23.45% (127,921), months
+  97% known; existing values never changed; 0 conflicts (NMNH one resolved by a-b-h's list). OBIS cache grew (16.7k
+  records fetched), copied to `Date/`. WIRED: Recovery DATA_PATH = Date/merged_all_dated.parquet (+ description),
+  filters low-res markdown, workflow.xlsx (new column O Date, rows "Fill specificEpithet" and "Fill missing dates",
+  steps renumbered), CLAUDE.md pipeline, column_data_types.xlsx (startMonthOfYear, endMonthOfYear Int64, dateSource
+  string), glossary.xlsx (3 rows). Backups `*_before_date.xlsx` in scratchpad backup/. (2) DONE (not committed).
+  Step 5 note: 1,640 years come from a year in the dataset title (a-b-h rule: all dated records share it) - the user may
+  want to review `Date/date_corrections_by_dataset.csv`.
+- (4) DRESS REHEARSAL on scratch (scratchpad `chain/`): date output -> Recovery -> gear -> absences -> deduplicate
+  -> lme -> GEBCO -> geo -> final (copies of the last five with paths replaced). ALL PASS. Gear -13,178 (4,023,996),
+  absences -30,551 (3,993,445), deduplicate title -232,760 + station taxonList -123,617 (3,637,068), LME -369
+  unmatched, -10,691 land (3,626,008), final (5 duplicate datasets) -> 2,747,279 records (v1: 2,812,548). New columns
+  vs v1: biomassType, density, densityUnit, startMonthOfYear, endMonthOfYear, dateSource. Per-dataset v1 vs v2:
+  scratchpad `chain/v1_vs_v2_by_dataset.csv` (11 datasets only in v1, 5 only in v2). Largest changes explained:
+  MAREANO Grab CB -24,575 = deduplicate copy choice only (CB + grab_2006-2022 + imr_mareano_grab keep 120,995 in both
+  versions; v1 preferred CB because its ReferenceArea was in areaSampled, v2 empties that, so the coverage ranking
+  picks grab_2006-2022 more often); BOEM Beaufort Epibenthos OBIS 837dff49 -16,130, POLARSTERN ARK-VIII/2 -4,871,
+  Greenland Amphipoda -4,284, Laptev Piepenburg -1,050 = absences (user decisions); World Ocean Database -4,223 and
+  Arctic Ocean Diversity -2,721 = mostly low-resolution filter (rejected datasets: 4,186 / 2,092); DFO CBS-MEA 2022
+  OBIS -3,391 / 2024 OBIS -1,170 and Sizing ocean giants OBIS -1,729 = same records now kept from the GBIF copy
+  (title dedup). NOTE: imr_mareano_grab areaSampled coverage 99.96% (v1) -> 0% (v2): the v1 value was the density's
+  reference area (convention: areaSampled = area actually sampled); the real grab area is not filled.
+- OPEN QUESTIONS FOR THE USER (night work): (a) 19 records without acceptedScientificName (accepted AphiaIDs 206284,
+  128497, 131943, 182832, 182904, 101070): DONE 2026-12-11 (user chose the code fix): `accepted_taxonomy()` in
+  `Filters/taxonomy.py` takes accepted taxa WITHOUT an own row from the WoRMS API (cache
+  `Filters/accepted_taxa_worms_cache.csv`, list `Filters/accepted_taxa_from_worms.csv`): 11 of 13 (e.g. Zoanthus,
+  Echinoderidae, Lobatoradarea longimana, which had genus Oradarea); on the scratch low-res output 26 records change, 18
+  without a name now have one (rank Genus/Family, status accepted); no removal rule matches them. STILL OPEN: 2 ids no
+  longer accepted in WoRMS (776224 Bonnyannella macchesneyi: quarantined; 1888936 Puncturella malvina: junior
+  homonym), first row kept: the nomenclature file is stale there (rerun validate_nomenclature.r for them some time).
+  (b) years from dataset titles REVIEWED 2026-12-11: only 4 datasets (Falk 1976 OBIS 1,607 = manual entry; Hammarvika
+  2025 31; Svalbard-Makarov 1991 1+1); user: Falk GBIF copy 40ee219d also 1976 (Feder et al. 2005 doi
+  10.1007/s00300-004-0683-4: Miller Freeman 5-16 Sep 1976), added to MANUAL_DATASET_YEARS in `Date/date.ipynb` (scratch date2: only change = these 1,582 records get 1976; year missing 2.30% -> 2.27%); (c) land check: `LME_boundaries_2014/unique_stations_manual.csv` may not cover new/changed stations
+  (positions corrected, new datasets): in the chain only 9 positions (Shirshov collections) are missing from it
+  (scratchpad `chain/stations_not_in_land_manual.csv`), so almost nothing to check; (d) protocol-reference gear strings not marked
+  `not a gear` ("Nansen Legacy sampling protocol v10..." 2,266, "Legacy, T. N. (2020)..." 80): DONE 2026-12-11, user marked both
+  `not a gear` (SOURCE_ERRORS OG-15; backup scratchpad backup/gear_categories_manual_before_protocols.xlsx); (e)
+  areaSampled for MAREANO grab (0.1 m2 van Veen?) now empty: user OK 2026-12-11; (f) commit the night's work? (`git add -f`
+  Corrections/record_corrections_manual.xlsx; new: Filters/taxonomy.py, Filters/specific_epithet_worms_cache.csv,
+  Date/, run_pipeline.py); (g) then the real rerun from merge_all (run_pipeline.py --from merge_all, first real test
+  of the runner). (f) DONE: committed 3458d8d, pushed.
+- (3) runner: NEW `run_pipeline.py` (DRAFT, not run): steps 1-11 merge_all -> filters -> date -> Recovery -> gear ->
+  absences -> deduplicate -> lme -> GEBCO -> geo -> final, papermill in place, logs in logs/pipeline/ (added to
+  .gitignore), --list/--from/--to. Harvest, per-source notebooks and the two R review scripts stay manual. No notebook
+  has input() prompts; merge_all, filters, deduplicate, lme, GEBCO, geo, final have no parameters cell.
+
+REAL RERUN started 2026-12-11 (user): `python run_pipeline.py` (steps 1-11, from commit c25490c; logs in
+`logs/pipeline/<date_time>/progress.txt`). If it failed: read the step's log, fix, rerun with `--from` (from step 6 if
+deduplicate failed, from step 8 if LME..final failed: those steps overwrite their input). First run 06:27-07:11 passed
+(final 2,747,279 = trial) BUT used stale Keep values: `Datasets/datasets_GBIF_OBIS.xlsx` (read by the merge) is built
+by `Datasets/datasets.ipynb` from the manual file, which had not been rerun after the 2026-12-10 R decisions
+(freshwater 536649eb 3,256 + Macrobiotus 7dcacff1 3 records still in). Fix: datasets.ipynb is now runner step 1 (all
+steps renumbered +1). Second full run 07:12-08:08 PASSED (logs/pipeline/2026-12-11_0712): merge 4,076,695 (removed datasets gone) ->
+filtered 4,046,991 -> lowres 4,035,022 -> gear 4,021,844 -> absences 3,991,293 -> deduplicated 3,634,916 -> FINAL
+2,747,279 records, 678 datasets, 73 columns (same final count as run 1: the lake records fell out at the LME step).
+Checks: 0 records without acceptedScientificName; protocol gear strings gone; Degen 9 / Schnack 24 corrected;
+specificEpithet complete at species rank and below, none above; year missing 1.86%; flagged 122,299. Falk GBIF copy
+not in the final (deduplicate keeps the OBIS copy). Not committed (notebook outputs, gbif_missing_aphiaID.xlsx).
+
+## Done: rerunnable by others (session 2026-12-11; user: rerun at intervals with the NEWEST data; not committed yet)
+
+Backups: scratchpad 329098462897 `backup/repro/` (tar of all tracked code before, plus single files).
+- No absolute paths: every notebook finds the repo root (folder with run_pipeline.py) and chdirs there (or to its
+  subfolder); merge_all inputs relative; R scripts (GBIF/OBIS harvest, validate_nomenclature, functional_groups,
+  aphiaid_to_name) find the root the same way; CB LME path with forward slashes; OBISharvest.R read/wrote "OBIS/..."
+  inside OBIS/ (fixed); review scripts no longer need a-b-h (optional evidence only).
+- GBIFharvest.R: credentials from GBIF_USER/GBIF_PWD/GBIF_EMAIL (stops without), downloads + unzips the DwC-A itself,
+  writes GBIF/harvest_east.txt/west.txt (download key, DOI, date); OBISharvest.R writes OBIS/harvest_date.txt.
+- validate_nomenclature.r: input All_data/unique_aphiaIDs.csv minus ids already in validated_nomenclature_manual.xlsx
+  -> validated_nomenclature_new.xlsx (+ empty remove/flagged/flaggedComment) for review + append (was a hand-made
+  update_aphiaID.csv -> validated_nomenclature4.xlsx). functional_groups.r: accepted ids of kept nomenclature rows minus
+  functional_groups_manual.xlsx -> functional_groups_new.xlsx (+ remove). Both quit when nothing is new (tested: 0/0).
+- Filters: new check cell after acceptedAphiaID: STOPS on records without aphiaID, aphiaIDs without nomenclature row,
+  accepted ids without functional-group row (Filters/taxa_without_decision.csv); tested 0 now, stops on a fake id.
+- Datasets: lists datasets without a manual row (Datasets/datasets_new.xlsx; kept). LME: lists positions not in
+  unique_stations_manual.csv (unique_stations_unreviewed.csv; 11 positions now; kept, no stop).
+- GEBCO/GEBCO_prep.ipynb rewritten (rasterio only; GEBCO_YEAR/TILE_DIR/OUTPUT_PATH parameters; bounds from file names,
+  exact comparison; download instructions at the top); tested on synthetic tiles (fixes exactly the 2 tiles the old
+  version fixed). Geomorphology layers: licence forbids redistribution -> download instructions (bluehabitats.org).
+- Recovery review scripts read Date/merged_all_dated.parquet (fallback lowres).
+- In git now (.gitignore negations): Recovery/cache/*, Date/*_cache.parquet, LME_2013_polygon_projected.*;
+  `git add -f` needed for OGSL/dataset_info.xlsx (read by final; holds the OGSL DOI 10.26071/805a32b6-347b-49e0).
+- NEW environment.yml (versions of the env that built v2), install_R_packages.R; runner kernel "benth-marc"
+  (BENTH_MARC_KERNEL overrides). environment.yml: test started 2026-12-11 with C:\ProgramData\Anaconda3 conda (user allowed), env in scratchpad `benthenv/` (-p, not in the user's envs).
+- run_pipeline.py: 21 steps incl. harvests (1-2, only with --from 1), per-source notebooks, gbifID_to_aphiaID.R and
+  the two R look-ups; default from step 3.
+- README: new section "Running the pipeline" (setup, inputs not downloaded by a script, run, review-loop table).
+  README numbers ("19 scripts", 67 columns, v1 counts) still v1: update at release.
+- gbifID_to_aphiaID.R: cache GBIF/gbif_aphiaid_cache.csv (in git; seeded with the 12,868 keys that have an AphiaID in GBIF/gbif_final.parquet); keys without AphiaID (4,606) are not cached and are tried again each run (slow, ~1-2 s each).
+
+- BUG FIXED (found in the clone test): `OBIS/OBIS.ipynb` cell 8 ADDED sampleSizeValue to individualCount where
+  sampleSizeUnit = "Number of individuals" and saves into its own input `merged_OBIS.parquet`, so each rerun added it
+  again. Only dataset: Disko Fan Conservation Area epibenthic megafauna (OBIS 2b7d7abe, 9,585 records, values 1-37, 74% are 1);
+  real merged_OBIS/obis_final held 3x. Now SET (repeatable; repairs the file). Same rule added to `GBIF/GBIF.ipynb`
+  cell 3 (the GBIF copy d7688dd5, which deduplicate keeps, had no counts). v2 final so far: no effect on record count,
+  Disko Fan counts were empty. Needs a real rerun from step 4.
+- environment.yml: the first version (all conda-forge pins) did not solve (rasterio 1.4.4 vs proj). The env that built
+  v2 has only Python from conda, everything else from pip: environment.yml now does the same (pip pins).
+  Tested 2026-12-11: `conda env create -f environment.yml -p <scratchpad>/benthenv2` works, all imports OK; kernel
+  registered inside the env (`python -m ipykernel install --prefix <env> --name benth-marc`), used for the clone run.
+- gbifID_to_aphiaID.R cache tested in the clone on a 5-row parquet: 3 keys from the cache, 2 looked up (no AphiaID,
+  not cached), cache unchanged. An uncached key takes ~0.8 s: the 4,606 uncached keys = about 1 hour per full run.
+
+CLONE TEST PASSED (2026-12-11 08:20-09:26, scratchpad 329098462897 `clone/`, steps 3-7 then 9-21; step 8 replaced
+by filling aphiaID from the cache, same 37,066 empty as the real file; steps 9-21 on the env built from
+environment.yml, kernel benth-marc): final 2,747,279 records, 678 datasets, same columns, same count per dataset.
+Differences vs the real final, all explained: individualCount 9,558 (Disko Fan GBIF copy d7688dd5, the count fix);
+dynamicProperties 2,290,004 (GBIF.ipynb now keeps it; the real gbif_final.parquet dates from June); areaSampled 538
+(Megabenthos-Epibenthos Greenland GBIF 47bfdc62: Recovery now reads its samplesize, as for the OBIS copy 17493494).
+In Recovery also Falk GBIF 40ee219d (1,582) and S. Beaufort GBIF f2fefe8b (1,990, m2) get the area their OBIS copies
+had; neither copy is kept by deduplicate. OPEN (pre-existing, both copies): Falk (0.02-0.8) and Megabenthos Greenland
+(142-476) get areaSampled WITHOUT a unit from samplesize; unit to check (km2? m2?) or empty them.
+Committed after the check (user: "commit and push when the clone check passes"). Real rerun from step 4 still to do
+(repairs merged_OBIS.parquet; ~2 h incl. ~1 h of GBIF AphiaID look-ups).
+
+STATE (2026-12-11 ~08:30, for the next context): [superseded by the paragraph above] all of the "rerunnable by others" work above is done but NOT
+committed and the real pipeline has NOT been rerun with it (the real outputs are from the 07:12 run, made before these
+code changes; results identical expected). IN PROGRESS: fresh-clone test in scratchpad 329098462897 `clone/` (= exactly
+the files git would hold, list in `clone_files.txt`, + harvest outputs, OGSL csv, GEBCO tif, Geo shapefiles copied in;
+run with BENTH_MARC_KERNEL=arctic-benthic-hotspots-conda, a-b-h .conda on PATH, from inside `clone/`). Plan: (1)
+`run_pipeline.py --from 3 --to 7` (running; log clone/logs/pipeline/2026-12-11_0820); compare clone GBIF/OBIS/CB/OGSL
+*_final.parquet with the real ones; (2) step 8 not run in full (4,606 uncached keys = hours): copy the real
+GBIF/gbif_final.parquet into the clone, test the R cache on a small parquet only (copy GBIF/gbif_aphiaid_cache.csv into
+the clone first); (3) `--from 9` to the end in the clone; final must be 2,747,279 records like the real run; (4) report
+to the user, ask to commit (`git add -f OGSL/dataset_info.xlsx`; new: environment.yml, install_R_packages.R,
+GBIF/gbif_aphiaid_cache.csv, caches, LME shapefile). OGSL input replacement: reminder at the top of this file.
+
+## Rule: merge, don't swap
+
+The a-b-h steps were written for data a-b-b had already processed, so they lack parts of the a-b-b steps they
+"replace". Before an a-b-b step or cell is removed, list everything it does, port what the a-b-h step lacks, and
+compare old vs new output on a scratch copy (explain every difference). Known gaps:
+- `MoF/mof.ipynb` → `Recovery/recovery.ipynb`: done 2026-12-08 (see "Done: Recovery").
+- `Gear/gear.ipynb`: done 2026-12-10 (see "Done: gear step").
+- `Filters/filters.ipynb`: done 2026-12-07 (see "Done: taxonomic filter rules").
+
+## Decisions (user, 2026-12-07)
+
+1. **Gear:** BENTH-MARC gets `gearCategory`; a-b-h's gear file becomes the one gear file in a-b-b.
+2. **Subspecies/variety/forma:** keep `acceptedScientificName` and `taxonRank` at the identified rank (no lifting).
+   Fill the existing DwC column `specificEpithet` from WoRMS for ALL records at species rank or below (infraspecific
+   ranks: the parent species' epithet, via `parentNameUsageID` as in a-b-h `Subspecies/subspecies.ipynb`); replace
+   source values that don't match the accepted name (log old values); empty above species rank (now 3.5% filled,
+   and 2% of genus-rank records have one). a-b-h then groups to species with genus + specificEpithet.
+3. **Low-resolution records:** see below (done).
+4. **Absences:** removed in a-b-b, as in a-b-h, with a log (done, see below).
+5. Defaults stated: work on a branch, test on scratch copies, one full rerun at the end; Zenodo only changes when the
+   user publishes a new version.
+
+Not yet decided (suggestions on the page): a-b-h keeps its clean-up steps for AU/GINR (run on all records, a no-op
+check on BENTH-MARC); a-b-b owns the manual files and a-b-h reads them (+ AU/GINR rows); record IDs in
+`final.ipynb` are row numbers in base 62 and change between versions → build from sourceDatabase + sourceID and keep
+a v1→v2 lookup.
+
+## Shared data conventions
+
+- Counts and densities, BENTH-MARC v2 (a-b-b Recovery, 2026-12): `individualCount` = whole animals in the sample only;
+  densities in `density` + `densityUnit` (`ind/m2`, `ind/m3`; empty for 2 datasets without a known reference area,
+  flagged); `areaSampled` = area actually sampled, never a density's reference. AU (Abundance per sample) and GINR
+  (Count, SweptArea) already follow this. Old convention (BENTH-MARC v1, until a-b-h runs on v2): densities stored as
+  `individualCount` + the reference area in `areaSampled`/`areaSampledUnit`, per volume with `volumeSampled_m3`.
+  No analysis step uses counts as numbers (iNEXT uses records); Recovery and absences are the only users.
+
+## Manual files a-b-b owns and a-b-h reads
+
+- `arctic-benthic-biodiversity/Filters/taxon_removals_manual.xlsx`: since 2026-12-07 OWNED BY a-b-b, which filters
+  BENTH-MARC with the same rules. a-b-h step 2 reads it from there (`REMOVALS_PATH` via `BIODIVERSITY_FILTERS`). a-b-h's
+  copy was deleted (it is still in a-b-h git history); a-b-h `Filters/taxon_removals_manual_2.xlsx` is an old, unused copy.
+  Sheet `remove` = one rule per row (`rank`: acceptedAphiaID/class/order/family/genus/acceptedScientificName, `name`,
+  `reason`, `reason_source`, `check`, `note`). Sheet `keep_phyla`. Sheet `not_removed` = rules deleted by decision,
+  with why. Reasons come from WoRMS (environment flags, functional group, Pisces) where WoRMS has them; otherwise they
+  are Claude's suggestions and say so in `reason_source`. User decision 2026-12-07: fish leeches (Piscicolidae),
+  Benthimermithidae + Mermithidae, Pasiphaeidae + Gennadas are not removed. The Pasiphaeidae that WoRMS marks as
+  macroplankton stay removed by the functional-group file (user: follow WoRMS). Scratch test of a-b-h step 2: 3,528 removed
+  instead of 4,539 (−509 low-resolution, −501 decisions, −1 Paracratis minuta: the rule the user had deleted). Not
+  rerun for real yet.
+- Low-resolution records (since 2026-12-07): records named only Arthropoda, Mollusca, Annelida, Cnidaria, Chordata,
+  Tardigrada (phylum) or Copepoda (class) are kept only from datasets the user accepted in
+  `arctic-benthic-biodiversity/Filters/low_resolution_manual.xlsx` (a-b-b owns it; decision per dataset + `exceptions`;
+  OGSL records use the final key `AmdBenthos`). Code: `low_resolution_removals()` in a-b-b
+  `Filters/low_resolution_review.py`, imported by a-b-h step 2; rerunning that script adds new datasets and keeps
+  decisions. a-b-h step 2 stops while a dataset has no decision, and while `taxon_removals_manual.xlsx` still has a rule for one of
+  these names (those 7 "identified to phylum only" rules must be deleted there).
+
+## a-b-h aligned with the density convention (2026-12-09)
+
+- a-b-h `Recovery/recovery.ipynb`, switch `QUANTITIES_RECOVERED_UPSTREAM` (set in Load, 2026-12-09): if the input has a `density` column (BENTH-MARC
+  v2), the sections "Counts and biomass", "Sampled area" and "Units" are skipped, because a-b-b's Recovery did them by
+  its decision files and refilling would undo them (densities back into individualCount, percentages refilled, CB
+  matched on BiotaID only). Gear (categories, removals) still runs until the gear step moves to a-b-b. On a v1 input
+  everything runs as before. a-b-h `Filters/absences.ipynb` treats `density` = 0 as a zero count when the column exists.
+
+## Consequences for a-b-h
+
+a-b-h's clean-up steps (patches in a-b-h `BENTH-MARC/benth-marc.ipynb`, subspecies, gear categories, taxon
+filters, dates, Recovery, absences) are being moved upstream into a-b-b. Consequences for a-b-h (a-b-h paths):
+- Step 2 already uses a-b-b's low-resolution filter and, since 2026-12-07, a-b-b's taxon rule file (see Manual
+  files); `taxon_removals_manual_2.xlsx` in a-b-h is an old copy that still has the 7 low-resolution rules.
+- Subspecies will no longer be lifted in BENTH-MARC: a-b-h should group to species via genus + `specificEpithet`
+  once the new BENTH-MARC exists. Bug to fix here: `Subspecies/subspecies.ipynb` overwrites `flaggedComment`
+  instead of appending.
+- Steps 1–5 stay here for AU/GINR (suggested; not yet decided) and should read a-b-b's manual files.
+- `Filters/absences.ipynb` changed 2026-12-07 (user decisions, same rule as a-b-b's step), NOT rerun yet. Biomass 0 is
+  no longer an absence, because it is probably below weighing precision (S. Beaufort 1971–75, Chukchi 1986,
+  Svalbard–Makarov: not tables). Colonial taxa (`COLONIAL`) with a zero in every record of a dataset are kept (BOEM
+  "Bryozoa", one deep-sea sponge). Kept zeros are now flagged (three comments). Fixed: in `table_zeros` a missing value
+  (verbatim "+") counted as "not False"; the zero signal is now filled with False first. Scratch test: 25,999
+  removed instead of 27,450 (−1,451); flags: 10,137 biomass 0, 869 kept zero counts, 168 colonial. Step 5 and the
+  steps after it must be rerun.
+
+## Done: low-resolution filter (2026-12-07)
+
+- Records whose `acceptedScientificName` is exactly Arthropoda, Mollusca, Annelida, Cnidaria, Chordata, Tardigrada
+  (phylum) or Copepoda (class) are kept only from datasets the user accepted. Review file
+  `Filters/low_resolution_manual.xlsx` (sheets `datasets`: decision accept/reject + `exceptions` + `note`, evidence,
+  Claude's suggestion; `names`; `readme`). User decided all 164 datasets (100 accept, 64 reject, no exceptions).
+- `Filters/low_resolution_review.py`: rebuilds/updates the review file from `Filters/merged_all_filtered.parquet`
+  (keeps decisions by datasetKey, adds new datasets with empty decision) and holds `low_resolution_removals()`, the
+  step used by both repos. The step raises while a dataset with such records has no decision. OGSL records are keyed
+  `AmdBenthos` (the key `final.ipynb` gives them; per-cruise keys amd2007… before that), via `final_dataset_key()`.
+- Wired in: last cell of `Filters/filters.ipynb` → `Filters/merged_all_lowres.parquet` +
+  `Filters/low_resolution_removed_by_dataset.csv`; `MoF/mof.ipynb` reads `merged_all_lowres.parquet`. a-b-h step 2
+  imports the function (rule 4) and stops if `taxon_removals_manual.xlsx` still has a rule for one of the names (the
+  user deleted those 7 rows on 2026-12-07; `taxon_removals_manual_2.xlsx` in a-b-h still has them).
+- Tested on scratch outputs only (not run for real): a-b-b removes 11,969 of 13,416 records; a-b-h keeps 509 of its
+  2,006 (filter step total 4,030 removed instead of 4,539). a-b-h's BENTH-MARC copy lacks Arthropoda, Mollusca,
+  Chordata (phylum) and Copepoda (class) records (removed by a-b-h `BENTH-MARC/benth-marc.ipynb`), so accepted ones
+  of those only return with a new BENTH-MARC.
+- `workflow.xlsx` updated (step 18) on 2026-12-07.
+
+## Done: absences (decision 4, 2026-12-07)
+
+- New step `Filters/absences.ipynb` (port of a-b-h's, same rules/thresholds; built from a script, papermill parameters
+  cell for paths): `Recovery/merged_recovered.parquet` (was `MoF/merged_all_mof.parquet`) → `Filters/merged_all_no_absences.parquet`, which
+  `Deduplicate/deduplicate.ipynb` now reads. The old zero → NaN cell is deleted from deduplicate; its gear cell got its
+  own `path`. Deduplicate cells 2 and 8 still write back into their input file (old practice, to-do 8).
+- Differences from a-b-h: steps 2/3 read the harvests (`OBIS/merged_OBIS.parquet`, `GBIF/merged_GBIF.parquet`:
+  organismQuantity, individualCount, occurrenceStatus) instead of the APIs/verbatim. GBIF ABSENT is already left out in
+  `GBIFharvest.R`. Table datasets without any count/biomass need a decision in `TABLE_DATASET_DECISIONS` (the step
+  raises otherwise); user: remove the Greenlandic shelf Amphipoda dataset (GBIF 0491f582…, OBIS copy fd1d4384…). Kept
+  zeros that are visible in the data get `flagged` = True + flaggedComment "zero count or biomass kept: recorded as
+  present" (appended with "; "). Titles for the logs come from `Datasets/datasets_GBIF_OBIS.xlsx` (OBIS/GBIF titles
+  are empty until deduplicate cell 2). `station_definition.py` copied unchanged from a-b-h into the a-b-b root.
+- Scratch test (MoF rebuilt from the low-resolution output): 4,037,666 → 4,005,666 (32,000 removed: BOEM 16,240,
+  POLARSTERN ARK-VIII/2 4,871, Amphipoda 8,344, Laptev Sea Piepenburg 1,050 empty cells, S. Beaufort 801, Chukchi
+  1986 520, Equinor coral surveys 115, deep-sea megabenthos 25, Svalbard–Makarov 19, Kongsfjord Table 2 15); 3,897
+  kept zero records flagged. Equinor (0 % cover) and Kongsfjord (0 ind./area) are new vs a-b-h. Old behaviour: 807
+  count zeros → NaN, all records kept.
+- Revised the same day (user decisions, after checking the taxon lists), applied in BOTH repos. Biomass 0 is never an
+  absence, because it is probably below weighing precision: S. Beaufort 1971–75, Chukchi 1986 and Svalbard–Makarov
+  are not tables (3/93, 1/38, 10/46 stations share a list; their smallest positive biomass is 0.01). Colonial taxa
+  (`COLONIAL`: Claude's list by phylum/class/order/genus) with a zero in every record of the dataset are kept, e.g.
+  BOEM "Bryozoa" (110). Colonial taxa with a non-zero value elsewhere in the dataset are still removed where zero: on
+  POLARSTERN's 0/+/++/+++ scale, 0 is an absence. Flags: COLONIAL_COMMENT, ZERO_KEPT_COMMENT, BIOMASS_ZERO_COMMENT.
+  Weight-type organismQuantity zeros are not zero signals. Revised scratch result: 30,549 removed (was 32,000);
+  flags: 4,470 biomass 0, 166 colonial, 712 kept zero counts.
+- Not run for real yet (needs the real lowres + MoF runs first). Equinor publishes each observation twice
+  (%coverage and m²): a duplicate issue, not handled.
+
+## Done: taxonomic filter rules (to-do 2, 2026-12-07)
+
+- `Filters/taxon_removals_manual.xlsx` now lives in a-b-b (user: a-b-b owns, a-b-h reads it via
+  `BIODIVERSITY_FILTERS`; a-b-h's copy deleted, still in a-b-h git; `taxon_removals_manual_2.xlsx` in a-b-h is an old
+  untracked copy). Sheets `remove` (531 rules), `keep_phyla` (19), `not_removed` (35: rules deleted by decision, with why).
+- `Filters/filters.ipynb`: cells 0–8 unchanged; the list cells 9–16 replaced by one rule cell (same logic as a-b-h's,
+  first matching rule wins, checks for duplicate/unknown rules and low-resolution names) → `Filters/merged_all_filtered.parquet`
+  + `Filters/filters_removed_by_rule.csv`. Functional groups stay in cell 6 (not in the rule log).
+- The old a-b-b lists were not all in a-b-h's file: copepod orders Platycopioida, Canuelloida, Misophrioida added
+  (check = x, match nothing); Paracratis minuta and Oligobrachia haakonmosbiensis NOT carried over (WoRMS: living
+  marine benthic; in `not_removed`; the user had already deleted the Paracratis rule in a-b-h).
+- User decisions: fish leeches (Piscicolidae), Benthimermithidae + Mermithidae, Pasiphaeidae + Gennadas are NOT
+  removed (rules → `not_removed`). Pasiphaeidae marked macroplankton in WoRMS stay removed by the functional-group file
+  (1,895 of 1,931 records; user: follow WoRMS).
+- Functional-group files: identical on all 16,583 shared rows; a-b-h has 91 extra rows (72 AphiaIDs, AU/GINR only).
+  The "114 rows disagree" noted earlier was wrong. No change needed; a-b-h keeps its superset file for now.
+- Scratch test (cells 2–8 as is, then old lists vs new cell): old 110 removed, new 602 (all old ones + 492: e.g.
+  Cyphocaris 100, Rhizocephala 91, freshwater ostracods 87, limno-terrestrial tardigrades 36, leeches 30,
+  Myzostomida 24, Echinomermella 23). a-b-h scratch: 3,528 instead of 4,539 (−509 low-resolution, −501 decisions,
+  −1 Paracratis), all explained. Neither repo rerun for real.
+
+## Done: Recovery replaces MoF (to-do 3, 2026-12-08)
+
+- New `Recovery/recovery.ipynb` (built from a script; papermill parameters cell; `ALLOW_UNDECIDED` only for scratch
+  tests): a-b-h's Recovery + every rule of `MoF/mof.ipynb`, old MoF rules first in their old order (first fill wins,
+  only empty values filled, every value logged with a `RECOVERY_SOURCES` row). Reads the harvest parquets instead of
+  GBIF `occurrence.txt`. `Filters/absences.ipynb` now reads `Recovery/merged_recovered.parquet`; `workflow.xlsx`
+  updated (column/step 19); `MoF/mof.ipynb` has a "retired" note (not deleted, pending the user).
+- User decision 2026-12-08: Recovery runs BEFORE gear categories. Recovery fills `gear` (original case kept) and flags
+  assumed gear sources, but assigns no `gearCategory`, does not flag uncertain categories and removes no records:
+  that is the gear step's job (to-do 4). `Recovery/recovered_gear_strings.csv` lists the recovered strings: 133 of
+  194 strings (208k of 304k records) are in a-b-b's `Gear/gear_types_manual.xlsx`, 188 in a-b-h's file.
+- `EMPTY_GEAR` now also empties 'unknown' and 'Ukjent metode' (4,219 records; to-do 7 part done).
+- Count/biomass from OBIS MoF only at `level` 0 (level 1 = event: e.g. "Total macrofaunal biomass" of the station).
+- NEW MANUAL FILE `Recovery/observedindividualcount_manual.xlsx` (rebuilt by `Recovery/observedindividualcount_review.py`,
+  keeps decisions): `observedindividualcount` in dynamicProperties is a count in some datasets and a density in others.
+  22 datasets (11 OBIS/GBIF pairs, 21,588 records); only Young Sound (GBIF copy) decided (density, 1 m2, from a-b-h).
+  THE STEP STOPS until the user decides the rest (count / density + reference area / leave empty). Untracked xlsx:
+  needs `git add -f`.
+- Old MoF bugs found and fixed (each listed in the notebook description): cell 8 discarded cell 7's 12,908
+  observedindividualcount fills; density units written into areaSampledUnit (75,641 "Number per 100 square meter");
+  GBIF biomass per 100 m2 labelled "g"; event-level totals taken as a taxon's count/biomass (497 + 40 records);
+  first-row rule gave 181 records an abundance as biomass; ROV "square metre"/"m2" coverage read as individuals/m2
+  (11); `Mass (kg)` regex never matched (and dataset 4a058eda's MoF lost decimal points: 115 kg for 11.5 kg, 623
+  records); "unknown"/"undefined" sex/lifeStage filled; trawl distances "360 m" not read. Not ported:
+  `SubSampleNumbers` (filled nothing; differs from the count in 479/749).
+- Scratch test on `Filters/merged_all_filtered.parquet` (the input of the existing `MoF/merged_all_mof.parquet`; note
+  that file was later modified in place by the old deduplicate cells: titles, zero counts → NaN, gear 'unknown'):
+  every difference vs the old file explained by source. Gains: gear +304k, individualCount +249k, biomass +251k,
+  areaSampled +286k (most from a-b-h's Recovery sources). Then absences on the result: 30,683 removed; 11,192 biomass
+  zeros flagged (Recovery adds source zeros, as in a-b-h). Not run for real.
+
+## Done: density columns + count/density decisions (2026-12-08; committed 9165f9d, 1a0f4f1)
+
+Convention (user decision 6): `individualCount` = whole animals in the sample only; `density` + `densityUnit`
+(`ind/m2`, `ind/m3`, converted) for densities; `areaSampled`/`volumeSampled_m3` = area/volume actually sampled, never
+a density's reference. No reference-area column, no verbatimDensity columns (user). Absences: density 0 = zero count.
+Deduplicate (coverage) and final (check cells) include `density`; `column_data_types.xlsx` has both columns.
+
+Recovery (`Recovery/recovery.ipynb`) changes, in run order:
+- "Densities already in the data": OGSL `density_ind_m2` → density; CRITTERBASE `Abundance` → density per m2 (user:
+  CB Abundance is #/m2, checked on Renaud PANGAEA.877932 and Kokorin PANGAEA.967650 / doi 10.1016/j.polar.2025.101211);
+  CB ReferenceArea removed from areaSampled and put back only where density × ReferenceArea gives whole animals for
+  ≥ 90% of a group's values (≥ 20 values; WHOLE_*). The CB Gear-sheet area is NEVER used (user: a sample can be several
+  deployments); only SampledArea. OBIS sampleSizeUnit "1000 m2" reference cleared. CB matched on BiotaID + SubsetID
+  (BiotaID not unique; a-b-h Recovery still has this bug).
+- Section "Count or density, by decision" (after every fill and the zero fill), in this order:
+  1. `SampleSize=%` → individualCount emptied, value kept in flaggedComment ("percentage in the source: X % …"),
+     flagged (419 records, PANGAEA SFB313 N. Atlantic 1bcef367 only).
+  2. `NOT_COUNT_VALUES` {(datasetKey, eventID prefix or None): comment template}: emptied, value kept in
+     flaggedComment, flagged. CAISN OBIS 37406772 + GBIF ac6fd346 "Steensby Inlet" (only decimals 0.00001–9.69,
+     possibly wet weight g; not in Goldsmit et al. 2014, doi 10.3391/ai.2014.9.3.08, whose 3 ports have whole counts
+     per core: 398 values); Deep-sea Meiobenthos OBIS 58e9b3ef (genera add up to 82–95 per station: percentages, 136).
+  3. Candidates → `RECOVERY_DIR/count_density_candidates.csv`: dataset|source pairs whose individualCount has
+     decimals, or whose dynamicProperties SampleSize states a density unit ("#/m**2", "ind per …m2"); the latter get
+     source label "<source> [SampleSize <unit>]" (own row: a dataset can mix "#" counts and "#/m**2").
+  4. Decisions from `Recovery/count_density_manual.xlsx` sheet `datasets`: count / density (+ referenceArea,
+     referenceUnit; WITHOUT them = value into density as given, densityUnit empty, always flagged "density without a
+     known reference area…") / leave empty. Recovery stops on undecided candidates (unless ALLOW_UNDECIDED).
+  5. CB SumWet unit (sheet `critterbase`, all empty = g/m2).
+  6. Flags: rows with `note` = `flag` (either sheet) → flagged + flaggedComment naming the doubt, worded "(curator's
+     decision, Recovery/count_density_manual.xlsx)" (user wording). Source label "count or density flag (decision)".
+- `count_density_manual.xlsx` is FULLY DECIDED by the user (untracked: `git add -f`). critterbase: 147 Abundance groups
+  `density` (= per m2; Recovery maps the word), 16 of them `flag`; Count rows `count`, none rows `leave empty` (no
+  effect). datasets (15): DFO Quebec trawls `count` (standardized counts; tow already in samplingEffort), LACM
+  Echinoderms `count` + flag, CAISN ×2 `count`, Deep-sea Meiobenthos `leave empty`, density with area: PANGAEA N.
+  Atlantic 1 m2, Nematodes central Arctic 10 cm2, Kongsfjorden MoF 1 m2, Bergmann PANGAEA.807423/.807446 1 m2, three
+  "#/m**2" PANGAEA datasets (64f3e2d5, b922024c, cdcddae2 22 records) 1 m2; density without area: Barents Polarstern
+  1991 OBIS ddb391eb (Bluhm 1998 paywalled, unit unconfirmed). Evidence in `reference`; copies before each of Claude's
+  edits in the session scratchpad.
+- Review scripts (both keep the user's columns): `Recovery/count_density_review.py` (reads the candidates csv; copy it
+  from a Recovery run into `Recovery/` first), `Recovery/observedindividualcount_review.py` (multiples evidence).
+- Last scratch run (input `Filters/merged_all_filtered.parquet`, real manual files, ALLOW_UNDECIDED only for
+  observedindividualcount): passes; 117k+ records flagged by the count/density flags (CB 113,135).
+
+## Done: first part of 2026-12-09 (committed 4104c7c)
+
+- Last scratch Recovery run (2026-12-09, all changes below, ALLOW_UNDECIDED): passes.
+- Done 2026-12-09 in `observedindividualcount_manual.xlsx` (14 of 22 rows decided): density 1 m2 with publication:
+  Svalbard–Makarov 739c0486/9bfd4499 (Kröncke 1994: medians per 0.02 m2 ×50; 16 return-leg stations not in the
+  paper, assumed), IPOE Schnack 771ca2ae (Schnack 1998: 0.0625 m2 box-core subsample ×16; 2 events are 0.0078 m2
+  multicorer tubes ×127.3 but labelled "Box core"), S. Beaufort ad96e7c9/f2fefe8b (user's decision; Wacasey et al. 1977
+  DFO Data Rep. 41, open access https://waves-vagues.dfo-mpo.gc.ca/library-bibliotheque/14239.pdf), Young Sound
+  2f6e3dbd/78fb84f9 (Sejr et al. 2000), Barents GBIF 9af2981b (Bluhm 1998 Table 1: station means per m2, photo
+  transects). Density WITHOUT area (new in Recovery, user decision: as given, densityUnit empty, flagged):
+  Megabenthos-Epibenthos Greenland 47bfdc62/17493494. Counts (user): Tuktoyaktuk, sipunculans, NMNH.
+- `count_density_manual.xlsx`: Barents OBIS ddb391eb now density 1 m2 (Bluhm 1998); the user then removed its `flag`.
+- ObservedWeight units in Recovery (all 5 datasets of the harvest; `BIOMASS_UNIT_BY_DATASET`, `BIOMASS_UNIT_UNKNOWN`,
+  `BIOMASS_VALUE_DOUBTS`): Kröncke mg/m2 (wet); ArcOD bundle 708b76e0 (repeats Kröncke + Bluhm's S. pallidus) mg/m2,
+  its S. pallidus g AFDM/m2; S. Beaufort g dw/m2; Barents g AFDM/m2 (Table 1 values 0.63 and 7.76 contradict the
+  text: flagged); Chukchi 1986 unknown → no unit, flagged. Fixed: GBIF copies got this biomass without a unit. The old
+  "g" default now applies to no dataset (prints any new one).
+
+## Done: count/biomass decisions completed (session 2026-12-09, second part)
+
+- Git: 4104c7c holds the first part of 2026-12-09; the second and third parts are committed in a-b-b d4b95c5
+  (branch v2, then named low-resolution-filter) and a-b-h e9eee3c (branch v2, then named abb-taxon-rules-and-absences); both pushed 2026-12-10 (a-b-b also e2566bf). Backups of every file before
+  Claude's edits are in that session's scratchpad (`*_before*`).
+- Source PDFs in `Recovery/` (gitignored), added today: s00300-006-0180-z = Feder et al. 2007 (Chukchi 1986);
+  s00300-009-0717-z = Sejr et al. 2010 (Greenland 2006). Open access, not stored: Deubel 2000 Ber. Polarforsch. 370
+  (epic.awi.de/id/eprint/26550), Piepenburg 1988 Ber. Polarforsch. 52 (epic.awi.de/id/eprint/26229). Earlier:
+  BF00238221 = Kröncke 1994; awi_41d6… = Schnack 1998; s003000050310 = Bluhm et al. 1998; FederetalPB2005 = Feder et
+  al. 2005 (1976 epibenthos trawls, not the Chukchi 1986 grabs).
+- Zero fill moved (user decision): the cell that fills source zeros now runs BEFORE the Units section (own section
+  "Zeros found in the sources"), so dataset units, the unknown-unit flag and the ObservedWeight default reach zeros.
+  Scratch comparison vs the committed notebook: only effect 1,649 biomass zeros got units (S. Beaufort g dw/m2 1,601,
+  Kröncke/ArcOD mg/m2 48); biomass zeros without unit 2,700 → 1,051 (all Chukchi, fixed by the unit below).
+- `observedindividualcount_manual.xlsx` FULLY DECIDED (22 rows; reference + evidence in `note`), both copies alike:
+  Lomonossov 51078b37/4aeef7f2 density 1 m2 (Deubel 2000 p. 24/27: one 0.25 m2 box core per station ×4);
+  Chukchi 1986 3dbbeff2/bffa8458 density 1 m2 (Feder 2007: 5 × 0.1 m2 van Veen per station ×2; station sums match
+  appendix Table 5, e.g. KS13 16,804 vs 16,814); W Fram Strait 1d7b68ff/8e6636ad COUNT (raw catch per 3 m Agassiz
+  trawl haul: station sums match Piepenburg Table 4.1 "Indiv", not the per-1000 m2 "EFI"; the SampleSize label
+  "ind per 1000m2" is wrong); Greenland 2006 34370444/ddf006f2 count (Sejr 2010: 3 pooled 0.1 m2 grabs, 0.3 m2; data
+  totals between largest single grab and pooled N; some taxa missing, e.g. Polydora at station 5).
+- Recovery: Chukchi ObservedWeight = g wet weight/m2 (Feder Table 5 Bw; KS13 241.0 vs 240.0) → `BIOMASS_UNIT_BY_DATASET`
+  "g/m2"; `BIOMASS_UNIT_UNKNOWN` now empty. New `COUNT_VALUE_DOUBTS` (flag, value kept): 2 Fram stations (78.49N
+  4.92W 530 m; 78.72N 4.81W 780 m; matched on dataset + lat/lon rounded 0.01) hold only multiples of 10 and match no
+  haul. Gear info for to-do 4: Fram = 3 m Agassiz trawl, swept area ~2,500–10,000 m2 per haul.
+- NEW section "Checks on the decisions and the result" (after the count/density decisions): (1) STOPS if a decided
+  dataset is in the input but its decision (dataset|source label, or observedindividualcount dataset) matches no record;
+  decisions for datasets absent from the input are only printed; (2) `copy_pair_quantities.csv`: quantity kinds+units
+  per OBIS/GBIF copy, column `differs` (report only); (3) `count_multiples_screen.csv`: dataset|source pairs whose
+  whole counts are ≥95% multiples of 2/4/5/10/20/25/50/100 (≥20 values), column `decided` (report only).
+- Docs: glossary.xlsx (density, densityUnit added = 69 rows; individualCount, areaSampled(Unit), biomass(Unit),
+  flagged(Comment) reworded; coverage % still v1, recompute at rerun), README section "Counts, densities and biomass
+  (from version 2, in preparation)" (its "67 columns" and "MoF selection" sentences still describe v1: update at
+  release), manuscript: draft text in `Manuscript/draft_counts_density_biomass.md` ([X] = numbers from the rerun; the
+  Word files were not touched).
+- a-b-h aligned: Recovery switch `QUANTITIES_RECOVERED_UPSTREAM` (input has `density` → count/biomass, area and unit
+  sections skipped; gear still runs; v1 input unchanged); absences treats density 0 as a zero count. AU (Abundance per
+  sample) and GINR (Count + SweptArea) already follow the convention. Tested on a-b-h's input + empty density column:
+  quantities untouched, gear/gearCategory identical to its real run (5 records removed), absences runs.
+- Last a-b-b scratch run with ALL of the above and WITHOUT ALLOW_UNDECIDED: the first attempt stopped at the new
+  orphan check on the count_density decision for Deep-sea Meiobenthos 58e9b3ef ("leave empty", redundant since
+  NOT_COUNT_VALUES empties that dataset first); the check now lists such decisions as "superseded" and goes on
+  (user's xlsx unchanged). Up to that point: no undecided rows left, Fram flag 113 records, no ObservedWeight without
+  unit. Rerun started 2026-12-09 (~11 min), output in
+  `C:/Users/HAMOD4~1/AppData/Local/Temp/claude/s/020186641537/scratchpad/final2/`: check `out.ipynb` for errors
+  (papermill stops at the first failing cell), then review `copy_pair_quantities.csv` (differs) and
+  `count_multiples_screen.csv` (decided = False) with the user. If the folder is gone, rerun as in "Scratch test"
+  below, without ALLOW_UNDECIDED.
+- final2 passed (exit 0). Its multiples screen found densities stored as counts; fixed the same day (session
+  2026-12-09, third part; committed d4b95c5, backups `*_before_ipa*` in the scratchpad):
+  - organismQuantityType 'individuals per area' (GBIF exports of PANGAEA tables, 84 datasets, 5,685 values) is now
+    density per m2 (was COUNT, old MoF rule): the PANGAEA parameter unit is #/m**2 for every taxon column of all 84
+    (the 3 with a '#' or '#/10 cm**2' column: station totals, not taxa). Evidence file
+    `Recovery/individuals_per_area_units.csv` (gitignored: `git add -f`); `INDIVIDUALS_PER_AREA_CHECKED`; Recovery
+    STOPS on a dataset with this type that is not in it. The two Bergmann decisions (a786ae17, ba20df08) are now
+    "superseded" (orphan check); their `flag` still applies (flag step also matches records whose density came
+    directly from the decided source).
+  - `CB_COUNT_PER_M2` (new setting, applied in "Densities already in the data"): CRITTERBASE Count that is per m2.
+    Macrobenthos Degen 1997 (CB Count = #/m**2 of source PANGAEA.828341 in 102/106; its Area 1.00 is the reference:
+    removed, and the later SampledArea fill skips it); Degen 2012 = real counts per 0.25 m2 GKG (x4 = PANGAEA.828342 in
+    106/106), BUT its biomass is g per sample, labelled g/m2 by the CB SumWet default: fix in the biomass work.
+    Polychaeta ArcOD Beaufort Sea Carey: first read as per m2, then corrected with Bilyard & Carey 1979 (PDF
+    `Recovery/BF00395439.pdf`; 5 x 0.1 m2 grabs pooled per station, 22,399 polychaetes at 24 stations): the values
+    are 10 x the station count (count / 0.1 m2 instead of / 0.5 m2): values / 10 sum to 27,441 at 29 events, and
+    Minuspio cirrifera "> 1,400 m-2" = value / 5 (1,402-2,042). USER DECISION (option A): new setting
+    `CB_COUNT_TIMES_10`: individualCount = value / 10 for all years; areaSampled 0.5 m2 for the 23 1971 events matched
+    to the paper's Table 1 (event 11957 = station 6, 4 grabs, 0.4 m2; event 11940 = station 15, data depth 3,010 m vs
+    355 m in the paper), empty elsewhere (SampledArea fill skips them); 1972, 1976 and 6 other 1971 events (11934,
+    11948, 11958, 11959, 11960, 11974) flagged (x10 assumed, area unknown); one value 25 (not / 10) emptied, flagged.
+  - `count_density_manual.xlsx` rows added by Claude (density 1 m2, evidence in `why`): IPOE Schnack OBIS copy
+    53172248 "(in input)" (495/495 equal to the GBIF copy's density); AOOS ArcOD bundle 708b76e0 "(in input)"
+    (repeats Kröncke 1991 173/173, Schnack 476/476, Bluhm S. pallidus without decimals).
+  - Kept as counts: Guilini isotope tracer 2821b001 (PANGAEA.772793 '#' per core, x4 probably subsample
+    extrapolation); Degen 2012.
+  - Scratch final3: passes; 8,371 values count → density (86 datasets, incl. Carey before the correction); screen
+    leaves only Degen 2012 and Guilini undecided (both counts). final4 (SampledArea fix): Degen 1997 areaSampled empty
+    (−142). final5 (Carey correction) passes: only Carey changed
+    (1,525 counts, 1 emptied; area 0.5/0.4 m2 for 895; 632 flagged); the 23 paper stations sum to 21,931 animals
+    (paper: 22,399 at 24 stations, the 83 m station is not in the data).
+  - State at the end of the session: count/density part DONE. Latest scratch output (reference for the biomass work):
+    `C:/Users/HAMOD4~1/AppData/Local/Temp/claude/s/020186641537/scratchpad/final5/` (merged_recovered.parquet,
+    recovered_values.parquet, out.ipynb, the check csvs). All committed (a-b-b d4b95c5, a-b-h e9eee3c; not
+    pushed). Recovery/BF00395439.pdf = Bilyard & Carey 1979 (gitignored, like the other PDFs).
+
+## Done: areas, reference areas and biomass type (session 2026-12-10; committed dc5a7eb + 38c0ad3, pushed)
+
+All in `Recovery/recovery.ipynb` (settings cell + code), with the evidence and DOI in each setting's comment and a
+`RECOVERY_SOURCES` row per new source label. Every decision below is the user's (2026-12-10). Backups of every file
+before each edit: scratchpad `C:/Users/hamod4691/AppData/Local/Temp/claude/s/066574659426/scratchpad/` (`*_before_*`).
+- NEW column `referenceArea_m2` in `Recovery/count_density_manual.xlsx` sheet `critterbase` (after `decision`; kept by
+  `Recovery/count_density_review.py`, CB_KEPT; readme row): the area the values are really given per when the
+  CRITTERBASE ReferenceArea (the row key) is wrong. Only with decision `per reference area` (Recovery stops otherwise).
+  Used for density and the SumWet unit; records always flagged with "density: CRITTERBASE Abundance read as
+  individuals per X m2 as in the source, not per the CRITTERBASE ReferenceArea (Y m2) (curator's decision, ...)".
+  - Silberberg 2025 (65): per reference area, 0.001 m2 (source: ind per 10 cm2, Mendeley Data doi
+    10.17632/6t5ks9rm4j.1, `Recovery/Meiofaunal densities.xlsx`, `Recovery/silberger.xlsx`; CB RA 0.062832 fits nothing);
+    `note` flag removed. CB_SUMWET_PER_SAMPLE "Silberberg 2025": (None, "mg") (mg wet weight per sample).
+  - Blanchard beam trawls (82 rows, 1,671 records): per reference area, 1000 (Blanchard & Knowlton 2013, CSESP
+    2008-2011 benthic ecology final report, UAF, no DOI, `Recovery/2011_Final_Benthic.pdf`: trawl "on the order of
+    1000 m2" p. 88; Table 3-5 trawl densities in ind/m2 match our mean per haul / 1000 in order of magnitude, e.g.
+    brittle stars Burger 63.5 vs 86.1; data PANGAEA.964363). SumWet -> g/1000 m2. The `none` row without RA (102
+    biomass-only trawl records): sumWetUnit g/1000 m2 + `flag` (assumed).
+- NEW setting `CB_SAMPLED_AREA` {dataset: (gear regex|None, m2 | "ReferenceArea" | {eventID: m2, None: default})}:
+  areaSampled from the source where CRITTERBASE gives only a reference area (the "ReferenceArea = sampled area" test
+  put back 1 m2 on grabs/corers). ANIMIDA III grabs 0.1 m2 (BOEM OCS Study 2017-032 ch. 5, 0.1 m2 van Veen, 3 per
+  station; Table 23 station means match at 42/42; data NCEI 0162530 doi 10.7289/v5vq30r3); Silberberg 0.000314 m2
+  (2 cm syringe core); Blanchard trawls = ReferenceArea (swept area 117-974 m2); Cold seep macrobenthos 0.5 m2,
+  event 24945 (SR 15) 0.4 m2 (Astrom et al. 2019, MEPS 629:19-42, doi 10.3354/meps13101, `Recovery/astrom.pdf`: 5 x
+  0.1 m2 grabs, SR 15: 4; density x 0.5 whole in 100%); Vedenin et al 2018 per event = Table 1 station area (doi
+  10.1371/journal.pone.0200121, `Recovery/vedenin.pdf`; smallest density x area = 1 animal at 33/37; 22947 = station
+  54, 22927 = station 17 by depth/date); HLY1601_macro 0.125 m2 (half of a 0.25 m2 BC-650 box core; method text from
+  the user + `Recovery/HLY1601_macrofauna_abund_Hardy.csv`, 398/400 values equal, all multiples of 8; cruise doi
+  10.7284/907171). `CB_SAMPLED_AREA_DOUBTS`: Vedenin stations 47 (event 22942) and 64 (22948) flagged (area does not
+  fit: 0.56 / 0.80 animals).
+- NEW `CB_AREA_UNKNOWN`: Syomin multicorer (437) areaSampled emptied + flagged (CB/PANGAEA.964127 give 1.0 m2; no
+  publication: PANABIO overview doi 10.1594/PANGAEA.963640 has no paper; Syomin & Zimina 2020 doi
+  10.1134/S0001437020020095 = trawls, wrong paper; Hansen et al. 2020 doi 10.1007/s00300-020-02737-9 = grabs only).
+  To do (user): ask Syomin / Dannheim / Piepenburg for the tube area.
+- NEW `CB_BIOMASS_FLAGS` (CB) and `BIOMASS_DATASET_FLAGS` (OBIS/GBIF): ANIMIDA III grab biomass flagged (239; same
+  value in all 3 grabs of a station, matches Table 23 neither as g/m2 nor per grab); Silberberg "biomass = mg wet weight
+  per sample ..."; Iqaluit clams (OBIS 95b55505, GBIF c6808028; 40) "whole weight of one Mya truncata ... not a
+  quantitative sample".
+- NEW `BIOMASS_ZERO_NOT_WEIGHED` (biomass 0 emptied, with unit): red king crab OBIS fc916b68 (5,375: 0 kg with up
+  to 3,146 crabs, also camera records); Vedenin et al 2018 (175: 0 g/m2 at up to 696 ind/m2, values to 0.0001).
+  Other datasets with biomass 0 and a count (list: scratchpad `biomass_zero_with_count.csv`) kept as below precision.
+- Checked, kept unchanged: Sizing ocean giants (one octopus per record, kg = its weight), DFO Quebec (kg per
+  standardized tow, like its counts), ICES VME (kg per haul).
+- NEW column `biomassType` (wet / dry / AFDM, empty = not stated): new section "Biomass type" before the checks;
+  rules: `BIOMASS_TYPE_BY_DATASET` (Kroncke 1994 doi 10.1007/BF00238221; Feder et al. 2007 doi
+  10.1007/s00300-006-0180-z), CRITTERBASE SumWet = wet, OBIS/GBIF copies of CB (CB_BIOMASS_UNIT_FROM_COPY) = wet,
+  source label "wet weight" = wet, unit dw/AFDM last; dw/AFDM then removed from biomassUnit. Added to
+  `column_data_types.xlsx` (after biomassUnit), `glossary.xlsx` (new row; biomass/biomassUnit reworded: unit without
+  area = per sample), README biomass sentence.
+- Position errors added to NEXT item 5 (Vedenin 22947, 22927). `Recovery/dev/build_recovery.py` DELETED (user; stale
+  since 2026-12-08: running it would have overwritten the notebook); Recovery is now edited directly.
+- Scratch runs (input `Filters/merged_all_filtered.parquet`, all pass), each compared with the previous one, every
+  difference expected: run_animida (ANIMIDA 1,975), run_silb (Silberberg 65), run_areas (Blanchard, cold seep,
+  Vedenin: 4,476), run_final (HLY 400, Syomin 437, Blanchard 102), run_btype2 (12,441 records vs run_final: biomass
+  zeros emptied with their unit, king crab 5,375 + Vedenin 175; clams 40 flagged; dw/AFDM taken out of biomassUnit
+  in 6,851, e.g. S. Beaufort g dw/m2 → g/m2 + dry, AMBON 2015 mg dw/m3 → mg/m3 + dry). biomassType of the 412k
+  records with biomass: wet 357,851, dry 6,829, AFDM 22, empty 54,942 (mostly g/100 m2 37,213, kg 9,035, g/m2
+  7,212). run_btype (first try) failed: the new cell's loop variable `value` overwrote the checks cell's `value`
+  (renamed `type_value`). Latest output: scratchpad `run_btype2/`. Compare script:
+  scratchpad `scripts/compare_runs.py <old parquet> <new parquet>`.
+- Biomass unit conversion to a fixed list (g/m2, g/m3, g; per-sample biomass only to g): USER DECISION 2026-12-10:
+  keep the source units for now, REVISIT LATER. Would convert 305,215 records in 25 dataset entries (13 datasets):
+  g/100 m2 289,308 (MAREANO grab, beamtrawl, RP-sledge), g/1000 m2 13,706 (AMBON 2015/2017/2023/2024, Blanchard
+  trawls, Feder, ANIMIDA III, Bluhm & Iken, HLY1601, TUNU), g/0.1 m2 818 (Vedenin 2020), mg/m2 696 (Kroncke 1994 +
+  ArcOD bundle), ug/10 cm2 166 (Jivaluk & Vinckx). Also kg 12,757 / mg 2,199 -> g. Place: end of the Units section.
+  (AMBON 2015 and the biomass screen: done, see the next section.)
+- Untracked files to `git add -f` if wanted: `Recovery/HLY1601_macrofauna_abund_Hardy.csv` (csv is gitignored);
+  PDFs stay gitignored.
+
+## Done: AMBON 2015 epifauna and BOEM 2008 biomass (session 2026-12-10, second part; committed caf90c7, pushed)
+
+Both in `Recovery/recovery.ipynb` (settings with evidence, `RECOVERY_SOURCES` rows, description bullets). Backups
+before each edit: scratchpad `C:/Users/hamod4691/AppData/Local/Temp/claude/s/531427635312/scratchpad/`
+(`recovery_before_ambon.ipynb`, `recovery_before_boem.ipynb`); scripts in its `scripts/`.
+- AMBON 2015 benthic epifauna (OBIS ab06f0c6, beam trawls): the MoF uses the AMBON zooplankton template (types
+  'Abundance_[#/m3]', 'Biomass_[mg dw/m3]', unit 'Number per m3'); `measurementRemarks` gives the real units: 'count
+  per 1000 m2' / 'g wet weight per 1000 m2'. Each taxon x haul is two occurrences (one abundance, one biomass):
+  a duplicate issue for deduplicate. GBIF copy a983a1df has no values. New setting `MOF_RULES_BY_REMARKS` (dataset,
+  type, remark -> rule; before `MOF_TYPES`, which then skips these types there; stops on an unmatched rule or an
+  unnamed remark); `obis_mof`/`gbif_mof` now keep `measurementRemarks` (`remarks_`). Scratch run_ambon vs run_btype2:
+  only 2,542 biomass (mg/m3 dry -> g/1000 m2 wet) + 2,284 density (ind/m3 -> ind/m2, /1000) changed.
+- Biomass screen (`scripts/weight_screen.py`: weight per animal = biomass / density or count per dataset x class vs
+  the class median of all datasets; `weight_screen_btype2.csv`): spread mostly gear (trawls +1.5-2 log, meiofauna
+  -3.8); found BOEM 2008 (a trawl at -1.4).
+- BOEM Beaufort Sea 2008 (OBIS f9ad999f, GBIF 2b87bd63, CRITTERBASE "BOEM 2008"): biomass was dynamicProperties
+  `SubSampleWeightInGrams` as g. Rand & Logerwell 2011 (Polar Biol 34:475-488, doi 10.1007/s00300-010-0900-2,
+  `Recovery/The_first_demersal_trawl_survey_of_benthic_fish_an.pdf`, from the user): large catches subsampled,
+  invertebrates sub-subsampled, counted and weighed. individualCount = whole haul (individualCount / CalculatedNumbers =
+  one factor per haul); the weights are kg: count x AverageWeightInGrams / swept ha over the 12 lined hauls reproduces
+  Table 4 kg/ha (snow crab 86.54, Ctenodiscus 34.73, Psolus fabricii 11.97, Neptunea 5.32, Hyas 1.69) and No./ha.
+  USER DECISION (option A): new `RACE_HAUL_BIOMASS` (OBIS/GBIF): count x AverageWeightInGrams kg; no count +
+  SampledAll=Y -> CalculatedWeightInGrams kg; no count + SampledAll=N (69 per copy, 13 hauls, taxa weighed but not
+  counted, mostly colonial) -> CalculatedWeightInGrams x the haul's subsampling factor (median individualCount /
+  CalculatedNumbers of the haul's counted taxa with CalculatedNumbers > 5; haul = datasetKey + verbatimDate + start
+  position), flagged with RACE_FACTOR_COMMENT (user decision, replaces "no biomass"; reproduces Table 4: Gersemia
+  4.66 / 0.04 kg/ha, Halocynthia aurantium 0.56 / 10.68 vs 10.69; CB copies flagged too). SubSampleWeightInGrams no
+  longer read for these datasets. New `CB_BIOMASS_FROM_COPY`: CB SumWet (= the copy's
+  SubSampleWeight 821 or CalculatedWeight 31) replaced by the copy's biomass + unit, matched on acceptedAphiaID + year +
+  startDayOfYear + value (+ count); otherwise emptied. BOEM removed from `CB_BIOMASS_UNIT_FROM_COPY`.
+  Scratch run_boem vs run_ambon: only BOEM changed (unit kg); output reproduces Table 4; CB = OBIS in 99.5% of taxon
+  x day sums. Final scratch run `run_factor2/` (haul factor, wet, CB match at 4 significant digits because the OBIS and
+  GBIF factors differ by up to 0.02%): biomass OBIS 866/867, GBIF 853/854 (1 record has a count but no
+  AverageWeightInGrams), CB 843/859; 138 OBIS/GBIF + 60 CB records flagged (haul factor); all with biomass wet. CB 16
+  without biomass: 7 no match (Actiniaria, Colus, Neptunea), 8 ambiguous (uncounted taxon, same weight in two hauls of
+  one day with different factors; CB positions differ ~0.06 deg from OBIS, so no match on position), 1 copy without
+  biomass.
+  biomassType: USER DECISION: all three copies wet (OBIS/GBIF keys added to `BIOMASS_TYPE_BY_DATASET`; the paper
+  says "weighed" on the ship's scale, not "wet"; CB SumWet = wet mass). Scratch run: `run_boemtype/`.
+
+NEXT, in order:
+1. Biomass work: DONE 2026-12-10 (last parts: AMBON 2015, BOEM 2008, see "Done" above; unit conversion deferred by
+   the user, revisit later). History of the work below. (Started 2026-12-09, session 4; areas, reference areas and biomassType done 2026-12-10.) DONE: Degen 2012 SumWet = g per 0.25 m2 sample (x4 = PANGAEA.828342
+   Biom wm [g/m**2] in 125/125, matched by station + name); new Recovery setting `CB_SUMWET_PER_SAMPLE` sets
+   biomassUnit 'g' (user: option A, value kept; stops if it matches no record). Degen 1997 is g/m2 (126/129 equal to
+   PANGAEA.828341; the 3 others are duplicate names at one event). Inventory 2026-12-09 (script + csvs in session
+   scratchpad 616432040329 `biomass_inv/`; plan: columns biomass + biomassUnit (fixed list g, g/m2, g/m3, converted) +
+   biomassType (wet/dry/AFDW/unknown), review file like count_density_manual; not decided yet): 425k records, 84
+   dataset|source|unit groups. CB SumWet "g/m2" (CB.ipynb default) is CONTRADICTED by OBIS/GBIF copies with the same
+   values: MAREANO grab + beamtrawl (g/100 m2), Nansen Legacy AeN + JC3 (g, per sample), AMBON 2017 (g/1000 m2),
+   Jivaluk meiobenthos (ug/10 cm2), BOEM 2008 (g); type is stated only for CB (wet), S. Beaufort (dw), Barents (AFDM),
+   AMBON 2015 OBIS (mg dw/m3, MoF unit field says "Number per m3"), a few MoF "wet weight". Not sample biomass:
+   Sizing Ocean Giants Mass (kg) and PAHs weight_whole (single individuals?); DFO Quebec kg per tow (effort); unused
+   MoF: weight_flesh (PAHs), level-1 totals. USER DECISION 2026-12-09: OBIS/GBIF take priority over CRITTERBASE
+   for the biomass unit. Recovery setting `CB_BIOMASS_UNIT_FROM_COPY` (8 CB datasets → their OBIS/GBIF keys; matched
+   on acceptedAphiaID + year + value: 45–100%; other CB datasets match ≤1%, by chance) sets the copy's biomassUnit
+   for the whole CB dataset; stops if < CB_COPY_MIN_SHARE (0.4) match or the copy has >1 unit.
+   CB vs PANGAEA (2026-12-09, scripts in scratchpad 616432040329: cb_vs_pangaea.py): CRITTERBASE's own PANGAEA
+   export (e.g. 962760) defines SumWet as "Biomass, wet mass [g]: per taxon in the sample per sampled area". Rule
+   seen in all checked cases: SumWet is on the basis of the record's quantity (Count → per sample; Abundance → per
+   ReferenceArea; exception Degen 1997 'Area' 1.0 = reference); the mass unit is not always g (Bodur mg, Jivaluk ug).
+   Vedenin 2018 = g/m2 wet (PANGAEA.890150, 1,023/1,023 equal). Bodur 2024 = mg per sample (PANGAEA.959134 Wet m
+   [mg], 102/173 equal, others layer sums). Sirenko (a) = g/m2 (= OBIS Kröncke mg/m2 / 1000, 88%). No independent
+   biomass source on PANGAEA/OBIS/GBIF: Kokorin (967650 abundance only), Sirenko (b) (910004 presence only), Blanchard
+   (964363 = CB's own export), AMBON 2015, BLE-LTER, Feder 1976, Archambault 2009-11, Chirikov, ANIMIDA III, Chikina,
+   Vedenin 2020, Bluhm & Iken, Syomin, HLY1601 TRAWL, Silberberg, TUNU.
+   !! COUNT/DENSITY CONSEQUENCE (needs user decision): CB Abundance is per ReferenceArea in the copies: CB density /
+   OBIS-GBIF copy density = 100 (MAREANO Grab 19,848/21,890; Beamtrawl ~100-125), 1000 (AMBON 2017, 2,329/2,329),
+   0.001 (Jivaluk, 65/70). The critterbase sheet decided all Abundance 'density' (= per m2), so these densities are
+   wrong by 100-1000x. Kokorin (RA 0.1) is per m2 (user-checked), so ReferenceArea must be decided per dataset.
+   DONE (user, 2026-12-09): those 4 rows of the critterbase sheet → `per reference area` (evidence in `reference`;
+   backup count_density_manual_before_refarea.xlsx in the scratchpad); Bodur → `CB_SUMWET_PER_SAMPLE` (None, "mg")
+   (entries are now (year, unit)). Scratch run3 confirmed: MAREANO Grab and AMBON 2017 densities = copy (1.0),
+   Beamtrawl/Jivaluk ~1.0-1.25 (different computation, not a unit), Bodur mg (383), 51,333 flags gone.
+   PAPER CHECK of the 16 others (2026-12-09; profiles: scratchpad cb_profile.py). Abundance and SumWet share a basis in
+   every case. CORRECT as decided (per m2): AMBON 2015 (NCEI 0237934 "gww/m2"; values x2.5), Chikina (paper ind/m2,
+   g/m2 wet), Archambault 2009-11 box cores + trawls (Nephin et al. 2014 PLoS ONE: per m2 gives 6,623 ind / 49 trawls
+   462,298 vs paper 4,752 / 452,115; paper has no biomass), Kokorin (user), Blanchard grabs + HAPS (2011-14 multiples
+   of 10; 2008-10 station sums same level; per 0.1 m2 would be 13,700 ind/m2), ANIMIDA grabs. WRONG (per
+   ReferenceArea): Vedenin 2020 seeps RA 0.1 (Vedenin et al. 2020 PeerJ 9018 via Europe PMC: 580-9,880 ind m-2 and
+   16.28-405.79 g ww m-2 = 10 x CB per-grab sums 58-988 / 1.63-40.58); TUNU RA 1000 (Zenodo 10716116: ind and g ww per
+   1000 m2; values equal 421/421, 18/18); ANIMIDA III trawls RA 1000 (NCEI 0162530: per 1000 m2, g per 1000 m2); Feder
+   1976 SumWet = kg/km2 = g/1000 m2 (Feder et al. 2005 Table 3, A55 61 kg km-2 = CB 61.07). LIKELY per 1000 m2
+   (plausibility only, papers blocked): Bluhm & Iken (int-res 429; 16,243 g per haul), HLY1601 TRAWL (ScienceDirect
+   403). OPEN (all but BLE-LTER checked later the same day, see below): Blanchard beam trawls (1,784; RA = swept area 117-974 m2, station sums up to 512k), Chirikov (whole
+   counts min 2 per 0.1 m2 grab, mixed with decimals: raw per grab?), Sirenko (b) RA 0.1/0.2 part (~580), Syomin
+   (Count per multicorer, "SampledArea" 1.0), BLE-LTER (EDI 403 for all API calls), Silberberg (Mendeley bot check;
+   source: ind per 10 cm2, nematode WW ug). SIDE FINDING: Blanchard 2008-10 repeats identical values for grabs 1-3
+   of a station (station means copied: 3x duplicates).
+   DONE (user, 2026-12-09): Recovery derives the CB SumWet unit from the group's decision (per reference area →
+   g/<RA> m2, per m2 → g/m2, Count → g; CB_COUNT_PER_M2 records g/m2; 'none' records follow the dataset's Abundance
+   group with the same RA, else g in Count datasets); sumWetUnit overrides and now accepts any mass[/area] unit.
+   critterbase rows: Vedenin 2020, TUNU, ANIMIDA III (RA 1000) → per reference area, flags cleared (source-confirmed);
+   HLY1601 → per reference area + flag; Bluhm & Iken sumWetUnit g/1000 m2 + flag (new flag comment "biomass unit
+   uncertain" for groups without Count/Abundance); Feder sumWetUnit g/1000 m2. Backup
+   count_density_manual_before_papers.xlsx in the scratchpad.
+   SILBERBERG 2025 CHECKED (2026-12-09, user downloaded Mendeley 10.17632/6t5ks9rm4j.1 into `Recovery/`:
+   `silberger.xlsx` = nematode biomass per measured individual, µg ww + µg dw; `Meiofaunal densities.xlsx`, header
+   "densities indicated as ind. 10 cm^-2"). CB Abundance = ind per 10 cm2 (65/65 equal per station/core/layer/taxon;
+   CB "Crustacea" = Nauplii; values = animals in the 2 cm syringe (3.14 cm2) x 3.18). CB SumWet = sum of µg ww per core
+   layer / 1000 = mg wet weight PER SAMPLE (32/32); SumDry likewise (dry weight). CB ReferenceArea 0.062832 m2 fits
+   nothing. Current state is wrong: Abundance decided `density` (per m2, 1000x too low, flagged), SumWet labelled g/m2.
+   PROPOSED, AWAITING USER DECISION: (1) new optional column `referenceArea_m2` in the critterbase sheet (replaces CB's
+   RA for `per reference area`; referenceArea itself is the row key, so it can't be edited; add it to CB_KEPT in
+   `count_density_review.py`); (2) Silberberg row → per reference area, referenceArea_m2 0.001, flag removed, evidence
+   in `reference`; (3) `CB_SUMWET_PER_SAMPLE["Silberberg 2025"] = (None, "mg")`; (4) scratch run: only its 65 records
+   may change. Alternative to (1): notebook setting `CB_REFERENCE_AREA`. Also open: wet or dry weight for these 32.
+   AREASAMPLED = 1 m2 ON GRABS/CORERS (found 2026-12-09 evening, run4; nothing changed yet, needs user decision):
+   Recovery's rule "CRITTERBASE ReferenceArea = sampled area (whole animals)" puts CB's ReferenceArea back as
+   areaSampled when density x RA is whole in >= 90%: with RA 1.0 that test is empty (any whole density passes). Wrongly
+   put back as 1 m2 (5,176 records): ANIMIDA III grabs (1,975; densities all multiples of 10, min 10 = one 0.1 m2
+   Van Veen, CB Gear sheet 0.1), HLY1601_macro (400; all multiples of 8 = 0.125 m2, like Archambault 2010/11 box
+   cores; CB Gear sheet 0.25), Cold seep marcobenthos (1,212; min 2, steps of 2 and 2.5: pooled grabs, area unknown),
+   Vedenin 2018 GKG/MG/OKEAN (1,589; no pattern: station means?). Rule fine for RA < 1 (Renaud 0.1-0.9, Archambault
+   0.125, Rijpfjorden 0.1, Vedenin 2022, Blanchard HAPS 0.0145, Cusson 0.25). Suggested fix: skip RA = 1 in the rule
+   (areaSampled empty); optionally fill 0.1 / 0.125 where the multiples confirm it (an assumption: flag/log it).
+   Syomin (437, multicorer): areaSampled 1.0 comes straight from CB SampledArea (PANGAEA.964127, CB's own export,
+   "Area [m**2] actually sampled area" = 1.0); impossible for a multicorer tube. Counts per tube (median 23) and SumWet
+   g per tube are right. Tube area not found: Syomin & Zimina 2020 Oceanology doi 10.1134/S0001437020020095
+   (paywalled, user may check). Suggest: empty areaSampled for Syomin (or fill from the paper).
+   OPEN CB DATASETS CHECKED (2026-12-09 evening, data patterns only, no paper): BLANCHARD BEAM TRAWLS (1,784 records,
+   ~80 critterbase rows, one per haul RA): Abundance = ind per 1000 m2 (Abundance x RA / 1000 whole in 88%, e.g. 17,
+   1, 2, 12 animals per haul; x RA alone 12%); RA = the haul's swept area (117-974 m2) = real areaSampled. Currently
+   decided `density` (per m2) = 1000x TOO HIGH. SumWet then 11-25 g/m2 per haul (plausible): g/1000 m2. Same Alaskan
+   per-1000 m2 convention as Feder, ANIMIDA III trawls, TUNU, HLY1601. Fix needs the proposed `referenceArea_m2`
+   column (1000 on all ~80 rows; or a dataset-level setting); individualCount = A x RA / 1000 could be filled where
+   whole. CHIRIKOV (1,320): per m2 confirmed by pattern: every station's values are whole animals for 3, 4 or 5
+   pooled 0.1 m2 grabs (one 15) = station densities, not raw counts per grab; decision `density` stays (areaSampled
+   0.3-0.5 m2 could be inferred: assumption). SIRENKO (b): per m2 fits most stations (3 or 5 pooled 0.1 m2 grabs, the
+   RA 0.1 part too: 12/21); per-sample sums of the RA 0.1/0.2 part are at the level of the RA 1 part; decision stays.
+   Still open: per-sample biomass
+   vs per-m2 biomass is the same question as counts vs densities (biomass + biomassUnit; no separate column yet). The
+   copy-pair report (`copy_pair_quantities.csv`) and a multiples-style screen for biomass may help.
+2. Flag categories (pitfall below): user said WAIT.
+3. (b) delete `MoF/mof.ipynb` AFTER the full rerun (user decision 2026-12-10); (d) to-do 4 (gear): BUILT 2026-12-10 (see "Done:
+   gear step"; waits for decisions; record-level gear fixes below still open). Original notes: `Recovery/recovered_gear_strings.csv`
+   from a Recovery run; a-b-h `Gear_categories/gear_categories_manual.xlsx` covers 188 of 194 recovered strings; port
+   `GEAR_SUGGESTIONS`/`gear_flag_comment` and 'remove records' into the gear step after Recovery. Gear fixes there:
+   Schnack's 2 multicorer events (IPOE-4220_37-16, IPOE-4233_37-20), Fram Strait = Agassiz trawl. Macrobenthos
+   Degen 2012 (CRITTERBASE, ARK-XXVII/2; found 2026-12-09): PANGAEA.828342 gives event PS80/165-9 as box corer
+   (BC), the other events as giant box corer (GKG): check the gear CRITTERBASE gives it (values fit 0.25 m2 like
+   the rest). CRITTERBASE event PS80/176-8 is PS80/176-10 in PANGAEA.828342 (same station; check eventID /
+   PANGAEA event link).
+4. Optional: areaSampled for the count datasets decided today (Greenland 0.3 m2 per station; Fram swept area per haul
+   from Piepenburg's EF factors) — no mechanism in the decision file yet.
+5. ~~Depth and position errors~~: DONE 2026-12-10, see "Done: record corrections" below. Still to do (user): report
+   Carey 11940 / 11968 to CRITTERBASE, Vedenin PS27/017 start longitude to PANGAEA / the authors.
+
+- Scratch test: papermill `Recovery/recovery.ipynb <scratch>/out.ipynb -k arctic-benthic-hotspots-conda -p DATA_PATH
+  Filters/merged_all_filtered.parquet -p OUTPUT_PATH <scratch>/merged_recovered.parquet -p RECOVERY_DIR <scratch>
+  -p CACHE_DIR <scratch>/cache [-p COUNT_DENSITY_MANUAL <copy>] [-p ALLOW_UNDECIDED True]` (~11 min; Bash
+  run_in_background, ONE papermill per background command (a shell function in a second `&` job was not found);
+  seed cache with a-b-h `Recovery/cache/pangaea_*.csv`; PATH needs the a-b-h .conda and .conda/Scripts). A decision
+  file is read when its cell runs, not at start: don't edit it during a comparison run. a-b-h notebooks have no
+  parameters cell: test a copy with paths replaced (use forward slashes), incl. absences' 4 `Filters/*_cache.parquet`.
+  PDFs: no pdftoppm; `fitz` (PyMuPDF) in the a-b-h env; scanned tables: render the page to PNG and read it
+  (`python -I` ignores PYTHONIOENCODING: reconfigure stdout to utf-8). Notebook edits: generate JSON with json.dumps
+  (Edit tool refuses .ipynb); check new variable names against other cells.
+
+## Done: record corrections (session 2026-12-10, third part)
+
+- NEW manual file `Corrections/record_corrections_manual.xlsx` (user owns; untracked xlsx: `git add -f`), sheets
+  `corrections` (sourceDatabase, datasetKey, eventID, column, old_value, new_value, decision = 'apply', reason, source,
+  note) and `readme`. NEW `Corrections/record_corrections.py` (`apply_record_corrections`): matches sourceDatabase +
+  datasetKey + eventID; sets the value, flagged = True, appends to flaggedComment "<column> corrected from <old> to
+  <new>: <source> (curator's decision, Corrections/record_corrections_manual.xlsx)"; log
+  `Corrections/record_corrections_log.csv`; safe to rerun (skips records already corrected); STOPS if a row matches no
+  record or a record holds neither old nor new value. Applied in a new last cell of `All_data/merge_all.ipynb` (user
+  decision: corrections file + flags; before filters, LME, GEBCO, land check, dedup). `workflow.xlsx` column K updated.
+  Nothing downstream overwrites flagged/flaggedComment (checked: only absences touches them, appending).
+- Rows (all user-decided 2026-12-10):
+  - Carey 11940 depthA_m 3010 -> 355: Bilyard & Carey 1979 (doi 10.1007/BF00395439) Table 1 st. 15 (U.S.C.G. St. 29, not
+    20 as written here before; 29 Aug 1971, 71°08.5'N 148°00.0'W, 355 m). 3010 comes from CB/original.xlsx sheet
+    Station (PANGAEA.964261 has no depth). Four OBIS/GBIF datasets at the station that day: 324-439 m. 34 records.
+  - Carey 11968 decimalLatitudeStart/Stop 70.00 -> 71.0083 (on land, GEBCO +14 m; paper st. 20, U.S.C.G. St. 7,
+    21 Aug 1971, 71°00.5'N 145°35.0'W, 463 m vs data 464 m). Found by comparing all 29 CB 1971 stations with Table 1
+    (scratchpad 531427635312 `carey_table1_vs_cb.csv`). 33 records (all in v1, on land).
+  - Vedenin 22927 (PS27/017) decimalLongitudeStart 31.715 -> 37.74 (paper Table 1, doi 10.1371/journal.pone.0200121):
+    PANGAEA.890149 event: start 31.715 E, end 37.758 E 3.5 h later (impossible drift); GEBCO 3,353 m at 31.7 E vs
+    2,404 m at 37.74 E, recorded 2,566 m. Typo also in PANGAEA. 6 records.
+  - NOT corrected: Vedenin 22947 (PS27/054): data 119.94 E right, paper's 122.907 E wrong (PANGAEA start/end, two
+    other datasets, GEBCO 3,008 vs 3,201 m). Other CB-vs-paper depth differences on the slope (e.g. 1,618 vs 1,870 m).
+    Carey 1972 event 11939 (71.19 N, 29 m, GEBCO ~1,800 m; no source for 1972; 1 record) and other websec_71 stations
+    whose depth is outside 0.5-1.5x the local GEBCO range (14 of 56; positions to 0.01 deg): not checked further.
+- Test (scratch copy of `All_data/merged_all.parquet`): 73 records changed in exactly the 4 columns + flags, dtypes
+  kept; second run changes nothing. Not run for real (needs the full rerun from the merge).
+
+## Done: gear step (to-do 4 / NEXT 3d, session 2026-12-10, fourth part; committed 460ffd5, pushed)
+
+User decisions 2026-12-10: the gear step runs right AFTER Recovery (Recovery → Gear → absences → deduplicate →
+LME); records with an uncertain category are flagged whatever the gear source (not only recovered gear); "Marin
+bløtbunnsfauna (Tilbaketrukket)" (263, Vannmiljø, marine soft-bottom fauna) was first kept, then REMOVED (user, later the same day). Source gearCategory:
+decided later the same day, see "Done: gear decisions".
+- NEW `Gear/gear_categories_manual.xlsx` (a-b-b owns it; untracked xlsx: `git add -f`), sheets `gears` + `readme`. One
+  row per gear string, matched case-insensitively after strip; the original `gear` string stays in BENTH-MARC. Columns:
+  `status` (new = not yet checked), decision columns `remove records`, `translation`, `gearCategory`, `uncertain`,
+  `environmentalPosition` (a-b-h only), `flaggedComment`, `note`; `origin`; Claude's `suggested_*`; information
+  `records`, `sourceDatabases`, `datasets`, `source_gearCategory` (rebuilt each run). Seeded from a-b-h's file (795
+  rows), the 54 a-b-b removals not in it, and the a-b-h BENTH-MARC patch gear "Miljøgifter i utplasserte blåskjell"
+  (deployed mussels, 21; the other 5 patch gears were already a-b-b removals). 884 rows, 58 remove records.
+- NEW `Gear/gear_review.py` (keeps the curator's columns; adds strings of the data without a row as status new with a
+  suggestion: near-identical row, ICES code meaning (BOT/NCT/SIROV/ROT/JDT/SITC), or `GEAR_SUGGESTIONS` ported from
+  a-b-h Recovery and extended). 35 rows are status new and wait for the user, among them: the GBIF Campelen copies
+  with doubled quotes (`Modified (21"") Campelen`, 31k; GBIF harvest artifact, OBIS has 21"), ICES codes (10.5k), BOEM
+  RACE gear 44 strings + CB "83-112 Eastern otter trawl" (1.7k), AeN box cores (2,510), MUC (1,140), and
+  "lowered a 25-cm diameter ... cylinder" (2,168: FRESHWATER datasets "Benthic biodiversity in four pairs of Norwegian
+  lakes" / "... Norwegian reservoirs"; suggestion remove; better as dataset removals in
+  `Datasets/datasets_GBIF_OBIS_manual.xlsx`, user to decide).
+- `Gear/gear.ipynb` REWRITTEN (old version in git): parameters cell (papermill); stops on undecided strings
+  (`ALLOW_UNDECIDED` for scratch) and while `SOURCE_CATEGORY` (file / keep) is None; removes `remove records` = x
+  (`Gear/gear_removed_records.csv`); gearCategory from the file; `Gear/gear_category_source_differences.csv`
+  (CRITTERBASE grab→corer 21,430, trawl→dredge 1,921 / sledge 1,154 / drag 596, video→ROV 212 / image 216; OGSL
+  agrees); flags uncertain rows (comment = row's flaggedComment, else generated; appended, not twice);
+  `Gear/gear_summary.csv`. Old step's string list (`Gear/gear_types.xlsx`) is replaced by gear_review.py; the old
+  `Gear/gear_types_manual.xlsx` is kept (no longer read).
+- Wiring: `Filters/absences.ipynb` DATA_PATH = `Gear/merged_all_gear.parquet`; `LME_boundaries_2014/lme.ipynb` reads
+  `Deduplicate/merged_all_deduplicated.parquet`; `workflow.xlsx` (Gear column after Recovery, step 20), CLAUDE.md
+  pipeline, glossary gearCategory description (coverage still v1). Backups before each edit: scratchpad
+  `C:/Users/hamod4691/AppData/Local/Temp/claude/s/568286757190/scratchpad/` (`*_before_*`).
+- Scratch test (input run_factor2 Recovery output, ALLOW_UNDECIDED): 4,049,635 → 4,036,802 (12,833 removed; old
+  step's exact match would remove 12,807: the 26 more are a-b-h's 3 strings (5) and the mussel patch gear (21));
+  10,198 records flagged uncertain; rerun on the output changes nothing. Output: scratchpad `gear_run1/`.
+- Still open for gear (not done): record-level gear fixes (DONE later the same day, see "Done: record-level gear
+  fixes"; Degen awaits the user); `Deduplicate/deduplicate.ipynb` cell 6 (unknown gear → NA) is now a
+  no-op; 1.30 M records have gear "" (empty string, not NA); a-b-h should read this file (not decided).
+- DONE by the user (commit 239268b): `dredge/sledge`. The proposal was: merge `sledge` (23 strings,
+  11.8k records) and `drag` (6 strings, 633) into `dredge` (156 strings, 73.8k), or name it `dredge/sledge`. Why: the
+  split is inconsistent in the file (RP-sledge 37.6k = dredge but "RP-sledge" 5.3k = sledge; Warén, Beyer, Brenke,
+  EBS, "Sledge" = dredge, other Warén/epibenthic sledges = sledge); `drag` is mostly the Russian "драга" (= dredge);
+  CRITTERBASE calls all three trawl. Counter-argument: epibenthic sledges (fine mesh, hyperbenthos) differ from
+  digging dredges; if kept apart, split "epibenthic sledge" vs "dredge" instead. If applied: back up the xlsx, change
+  gearCategory and the mixed ones ("trawl; sled" → "trawl; dredge", "dredge; trawl" order), check a-b-h uses of
+  `gearCategory`, update the glossary/readme category list.
+
+## Done: gear decisions (session 2026-12-10, fifth part; committed 28255db, pushed)
+
+All user decisions 2026-12-10. Backups before each edit: scratchpad
+`C:/Users/hamod4691/AppData/Local/Temp/claude/s/329098462897/scratchpad/backup/`; edit script `scripts/edit_gear_xlsx.py`.
+- `Gear/gear_categories_manual.xlsx`: all 35 `status` = new cleared (the user filled their categories); NEW column
+  `not a gear` (after `remove records`; readme row; kept by `gear_review.py`): 17 strings the user noted "not a gear"
+  (vessel names and collector notes of Royal BC Museum Invertebrates, Nansen Legacy protocol versions, "Hassel et al.
+  (2013)", "PAH i biologisk materiale (marint)", a DOI, "Method01", "NT", "Ribbed", a cruise name; 422 records;
+  SOURCE_ERRORS.md OG-15). Two Royal BC Museum notes with a gear code ("Note: O.S.U. OTB 420 WEBSEC '71",
+  "Net/Gear/Trap: ote;...") are trawl + uncertain instead. "Marin bløtbunnsfauna (Tilbaketrukket)": remove records
+  (263). Categories cleaned: `iother` → other, leftover `dredge` → dredge/sledge, `scrape, trawl` → `scrape; trawl`,
+  combined values sorted alphabetically with "; " (e.g. `grab; trawl`).
+- `Recovery/recovery.ipynb`: new parameter `GEAR_MANUAL`; strings with `not a gear` = x are added to `EMPTY_GEAR`
+  (existing values emptied, logged) and `NOT_GEAR` (recovered values not used), so other gear sources can still fill a
+  gear (none did in the test). Recovery now reads the gear file.
+- `Gear/gear.ipynb`: `SOURCE_CATEGORY = "file"` (user: the file's category first; CRITTERBASE/OGSL only fill where the
+  file has none: the "file" rule now falls back to the source category, before it dropped it); `CATEGORIES` list
+  (by hand, corer, dredge/sledge, fishing, fouling plate, grab, image, net, other, ROV, scrape, trap, trawl) + check:
+  stops on a value outside it or not joined with "; " in alphabetical order; stops on a `not a gear` row that also has
+  remove/uncertain/category, and if a `not a gear` string still reaches it (Recovery not rerun). `gear_review.py`
+  suggestions use dredge/sledge and `corer; grab`; glossary gearCategory description updated.
+- Datasets (`Datasets/datasets_GBIF_OBIS_manual.xlsx`, Keep R = removed in the merge): freshwater "Benthic
+  biodiversity in four pairs of Norwegian lakes" (GBIF 536649eb, also titled "... Norwegian reservoirs"; 2,168, was F)
+  and the Macrobiotus taxonomy dataset (GBIF 7dcacff1, 3 limno-terrestrial tardigrades, was P): removed (to-do 7).
+  PS1241-1 (GBIF 978670de, 11 records, removed by a-b-h's patch) KEPT: 9 of its taxa are in no other dataset (the SFB313
+  OBIS/GBIF copies have only its 2 Echinodermata, gear "Box corer/grab" vs "Giant box corer").
+- `MoF/mof.ipynb`: delete after the full rerun (user).
+- Scratch test (input `Filters/merged_all_filtered.parquet`, scratch copy of the edited gear file): Recovery passes; vs
+  run_factor2 only `gear` changed, in 422 records (all → empty). Gear step on it (real gear file, no ALLOW_UNDECIDED)
+  passes: 13,256 removed (+423 vs gear_run1 = the user's new removals), 9,879 flagged uncertain, source differences
+  26,669 (CRITTERBASE grab→corer 22,570, trawl→dredge/sledge 3,671, video→ROV 212 / image 216). Output: scratchpad
+  329098462897 `test/`. Gear strings that look like protocol references but were not marked (e.g. "Nansen Legacy
+  sampling protocol v10. 10.3.5 Met..." 2,266, "Legacy, T. N. (2020). Sampling Protocols..." 80) stay as they are.
+
+## Done: record-level gear fixes (session 2026-12-10, sixth part; not committed)
+
+- `Corrections/record_corrections.py` + `record_corrections_manual.xlsx`: new columns `step` (merge = end of
+  `All_data/merge_all.ipynb`, as before; gear = start of `Gear/gear.ipynb`, for values Recovery fills) and optional
+  `latitude`/`longitude` (match decimalLatitudeStart/LongitudeStart within 0.005 deg; for records without eventID; a row
+  needs an eventID or a position). Existing 4 rows: step merge. `merge_all.ipynb` calls step="merge" explicitly;
+  `Gear/gear.ipynb` applies step gear right after loading (parameters CORRECTIONS_PATH, CORRECTIONS_LOG). Backups:
+  scratchpad 329098462897 `backup/`.
+- Schnack (GBIF 771ca2ae, OBIS 53172248): 4 rows, "Box core" -> "Multicorer" at 78.97 N 7.68 W and 80.48 N 5.07 W
+  (gear from Recovery, no eventID), decision apply (Claude, user asked for the fixes). Category stays corer.
+- Fram Strait: nothing to do (both copies already "Agassiz Trawl platform: Polarstern ARK_3" = trawl).
+- Degen 2012 PS80/165-9 (CB event 10507, 9 records): CRITTERBASE says GKG, PANGAEA.828342 says BC; row prepared (step
+  merge, GKG -> Box corer), decision apply (user 2026-12-10: follow PANGAEA). Category corer either way.
+- Tests: merge corrections on an in-memory copy of `All_data/merged_all.parquet`: same 73 records as before, Degen
+  listed as not used; gear step on scratch `test/merged_recovered.parquet`: 48 records changed (gear, flag, comment),
+  nothing else; rerun changes nothing.
+
+## Pitfalls in the MoF → Recovery work (review before the real run)
+
+- Real input is `Filters/merged_all_lowres.parquet`; all scratch tests used `merged_all_filtered.parquet`. Rerun the
+  review scripts after the real run: candidate pairs can differ, and `Recovery/count_density_candidates.csv` in the
+  repo is a scratch copy.
+- Decisions are keyed by dataset|source LABEL. Changing a Recovery source label or rule order can orphan a decision
+  (happened once: 1bcef367 relabelled by hand). Since 2026-12-09 Recovery STOPS on such orphans (checks section);
+  the CRITTERBASE sheet of count_density_manual.xlsx is not covered by that check.
+- Whole-number densities without a stated unit are not caught by the candidate rule (only decimals or SampleSize
+  units are). Since 2026-12-09 every count source is screened for multiples (`count_multiples_screen.csv`, report
+  only). The reverse (a density label on raw counts, W Fram Strait) cannot be detected automatically.
+- OBIS and GBIF copies of one dataset can get different treatment (different source labels, one copy without values,
+  undecided copy). Deduplicate later keeps one copy by coverage. Since 2026-12-09: `copy_pair_quantities.csv` lists
+  copies whose quantity kinds/units differ (report only; review it).
+- `densityUnit` can be empty while `density` is filled (2 datasets by decision): documented in glossary and README.
+- `flagged` now marks many soft doubts (≈117k CB records "per m2 vs per ReferenceArea", gear assumptions 47k,
+  percentages, …). flaggedComment is the only way to tell them apart; consider flag categories before publishing.
+- Hard-coded datasetKeys (NOT_COUNT_VALUES, DATASET_GEAR*, SAMPLE_SIZE_REFERENCE) break if a dataset is republished
+  under a new key; list both OBIS and GBIF keys.
+- API-derived caches (CRITTERBASE fields, PANGAEA) and the source checks (GBIF/OBIS APIs on 2026-12-08) reflect
+  today's data, not the 2026-05-05 harvest.
+- a-b-h: aligned 2026-12-09 by a switch (skips its quantity sections when the input has `density`). On a v1 input
+  its old convention and the CB BiotaID-only matching still apply (not fixed: v1 path is going away).
+- Editing notebooks with Python scripts: JSON `\b` became a backspace once (check `chr(8)` after edits), and a
+  variable name (`before`) clashed with a later cell. Keep edits small and rerun the whole notebook.
+- Many notebooks overwrite their input; Recovery writes a new file (good). Don't run Recovery twice on its own output
+  (flags/comments would be appended twice).
+
+## Still to do (ranked; see the page)
+
+1. ~~Zeros/absences~~ (done). 2. ~~Taxonomic filter lists~~ (done). 3. → xlsx rules (keep cells 1–8; reconcile functional groups).
+3. ~~Recovery merged with MoF~~ (done; all count/density and observedindividualcount decisions made 2026-12-09). 4. Gear: merged manual file, corrections, categories (decision 1).
+5. specificEpithet (decision 2). 6. Dates: move a-b-h `Date/date.ipynb` (no date step in a-b-b; year missing 2.9%).
+7. Patches from a-b-h `BENTH-MARC/benth-marc.ipynb`: datasets 978670de-f762-11e1-a439-00145eb45e9a and
+7dcacff1-4cea-4dc9-8606-064d4308c9c5 → remove in `datasets_GBIF_OBIS_manual.xlsx`; 7 freshwater/non-benthic gears
+(570 records) → gear file; 'Ukjent metode' (4,000 records still in the final file) → empty.
+8. One output file per step + a runner (like a-b-h `run_pipeline.py`); -999 handling at the start.
+9. Shared `station_definition.py` (a-b-b owns, a-b-h imports). 10. Full rerun from the merge, new Zenodo version.
+
+Proposed order: harvest → prepare per source → merge + dataset removals (incl. the five duplicate datasets now
+removed in `final.ipynb`) → same dataset in OBIS and GBIF (title dedup) → names + specificEpithet → taxonomic
+filters → low-resolution filter → gear strings → dates → Recovery (with MoF fills) → absences → station duplicates
+(taxon-list dedup; needs dates, Recovery and absences first) → place (LME, land, depth, geomorphology) → final.
+
+## Pitfalls to remember
+
+- Moved a-b-h notebooks hard-code `ROOT`/`os.chdir` to a-b-h and a `BIODIVERSITY` path; fix per repo.
+- Review each moved notebook for assumptions, e.g. a-b-h `Subspecies/subspecies.ipynb` overwrites flaggedComment
+  ("changed taxonomic level") instead of appending with "; " (bug; don't copy it).
+- At the Recovery stage a-b-b still has 4.05 M records (2.8 M at the end): consider LME/land removal before the API
+  steps. API caches reflect today's OBIS/GBIF, not the 2026-05-05 harvest: name both dates, keep caches.
+- Gear is part of the station key; recovered gear changes stations.
+- Update `glossary.xlsx`, `column_data_types.xlsx`, `column_mapping.xlsx`, README numbers and the manuscript for new
+  columns (gearCategory, dateSource) and the filled specificEpithet. Publish the absence and low-resolution logs.
+- All a-b-h results change once it runs on the new BENTH-MARC.

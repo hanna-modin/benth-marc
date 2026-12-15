@@ -96,7 +96,7 @@ leave empty?
 - French deep-sea cruises (OG-24): OBIS copy b0a7add2 has truncated positions; offer: fill OBIS depths into the kept
   GBIF copy by position-free matching.
 - Eumida / COL XR AphiaID fix; 61 duplicate rows in gbif_missing_aphiaID_manual.xlsx; APPLY step for
-  worms_refresh_review (see HARVEST.md START HERE).
+  worms_refresh_review (see HARVEST_ARCHIVE.md START HERE).
 - Report OG-24 (and the older OG/CB entries) to the data holders.
 - Commit when you want (nothing committed tonight).
 
