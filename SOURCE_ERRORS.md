@@ -244,7 +244,19 @@ OG-12. **Greenland macrobenthos 2006 (OBIS 34370444; GBIF ddf006f2): taxa missin
 - Status: to check.
 
 OG-13. **Equinor cold-water coral surveys on the Norwegian continental shelf (GBIF a494949a-1df7-4983-b422-451ff5905052).**
-- Each observation is published twice (% coverage and m2). Duplicate issue, not handled yet.
+- Records: 1,017 = 3 per surveyed location (339). Desmophyllum pertusum is published twice per location, as % living
+  coverage (occurrenceID ..._CR_C) and as living area in m2 (..._CR_LA); the third record is Alcyonacea per 25 m2
+  (..._CG), a different taxon and not a duplicate.
+- Error 1: two occurrences for one coral observation. Error 2 (to check): location ST15906_006 has 30-50 % coverage but
+  0 m2; at all other locations the two values are both zero or both above zero. The 0 m2 is probably the wrong value: its
+  organismRemarks say "Lophelia, Paragonia and other marine growth".
+- Not an error, but a loss: most quantities are ranges as text (e.g. "40-60", ">100"); GBIF's interpreted
+  organismQuantity is empty for them, only verbatim.txt has them.
+- Evidence: GBIF download of 2026-12-12 (occurrence.txt, verbatim.txt); dataset doi 10.15468/xq8pcy, its description
+  names both measures for coral reefs. Checked 2026-12-15.
+- BENTH-MARC: handled in GBIF/GBIF.ipynb since 2026-12-15 (`PAIRED_MEASUREMENTS`; tested on copies, in the data from the next
+  run): the % record is kept with both values in occurrenceRemarks, the m2 record is dropped (339; 281 of them were in the
+  final of 2026-12-15); ST15906_006 is kept as a presence and flagged.
 - Status: not reported.
 
 OG-14. **Arctic Ocean Diversity (GBIF 84b72ee4-f762-11e1-a439-00145eb45e9a): possible longitude sign error.** (to check)
@@ -284,7 +296,14 @@ OG-16. **Licence conflicts between a dataset's own statements (found 2026-12-11,
 - Fraser hydroid names (GBIF 939f52d6-d58b-4a22-8aec-dd5c6a591067, doi 10.15468/nbllq7) and Oswaldella (GBIF
   1de8cca0-cd2f-4a31-aaf5-fac570f8cee5, doi 10.15468/kjxws5): GBIF CC0-1.0, DataCite CC-BY-4.0.
 - TUNU 2015 & 2017 (Zenodo 10.5281/zenodo.10716116, CRITTERBASE): DataCite lists CC-BY-4.0 and CC-BY-SA-4.0, the
-  Zenodo record CC-BY-4.0.
+  Zenodo record CC-BY-4.0. User decision 2026-12-15: CC-BY-4.0.
+- Licence in the records differs from the licence of the dataset (found 2026-12-15, records in the final file; left =
+  records, right = `Final/datasets.xlsx`): Natural History Museum Rotterdam - Specimens (GBIF
+  a307e4d7-1de2-4adc-95d5-a0a8d5f57236, 1,572 records) CC-BY-4.0 / CC-BY-NC-4.0; CAISN four ports (GBIF ac6fd346, 713)
+  CC0-1.0 / CC-BY-4.0; Pan-Atlantic comparison of deep-water macrobenthos (OBIS 8206e021-cdb3-4741-9f2f-a49af8e6f78e,
+  336) Open Government Licence v3.0 / CC-BY-4.0; Natural history museum data on Canadian Arctic marine benthos (GBIF
+  eaf9401e-a5e3-4a27-89ad-2d6ac6559167, 192 of 5,730) CC0-1.0 / CC-BY-4.0; Museums Victoria provider for OZCAM (GBIF
+  39905320-6c8a-11de-8226-b8a03c50a862, 54) CC0-1.0 / CC-BY-4.0; Oswaldella (above, 1) CC0-1.0 / CC-BY-4.0.
 - BENTH-MARC: first source kept (order in `Final/dataset_metadata.py`), all listed in
   `Final/datasets_metadata_manual.xlsx` for the curator.
 - Status: to check.
@@ -475,6 +494,30 @@ OG-26. **Nansen Legacy datasets registered twice in GBIF, from two IPTs (found 2
   records). (3) is not in the harvest.
 - Status: not reported (report to the Nansen Legacy data managers / GBIF Norway helpdesk: delete or mark the old
   registrations as duplicates, e.g. GBIF's duplicateOfDatasetKey).
+
+OG-27. **Canadian Museum of Nature Mollusc Collection: records give another DOI than the dataset (found 2026-12-15).**
+- GBIF 0b94e07b-898e-47fc-b95f-31a5538f326b, 13,628 records in the final file: record field `datasetID` =
+  https://doi.org/10.15468/zzn9bs, while GBIF's DOI and citation of the dataset are 10.15468/esfi97.
+- Not checked yet: what 10.15468/zzn9bs points to (another or an older registration of the collection?).
+- BENTH-MARC: the dataset's own DOI (10.15468/esfi97) is used; the records' `datasetID` is not read.
+- Status: to check.
+
+OG-28. **Biodiversitätsdatenbank Salzburg: creator organization is "n/a" (found 2026-12-15).**
+- GBIF c1492854-5d15-40e9-9ee7-24a18ac05112 (doi 10.15468/3pf855), 34 records in the final file: the contact of type
+  ORIGINATOR in the GBIF registration has organization "n/a"; the records name no rights holder.
+- BENTH-MARC: "n/a" and similar texts are no longer taken as a name (`NO_NAME` in `Final/dataset_metadata.py`);
+  rightsHolder = the next source, Haus der Natur Salzburg, Museum für Natur und Technik.
+- Status: not reported (minor).
+
+OG-29. **Scale worm diversity in abyssal and hadal environments: space inside the DOI (found 2026-12-15).**
+- OBIS 93c7700f-5edd-43b2-a35f-9ad335659a82 (CSIRO IPT, resource scale_worm_diversity), 27 records in the final file:
+  citation and citation identifier give "https://doi.org/10.1016/ j.dsr.2025.104490". Correct:
+  https://doi.org/10.1016/j.dsr.2025.104490 (Crossref: same title).
+- Effect: the DOI does not resolve. In the public code of OBIS's subset DOIs (github.com/iobis/obis-dois, `set_related`)
+  it is cut to "10.1016/" and raises "Invalid identifier", which stops the whole request. The other 147 OBIS datasets of
+  the final file pass the same checks.
+- BENTH-MARC: `bibliographicCitation` carries the space as published.
+- Status: not reported (report to the CSIRO IPT / OBIS helpdesk).
 
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 

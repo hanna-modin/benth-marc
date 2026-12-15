@@ -78,6 +78,7 @@ before running a step.
 | Step (number in `--list`) | What is new | What happens | What to do, then rerun with `--from` |
 |---|---|---|---|
 | 3 `Datasets/datasets.ipynb` | datasets | listed in `Datasets/datasets_new.xlsx`; kept | add rows to `Datasets/datasets_GBIF_OBIS_manual.xlsx` (`Keep`: F = full, P = partial benthic: kept; U = uncertain, R = remove: removed; empty = kept), 3 |
+| 4 `GBIF/GBIF.ipynb` | datasets that publish one observation as two records (`PAIRED_MEASUREMENTS`) | stops when the dataset is gone or its records no longer form pairs | update or delete the rule in the notebook, 4 |
 | 9 `All_data/merge_all.ipynb` | GBIF taxa without AphiaID | listed in `All_data/gbif_missing_aphiaID.xlsx`; step 12 stops | fill `aphiaID` or `remove` = x in `GBIF/gbif_missing_aphiaID_manual.xlsx`, 9 |
 | 10 `validate_nomenclature.r` | AphiaIDs | WoRMS records in `Validate_nomenclature/validated_nomenclature_new.xlsx`; step 12 stops | review (`remove` = x, `flagged`, `flaggedComment`) and append the rows to `validated_nomenclature_manual.xlsx`, 11 |
 | 11 `functional_groups.r` | accepted taxa | functional groups in `Functional_groups/functional_groups_new.xlsx`; step 12 stops | review (`remove` = x) and append the rows to `functional_groups_manual.xlsx`, 12 |

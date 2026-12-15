@@ -19,17 +19,16 @@ a-b-b. Harvests of 2026-12-12 (OBIS, GBIF with COL XR, Gastrotricha added): `HAR
 
 ## Current state (2026-12-15)
 
-- Last real run: `--from 4`, 2026-12-15 12:05: final 2,792,867 records, 658 datasets, 71 columns.
-- Committed since (c1476d7), tested on copies, NOT run for real: `benthmarcID` = `<sourceDatabase>:<sourceID>`; 35 GBIF
-  records on the 0 degree meridian that were in the final twice.
+- Last real run: `--from 4`, 2026-12-15 17:30: final 2,792,551 records, 658 datasets, 75 columns, `benthmarcID` first and
+  unique. Compared with the run of 12:05: every difference explained (archive, "Real run 2026-12-15 17:30").
+- NOT committed, but run for real: Equinor pairs (SOURCE_ERRORS OG-13), `sieveFraction_um`, record-level `datasetID`, `license`,
+  `rightsHolder`, `bibliographicCitation` (`Final/record_rights.py`), and the notebooks and review files of that run.
 - All migration steps are built: low-resolution filter, taxon rules, absences, Recovery (replaced MoF), gear, dates,
   specificEpithet, record corrections, deduplication with filling, eventDate, dataset table.
 
 ## Next
 
-1. Real run `python run_pipeline.py --from 4` (~95 min; close all xlsx files; kernel and PATH in CLAUDE.md, also a-b-h
-   `.conda/Library/bin` on PATH). Expect ~2,792,832 records, 658 datasets, 71 columns, benthmarcID first and unique.
-   Then compare with the previous final and recount the station numbers for the reviewer reply.
+1. Commit and push the code and the results of the run of 2026-12-15 17:30 (when the user asks).
 2. `workflow.xlsx`: see "Workflow description".
 3. Manuscript/BENTH-MARC.docx: the Methods paragraph on deduplication describes the old rule.
 4. The other open items below.
@@ -67,6 +66,8 @@ up the xlsx first; it must be closed in Excel.
   < 90 % need a decision; a curator `keep` overrides. Stations: most records kept, paired one to one; contradicting and weakly
   supported undated stations stay until decided. `duplicateRecords`, `duplicateDatasets`, `Final/duplicates.parquet`.
 - Dataset table: DOI = the dataset's own DOI, not a paper's; OBIS datasets never get the DOI GBIF mints; license as SPDX code.
+- Per record: `datasetID` = the dataset's DOI, else its url; `license` = the stricter of record and dataset; `rightsHolder` =
+  the record's, else the dataset's; `bibliographicCitation` = always the dataset's.
 - `verbatimDepth` holds only the publisher's own text. OGSL positions need no land check.
 - One shared conda env for both repos. GEBCO 2026, study area only, `gebcoDepth` overwritten.
 
@@ -113,8 +114,9 @@ User decides:
 - Dataset metadata look-ups (licences, DOIs): `MANUAL_LOOKUPS_2026-12-14.md`, `Final/datasets_metadata_manual.xlsx`. Some CB
   rows have a paper's DOI in `DOI` (Charrier, Chikina, HLY1601 ROV/TRAWL, Vedenin 2020), against the rule above.
 - areaSampled without unit: Falk 1976, Megabenthos Greenland. `PANGAEA_LICENSE_FROM` gbif or datacite (SOURCE_ERRORS PG-4).
-- Flag categories (user: wait). Biomass unit conversion (postponed). Rename sieveFraction_µm to sieveFraction_um.
-- OGSL box cores vs CRITTERBASE Archambault Beaufort 2009-2011: possible duplicates, to check.
+- Flag categories (user: wait). Biomass unit conversion (postponed).
+- OGSL box cores vs CRITTERBASE Archambault Beaufort 2009-2011: checked 2026-12-15, no duplicates in OGSL v1 (archive). A later
+  OGSL export may add those stations: check again then (a stop in `OGSL.ipynb` is suggested).
 - Syomin multicorer tube area: ask Syomin / Dannheim / Piepenburg.
 - The old GBIF password is still in the public git history (password changed, so it is useless); rewriting history is optional.
 - Delete `GBIF/gbifID_to_aphiaID.R` + `gbif_aphiaid_cache.csv` (retired)?

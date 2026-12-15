@@ -1453,3 +1453,46 @@ filters → low-resolution filter → gear strings → dates → Recovery (with 
 - Update `glossary.xlsx`, `column_data_types.xlsx`, `column_mapping.xlsx`, README numbers and the manuscript for new
   columns (gearCategory, dateSource) and the filled specificEpithet. Publish the absence and low-resolution logs.
 - All a-b-h results change once it runs on the new BENTH-MARC.
+
+## 2026-12-15: two open deduplication questions checked
+
+- **OGSL box cores vs CRITTERBASE "Benthos Beaufort Sea 2009/2010/2011 Archambault": not duplicates.** 43 OGSL cores (2,331
+  records, 80-107 W) are at least 950 km from the Archambault stations (131-137 W). OGSL's event file does list the Beaufort
+  2009-2011 stations (67 box cores, 49 trawls), many within 200 m and about a day of CRITTERBASE stations, but without
+  occurrences in v1 (43 of 1,134 events have any): they would be duplicates if a later export adds them. Canadian Museum of Nature (GBIF):
+  37 records on the same day and within 2 km of an OGSL core, 23 share a taxon with it: possibly specimens from the cores,
+  not proven, kept.
+- **Equinor cold-water coral surveys (GBIF a494949a, doi 10.15468/xq8pcy): each coral observation published twice** (%
+  cover and m2 living coral; SOURCE_ERRORS OG-13). New cells in GBIF/GBIF.ipynb (`PAIRED_MEASUREMENTS`): % record kept,
+  both values from verbatim.txt in occurrenceRemarks, m2 record dropped, contradiction at ST15906_006 flagged; stops when the
+  dataset is gone or the pairs are incomplete. Scratch test: gbif_final 3,049,679 -> 3,049,340 (-339), no other dataset
+  changed; after the absence step 4,250,323 -> 4,250,042 (-281), same locations and taxa. Not run for real.
+
+## 2026-12-15: sieveFraction_µm renamed sieveFraction_um
+
+Renamed in the CB, GBIF, OBIS and OGSL notebooks and `column_data_types.xlsx` (`glossary.xlsx` and `column_mapping.xlsx` already
+had _um); `Deduplicate/dedup_fill.py` finds the column by its prefix. Scratch test: ogsl_final and cb_final identical to the
+current files apart from the name (2,334 and 110,299 values). GBIF, OBIS and the later steps not tested. Not run for real.
+
+## Record-level datasetID, license, rightsHolder, bibliographicCitation (2026-12-15)
+
+User decisions 2026-12-15: stricter licence where record and dataset differ; inferred rights holders accepted per record
+(`rightsHolderBasis` in `Final/datasets.xlsx`); citation always the dataset's; larger CSV files accepted. Built in
+`Final/record_rights.py`, called by `Final/final.ipynb` after the dataset table; values joined from the harvest files by sourceID.
+Scratch test on the final of 2026-12-15 (2,792,867 records): datasetID a DOI in 2,619,582, a url in 173,285; rightsHolder
+empty in 34 (Biodiversitätsdatenbank Salzburg: GBIF creator "n/a", since skipped, the publisher is used); 6 datasets with a licence difference (2,868 records, SOURCE_ERRORS OG-16), only
+Rotterdam's records (1,572) change against their own licence to a stricter CC licence than CC-BY; rerun gives the same result.
+`license_code()` now reads GBIF's `CC0_1_0`. TUNU 2015 & 2017: CC-BY-SA-4.0 changed to
+CC-BY-4.0 by the user 2026-12-15 (as on Zenodo), so no share-alike dataset is left.
+
+## Real run 2026-12-15 17:30 (`--from 4`, logs/pipeline/2026-12-15_1629, 61 min, no stop)
+
+- Final 2,792,551 records (-316: 281 Equinor pairs, 35 GBIF records read twice), 658 datasets, 75 columns, benthmarcID first and unique.
+- Four datasets switched from the GBIF to the OBIS copy (about 1,000 records; GBIF-only columns such as acceptedTaxonKey and issue lose
+  those values): Distribution of deep-sea sponges in the North Atlantic (941 records per copy), Polychaeta distribution data (166),
+  Belgian coastal area (25), Murina (69). Reason: the records read twice made the GBIF copy look larger; now the copies tie
+  and the tie order puts OBIS first. The sponge dataset now has its OBIS title ("... - Data from the SponGES project").
+- Review files: no decision lost. The Belgian pair now matches >= 90 %, so its decision moved to `not_current`.
+- Station stage: 6,803 stations (19,626 records) removed; without year 3,908 stations (11,114 records, was 11,119), 1,862 one
+  taxon, 2,826 one phylum, 498 kept (494 weakly supported + 4 contradicting). No removed record is still in the final.
+- As before: 2 positions not reviewed for land (kept), 2 JAMSTEC EML pages could not be fetched.

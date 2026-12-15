@@ -68,8 +68,8 @@ CHECKED_COLUMNS = ["DOI", "license", "bibliographicCitation"]  # a dataset witho
 # Final/datasets.xlsx: the user's columns first, in the user's order (2026-12-14), then the other columns.
 OUTPUT_COLUMNS = [
     "datasetKey", "datasetTitle", "DOI", "url", "license", "bibliographicCitation", "published", "numberOfRecords",
-    "publisher", "publishingCountry", "rightsHolder", "relatedPublication", "relatedPublicationDOI", "curatorSource",
-    "curatorNote", "sourceDatabase", "abstract", "licenseURL", "accessRights",
+    "publisher", "publishingCountry", "rightsHolder", "rightsHolderBasis", "relatedPublication", "relatedPublicationDOI",
+    "curatorSource", "curatorNote", "sourceDatabase", "abstract", "licenseURL", "accessRights",
 ]
 # Manual file: columns the curator may change (pre-filled with the automatic values) ...
 EDITABLE_COLUMNS = [
@@ -478,7 +478,7 @@ def license_code(text):
     if is_empty(text):
         return None
     t = re.sub(r"\s+", " ", str(text)).strip().lower().replace("licences", "licenses")  # \s includes no-break spaces
-    if "publicdomain/zero" in t or re.search(r"\bcc[ _-]?0\b|cc-zero|creative commons zero|waived all rights", t):
+    if "publicdomain/zero" in t or re.search(r"\bcc[ _-]?0(?![0-9.])|cc-zero|creative commons zero|waived all rights", t):
         return "CC0-1.0"
     if "publicdomain/mark" in t:
         return "PDM-1.0"
@@ -975,9 +975,13 @@ def _person(given, surname):
     return clean_text(" ".join(filter(None, [given, surname])))
 
 
+# Texts publishers write where they have no name (GBIF c1492854: creator organization "n/a", SOURCE_ERRORS OG-28)
+NO_NAME = {"n/a", "na", "n.a.", "none", "null", "nan", "unknown", "not available", "-"}
+
+
 def _orgs_else_persons(orgs, persons):
-    orgs = list(dict.fromkeys(filter(None, (clean_text(o) for o in orgs))))
-    persons = list(dict.fromkeys(filter(None, persons)))
+    orgs, persons = ([n for n in dict.fromkeys(filter(None, (clean_text(x) for x in names)))
+                      if n.lower() not in NO_NAME] for names in (orgs, persons))
     return "; ".join(orgs) if orgs else ("; ".join(persons) if persons else None)
 
 
@@ -1242,7 +1246,11 @@ DATASETS_README = [
     ("url", "OBIS datasets: their OBIS dataset page https://obis.org/dataset/<datasetKey> (user decision 2026-12-14)."),
     ("rightsHolder", "As the source states it; else (user decision 2026-12-14) the owner named in the dataset metadata, "
                      "the owner institution (ownerInstitutionCode, CRITTERBASE Institution), the dataset creators, or "
-                     "the publisher (hosting nodes excluded), in that order. The sources sheet gives the basis."),
+                     "the publisher (hosting nodes excluded), in that order. Records that name their own rights holder keep it in the "
+                     "occurrence file."),
+    ("rightsHolderBasis", "Where rightsHolder comes from: stated in the records, owner named in the dataset metadata, "
+                          "owner institution, dataset creators, publisher, or curator. All but the first and the last "
+                          "are assumptions of BENTH-MARC."),
     ("abstract", "The dataset's abstract; where it has none, the abstract of its parent dataset or source publication, "
                  "marked by a prefix."),
     ("duplicateDatasets", "Datasets whose records were removed as duplicates of this dataset: whole copies of the dataset, "

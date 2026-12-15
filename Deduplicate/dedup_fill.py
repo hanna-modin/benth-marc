@@ -69,7 +69,7 @@ GROUPS = {
     'verbatimDate': ['verbatimDate'],
     'gear': ['gear', 'gearCategory'],
     'meshSize': ['meshSize_mm'],
-    'sieveFraction': None,  # the column name with µ, taken from the data
+    'sieveFraction': None,  # sieveFraction_um, found by its prefix (files made before the rename of 2026-12-15 have _µm)
     'lifeStage': ['lifeStage'],
     'sex': ['sex'],
     'identificationQualifier': ['identificationQualifier'],
