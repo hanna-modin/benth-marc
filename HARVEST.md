@@ -20,7 +20,7 @@ pointer here.
 
 ## START HERE (2026-12-14 ~10:00; details in the last log bullets below)
 
-COLUMN NAMES AND verbatimDepth (2026-12-15, user decisions; NOT committed, NOT run for real). Changed where the columns are
+COLUMN NAMES AND verbatimDepth (2026-12-15, user decisions; committed 7024ef8, real run DONE). Changed where the columns are
 made, so the pipeline is easy to follow for others:
 - verbatimID -> occurrenceID (Darwin Core) in GBIF.ipynb, OBIS.ipynb, CB.ipynb (empty), OGSL.ipynb (now FILLED with the
   export's occurrenceID; was empty) and dedup_fill.py.
@@ -34,7 +34,7 @@ made, so the pipeline is easy to follow for others:
   names: change when it moves to v2.
 - Open: 4,657 OBIS records whose verbatimDepth and min/max disagree: not looked into.
 
-DUPLICATES REMOVED BY HAND IN final.ipynb (2026-12-15, user: make the changes; NOT committed, NOT run for real):
+DUPLICATES REMOVED BY HAND IN final.ipynb (2026-12-15, user: make the changes; committed 7024ef8, real run DONE):
 - Found: the final of 2026-12-14 lost ~4,085 records because deduplication kept one copy and Final/final.ipynb then removed
   that copy by key: DFO Quebec MLI museum collection 2,061 (the dataset has NO records in that final), MAREANO grab 1,828,
   MAREANO beam trawl 196. The DNV removal did nothing any more (stage 1 finds that copy).
@@ -51,7 +51,7 @@ DUPLICATES REMOVED BY HAND IN final.ipynb (2026-12-15, user: make the changes; N
   20,446, 11,648 have no year (missing = missing matches), 348 contradict the kept record in count/density/biomass/depth,
   1,627 have nothing to compare. Suggested, user has NOT decided: review file for contradicting stations, confidence levels.
 
-DUPLICATE COLUMNS + STATION RULES (2026-12-15, user decisions; BUILT, scratch test PASSED, NOT committed, NOT run for real):
+DUPLICATE COLUMNS + STATION RULES (2026-12-15, user decisions; committed 7024ef8, real run DONE 2026-12-15):
 - User decisions: station stage stays; stations whose values contradict the kept one go to a review file and are NOT removed
   until decided; stations with one taxon and no year are removed only when the two datasets share >= 10 better-supported
   stations (3+ taxa, or 2+ taxa and a full date; the cut-off 10 is Claude's, with 1 only 37 more records), else review;
@@ -88,14 +88,20 @@ DUPLICATE COLUMNS + STATION RULES (2026-12-15, user decisions; BUILT, scratch te
   benthos" -> Canadian Museum of Nature, because the station with the most records now wins). Final/duplicates.parquet:
   1,446,098 rows, 14,210 without a matching record, every other one points to a record in the final; duplicateDatasets filled
   for 250 of 658 datasets. Built verbatimDepth texts left: 0.
-- REVIEWER COMMENT ON UNDATED STATIONS (2026-12-15; numbers of step 18, station stage only, UPDATE AFTER THE REAL RUN): old rule
+- REVIEWER COMMENT ON UNDATED STATIONS (2026-12-15; numbers of step 18, station stage only, the real run of 2026-12-15 gave the same): old rule
   (real run 2026-12-14): 8,159 stations removed (66,998 records), 4,406 of them without year (11,648 records; 2,360 with one taxon,
   3,324 with one phylum). New rule (scratch): 3,908 without year (11,119 records; 1,862 one taxon, 2,826 one phylum), 498 undated
   stations now kept. Depth comparable in ~10,400 of the 11,648 records, > 99 % agree. The count for the version the reviewer read
   cannot be recovered (stations.parquet overwritten). Only datasets with different titles are compared in this stage. Draft reply
   given in the chat; the Methods paragraph in Manuscript/BENTH-MARC.docx still describes the old rule and must be rewritten.
-- AFTER THE TEST: (1) user fills station_duplicates_manual.xlsx (optional); (2) commit (asked, user has not answered); (3) real
-  run `python run_pipeline.py --from 4` (~70 min, close all xlsx files); (4) a-b-h: names to change are in its CLAUDE.md.
+- REAL RUN `--from 4` DONE (2026-12-15 12:05, code of commit 7024ef8): no stop; final 2,792,867 records, 658 datasets, 71 columns;
+  every value equal to the scratch test, also Final/duplicates.parquet (only the position of isMarine, isBrackish and
+  duplicateRecords among the columns differs). Station numbers as in the scratch test, so the reviewer numbers below/above stand.
+  Deduplicate/station_duplicates_manual.xlsx exists now: 88 contradicting stations, 39 undated pairs, all undecided (they stay in
+  the data; after decisions rerun `--from 18`, and update the reviewer numbers).
+- LICENSE (MIT; Hanna Modin and UiT), CITATION.cff and README section "License and citation" added; the OGSL contact list is no
+  longer tracked (user commits 23d2a02, 77227a4; not pushed). UiT's answer on MIT still to come.
+- STILL OPEN: rewrite the Methods paragraph on deduplication in the manuscript; a-b-h names (in its CLAUDE.md).
 - Backups of files before today's edits: scratchpad 270987802875 backup/, backup2/, backup3/, backup4/ (and git HEAD 7d41fc2).
 
 AFTERNOON 2026-12-14 (user away; Claude; NOT committed). Order of work: (1) dataset table finished + written for real,
