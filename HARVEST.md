@@ -99,6 +99,9 @@ DUPLICATE COLUMNS + STATION RULES (2026-12-15, user decisions; committed 7024ef8
   duplicateRecords among the columns differs). Station numbers as in the scratch test, so the reviewer numbers below/above stand.
   Deduplicate/station_duplicates_manual.xlsx exists now: 88 contradicting stations, 39 undated pairs, all undecided (they stay in
   the data; after decisions rerun `--from 18`, and update the reviewer numbers).
+- COLUMN ORDER (user, 2026-12-15): ID renamed benth-marcID and first; the other columns in alphabetical order (upper/lower case
+  alike), set in the ID cell of Final/final.ipynb (the earlier steps keep an empty placeholder `ID`). glossary.xlsx: names
+  aphiaID, geomorphologicalCategory, hasGeospatialIssues corrected, same order; column_mapping.xlsx renamed. Applied to merged_all_final.parquet, the CSV files per LME and column_coverage.csv; all values unchanged.
 - LICENSE (MIT; Hanna Modin and UiT), CITATION.cff and README section "License and citation" added; the OGSL contact list is no
   longer tracked (user commits 23d2a02, 77227a4; not pushed). UiT's answer on MIT still to come.
 - STILL OPEN: rewrite the Methods paragraph on deduplication in the manuscript; a-b-h names (in its CLAUDE.md).
