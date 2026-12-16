@@ -24,7 +24,7 @@ gear strings or count/density candidates need a curator's decision. API caches a
   compare the env's versions with `environment.yml` before a release. For others: `environment.yml` (env + kernel "benth-marc"), `install_R_packages.R`.
   R: `Rscript` (R 4.5.2). Notebooks and R scripts find the repo root themselves (the folder with `run_pipeline.py`;
   no absolute paths since 2026-12-11).
-- Runner `run_pipeline.py` (22 steps, harvest to final; GEBCO download = step 14 before Recovery, GEBCO depth = step 20; default from step 3; `--list`, `--from`, `--to`; logs in
+- Runner `run_pipeline.py` (23 steps, harvest to final; taxon filter check = step 12 (new 2026-12-16: later steps moved up by one), GEBCO download = step 15 before Recovery, GEBCO depth = step 21; default from step 3; `--list`, `--from`, `--to`; logs in
   `logs/pipeline/`). Here run with `BENTH_MARC_KERNEL=arctic-benthic-hotspots-conda` and the a-b-h .conda on PATH.
   First real runs 2026-12-11 (from the merge). README "Running the pipeline" = setup, inputs, review loop. Data files are gitignored;
   `*.xlsx` is in `.gitignore` too, but 19 manual xlsx files are tracked anyway. New ones (e.g.
@@ -41,6 +41,9 @@ position/depth corrections from `Corrections/record_corrections_manual.xlsx`) �
 `Validate_nomenclature/validate_nomenclature.r` → `Functional_groups/functional_groups.r` (new ids -> `*_new.xlsx`, curator
 appends to the manual files; `--refresh` in both = all ids again + `Validate_nomenclature/worms_refresh_review.py`;
 functional groups also write a `parasitic` column from WoRMS, 2026-12-13) →
+`Filters/taxon_filter_check.py` (since 2026-12-16: compares the taxon filter with WoRMS functional groups,
+environment, isExtinct, parasitism; removes nothing; stops on undecided rows of `Filters/taxon_filter_manual.xlsx`; tables in
+`Filters/taxon_filter_check.xlsx`; `Filters/taxon_removals_manual.xlsx` is also the list of the harvests: rules with `harvest` = x) →
 `Filters/filters.ipynb` (taxonomy from the accepted taxon's own row, specificEpithet; writes
 `Filters/merged_all_filtered.parquet`, then, last cell, low-resolution + medusa filters (`Filters/low_resolution_manual.xlsx`,
 `Filters/medusa_manual.xlsx`) -> `Filters/merged_all_lowres.parquet`; plankton-type datasets: screen only,

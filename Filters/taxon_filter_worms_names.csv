@@ -1,0 +1,631 @@
+key,AphiaID,remark,retrieved
+class|Aves,1836.0,,2026-12-16
+class|Mammalia,1837.0,,2026-12-16
+class|Amphibia,178701.0,,2026-12-16
+class|Arachnida,1300.0,,2026-12-16
+class|Chilopoda,1304.0,,2026-12-16
+class|Collembola,118086.0,,2026-12-16
+class|Diplopoda,1305.0,,2026-12-16
+class|Insecta,1307.0,,2026-12-16
+class|Archiacanthocephala,147799.0,,2026-12-16
+class|Squamata,,only at another rank: Order,2026-12-16
+class|Diplura,1490567.0,,2026-12-16
+class|Symphyla,394515.0,,2026-12-16
+class|Cricoconarida,1298360.0,,2026-12-16
+class|Rostroconchia,849233.0,,2026-12-16
+class|Trilobita,877220.0,,2026-12-16
+class|Cestoda,1051.0,,2026-12-16
+class|Gordioida,162563.0,,2026-12-16
+class|Coelacanthi,843665.0,,2026-12-16
+class|Cubozoa,135219.0,,2026-12-16
+class|Elasmobranchii,10193.0,,2026-12-16
+class|Eoacanthocephala,20300.0,,2026-12-16
+class|Holocephali,10196.0,,2026-12-16
+class|Monogenea,798.0,,2026-12-16
+class|Nuda,1250.0,,2026-12-16
+class|Palaeacanthocephala,20285.0,,2026-12-16
+class|Petromyzonti,843662.0,,2026-12-16
+class|Scyphozoa,135220.0,,2026-12-16
+class|Testudines,,only at another rank: Order,2026-12-16
+class|Thaliacea,22626.0,,2026-12-16
+class|Myxini,10189.0,,2026-12-16
+class|Dipneusti,843666.0,,2026-12-16
+class|Protura,1888303.0,,2026-12-16
+class|Branchiopoda,1069.0,,2026-12-16
+class|Leptocardii,104897.0,,2026-12-16
+class|Phylactolaemata,182712.0,,2026-12-16
+class|Craniata,104019.0,,2026-12-16
+class|Myxozoa,146271.0,,2026-12-16
+class|Tantulocarida,1083.0,,2026-12-16
+class|Trematoda,19948.0,,2026-12-16
+order|Salmoniformes,10305.0,,2026-12-16
+order|Gadiformes,10313.0,,2026-12-16
+order|Scorpaeniformes,10329.0,,2026-12-16
+order|Perciformes,11014.0,,2026-12-16
+order|Pleuronectiformes,10331.0,,2026-12-16
+order|Squaliformes,10211.0,,2026-12-16
+order|Pteropoda,325345.0,,2026-12-16
+order|Copelata,103353.0,,2026-12-16
+order|Osmeriformes,10304.0,,2026-12-16
+order|Flosculariaceae,17931.0,,2026-12-16
+order|Myctophiformes,10309.0,,2026-12-16
+order|Gasterosteiformes,10326.0,,2026-12-16
+order|Narcomedusae,16349.0,,2026-12-16
+order|Anguilliformes,10295.0,,2026-12-16
+order|Lumbriculida,177531.0,,2026-12-16
+order|Stomiiformes,10306.0,,2026-12-16
+order|Clupeiformes,10297.0,,2026-12-16
+order|Esociformes,154206.0,,2026-12-16
+order|Cypriniformes,154156.0,,2026-12-16
+order|Aulopiformes,10308.0,,2026-12-16
+order|Anostraca,148390.0,,2026-12-16
+order|Lophiiformes,10316.0,,2026-12-16
+order|Notacanthiformes,10294.0,,2026-12-16
+order|Arhynchobdellida,160002.0,,2026-12-16
+order|Oegopsida,11730.0,,2026-12-16
+order|Beryciformes,10322.0,,2026-12-16
+order|Belemnitida,1600798.0,,2026-12-16
+order|Syngnathiformes,10327.0,,2026-12-16
+order|Stephanoberyciformes,10321.0,,2026-12-16
+order|Zeiformes,10919.0,,2026-12-16
+order|Acipenseriformes,10288.0,,2026-12-16
+order|Lampriformes,10310.0,,2026-12-16
+order|Beloniformes,10320.0,,2026-12-16
+order|Arguloida,767376.0,,2026-12-16
+order|Saccopharyngiformes,10296.0,,2026-12-16
+order|Ophidiiformes,10314.0,,2026-12-16
+order|Tetraodontiformes,10332.0,,2026-12-16
+order|Siphonotretida,991168.0,,2026-12-16
+order|Polypteriformes,154219.0,,2026-12-16
+order|Mugiliformes,397228.0,,2026-12-16
+order|Amiiformes,151811.0,,2026-12-16
+order|Bivalvulida,120239.0,,2026-12-16
+order|Percopsiformes,154217.0,,2026-12-16
+order|Characiformes,151956.0,,2026-12-16
+order|Cetomimiformes,10323.0,,2026-12-16
+order|Batrachoidiformes,10315.0,,2026-12-16
+order|Modiomorphida,833292.0,,2026-12-16
+order|Siluriformes,154157.0,,2026-12-16
+order|Gobiesociformes,10317.0,,2026-12-16
+order|Osteoglossiformes,152241.0,,2026-12-16
+order|Fordillida,833022.0,,2026-12-16
+order|Millericrinida,123096.0,,2026-12-16
+order|Cyrtodontida,833089.0,,2026-12-16
+order|Gymnotiformes,154244.0,,2026-12-16
+order|Cyprinodontiformes,10319.0,,2026-12-16
+order|Lepisosteiformes,154571.0,,2026-12-16
+order|Atheriniformes,10318.0,,2026-12-16
+order|Encrinida,484684.0,,2026-12-16
+order|Petromyzontiformes,10201.0,,2026-12-16
+order|Orthocerida,1374984.0,,2026-12-16
+order|Calanoida,1100.0,,2026-12-16
+order|Gelyelloida,345938.0,,2026-12-16
+order|Misophrioida,22597.0,,2026-12-16
+order|Monstrilloida,1106.0,,2026-12-16
+order|Mormonilloida,22598.0,,2026-12-16
+order|Platycopioida,22605.0,,2026-12-16
+order|Polyarthra,,"only at another rank: Genus, Suborder",2026-12-16
+order|Euphausiacea,1128.0,,2026-12-16
+family|Paludicellidae,153726.0,,2026-12-16
+order|Spongillida,845456.0,,2026-12-16
+order|Unionida,160326.0,,2026-12-16
+order|Limnomedusae,1370.0,,2026-12-16
+order|Trachymedusae,16350.0,,2026-12-16
+order|Semaeostomeae,135225.0,,2026-12-16
+family|Hyperiidae,101417.0,,2026-12-16
+family|Phronimidae,101420.0,,2026-12-16
+family|Lanceolidae,101418.0,,2026-12-16
+family|Platyscelidae,101422.0,,2026-12-16
+family|Paraphronimidae,236594.0,,2026-12-16
+family|Cystisomatidae,101415.0,,2026-12-16
+family|Oxycephalidae,196118.0,,2026-12-16
+family|Lycaeidae,158321.0,,2026-12-16
+family|Euphausiidae,110671.0,,2026-12-16
+family|Lumbricidae,154884.0,,2026-12-16
+family|Augaptilidae,104077.0,,2026-12-16
+family|Calanidae,104079.0,,2026-12-16
+family|Discoidae,104084.0,,2026-12-16
+family|Heterorhabdidae,104087.0,,2026-12-16
+family|Metridinidae,104092.0,,2026-12-16
+family|Oncaeidae,128586.0,,2026-12-16
+family|Rhincalanidae,345271.0,,2026-12-16
+family|Sagittidae,5953.0,,2026-12-16
+family|Scinidae,101424.0,,2026-12-16
+family|Scolecitrichidae,104103.0,,2026-12-16
+family|Spinocalanidae,104104.0,,2026-12-16
+family|Tomopteridae,958.0,,2026-12-16
+family|Onchulidae,227115.0,,2026-12-16
+family|Acanthogammaridae,244471.0,,2026-12-16
+family|Cambaridae,234095.0,,2026-12-16
+family|Crangonyctidae,430454.0,,2026-12-16
+family|Crypturopodidae,732565.0,,2026-12-16
+family|Heterakidae,834811.0,,2026-12-16
+family|Hyalellidae,158103.0,,2026-12-16
+family|Hydridae,151708.0,,2026-12-16
+family|Lymnaeidae,160343.0,,2026-12-16
+family|Oxyuridae,826205.0,,2026-12-16
+family|Planorbidae,153908.0,,2026-12-16
+family|Porcellionidae,248310.0,,2026-12-16
+family|Potamidae,391197.0,,2026-12-16
+family|Sphaeriidae,489101.0,,2026-12-16
+family|Trachelipodidae,248325.0,,2026-12-16
+genus|Tomopteris,129715.0,,2026-12-16
+genus|Pelagobia,129329.0,,2026-12-16
+genus|Phalacrophorus,206129.0,,2026-12-16
+genus|Typhloscolex,129722.0,,2026-12-16
+genus|Acartia,104108.0,,2026-12-16
+genus|Aetideopsis,104111.0,,2026-12-16
+genus|Aglantha,117212.0,,2026-12-16
+genus|Augaptilus,104137.0,,2026-12-16
+genus|Bathykorus,458856.0,,2026-12-16
+genus|Benthosema,125815.0,,2026-12-16
+genus|Beroe,1434803.0,,2026-12-16
+genus|Botrynema,117107.0,,2026-12-16
+genus|Bradyidius,104115.0,,2026-12-16
+genus|Calocalanus,104193.0,,2026-12-16
+genus|Centropages,104159.0,,2026-12-16
+genus|Chiridiella,104116.0,,2026-12-16
+genus|Chiridius,104117.0,,2026-12-16
+genus|Conchoecia,127533.0,,2026-12-16
+genus|Crossota,117216.0,,2026-12-16
+genus|Cyclocaris,101602.0,,2026-12-16
+genus|Daphnia,148370.0,,2026-12-16
+genus|Dimophyes,135361.0,,2026-12-16
+genus|Dinonemertes,122429.0,,2026-12-16
+genus|Euchaeta,104174.0,,2026-12-16
+genus|Eukrohnia,105399.0,,2026-12-16
+genus|Euphausia,110673.0,,2026-12-16
+genus|Fritillaria,103358.0,,2026-12-16
+genus|Gaetanus,104121.0,,2026-12-16
+genus|Homoeonema,117111.0,,2026-12-16
+genus|Lucicutia,104183.0,,2026-12-16
+genus|Metridia,104190.0,,2026-12-16
+genus|Microcalanus,104164.0,,2026-12-16
+genus|Microsetella,115341.0,,2026-12-16
+genus|Oikopleura,103367.0,,2026-12-16
+genus|Onchocalanus,104201.0,,2026-12-16
+genus|Paraeuchaeta,196874.0,,2026-12-16
+genus|Pseudocalanus,104165.0,,2026-12-16
+genus|Pseudochirella,104126.0,,2026-12-16
+genus|Sagitta,105410.0,,2026-12-16
+genus|Scaphocalanus,104228.0,,2026-12-16
+genus|Scolecithricella,104229.0,,2026-12-16
+genus|Spinocalanus,104236.0,,2026-12-16
+genus|Temorites,104149.0,,2026-12-16
+genus|Thysanoessa,110679.0,,2026-12-16
+genus|Triconia,128691.0,,2026-12-16
+genus|Xanthocalanus,104204.0,,2026-12-16
+genus|Kinonchulus,227368.0,,2026-12-16
+genus|Micoletzkya,1296320.0,,2026-12-16
+genus|Pisidium,181554.0,,2026-12-16
+genus|Pyrgula,575798.0,,2026-12-16
+genus|Acanthechiniscus,955416.0,,2026-12-16
+genus|Bryocamptus,149909.0,,2026-12-16
+genus|Bryodelphax,342551.0,,2026-12-16
+genus|Bryodrilus,1040034.0,,2026-12-16
+genus|Chaetogaster,137356.0,,2026-12-16
+genus|Cornechiniscus,342556.0,,2026-12-16
+genus|Echiniscus,342562.0,,2026-12-16
+genus|Enchytronia,1062020.0,,2026-12-16
+genus|Eudorylaimus,153384.0,,2026-12-16
+genus|Euritina,468526.0,,2026-12-16
+genus|Glibertia,1590744.0,,2026-12-16
+genus|Harpacticella,150155.0,,2026-12-16
+genus|Helobdella,160018.0,,2026-12-16
+genus|Howeina,422842.0,,2026-12-16
+genus|Hypechiniscus,342573.0,,2026-12-16
+family|Inoceramidae,833124.0,,2026-12-16
+genus|Kikuchicamptus,1590943.0,,2026-12-16
+genus|Kuiperiana,422845.0,,2026-12-16
+genus|Limnodrilus,137388.0,,2026-12-16
+genus|Moraria,347529.0,,2026-12-16
+genus|Orthonotacythere,769713.0,,2026-12-16
+genus|Plectus,227271.0,,2026-12-16
+genus|Pseudechiniscus,342605.0,,2026-12-16
+genus|Pteroloxa,422869.0,,2026-12-16
+genus|Reticulipora,1372207.0,,2026-12-16
+genus|Rhyacodrilus,176320.0,,2026-12-16
+genus|Slavina,157596.0,,2026-12-16
+genus|Spirosperma,475530.0,,2026-12-16
+genus|Stephanosella,1255793.0,,2026-12-16
+genus|Stylaria,137359.0,,2026-12-16
+genus|Testechiniscus,342614.0,,2026-12-16
+genus|Uncinais,137360.0,,2026-12-16
+genus|Varichaetadrilus,994225.0,,2026-12-16
+genus|Vejdovskyella,157599.0,,2026-12-16
+genus|Wallerconcha,827473.0,,2026-12-16
+genus|Urnatella,395102.0,,2026-12-16
+|Acartia clausi,104251.0,,2026-12-16
+|Acartia longiremis,104257.0,,2026-12-16
+|Aetideopsis armata,104267.0,,2026-12-16
+|Aetideopsis minor,254600.0,,2026-12-16
+|Aetideopsis multiserrata,104270.0,,2026-12-16
+|Aetideopsis rostrata,104272.0,,2026-12-16
+|Aglantha digitale,117849.0,,2026-12-16
+|Aglantha digitalis,157611.0,,2026-12-16
+|Augaptilus glacialis,104372.0,,2026-12-16
+|Augaptilus spinifrons,104375.0,,2026-12-16
+|Bathykorus bouilloni,458859.0,,2026-12-16
+|Benthosema glaciale,126580.0,,2026-12-16
+|Beroe abyssicola,265150.0,,2026-12-16
+|Boroecia borealis,127766.0,,2026-12-16
+|Boroecia maxima,127767.0,,2026-12-16
+|Bosmina longirostris,,,2026-12-16
+|Botrynema brucei,117615.0,,2026-12-16
+|Botrynema ellinorae,117616.0,,2026-12-16
+|Bougainvillia superciliaris,117333.0,,2026-12-16
+|Bradyidius armatus,146735.0,"2 accepted homonyms, the first is used",2026-12-16
+|Bradyidius similis,104283.0,,2026-12-16
+|Calanus finmarchicus,104464.0,,2026-12-16
+|Calanus glacialis,104465.0,,2026-12-16
+|Calanus hyperboreus,104467.0,,2026-12-16
+|Centropages hamatus,104496.0,,2026-12-16
+|Chiridiella abyssalis,104284.0,,2026-12-16
+|Chiridiella macrodactyla,104287.0,,2026-12-16
+|Chiridiella pacifica,346271.0,,2026-12-16
+|Chiridiella reducta,350046.0,,2026-12-16
+|Chiridiella reductella,346272.0,,2026-12-16
+|Chiridius gracilis,104290.0,,2026-12-16
+|Chiridius obtusifrons,104292.0,,2026-12-16
+|Chiridius pacificus,346278.0,,2026-12-16
+|Clione limacina,139178.0,,2026-12-16
+|Conchoecia borealis,146852.0,,2026-12-16
+|Conchoecia elegans,150191.0,,2026-12-16
+|Conchoecia maxima,183084.0,,2026-12-16
+|Conchoecia obtusata,183086.0,,2026-12-16
+|Crossota millsae,285347.0,,2026-12-16
+|Crossota norvegica,117855.0,,2026-12-16
+|Crystallophyes amygdalina,135414.0,,2026-12-16
+|Cyanea capillata,135301.0,,2026-12-16
+|Cyclocaris guilelmi,102553.0,,2026-12-16
+|Dimophyes arctica,135418.0,,2026-12-16
+|Disco triangularis,346375.0,,2026-12-16
+|Discoconchoecia elegans,127782.0,,2026-12-16
+|Drepanopus bungei,149756.0,,2026-12-16
+|Euaugaptilus hyperboreus,104396.0,,2026-12-16
+|Eucalanus bungii,196775.0,,2026-12-16
+|Euchaeta farrani,220851.0,,2026-12-16
+|Eukrohnia bathypelagica,105414.0,,2026-12-16
+|Eukrohnia hamata,105416.0,,2026-12-16
+|Eurytemora richingsi,254621.0,,2026-12-16
+|Fritillaria borealis,103375.0,,2026-12-16
+|Fritillaria polaris,266042.0,,2026-12-16
+|Gaetanus brevirostris,346483.0,,2026-12-16
+|Gaetanus brevispinus,254602.0,,2026-12-16
+|Gaetanus tenuispinus,237965.0,,2026-12-16
+|Gaidius brevispinus,104316.0,,2026-12-16
+|Gaidius tenuispinus,104321.0,,2026-12-16
+|Gilia reticulata,196593.0,,2026-12-16
+|Haloptilus acutifrons,104422.0,,2026-12-16
+|Haloptilus pseudooxycephalus,346520.0,,2026-12-16
+|Heterorhabdus compactus,104578.0,,2026-12-16
+|Heterorhabdus norvegicus,104579.0,,2026-12-16
+|Homoeonema platygonon,117623.0,,2026-12-16
+|Hyalopontius typicus,135900.0,,2026-12-16
+|Hymenodora glacialis,107590.0,,2026-12-16
+|Hymenodora gracilis,107591.0,,2026-12-16
+|Hyperia galba,103251.0,,2026-12-16
+|Hyperia medusarum,103253.0,,2026-12-16
+|Jaschnovia tolli,247787.0,,2026-12-16
+|Lanceola clausii,325370.0,,2026-12-16
+|Lubbockia brevis,353202.0,,2026-12-16
+|Lubbockia glacialis,254606.0,,2026-12-16
+|Lucicutia anomala,104593.0,,2026-12-16
+|Lucicutia pacifica,353211.0,,2026-12-16
+|Lucicutia polaris,220910.0,,2026-12-16
+|Lucicutia pseudopolaris,346637.0,,2026-12-16
+|Margelopsis hartlaubii,117742.0,,2026-12-16
+|Meganyctiphanes norvegica,110690.0,,2026-12-16
+|Mertensia ovum,106377.0,,2026-12-16
+|Metridia longa,104632.0,,2026-12-16
+|Metridia lucens,104633.0,,2026-12-16
+|Metridia pacifica,196784.0,,2026-12-16
+|Microcalanus pusillus,157675.0,,2026-12-16
+|Microcalanus pygmaeus,104513.0,,2026-12-16
+|Microsetella norvegica,116115.0,,2026-12-16
+|Mimocalanus crassus,346683.0,,2026-12-16
+|Mimocalanus damkaeri,348210.0,,2026-12-16
+|Mimocalanus nudus,104841.0,,2026-12-16
+|Mimocalanus sulcifrons,353500.0,,2026-12-16
+|Mimonectes stephenseni,715130.0,,2026-12-16
+|Muggiaea bargmannae,135442.0,,2026-12-16
+|Neocalanus cristatus,104470.0,,2026-12-16
+|Oikopleura dioica,1770057.0,,2026-12-16
+|Oikopleura vanhoeffeni,,,2026-12-16
+|Oikopleura labradoriensis,,,2026-12-16
+|Oikopleura vanhoffeni,,,2026-12-16
+|Oithona atlantica,106642.0,,2026-12-16
+|Oithona similis,106656.0,,2026-12-16
+|Oligobrachia haakonmosbiensis,129110.0,,2026-12-16
+|Oncaea borealis,149765.0,,2026-12-16
+|Oncaea compacta,344717.0,,2026-12-16
+|Oncaea delicata,128930.0,,2026-12-16
+|Oncaea englishi,128931.0,,2026-12-16
+|Oncaea lacinia,128935.0,,2026-12-16
+|Oncaea minuta,149767.0,,2026-12-16
+|Oncaea ornata,128944.0,,2026-12-16
+|Oncaea parila,128946.0,,2026-12-16
+|Oncaea prolata,344725.0,,2026-12-16
+|Oncaea pumilis,128948.0,,2026-12-16
+|Onchocalanus cristatus,104694.0,,2026-12-16
+|Paraeuchaeta barbata,104557.0,,2026-12-16
+|Paraeuchaeta glacialis,104560.0,,2026-12-16
+|Paraeuchaeta gracilis,104561.0,,2026-12-16
+|Paraeuchaeta norvegica,104566.0,,2026-12-16
+|Paraeuchaeta polaris,104568.0,,2026-12-16
+|Paragotoea bathybia,117457.0,,2026-12-16
+|Paraheterorhabdus compactus,254603.0,,2026-12-16
+|Pelagobia longicirrata,130219.0,,2026-12-16
+|Periphylla periphylla,135294.0,,2026-12-16
+|Phaennocalanus unispinosus,362050.0,,2026-12-16
+|Phalacrophorus borealis,338262.0,,2026-12-16
+|Plotocnide borealis,117458.0,,2026-12-16
+|Proceroecia vityazi,1565062.0,,2026-12-16
+|Pseudocalanus acuspes,104514.0,,2026-12-16
+|Pseudocalanus elongatus,104515.0,,2026-12-16
+|Pseudocalanus major,104516.0,,2026-12-16
+|Pseudocalanus minutus,104517.0,,2026-12-16
+|Pseudochirella spectabilis,104339.0,,2026-12-16
+|Pseudosagitta maxima,105445.0,,2026-12-16
+|Rhabdoon reesi,254609.0,,2026-12-16
+|Rhabdoon singulare,117989.0,,2026-12-16
+|Sagitta bipunctata,105448.0,,2026-12-16
+|Sagitta maxima,105457.0,,2026-12-16
+|Scaphocalanus acrocephalus,254610.0,,2026-12-16
+|Scaphocalanus brevicornis,104790.0,,2026-12-16
+|Scaphocalanus magnus,104798.0,,2026-12-16
+|Scaphocalanus medius,104799.0,,2026-12-16
+|Scaphocalanus polaris,254611.0,,2026-12-16
+|Scina borealis,103278.0,,2026-12-16
+|Scolecithricella minor,104811.0,,2026-12-16
+|Scolecitrichopsis polaris,720272.0,,2026-12-16
+|Sminthea arctica,117866.0,,2026-12-16
+|Solmundella bitentaculata,117267.0,,2026-12-16
+|Spinocalanus abyssalis,104846.0,,2026-12-16
+|Spinocalanus antarcticus,254612.0,,2026-12-16
+|Spinocalanus brevicaudatus,104848.0,,2026-12-16
+|Spinocalanus elongatus,254613.0,,2026-12-16
+|Spinocalanus horridus,104851.0,,2026-12-16
+|Spinocalanus longicornis,104852.0,,2026-12-16
+|Spinocalanus magnus,104853.0,,2026-12-16
+|Spinocalanus polaris,104855.0,,2026-12-16
+|Spinocalanus spinosus,104856.0,,2026-12-16
+|Temora longicornis,104878.0,,2026-12-16
+|Temorites brevis,104459.0,,2026-12-16
+|Themisto abyssorum,103259.0,,2026-12-16
+|Themisto compressa,156451.0,,2026-12-16
+|Themisto gaudichaudii,325384.0,,2026-12-16
+|Thysanoessa inermis,110708.0,,2026-12-16
+|Thysanoessa longicaudata,110709.0,,2026-12-16
+|Thysanoessa raschii,110711.0,,2026-12-16
+|Tomopteris helgolandica,131554.0,,2026-12-16
+|Triconia borealis,128956.0,,2026-12-16
+|Triconia conifera,128957.0,,2026-12-16
+|Triconia minuta,128960.0,,2026-12-16
+|Typhloscolex muelleri,131582.0,,2026-12-16
+|Xanthocalanus borealis,104701.0,,2026-12-16
+|Xanthocalanus hirtipes,360768.0,,2026-12-16
+|Xanthocalanus polarsternae,423829.0,,2026-12-16
+|Xanthocalanus profundus,104713.0,,2026-12-16
+|Xanthocalanus spinodenticulatus,423830.0,,2026-12-16
+|Apherusa glacialis,102166.0,,2026-12-16
+|Gammarus wilkitzkii,102297.0,,2026-12-16
+|Onisimus glacialis,102644.0,,2026-12-16
+|Onisimus nanseni,102647.0,,2026-12-16
+|Paracratis minuta,1765892.0,,2026-12-16
+|Spirotropis modiolus,139662.0,,2026-12-16
+|Membranipora limbata,1412088.0,,2026-12-16
+|Cristatella mucedo,254615.0,,2026-12-16
+|Embolocephalus nikolskyi,1040959.0,,2026-12-16
+|Cernosvitoviella atrata,137398.0,,2026-12-16
+|Clavisparsa clavata,1043400.0,,2026-12-16
+|Claxtonia wendti,1665457.0,,2026-12-16
+|Cluthia cluthae,128183.0,,2026-12-16
+|Cognettia lapponica,1073463.0,,2026-12-16
+|Cognettia varisetosa,1320683.0,,2026-12-16
+|Cytheridea punctillata,460821.0,,2026-12-16
+|Cytheropteron arcuatum,157637.0,,2026-12-16
+|Cytheropteron biconvexa,460942.0,,2026-12-16
+|Cytheropteron champlainum,423307.0,,2026-12-16
+|Cytheropteron sulense,461022.0,,2026-12-16
+|Cytheropteron suzdalskyi,423320.0,,2026-12-16
+|Cytheropteron tumefactum,461032.0,,2026-12-16
+|Escharella trispinosa,1402051.0,,2026-12-16
+|Eumonhystera minuta,1054492.0,,2026-12-16
+|Gammarus pulex,234074.0,,2026-12-16
+|Glossiphonia complanata,160017.0,,2026-12-16
+|Glossiphonia verrucata,1372692.0,,2026-12-16
+|Henlea dicksoni,1347872.0,,2026-12-16
+|Henlea heleotropha,1071120.0,,2026-12-16
+|Henlea similis,1070114.0,,2026-12-16
+|Krithe glacialis,423472.0,,2026-12-16
+|Lepetella laterocompressa,140184.0,,2026-12-16
+|Macoma obliqua,423498.0,,2026-12-16
+|Mancikellia divae,706613.0,,2026-12-16
+|Marionina deminuta,1346539.0,,2026-12-16
+|Mesenchytraeus beringensis,1068860.0,,2026-12-16
+|Mesenchytraeus chaunus,1070488.0,,2026-12-16
+|Mesenchytraeus falciformis,1068806.0,,2026-12-16
+|Mesenchytraeus flavus,1348014.0,,2026-12-16
+|Mesenchytraeus kontrimavichusi,1070490.0,,2026-12-16
+|Mesenchytraeus primaevus,1068807.0,,2026-12-16
+|Mesenchytraeus svetae,1070491.0,,2026-12-16
+|Mesenchytraeus tundrus,1070492.0,,2026-12-16
+|Mesenteripora meandrina,730406.0,,2026-12-16
+|Metopaulias depressus,444591.0,,2026-12-16
+|Nais communis,137480.0,,2026-12-16
+|Onychocella propinqua,1412563.0,,2026-12-16
+|Paracyprideis pseudopunctillata,423638.0,,2026-12-16
+|Phylactella peristomata,1406479.0,,2026-12-16
+|Saccella pennula,1642842.0,,2026-12-16
+|Schizoporella biaperta,156389.0,,2026-12-16
+|Semicytherura complanata,423752.0,,2026-12-16
+|Tasserkidrilus americanus,1040983.0,,2026-12-16
+|Asellus aquaticus,148667.0,,2026-12-16
+family|Myzostomatidae,22609.0,,2026-12-16
+genus|Myzostoma,129364.0,,2026-12-16
+family|Hansenocarididae,1636899.0,,2026-12-16
+|Hansenocaris itoi,150308.0,,2026-12-16
+|Facetotecta,150305.0,,2026-12-16
+class|Holostei,1517380.0,,2026-12-16
+class|Teleostei,293496.0,,2026-12-16
+class|Chondrostei,1517379.0,,2026-12-16
+|Actinopterygii,10194.0,,2026-12-16
+|Agnatha,1829.0,,2026-12-16
+|Nucula minima,1510149.0,,2026-12-16
+order|Ceratitida,,,2026-12-16
+order|Prolecanitida,,,2026-12-16
+order|Agoniatitida,,,2026-12-16
+order|Leperditicopida,715608.0,,2026-12-16
+genus|Inoceramidae,,only at another rank: Family,2026-12-16
+order|Paludicellidae,,only at another rank: Family,2026-12-16
+family|Sinolapotamon patellifer,,only at another rank: Species,2026-12-16
+family|Cyprididae,146873.0,,2026-12-16
+genus|Candona,415154.0,,2026-12-16
+|Asellus (Asellus) aquaticus,264152.0,,2026-12-16
+|Cyclocypris ovum,558761.0,,2026-12-16
+family|Mononchidae,227133.0,,2026-12-16
+genus|Prionchulus,583012.0,,2026-12-16
+family|Milnesiidae,342537.0,,2026-12-16
+family|Macrobiotidae,342534.0,,2026-12-16
+genus|Macrobiotus,342581.0,,2026-12-16
+genus|Milnesium,342586.0,,2026-12-16
+family|Acanthobdellidae,1779404.0,,2026-12-16
+|Acanthobdella peledina,763070.0,,2026-12-16
+order|Dendrogastrida,103948.0,,2026-12-16
+|Dendrogaster arctica,429624.0,,2026-12-16
+|Ulophysema oeresundense,103968.0,,2026-12-16
+family|Glossiphoniidae,160008.0,,2026-12-16
+genus|Glossiphonia,160016.0,,2026-12-16
+family|Echinomermellidae,1661369.0,,2026-12-16
+|Echinomermella matsi,123071.0,,2026-12-16
+family|Trichostrongylidae,834872.0,,2026-12-16
+genus|Epomidiostomum,1584794.0,,2026-12-16
+family|Triangulidae,1391654.0,,2026-12-16
+family|Clistosaccidae,134760.0,,2026-12-16
+family|Duplorbidae,134761.0,,2026-12-16
+family|Mycetomorphidae,293295.0,,2026-12-16
+family|Peltogasterellidae,1391653.0,,2026-12-16
+family|Peltogastridae,134763.0,,2026-12-16
+family|Sacculinidae,134764.0,,2026-12-16
+genus|Sylon,835619.0,,2026-12-16
+genus|Peltogaster,134777.0,,2026-12-16
+|Clistosaccus paguri,134786.0,,2026-12-16
+|Duplorbis ocarina,463688.0,,2026-12-16
+|Mycetomorpha vancouverensis,463702.0,,2026-12-16
+|Cyphosaccus norvegicus,134794.0,,2026-12-16
+|Peltogasterella gracilis,463717.0,,2026-12-16
+|Briarosaccus callosus,157797.0,,2026-12-16
+|Galatheascus striatus,134795.0,,2026-12-16
+|Tortugaster boschmai,134800.0,,2026-12-16
+|Trachelosaccus hymenodorae,134801.0,,2026-12-16
+|Heterosaccus papillosus,463739.0,,2026-12-16
+|Sacculina carcini,134805.0,,2026-12-16
+|Triangulus munidae,134793.0,,2026-12-16
+order|Siphonostomatoida,1104.0,,2026-12-16
+genus|Cyphocaris,101603.0,,2026-12-16
+|Metacyphocaris helgae,102622.0,,2026-12-16
+|Zoea,881904.0,,2026-12-16
+family|Typhloscolecidae,959.0,,2026-12-16
+family|Lopadorrhynchidae,933.0,,2026-12-16
+family|Iospilidae,155189.0,,2026-12-16
+genus|Lopadorrhynchus,129326.0,,2026-12-16
+|Alciopini,932.0,,2026-12-16
+|Bathypelagobia polaris,1465515.0,,2026-12-16
+|Lopadorrhynchus brevis,130211.0,,2026-12-16
+class|Sphenodontia,1517374.0,,2026-12-16
+order|Squamata,196109.0,,2026-12-16
+order|Testudines,2689.0,,2026-12-16
+|Japetella diaphana,138849.0,,2026-12-16
+|Gigantocypris muelleri,127715.0,,2026-12-16
+order|Cyclopoida,1101.0,,2026-12-16
+|Bosmina (Bosmina) longirostris,148379.0,,2026-12-16
+|Oikopleura (Vexillaria) vanhoeffeni,103417.0,,2026-12-16
+|Oikopleura (Vexillaria) labradoriensis,103413.0,,2026-12-16
+class|Hexapoda,,only at another rank: Subphylum,2026-12-16
+order|Stylommatophora,447.0,,2026-12-16
+order|Diplura,,"only at another rank: Class, Genus",2026-12-16
+|Vertebrata,146419.0,,2026-12-16
+order|Canuelloida,1035042.0,,2026-12-16
+genus|Boroecia,127531,,2026-12-16
+genus|Bosmina,106265,,2026-12-16
+genus|Bougainvillia,117015,,2026-12-16
+genus|Calanus,104152,,2026-12-16
+genus|Clione,137793,,2026-12-16
+genus|Crystallophyes,135358,,2026-12-16
+genus|Cyanea,135259,,2026-12-16
+genus|Disco,104168,,2026-12-16
+genus|Discoconchoecia,127536,,2026-12-16
+genus|Drepanopus,149746,,2026-12-16
+genus|Euaugaptilus,104139,,2026-12-16
+genus|Eucalanus,104171,,2026-12-16
+genus|Eurytemora,104240,,2026-12-16
+genus|Gaidius,104122,,2026-12-16
+genus|Gilia,196592,,2026-12-16
+genus|Haloptilus,104140,,2026-12-16
+genus|Heterorhabdus,104178,,2026-12-16
+genus|Hyalopontius,135616,,2026-12-16
+genus|Hymenodora,107021,,2026-12-16
+genus|Hyperia,101796,,2026-12-16
+genus|Jaschnovia,104123,,2026-12-16
+genus|Lanceola,101801,,2026-12-16
+genus|Lubbockia,128672,"2 accepted homonyms, the first is used",2026-12-16
+genus|Margelopsis,117151,,2026-12-16
+genus|Meganyctiphanes,110674,,2026-12-16
+genus|Mertensia,106341,,2026-12-16
+genus|Mimocalanus,104234,,2026-12-16
+genus|Mimonectes,101802,,2026-12-16
+genus|Muggiaea,135366,,2026-12-16
+genus|Neocalanus,104155,,2026-12-16
+genus|Oithona,106485,,2026-12-16
+genus|Oligobrachia,129102,,2026-12-16
+genus|Oncaea,128690,,2026-12-16
+genus|Paragotoea,117063,,2026-12-16
+genus|Paraheterorhabdus,254394,,2026-12-16
+genus|Periphylla,135252,,2026-12-16
+genus|Phaennocalanus,347765,,2026-12-16
+genus|Plotocnide,117064,,2026-12-16
+genus|Proceroecia,127555,,2026-12-16
+genus|Pseudosagitta,105409,,2026-12-16
+genus|Rhabdoon,117257,,2026-12-16
+genus|Scina,101810,,2026-12-16
+genus|Scolecitrichopsis,345359,,2026-12-16
+genus|Sminthea,117222,,2026-12-16
+genus|Solmundella,116997,,2026-12-16
+genus|Temora,104241,,2026-12-16
+genus|Themisto,101800,,2026-12-16
+genus|Apherusa,101509,,2026-12-16
+genus|Gammarus,101537,,2026-12-16
+genus|Onisimus,101631,,2026-12-16
+genus|Paracratis,868234,,2026-12-16
+genus|Spirotropis,137919,,2026-12-16
+genus|Membranipora,110938,,2026-12-16
+genus|Cristatella,254314,,2026-12-16
+genus|Embolocephalus,1037351,,2026-12-16
+genus|Cernosvitoviella,137346,,2026-12-16
+genus|Clavisparsa,1043399,,2026-12-16
+genus|Claxtonia,1629479,,2026-12-16
+genus|Cluthia,127636,,2026-12-16
+genus|Cognettia,414970,,2026-12-16
+genus|Cytheridea,127596,,2026-12-16
+genus|Cytheropteron,127608,,2026-12-16
+genus|Escharella,110965,,2026-12-16
+genus|Eumonhystera,231716,,2026-12-16
+genus|Henlea,137350,,2026-12-16
+genus|Krithe,127632,,2026-12-16
+genus|Lepetella,138109,,2026-12-16
+genus|Macoma,138531,,2026-12-16
+genus|Mancikellia,156233,,2026-12-16
+genus|Marionina,137353,,2026-12-16
+genus|Mesenchytraeus,177403,,2026-12-16
+genus|Mesenteripora,468284,,2026-12-16
+genus|Metopaulias,439839,,2026-12-16
+genus|Nais,137357,,2026-12-16
+genus|Onychocella,110950,,2026-12-16
+genus|Paracyprideis,127598,,2026-12-16
+genus|Phylactella,110984,,2026-12-16
+genus|Saccella,236687,,2026-12-16
+genus|Schizoporella,110975,,2026-12-16
+genus|Semicytherura,127617,,2026-12-16
+genus|Tasserkidrilus,475538,,2026-12-16
+genus|Asellus,148666,,2026-12-16

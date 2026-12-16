@@ -16,7 +16,13 @@ How to harvest, what was decided, and what to do at the next harvest. Logs, evid
 ## Decisions and how the scripts work
 
 - GBIF taxonomy: COL XR (Catalogue of Life eXtended Release; user 2026-12-12), because the legacy Backbone is frozen since 2023.
-  Keys are translated in `GBIF/gbif_taxon_keys_manual.xlsx` (built by `GBIF/gbif_taxon_keys.py`; 21 phyla, 445 exclusion keys).
+  Keys are translated in `GBIF/gbif_taxon_keys_manual.xlsx` (built by `GBIF/gbif_taxon_keys.py`; 21 phyla).
+- Taxa left out at both harvests (since 2026-12-16): the rules with `harvest` = x in `Filters/taxon_removals_manual.xlsx`, sheet
+  `remove`: the ONLY list to edit. Every rule there is applied by the filter (step 13); mark only large groups, because a marked
+  taxon comes back only with a new harvest. 20 marked now. OBIS matches the names (`Filters/harvest_exclusions.R`); for GBIF
+  `gbif_taxon_keys.py` finds the COL XR key (run by the runner before step 1) and stops only on an uncertain match.
+  Sheet `exceptions` = taxa inside a marked group that are downloaded anyway (Halacaridae, benthic Cyclopoida).
+  Cyclopoida has no COL XR key: downloaded from GBIF, removed by the filter.
 - With COL XR, every taxonomic predicate needs its OWN checklistKey, or it matches almost nothing. rgbif 3.8.5.1 does not
   send it, so `colxr_download()` in `GBIFharvest.R` adds it.
 - occurrenceStatus can be PRESENT or DETECTED: both are accepted.
@@ -29,7 +35,7 @@ How to harvest, what was decided, and what to do at the next harvest. Logs, evid
 ## How to run
 
 Credentials GBIF_USER, GBIF_PWD and GBIF_EMAIL in `~/.Renviron`. From the repo root:
-- `Rscript GBIF/GBIFharvest.R` (took about 1.5 h)
+- `python GBIF/gbif_taxon_keys.py`, then `Rscript GBIF/GBIFharvest.R` (took about 1.5 h)
 - `Rscript OBIS/OBISharvest.R` (took about 3.5 h)
 
 They are independent and can run at the same time. Then `python run_pipeline.py --from 3` (kernel/PATH: CLAUDE.md).
@@ -41,15 +47,18 @@ They are independent and can run at the same time. Then `python run_pipeline.py 
 2. Before harvesting, copy the old processed files (also `mof_OBIS.parquet`, which was forgotten in 2026-12). Compare old and
    new: records per phylum and dataset, new and vanished datasets. Explain large changes.
 3. Expect stops or review files for: new datasets (`Datasets/datasets_new.xlsx`), names without AphiaID
-   (`GBIF/gbif_missing_aphiaID_manual.xlsx`), new AphiaIDs (steps 10-12), low-resolution and medusa datasets, gear
-   strings, count/density, observedindividualcount, individuals-per-area, absences, copy pairs (step 18), land check (step 19).
+   (`GBIF/gbif_missing_aphiaID_manual.xlsx`), new AphiaIDs (steps 10-13), taxon filter and harvest exclusions against WoRMS (step 12), low-resolution and medusa datasets, gear
+   strings, count/density, observedindividualcount, individuals-per-area, absences, copy pairs (step 19), land check (step 20).
 4. Rerun `Filters/plankton_review.py` (screen only; removals are Keep = R in the dataset file).
 5. Optional WoRMS refresh of all ids: `--refresh` in `validate_nomenclature.r` and `functional_groups.r`, then
    `Validate_nomenclature/worms_refresh_review.py`.
 
 ## Open, for the next harvest
 
-- Add COL XR class Teleostei to the exclusions (33,874 records downloaded, removed downstream) and decide on the UAM
+- First harvest with the linked list: expect about 4 % more GBIF and 2 % more OBIS records and, in OBIS alone, about 340 taxa
+  without a nomenclature row (removed by rules anyway, but steps 10-11 need their rows). Paracratis minuta comes back
+  (3,530 OBIS records). Then update `PREVIOUS_FILTERED_RECORDS`.
+- Decide on the UAM
   dinosaur fossils (9a201e2f, 5,054 records).
 - Review list for GBIF records with COUNTRY_COORDINATE_MISMATCH (user: remember this; not an automatic rule; SOURCE_ERRORS OG-23;
   design in the archive, "State and to-do" item 8).

@@ -1,23 +1,29 @@
-"""Translate the GBIF taxon keys of GBIFharvest.R from the legacy GBIF Backbone to COL XR (2026-12-12).
+"""COL XR keys for the GBIF harvest: the phyla to download and the taxa to leave out.
 
-GBIFharvest.R filters the download by phylum keys (taxon_keys) and leaves out non-benthic taxa (exclude_classes,
-exclude_orders, exclude_families, exclude_genera, exclude_species). These are legacy Backbone keys (numeric). With COL
-XR (checklistKey 7ddf754f-d193-4cc9-b351-99906754a03b, user decision 2026-12-12) every key must be a COL XR key.
+GBIFharvest.R needs COL XR keys (checklistKey 7ddf754f-d193-4cc9-b351-99906754a03b, user decision 2026-12-12).
+- Phyla: `taxon_keys` in GBIFharvest.R (legacy Backbone keys), translated once (2026-12-12). Their rows in the review file
+  are kept as they are; a phylum added there needs a row (the step stops).
+- Taxa to leave out: the rules with harvest = x in Filters/taxon_removals_manual.xlsx (since 2026-12-16 the only list to
+  edit; before, Backbone keys in GBIFharvest.R). Each rule's name is looked up in COL XR at its rank, once; the result is
+  kept in the review file. The phylum is compared with WoRMS, because one name can mean different groups (Craniata:
+  brachiopods in WoRMS, vertebrates elsewhere).
 
-For each key: its Backbone record (GBIF species API v1: name, authorship, rank, status, classification), the best COL
-XR match (species match API v2 with checklistKey, name + rank + higher classification; the accepted usage when the
-match is a synonym), and the PRESENT records north of 62 N under both keys (occurrence search, checklistKey). Rows
-that need a look get `review` reasons: no match, match type not EXACT, confidence < 90, other rank, synonym (the
-accepted key is suggested), other phylum, Backbone key not accepted, record counts differ by more than 10 %.
+Exceptions to these rules (sheet `exceptions`) get a key too (list = except): they are downloaded although their group is
+left out. An exception without a COL XR key is lost at GBIF when its group has a key; the script names it.
 
-Review file GBIF/gbif_taxon_keys_manual.xlsx (curator columns kept when the script is run again, matched on list +
-backbone_key): `decision` (empty = use suggested_colxr_key; `drop` = leave the taxon out of the list; or another COL
-XR key in `colxr_key_curator`), `note`. GBIFharvest.R reads the final keys from it.
+Review file GBIF/gbif_taxon_keys_manual.xlsx, sheet `keys`, column `status` of the taxa to leave out:
+  ok = exact match, accepted, same rank, same phylum: used;  needs decision = something differs (see `review`): the
+  script STOPS until `decision` is filled (ok = use suggested_colxr_key; key = use colxr_key_curator; drop = do not leave
+  it out at the harvest);  no key = COL XR does not have the taxon: not left out at GBIF, Filters/filters.ipynb removes it.
+Sheet `retired`: the keys used until 2026-12-16 that are no longer needed, and rules whose mark was removed (record only;
+a decision there comes back when the rule is marked again).
 
-Usage (repo root): python GBIF/gbif_taxon_keys.py   (about 10 minutes: ~5 web requests per key)
+run_pipeline.py runs this before GBIFharvest.R. Usage (repo root): python GBIF/gbif_taxon_keys.py [--refresh]
+  --refresh  look up every taxon to leave out again (decisions are kept)
 """
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import sys
@@ -30,12 +36,17 @@ from pathlib import Path
 import pandas as pd
 
 COL_XR = "7ddf754f-d193-4cc9-b351-99906754a03b"
-BACKBONE = "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c"
 SCRIPT = Path("GBIF/GBIFharvest.R")
+RULES = Path("Filters/taxon_removals_manual.xlsx")
 OUT = Path("GBIF/gbif_taxon_keys_manual.xlsx")
-LISTS = ["taxon_keys", "exclude_classes", "exclude_orders", "exclude_families", "exclude_genera", "exclude_species"]
 CURATOR = ["decision", "colxr_key_curator", "note"]
+LISTS = ["exclude", "except"]       # taxa left out, and the exceptions inside them
+DECISIONS = {"", "ok", "key", "drop"}
 USER_AGENT = "benth-marc-pipeline (https://github.com/hanna-modin/benth-marc)"
+# Groups that COL XR has under another name or rank, checked by hand: Calanoida = superorder Gymnoplea (its only order;
+# 332,880 vs 341,980 PRESENT records N of 62, 2026-12-12); Hexapoda = subphylum (8,684,705 records = Insecta 8,532,079 +
+# Collembola 152,516 + Diplura and Protura, 2026-12-16; WoRMS gives insects the class Hexapoda).
+KNOWN_EQUIVALENTS = {"Calanoida": ("7NF5Y", "Gymnoplea"), "Hexapoda": ("L2655", "Hexapoda, subphylum")}
 
 
 def get(url: str, params: dict | list | None = None, tries: int = 5):
@@ -57,19 +68,6 @@ def get(url: str, params: dict | list | None = None, tries: int = 5):
         time.sleep(2 ** attempt)
 
 
-def keys_from_script() -> list[tuple[str, int]]:
-    text = SCRIPT.read_text(encoding="utf-8")
-    out = []
-    for name in LISTS:
-        m = re.search(name + r" <- c\((.*?)\n\)", text, re.S)
-        if not m:
-            raise SystemExit(f"{name} not found in {SCRIPT}")
-        body = re.sub(r"#[^\n]*", "", m.group(1))            # drop comments (phylum names)
-        keys = [int(k) for k in re.findall(r"\d+", body)]
-        out += [(name, k) for k in dict.fromkeys(keys)]
-    return out
-
-
 def count(checklist: str, key) -> int | None:
     d = get("https://api.gbif.org/v1/occurrence/search",
             {"checklistKey": checklist, "taxonKey": key, "decimalLatitude": "62,90", "hasCoordinate": "true",
@@ -77,123 +75,139 @@ def count(checklist: str, key) -> int | None:
     return d["count"] if d else None
 
 
-def translate(list_name: str, key: int) -> dict:
-    b = get(f"https://api.gbif.org/v1/species/{key}") or {}
-    row = {"list": list_name, "backbone_key": key, "name": b.get("canonicalName") or b.get("scientificName"),
-           "authorship": b.get("authorship"), "rank": b.get("rank"), "backbone_status": b.get("taxonomicStatus"),
-           "kingdom": b.get("kingdom"), "phylum": b.get("phylum"), "class": b.get("class")}
-    params = {"checklistKey": COL_XR, "scientificName": row["name"] or "", "taxonRank": row["rank"] or ""}
-    if row["authorship"]:
-        params["scientificNameAuthorship"] = row["authorship"]
-    for rank in ("kingdom", "phylum", "class", "order", "family", "genus"):
-        if b.get(rank) and (rank != row["rank"].lower() if row["rank"] else True):
-            params[rank] = b[rank]
-    m = get("https://api.gbif.org/v2/species/match", params) or {}
-    usage, accepted = m.get("usage") or {}, m.get("acceptedUsage") or {}
-    diag = m.get("diagnostics") or {}
-    cls = {c.get("rank"): c.get("name") for c in m.get("classification") or []}
-    row.update({"colxr_key": usage.get("key"), "colxr_name": usage.get("canonicalName") or usage.get("name"),
-                "colxr_rank": usage.get("rank"), "colxr_status": usage.get("status"),
-                "colxr_accepted_key": accepted.get("key"), "colxr_accepted_name": accepted.get("canonicalName")
-                or accepted.get("name"), "colxr_phylum": cls.get("PHYLUM"), "match_type": diag.get("matchType"),
-                "confidence": diag.get("confidence")})
-    row["records_backbone_N62"] = count(BACKBONE, key)
-    return suggest(row, fetch_counts=True)
+def marked_rules() -> pd.DataFrame:
+    rules = pd.read_excel(RULES, sheet_name="remove", dtype="string")
+    if "harvest" not in rules:
+        raise SystemExit(f"{RULES}: column `harvest` is missing in sheet remove")
+    mark = rules["harvest"].str.strip().str.lower().fillna("")
+    if (~mark.isin(["", "x"])).any():
+        raise SystemExit(f"{RULES}: column `harvest` may only hold x or nothing")
+    marked = pd.DataFrame({"list": "exclude", "rank": rules["rank"].str.strip(), "name": rules["name"].str.strip()})[mark.eq("x")]
+    # taxa that these rules leave alone (sheet exceptions): downloaded although their group is left out
+    exceptions = pd.read_excel(RULES, sheet_name="exceptions", dtype="string").dropna(how="all")
+    pairs = set(zip(marked["rank"], marked["name"]))
+    used = [pair in pairs for pair in zip(exceptions["rule_rank"].str.strip(), exceptions["rule_name"].str.strip())]
+    kept = pd.DataFrame({"list": "except", "rank": exceptions["rank"].str.strip(), "name": exceptions["name"].str.strip()})[used]
+    return pd.concat([marked, kept.drop_duplicates()], ignore_index=True)
 
 
-# Taxa that COL XR does not have at the same rank, with an equivalent group checked by hand (2026-12-12):
-# Calanoida = superorder Gymnoplea (its only order; 332,880 vs 341,980 PRESENT records N of 62),
-# Arguloida = class Branchiura (its only order; 138 vs 137). COL XR has no copepod orders (Calanus finmarchicus:
-# Copepoda > Neocopepoda > Gymnoplea > Calanidae) and no Stylommatophora (Arion: Eupulmonata > Arionoidei).
-KNOWN_EQUIVALENTS = {"Calanoida": ("7NF5Y", "Gymnoplea"), "Arguloida": ("V9X8L", "Branchiura")}
-RANK_ORDER = ["DOMAIN", "KINGDOM", "PHYLUM", "SUBPHYLUM", "SUPERCLASS", "CLASS", "SUBCLASS", "INFRACLASS",
-              "SUBTERCLASS", "SUPERORDER", "ORDER", "SUBORDER", "INFRAORDER", "SUPERFAMILY", "FAMILY", "SUBFAMILY",
-              "TRIBE", "GENUS", "SUBGENUS", "SPECIES", "SUBSPECIES", "VARIETY", "FORM"]
+def worms_phylum(rank: str, name: str) -> str | None:
+    """Phylum of the taxon in WoRMS; None when WoRMS does not have the name at this rank (or several phyla)."""
+    found = get(f"https://www.marinespecies.org/rest/AphiaRecordsByName/{urllib.parse.quote(name)}",
+                {"like": "false", "marine_only": "false", "extant_only": "false"}) or []
+    phyla = {r.get("phylum") for r in found if r.get("scientificname") == name and r.get("status") == "accepted"
+             and (rank == "acceptedScientificName" or str(r.get("rank")).lower() == rank)}
+    return phyla.pop() if len(phyla) == 1 else None
 
 
-def suggest(row: dict, fetch_counts: bool) -> dict:
-    """suggested_colxr_key + review. No suggestion when the match is a higher rank or another name: excluding the
-    matched group would drop far more than the Backbone taxon (e.g. Arguloida -> Arthropoda)."""
+def look_up(rank: str, name: str) -> dict:
+    """One taxon to leave out: COL XR match, suggested key, status and why it needs a look."""
+    row = {"list": "exclude", "rank": rank, "name": name}
+    if name in KNOWN_EQUIVALENTS:
+        key, equivalent = KNOWN_EQUIVALENTS[name]
+        return {**row, "suggested_colxr_key": key, "status": "ok", "review": f"equivalent checked by hand: {equivalent} ({key})",
+                "records_colxr_N62": count(COL_XR, key)}
+    params = {"checklistKey": COL_XR, "scientificName": name, "kingdom": "Animalia"}
+    if rank != "acceptedScientificName":
+        params["taxonRank"] = rank.upper()
+    phylum = worms_phylum(rank, name)
+    if phylum:      # tells homonyms apart (Sphaeriidae: bivalves and beetles)
+        params["phylum"] = phylum
+    match = get("https://api.gbif.org/v2/species/match", params) or {}
+    usage, accepted = match.get("usage") or {}, match.get("acceptedUsage") or {}
+    diagnostics = match.get("diagnostics") or {}
+    classes = {c.get("rank"): c.get("name") for c in match.get("classification") or []}
+    found = usage.get("canonicalName") or usage.get("name")
+    row.update({"colxr_key": usage.get("key"), "colxr_name": found, "colxr_rank": usage.get("rank"), "colxr_status": usage.get("status"),
+                "colxr_accepted_key": accepted.get("key"), "colxr_accepted_name": accepted.get("canonicalName") or accepted.get("name"),
+                "colxr_phylum": classes.get("PHYLUM"), "match_type": diagnostics.get("matchType"), "confidence": diagnostics.get("confidence")})
+    if not usage.get("key") or diagnostics.get("matchType") == "HIGHERRANK" or str(found).lower() != name.lower():
+        return {**row, "status": "no key", "review": f"not in COL XR under this name (nearest: {found}, {usage.get('rank')})" if found else "not in COL XR"}
     reasons = []
-    rank, crank = row.get("rank") or "", row.get("colxr_rank") or ""
-    higher = (rank in RANK_ORDER and crank in RANK_ORDER and RANK_ORDER.index(crank) < RANK_ORDER.index(rank))
-    other_name = bool(row.get("colxr_name")) and str(row["colxr_name"]).lower() != str(row.get("name") or "").lower()
-    if row.get("name") in KNOWN_EQUIVALENTS:
-        sugg, name = KNOWN_EQUIVALENTS[row["name"]]
-        reasons.append(f"not in COL XR at this rank; equivalent checked by hand: {name} ({sugg})")
-    elif row.get("match_type") == "HIGHERRANK" or higher or (row.get("match_type") == "VARIANT" and other_name):
-        sugg = None
-        reasons.append("NO SAFE SUGGESTION (match is a higher rank or another name): decide drop or a key")
-    else:
-        sugg = row.get("colxr_accepted_key") or row.get("colxr_key")
-    if fetch_counts or sugg != row.get("suggested_colxr_key"):
-        row["records_colxr_N62"] = count(COL_XR, sugg) if sugg else None
-    row["suggested_colxr_key"] = sugg
-    if not row["colxr_key"]:
-        reasons.append("no COL XR match")
-    else:
-        if row["match_type"] != "EXACT":
-            reasons.append(f"match type {row['match_type']}")
-        if (row["confidence"] or 0) < 90:
-            reasons.append(f"confidence {row['confidence']}")
-        if (row["colxr_rank"] or "") != (row["rank"] or ""):
-            reasons.append(f"rank {row['rank']} -> {row['colxr_rank']}")
-        if row["colxr_accepted_key"]:
-            reasons.append(f"synonym in COL XR: accepted {row['colxr_accepted_name']}")
-        if row["phylum"] and row["colxr_phylum"] and row["phylum"] != row["colxr_phylum"]:
-            reasons.append(f"phylum {row['phylum']} -> {row['colxr_phylum']}")
-    if row["backbone_status"] and row["backbone_status"] != "ACCEPTED":
-        reasons.append(f"Backbone status {row['backbone_status']}")
-    nb = 0 if pd.isna(row.get("records_backbone_N62")) else int(row["records_backbone_N62"])
-    nc = 0 if pd.isna(row.get("records_colxr_N62")) else int(row["records_colxr_N62"])
-    if max(nb, nc) >= 20 and abs(nb - nc) > 0.1 * max(nb, nc):
-        reasons.append(f"records N of 62 differ ({nb:,} vs {nc:,})")
-    row["review"] = "; ".join(reasons)
-    return row
+    if rank != "acceptedScientificName" and usage.get("rank") != rank.upper():
+        reasons.append(f"rank {rank} -> {usage.get('rank')}")
+    if usage.get("status") != "ACCEPTED":
+        reasons.append(f"{usage.get('status')} in COL XR: accepted {row['colxr_accepted_name']}")
+    if diagnostics.get("matchType") != "EXACT" or (diagnostics.get("confidence") or 0) < 90:
+        reasons.append(f"match {diagnostics.get('matchType')}, confidence {diagnostics.get('confidence')}")
+    if phylum is None or phylum != row["colxr_phylum"]:
+        reasons.append(f"phylum in WoRMS {phylum or 'not found'}, in COL XR {row['colxr_phylum']}")
+    key = accepted.get("key") or usage["key"]
+    return {**row, "suggested_colxr_key": key, "status": "needs decision" if reasons else "ok", "review": "; ".join(reasons),
+            "records_colxr_N62": count(COL_XR, key)}
 
 
-def main():
-    if "--resuggest" in sys.argv:          # recompute suggestions/review from the existing file (no species match)
-        df = pd.read_excel(OUT, sheet_name="keys")
-        df = pd.DataFrame([suggest({k: (None if pd.isna(v) else v) for k, v in r.items()}, fetch_counts=False)
-                           for r in df.to_dict("records")])
-    else:
-        keys = keys_from_script()
-        print(f"{len(keys)} keys in {SCRIPT}")
-        rows = []
-        for i, (list_name, key) in enumerate(keys, 1):
-            rows.append(translate(list_name, key))
-            if i % 25 == 0 or i == len(keys):
-                print(f"  {i}/{len(keys)}")
-        df = pd.DataFrame(rows)
-    for c in CURATOR:
-        df[c] = pd.NA
-    if OUT.exists():                                          # keep the curator's columns
-        old = pd.read_excel(OUT, sheet_name="keys")
-        old = old[["list", "backbone_key", *CURATOR]].set_index(["list", "backbone_key"])
-        idx = df.set_index(["list", "backbone_key"]).index
-        for c in CURATOR:
-            df[c] = old[c].reindex(idx).values
-    first = ["list", "name", "rank", "backbone_key", "suggested_colxr_key", "decision", "colxr_key_curator", "note",
-             "review"]
-    df = df[first + [c for c in df.columns if c not in first]]
-    readme = pd.DataFrame({"column": [
-        "list", "name / rank / authorship", "backbone_key", "suggested_colxr_key", "decision", "colxr_key_curator",
-        "note", "review", "colxr_*", "match_type / confidence", "records_*_N62"], "meaning": [
-        "list in GBIF/GBIFharvest.R (taxon_keys = phyla to download; exclude_* = taxa left out)",
-        "legacy GBIF Backbone record of the key", "legacy Backbone key (numeric)",
-        "COL XR key suggested by GBIF's species match (the accepted usage when the match is a synonym)",
-        "CURATOR: empty = use suggested_colxr_key; drop = leave this taxon out of the list; key = use colxr_key_curator",
-        "CURATOR: COL XR key to use instead (decision = key)", "CURATOR: free text",
-        "why the row needs a look (empty = exact match, same rank, accepted, same phylum, similar record counts)",
-        "COL XR match: key, name, rank, status, accepted usage, phylum", "species match diagnostics",
-        "PRESENT records north of 62 N under the Backbone key and under the suggested COL XR key (GBIF search API)"]})
-    with pd.ExcelWriter(OUT) as w:
-        df.to_excel(w, sheet_name="keys", index=False)
-        readme.to_excel(w, sheet_name="readme", index=False)
-    print(f"Wrote {OUT}: {len(df)} rows, {int((df['review'] != '').sum())} with a review reason")
-    print(df.loc[df["review"] != "", ["list", "name", "rank", "colxr_name", "colxr_rank", "review"]].to_string())
+README = pd.DataFrame([
+    ("list", "taxon_keys = phyla to download; exclude = taxa left out (rules with harvest = x in Filters/taxon_removals_manual.xlsx); except = exceptions to them"),
+    ("rank / name", "as in the rule; phyla: from the legacy Backbone"),
+    ("backbone_key", "phyla only: legacy Backbone key, as in GBIF/GBIFharvest.R"),
+    ("suggested_colxr_key", "COL XR key found for the name"),
+    ("status", "ok = used; needs decision = fill `decision`; no key = not left out at GBIF, removed later by the filter"),
+    ("decision", "CURATOR: ok = use suggested_colxr_key; key = use colxr_key_curator; drop = do not leave it out at the harvest"),
+    ("colxr_key_curator", "CURATOR: COL XR key to use instead (decision = key)"), ("note", "CURATOR: free text"),
+    ("review", "what differs"), ("colxr_* / match_type / confidence", "GBIF species match against COL XR"),
+    ("records_*_N62", "PRESENT records north of 62 N (GBIF search API)"),
+    ("sheet retired", "keys used until 2026-12-16 and no longer needed; record only"),
+], columns=["column", "meaning"])
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--refresh", action="store_true", help="look up every taxon to leave out again")
+    refresh = parser.parse_args().refresh
+    with open(OUT, "r+b"):      # fails now, not after the look-ups, when the file is open in Excel
+        pass
+    sheets = pd.read_excel(OUT, sheet_name=None, dtype=object)
+    old = sheets["keys"]
+    retired = sheets.get("retired", pd.DataFrame())
+    phyla, excluded = old[old["list"].eq("taxon_keys")], old[old["list"].isin(LISTS)]
+    legacy = old[~old["list"].isin(["taxon_keys", *LISTS])]       # lists of the file before 2026-12-16
+
+    block = re.search(r"taxon_keys <- c\((.*?)\n\)", SCRIPT.read_text(encoding="utf-8"), re.S)
+    wanted = {int(k) for k in re.findall(r"\d+", re.sub(r"#[^\n]*", "", block.group(1)))}
+    missing = wanted - set(phyla["backbone_key"].astype(int))
+    if missing:
+        raise SystemExit(f"{OUT}: add a row (list = taxon_keys, backbone_key, suggested_colxr_key) for the phyla {sorted(missing)}")
+
+    rules = marked_rules()
+    known = {(r["list"], r["rank"], r["name"]): r for r in pd.concat([retired[retired["list"].isin(LISTS)] if len(retired) else retired, excluded]).to_dict("records")}
+    rows = []
+    for list_name, rank, name in rules.itertuples(index=False):
+        before = known.get((list_name, rank, name))
+        if before and not refresh:
+            rows.append(before)
+            continue
+        print(f"GBIF: {rank} {name}", flush=True)
+        rows.append({**look_up(rank, name), "list": list_name, **{c: (before or {}).get(c) for c in CURATOR}})
+    current = pd.DataFrame(rows)
+    in_use = set(zip(current["list"], current["rank"], current["name"]))
+    unmarked = excluded[[pair not in in_use for pair in zip(excluded["list"], excluded["rank"], excluded["name"])]]
+    if len(retired):
+        retired = retired[~(retired["list"].isin(LISTS) & pd.Series([p in in_use for p in zip(retired["list"], retired["rank"], retired["name"])], index=retired.index))]
+    retired = pd.concat([t for t in (retired, legacy, unmarked) if len(t)], ignore_index=True) if len(legacy) + len(unmarked) + len(retired) else retired
+
+    keys = pd.concat([phyla, current], ignore_index=True)
+    first = ["list", "rank", "name", "status", "suggested_colxr_key", *CURATOR, "review", "records_colxr_N62"]
+    keys = keys.reindex(columns=[*first, *[c for c in keys if c not in first]])
+    decision = keys["decision"].astype("string").str.strip().str.lower().fillna("")
+    if (~decision.isin(DECISIONS)).any():
+        raise SystemExit(f"{OUT}: decision must be ok, key, drop or empty")
+    with pd.ExcelWriter(OUT) as writer:
+        keys.to_excel(writer, sheet_name="keys", index=False)
+        README.to_excel(writer, sheet_name="readme", index=False)
+        retired.to_excel(writer, sheet_name="retired", index=False)
+    exclude = keys["list"].isin(LISTS)
+    print(f"{OUT}: {int((~exclude).sum())} phyla; taxa to leave out and exceptions: {keys.loc[exclude, 'status'].value_counts().to_dict()}")
+    print(keys.loc[exclude, ["list", "rank", "name", "status", "suggested_colxr_key", "records_colxr_N62", "review"]].to_string(index=False))
+    lost = keys.loc[keys["list"].eq("except") & keys["status"].eq("no key") & decision.ne("key"), "name"]
+    if len(lost):
+        print(f"NOTE: exceptions without a COL XR key, only kept where their group is not left out at GBIF: {', '.join(lost)}")
+    undecided = exclude & keys["status"].eq("needs decision") & decision.eq("")
+    if undecided.any():
+        print(f"STOP: fill `decision` in {OUT} (sheet keys) for: {', '.join(keys.loc[undecided, 'name'])}")
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

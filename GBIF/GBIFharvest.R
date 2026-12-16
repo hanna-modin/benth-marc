@@ -102,7 +102,7 @@ read_colxr_keys <- function(list_name, backbone_keys) {
                                 paste(missing, collapse = ", "), ". Run GBIF/gbif_taxon_keys.py and review them.")
   keys <- keys[keys$backbone_key %in% as.character(backbone_keys), ]
   decision <- tolower(trimws(ifelse(is.na(keys$decision), "", keys$decision)))
-  bad <- setdiff(unique(decision), c("", "drop", "key"))
+  bad <- setdiff(unique(decision), c("", "ok", "drop", "key"))
   if (length(bad) > 0) stop(KEYS_FILE, ": unknown decision value(s) ", paste(bad, collapse = ", "))
   colxr <- ifelse(decision == "key", keys$colxr_key_curator, keys$suggested_colxr_key)
   colxr[decision == "drop"] <- NA
@@ -189,65 +189,38 @@ east_wkt <- "POLYGON ((0 61.994641, 0.137754 61.994446, 0.787393 61.993977, 1.31
 40 90, 38 90, 36 90, 34 90, 32 90, 30 90, 28 90, 26 90, 24 90, 22 90, 20 90, 18 90, 16 90, 14 90, 12 90, 10 90, 8 90, 6 90, 4 90, 2 90, 0 90, 0 61.994641))"
 
 # ------------------- PREPARE FILTERS ------------------------------------
-# Non-benthic taxa inside the phyla above (e.g. Aves, Insecta, Mammalia), as legacy Backbone keys (translated to COL XR
-# keys below, like the phyla). Since 2026-12-12 they
-# are excluded IN THE DOWNLOAD REQUEST (pred_not; a taxonKey predicate matches every record below the taxon, as the
-# key-column test below does) and again after the download (safety net). North of 62 N they are 44.3 M of
-# the 50.2 M present records of our phyla (Aves 33.9 M, Insecta 8.5 M, Mammalia 1.2 M; GBIF search API 2026-12-12).
+# Non-benthic taxa inside the phyla above (e.g. Aves, Hexapoda, Mammalia): the rules with harvest = x in
+# Filters/taxon_removals_manual.xlsx (until 2026-12-16: Backbone keys listed here). GBIF/gbif_taxon_keys.py finds their COL XR
+# keys (run_pipeline.py runs it before this script). They are excluded IN THE DOWNLOAD REQUEST (pred_not; a taxonKey
+# predicate matches every record below the taxon, as the key-column test below does) and again after the download (safety net).
+# North of 62 N they are most of the present records of our phyla (Aves 33.9 M, Insecta 8.5 M, Mammalia 1.2 M; GBIF search
+# API 2026-12-12). A rule without a COL XR key is not left out here; Filters/filters.ipynb removes it.
+source(file.path(root, "Filters", "harvest_exclusions.R"))
+read_exclusion_keys <- function(rules, list_name = "exclude") {
+  keys <- readxl::read_excel(KEYS_FILE, sheet = "keys", col_types = "text")
+  keys <- keys[keys$list == list_name, ]
+  wanted <- paste(rules$rank, rules$name)
+  keys <- keys[match(wanted, paste(keys$rank, keys$name)), ]
+  if (any(is.na(keys$list))) stop("Taxa of the rules with harvest = x without a row in ", KEYS_FILE, ": ",
+                                  paste(wanted[is.na(keys$list)], collapse = ", "), ". Run python GBIF/gbif_taxon_keys.py first.")
+  decision <- tolower(trimws(ifelse(is.na(keys$decision), "", keys$decision)))
+  if (any(!decision %in% c("", "ok", "drop", "key"))) stop(KEYS_FILE, ": decision must be ok, drop, key or empty")
+  open <- decision == "" & keys$status %in% "needs decision"
+  if (any(open)) stop(KEYS_FILE, ": no decision for ", paste(keys$name[open], collapse = ", "))
+  colxr <- trimws(ifelse(decision == "key", keys$colxr_key_curator, keys$suggested_colxr_key))
+  colxr[decision == "drop" | colxr %in% ""] <- NA
+  cat(if (list_name == "exclude") "Left out of the download:" else "Kept by an exception:", sum(!is.na(colxr)), "taxa; without a COL XR key (removed later by the filter):",
+      paste(c(keys$name[is.na(colxr)], if (!anyNA(colxr)) "none"), collapse = ", "), "\n")
+  unique(colxr[!is.na(colxr)])
+}
 
-exclude_classes <- c(
-  212, 359, 131, 367, 360, 10713444, 361, 216, 253, 11592253, 11374670, 7742773, 11210652, 11186032, 9273948, 144, 7188530, 11733052,
-  176, 121, 140, 120, 7774442, 224, 254, 11881065, 352, 11418114, 207, 119, 11500725, 11377931, 11569602, 281, 7375758, 139, 355,
-  11146120, 11699831, 345
-)
-
-exclude_orders <- c(
-  1313, 549, 590, 587, 588, 883, 9697017, 1441, 1456, 1068, 1005, 1306, 550, 837, 495, 473, 774, 538, 548, 1153, 497, 544, 1305, 12261528,
-  1307, 1077, 8403901, 499, 9341894, 773, 890, 888, 1103, 1166, 498, 659, 1312, 1308, 772, 9311931, 1311, 1067, 494, 782, 1310, 537, 12216105,
-  1107, 1106, 9463058, 708, 1163, 1069, 11205145, 901, 11125512, 1165, 547, 1167, 12233564, 496, 11131731, 12182793, 771, 11164857, 679,
-  687, 9445058, 693, 694, 695, 1417, 11443919, 1428, 9697017, 868, 6902, 8391193, 9301143, 1435, 709, 711, 901
-)
-
-exclude_families <- c(
-  7990, 4453, 7996, 4455, 8008, 4428, 4449, 8001, 2073, 6103, 4901, 4902, 4303274, 4960, 9044, 5048, 9052, 6207, 4461, 9054, 9055, 3589,
-  6498, 3254532, 4479, 4424, 7385843, 5978, 4437, 3977, 2852, 6488, 2851, 8899, 8674, 3247675, 5765
-)
-
-exclude_genera <- c(
-  2312692, 2316452, 2312497, 2316610, 2114424, 2115369, 2269480, 2115030, 6180409, 2406056, 10816205, 2269549, 2115338, 2114220,
-  2114718, 2115124, 2115195, 7927564, 2269491, 5431531, 2234785, 7544733, 2506123, 2114333, 2307067, 2228004, 2332495, 2115284, 2269508,
-  2114265, 2114807, 2114924, 2111272, 2332548, 2115460, 2114350, 2114914, 2115157, 2306892, 2114649, 2114705, 2114882, 2114837, 2227984, 
-  4322151, 2115436, 2281428, 2283858, 2286678, 4407666, 9045267, 2112523, 2253224, 9204348, 2308045, 2253243, 2253037, 2308260, 2282714, 
-  1007034, 8286089, 2111133, 2307934, 4807701, 2253212, 4592617, 11719099, 4807401, 2308538, 2112597, 4807841, 2283075, 2252982, 4573288, 
-  4857051, 2308495, 2308196, 2308413, 7867945, 2308058, 2252942, 2308178, 2308564, 9571446, 8276709, 2284722
-)
-
-exclude_species <- c(
-  2114445, 2114439, 2115377, 2115373, 2115371, 2115375, 2269484, 4282555, 2115037, 2115035, 6180410, 2406057, 5233140, 4987686,
-  4987684, 2234694, 2269550, 2269551, 2266609, 2115346, 2115344, 5166399, 5166402, 5166405, 2114723, 2115141, 2115138, 2115131, 2115142,
-  2115128, 2115197, 2115202, 2115200, 5193700, 1028577, 1028479, 1028572, 1028559, 2269492, 2269495, 2264841, 2264478, 5717325, 2264800,
-  4334397, 1028478, 5166387, 2115074, 5166468, 4333480, 2307068, 2307078, 2114329, 2332511, 2332507, 2115300, 2115324, 2115303, 2115325,
-  2115305, 5185508, 2115009, 2115018, 5166441, 5166453, 2269510, 4331035, 2222553, 2222554, 5177646, 5177649, 2115262, 5717403, 5718524,
-  5165879, 2114278, 2114282, 2114270, 2114284, 8217523, 2227978, 5233166, 2114824, 11082687, 2114817, 2114926, 2114925, 2111274, 2114872,
-  4334013, 2114874, 2114873, 7661024, 2264798, 2114956, 2332555, 2332553, 2332557, 4356840, 5166645, 5166639, 2307435, 5165790, 5165820,
-  5165822, 5165823, 5165827, 5165810, 5165819, 5165809, 5165793, 5165784, 2115466, 11602113, 2114417, 2114406, 2114351, 2114401, 2265711,
-  2115523, 2316453, 5185412, 4334981, 2312501, 2265692, 1028563, 2114923, 2114921, 2114916, 2114917, 2115159, 2307011, 4339887, 2265599,
-  5193904, 5193937, 4334696, 2114661, 2114668, 2114663, 4334690, 2217381, 2114711, 8166174, 2269500, 2269434, 2114890, 2114884, 2114900,
-  2114894, 2114895, 2114902, 2114886, 2114903, 2114897, 5166379, 2114838, 5177644, 5177643, 5177641, 2227991, 2227990, 2227985, 2312723,
-  4322171, 4322180, 9483153, 2316612, 2115437, 4335010, 6467075, 4335044, 6467074, 2216393, 2219836, 2219631, 2219636, 7441628, 5193615,
-  10698600, 1003652, 9485325, 2308346, 9265812, 11343379, 1030143, 8189162, 10403436, 1029478, 1029703, 6470965, 1029714, 6470945, 1029751, 
-  6470964, 10804367, 7021017, 2219853, 2307956, 2307957, 9683534, 9038558, 8420492, 1029801, 2293089, 2287024, 7654206, 9171033, 9611334, 
-  9024144, 4409846, 4409839, 8841146, 4409844, 9118285, 8931520, 4857221, 5863379, 2308095, 8597431, 10881058, 7441628, 1029523, 10839317, 
-  12242974, 1010040, 9633156, 9479629, 2206247
-)
-
-# COL XR keys used in the download request and in the filter after it (see read_colxr_keys)
+# COL XR keys used in the download request and in the filter after it
 colxr_taxon_keys <- read_colxr_keys("taxon_keys", taxon_keys)
-exclude_keys <- unique(c(read_colxr_keys("exclude_classes", exclude_classes),
-                         read_colxr_keys("exclude_orders", exclude_orders),
-                         read_colxr_keys("exclude_families", exclude_families),
-                         read_colxr_keys("exclude_genera", exclude_genera),
-                         read_colxr_keys("exclude_species", exclude_species)))
+harvest_rules <- read_harvest_exclusions(root)
+exclude_keys <- read_exclusion_keys(harvest_rules)
+# Exceptions (e.g. Arachnida except Halacaridae): downloaded although their group is left out
+harvest_exceptions <- unique(read_harvest_exceptions(root, harvest_rules)[c("rank", "name")])
+except_keys <- if (nrow(harvest_exceptions) > 0) read_exclusion_keys(harvest_exceptions, "except") else character(0)
 if (length(colxr_taxon_keys) != length(taxon_keys)) stop("Every phylum needs a COL XR key (", KEYS_FILE, ")")
 
 # Safety net after the download: drops records whose key at any rank is an excluded COL XR key. (COL XR groups that
@@ -256,6 +229,7 @@ KEY_COLUMNS <- c("classKey", "orderKey", "familyKey", "genusKey", "speciesKey", 
 not_excluded <- function(data) {
   keep <- rep(TRUE, nrow(data))
   for (column in intersect(KEY_COLUMNS, names(data))) keep <- keep & !(as.character(data[[column]]) %in% exclude_keys)
+  for (column in intersect(KEY_COLUMNS, names(data))) keep <- keep | (as.character(data[[column]]) %in% except_keys)
   keep
 }
 
@@ -305,7 +279,8 @@ download_predicates <- function(wkt) list(
   pred_in("taxonKey", colxr_taxon_keys), # COL XR keys of the phyla
   pred("hasCoordinate", TRUE), # Filter for records with coordinates
   pred("occurrenceStatus", "PRESENT"), # absences left out by GBIF (API: PRESENT = DETECTED); ~2/3 of the records
-  pred_not(pred_in("taxonKey", exclude_keys)) # non-benthic taxa left out by GBIF (see PREPARE FILTERS)
+  if (length(except_keys) > 0) pred_or(pred_not(pred_in("taxonKey", exclude_keys)), pred_in("taxonKey", except_keys)) else
+    pred_not(pred_in("taxonKey", exclude_keys)) # non-benthic taxa left out by GBIF (see PREPARE FILTERS)
 )
 request_harvest <- function(wkt) do.call(colxr_download, c(download_predicates(wkt), list(
   format = "DWCA", verbatim_extensions = "http://rs.tdwg.org/dwc/terms/MeasurementOrFact")))

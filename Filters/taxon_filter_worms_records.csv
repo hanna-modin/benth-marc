@@ -1,0 +1,1332 @@
+key,scientificname,status,rank,valid_AphiaID,valid_name,phylum,class,order,family,genus,isMarine,isBrackish,isFreshwater,isTerrestrial,isExtinct,retrieved
+1836,Aves,accepted,Class,1836,Aves,Chordata,Aves,,,,1.0,1.0,1.0,1.0,,2026-12-16
+1837,Mammalia,accepted,Class,1837,Mammalia,Chordata,Mammalia,,,,1.0,1.0,1.0,1.0,,2026-12-16
+178701,Amphibia,accepted,Class,178701,Amphibia,Chordata,Amphibia,,,,0.0,,1.0,1.0,,2026-12-16
+1300,Arachnida,accepted,Class,1300,Arachnida,Arthropoda,Arachnida,,,,1.0,1.0,1.0,1.0,,2026-12-16
+1304,Chilopoda,accepted,Class,1304,Chilopoda,Arthropoda,Chilopoda,,,,1.0,1.0,,1.0,,2026-12-16
+1305,Diplopoda,accepted,Class,1305,Diplopoda,Arthropoda,Diplopoda,,,,0.0,,,1.0,,2026-12-16
+1278,Hexapoda,accepted,Subphylum,1278,Hexapoda,Arthropoda,,,,,1.0,1.0,1.0,1.0,,2026-12-16
+147799,Archiacanthocephala,accepted,Class,147799,Archiacanthocephala,Acanthocephala,Archiacanthocephala,,,,,,1.0,1.0,,2026-12-16
+394515,Symphyla,accepted,Class,394515,Symphyla,Arthropoda,Symphyla,,,,1.0,,,1.0,,2026-12-16
+1298360,Cricoconarida,junior subjective synonym,Class,1918853,Tentaculita,Mollusca,Cricoconarida,,,,1.0,0.0,0.0,0.0,1.0,2026-12-16
+849233,Rostroconchia,accepted,Class,849233,Rostroconchia,Mollusca,Rostroconchia,,,,1.0,0.0,0.0,0.0,1.0,2026-12-16
+877220,Trilobita,accepted,Class,877220,Trilobita,Arthropoda,Trilobita,,,,1.0,,,,1.0,2026-12-16
+1051,Cestoda,accepted,Class,1051,Cestoda,Platyhelminthes,Cestoda,,,,1.0,1.0,1.0,1.0,,2026-12-16
+162563,Gordioida,accepted,Class,162563,Gordioida,Nematomorpha,Gordioida,,,,1.0,0.0,1.0,1.0,0.0,2026-12-16
+843665,Coelacanthi,alternative representation,Class,1849342,Actinistia,Chordata,Coelacanthi,,,,1.0,0.0,0.0,0.0,0.0,2026-12-16
+135219,Cubozoa,accepted,Class,135219,Cubozoa,Cnidaria,Cubozoa,,,,1.0,1.0,,0.0,,2026-12-16
+10193,Elasmobranchii,accepted,Class,10193,Elasmobranchii,Chordata,Elasmobranchii,,,,1.0,1.0,1.0,0.0,,2026-12-16
+20300,Eoacanthocephala,accepted,Class,20300,Eoacanthocephala,Acanthocephala,Eoacanthocephala,,,,1.0,1.0,1.0,1.0,,2026-12-16
+10196,Holocephali,accepted,Class,10196,Holocephali,Chordata,Holocephali,,,,1.0,1.0,,0.0,,2026-12-16
+798,Monogenea,accepted,Class,798,Monogenea,Platyhelminthes,Monogenea,,,,1.0,1.0,1.0,1.0,,2026-12-16
+1250,Nuda,accepted,Class,1250,Nuda,Ctenophora,Nuda,,,,1.0,1.0,0.0,0.0,,2026-12-16
+20285,Palaeacanthocephala,accepted,Class,20285,Palaeacanthocephala,Acanthocephala,Palaeacanthocephala,,,,1.0,1.0,1.0,1.0,,2026-12-16
+843662,Petromyzonti,accepted,Class,843662,Petromyzonti,Chordata,Petromyzonti,,,,1.0,1.0,1.0,0.0,,2026-12-16
+135220,Scyphozoa,accepted,Class,135220,Scyphozoa,Cnidaria,Scyphozoa,,,,1.0,1.0,0.0,0.0,0.0,2026-12-16
+22626,Thaliacea,accepted,Class,22626,Thaliacea,Chordata,Thaliacea,,,,1.0,0.0,0.0,0.0,0.0,2026-12-16
+10189,Myxini,accepted,Class,10189,Myxini,Chordata,Myxini,,,,1.0,0.0,0.0,0.0,,2026-12-16
+843666,Dipneusti,alternative representation,Class,1849341,Dipnoi,Chordata,Dipneusti,,,,0.0,0.0,1.0,0.0,0.0,2026-12-16
+1517380,Holostei,accepted,Class,1517380,Holostei,Chordata,Holostei,,,,0.0,1.0,1.0,0.0,,2026-12-16
+293496,Teleostei,accepted,Class,293496,Teleostei,Chordata,Teleostei,,,,1.0,1.0,1.0,0.0,,2026-12-16
+1517379,Chondrostei,accepted,Class,1517379,Chondrostei,Chordata,Chondrostei,,,,1.0,1.0,1.0,0.0,,2026-12-16
+1517374,Sphenodontia,accepted,Class,1517374,Sphenodontia,Chordata,Sphenodontia,,,,,,,1.0,,2026-12-16
+1069,Branchiopoda,accepted,Class,1069,Branchiopoda,Arthropoda,Branchiopoda,,,,1.0,1.0,1.0,0.0,,2026-12-16
+104897,Leptocardii,accepted,Class,104897,Leptocardii,Chordata,Leptocardii,,,,1.0,,,,,2026-12-16
+182712,Phylactolaemata,accepted,Class,182712,Phylactolaemata,Bryozoa,Phylactolaemata,,,,0.0,,1.0,0.0,0.0,2026-12-16
+104019,Craniata,accepted,Class,104019,Craniata,Brachiopoda,Craniata,,,,1.0,,0.0,0.0,0.0,2026-12-16
+146271,Myxozoa,accepted,Class,146271,Myxozoa,Cnidaria,Myxozoa,,,,1.0,1.0,1.0,1.0,,2026-12-16
+1083,Tantulocarida,accepted,Class,1083,Tantulocarida,Arthropoda,Tantulocarida,,,,1.0,,,,,2026-12-16
+19948,Trematoda,accepted,Class,19948,Trematoda,Platyhelminthes,Trematoda,,,,1.0,1.0,1.0,1.0,,2026-12-16
+196109,Squamata,accepted,Order,196109,Squamata,Chordata,,Squamata,,,1.0,1.0,1.0,1.0,,2026-12-16
+1490567,Diplura,accepted,Class,1490567,Diplura,Arthropoda,Diplura,,,,,,,1.0,,2026-12-16
+2689,Testudines,accepted,Order,2689,Testudines,Chordata,,Testudines,,,1.0,1.0,1.0,1.0,,2026-12-16
+10305,Salmoniformes,accepted,Order,10305,Salmoniformes,Chordata,Teleostei,Salmoniformes,,,1.0,1.0,1.0,0.0,,2026-12-16
+10313,Gadiformes,accepted,Order,10313,Gadiformes,Chordata,Teleostei,Gadiformes,,,1.0,1.0,1.0,0.0,,2026-12-16
+10329,Scorpaeniformes,superseded rank,Order,154247,Scorpaenoidei,Chordata,Teleostei,Scorpaeniformes,,,1.0,1.0,1.0,0.0,,2026-12-16
+11014,Perciformes,accepted,Order,11014,Perciformes,Chordata,Teleostei,Perciformes,,,1.0,1.0,1.0,0.0,,2026-12-16
+10331,Pleuronectiformes,accepted,Order,10331,Pleuronectiformes,Chordata,Teleostei,Pleuronectiformes,,,1.0,1.0,1.0,0.0,,2026-12-16
+10211,Squaliformes,accepted,Order,10211,Squaliformes,Chordata,Elasmobranchii,Squaliformes,,,1.0,1.0,,0.0,,2026-12-16
+325345,Pteropoda,accepted,Order,325345,Pteropoda,Mollusca,Gastropoda,Pteropoda,,,1.0,,,,,2026-12-16
+103353,Copelata,accepted,Order,103353,Copelata,Chordata,Appendicularia,Copelata,,,1.0,1.0,0.0,0.0,,2026-12-16
+447,Stylommatophora,accepted,Order,447,Stylommatophora,Mollusca,Gastropoda,Stylommatophora,,,1.0,0.0,1.0,1.0,0.0,2026-12-16
+10304,Osmeriformes,accepted,Order,10304,Osmeriformes,Chordata,Teleostei,Osmeriformes,,,1.0,1.0,1.0,0.0,,2026-12-16
+17931,Flosculariaceae,accepted,Order,17931,Flosculariaceae,Rotifera,Eurotatoria,Flosculariaceae,,,1.0,1.0,1.0,,0.0,2026-12-16
+10309,Myctophiformes,accepted,Order,10309,Myctophiformes,Chordata,Teleostei,Myctophiformes,,,1.0,0.0,0.0,0.0,,2026-12-16
+10326,Gasterosteiformes,superseded rank,Order,1617137,Gasterosteoidei,Chordata,Teleostei,Gasterosteiformes,,,1.0,1.0,1.0,0.0,,2026-12-16
+16349,Narcomedusae,accepted,Order,16349,Narcomedusae,Cnidaria,Hydrozoa,Narcomedusae,,,1.0,,0.0,0.0,0.0,2026-12-16
+10295,Anguilliformes,accepted,Order,10295,Anguilliformes,Chordata,Teleostei,Anguilliformes,,,1.0,1.0,1.0,0.0,,2026-12-16
+177531,Lumbriculida,accepted,Order,177531,Lumbriculida,Annelida,Clitellata,Lumbriculida,,,0.0,1.0,1.0,1.0,,2026-12-16
+10306,Stomiiformes,accepted,Order,10306,Stomiiformes,Chordata,Teleostei,Stomiiformes,,,1.0,0.0,0.0,0.0,,2026-12-16
+10297,Clupeiformes,accepted,Order,10297,Clupeiformes,Chordata,Teleostei,Clupeiformes,,,1.0,1.0,1.0,0.0,,2026-12-16
+154206,Esociformes,accepted,Order,154206,Esociformes,Chordata,Teleostei,Esociformes,,,0.0,1.0,1.0,0.0,,2026-12-16
+154156,Cypriniformes,accepted,Order,154156,Cypriniformes,Chordata,Teleostei,Cypriniformes,,,1.0,1.0,1.0,0.0,,2026-12-16
+10308,Aulopiformes,accepted,Order,10308,Aulopiformes,Chordata,Teleostei,Aulopiformes,,,1.0,1.0,,0.0,,2026-12-16
+148390,Anostraca,accepted,Order,148390,Anostraca,Arthropoda,Branchiopoda,Anostraca,,,0.0,0.0,1.0,0.0,,2026-12-16
+10316,Lophiiformes,accepted,Order,10316,Lophiiformes,Chordata,Teleostei,Lophiiformes,,,1.0,0.0,0.0,0.0,,2026-12-16
+1600607,,quarantined,,1600607,,,,,,,,,,,,2026-12-16
+10294,Notacanthiformes,accepted,Order,10294,Notacanthiformes,Chordata,Teleostei,Notacanthiformes,,,1.0,0.0,0.0,0.0,,2026-12-16
+160002,Arhynchobdellida,accepted,Order,160002,Arhynchobdellida,Annelida,Clitellata,Arhynchobdellida,,,,1.0,1.0,1.0,,2026-12-16
+11730,Oegopsida,accepted,Order,11730,Oegopsida,Mollusca,Cephalopoda,Oegopsida,,,1.0,,0.0,0.0,,2026-12-16
+10322,Beryciformes,accepted,Order,10322,Beryciformes,Chordata,Teleostei,Beryciformes,,,1.0,1.0,,0.0,,2026-12-16
+1600798,Belemnitida,accepted,Order,1600798,Belemnitida,Mollusca,Cephalopoda,Belemnitida,,,1.0,,0.0,0.0,1.0,2026-12-16
+10327,Syngnathiformes,accepted,Order,10327,Syngnathiformes,Chordata,Teleostei,Syngnathiformes,,,1.0,1.0,1.0,0.0,,2026-12-16
+10321,Stephanoberyciformes,superseded rank,Order,1849087,Stephanoberycoidei,Chordata,Teleostei,Stephanoberyciformes,,,1.0,0.0,0.0,0.0,,2026-12-16
+10919,Zeiformes,accepted,Order,10919,Zeiformes,Chordata,Teleostei,Zeiformes,,,1.0,1.0,1.0,0.0,,2026-12-16
+10288,Acipenseriformes,accepted,Order,10288,Acipenseriformes,Chordata,Chondrostei,Acipenseriformes,,,1.0,1.0,1.0,0.0,,2026-12-16
+10310,Lampriformes,accepted,Order,10310,Lampriformes,Chordata,Teleostei,Lampriformes,,,1.0,0.0,0.0,0.0,,2026-12-16
+10320,Beloniformes,accepted,Order,10320,Beloniformes,Chordata,Teleostei,Beloniformes,,,1.0,1.0,1.0,0.0,,2026-12-16
+767376,Arguloida,accepted,Order,767376,Arguloida,Arthropoda,Ichthyostraca,Arguloida,,,1.0,1.0,1.0,,,2026-12-16
+10296,Saccopharyngiformes,junior subjective synonym,Order,10295,Anguilliformes,Chordata,Teleostei,Saccopharyngiformes,,,1.0,,,0.0,,2026-12-16
+10314,Ophidiiformes,accepted,Order,10314,Ophidiiformes,Chordata,Teleostei,Ophidiiformes,,,1.0,1.0,1.0,0.0,,2026-12-16
+10332,Tetraodontiformes,accepted,Order,10332,Tetraodontiformes,Chordata,Teleostei,Tetraodontiformes,,,1.0,1.0,1.0,0.0,,2026-12-16
+991168,Siphonotretida,accepted,Order,991168,Siphonotretida,Brachiopoda,Lingulata,Siphonotretida,,,1.0,,0.0,0.0,1.0,2026-12-16
+154219,Polypteriformes,accepted,Order,154219,Polypteriformes,Chordata,Cladistii,Polypteriformes,,,0.0,0.0,1.0,0.0,,2026-12-16
+397228,Mugiliformes,accepted,Order,397228,Mugiliformes,Chordata,Teleostei,Mugiliformes,,,1.0,1.0,1.0,0.0,,2026-12-16
+151811,Amiiformes,accepted,Order,151811,Amiiformes,Chordata,Holostei,Amiiformes,,,0.0,0.0,1.0,0.0,,2026-12-16
+120239,Bivalvulida,accepted,Order,120239,Bivalvulida,Cnidaria,Myxozoa,Bivalvulida,,,1.0,1.0,1.0,1.0,,2026-12-16
+154217,Percopsiformes,accepted,Order,154217,Percopsiformes,Chordata,Teleostei,Percopsiformes,,,0.0,0.0,1.0,0.0,,2026-12-16
+151956,Characiformes,accepted,Order,151956,Characiformes,Chordata,Teleostei,Characiformes,,,1.0,0.0,1.0,0.0,,2026-12-16
+1600606,,quarantined,,1600606,,,,,,,,,,,,2026-12-16
+10323,Cetomimiformes,superseded rank,Order,125460,Cetomimidae,Chordata,Teleostei,Cetomimiformes,,,1.0,0.0,0.0,0.0,,2026-12-16
+10315,Batrachoidiformes,accepted,Order,10315,Batrachoidiformes,Chordata,Teleostei,Batrachoidiformes,,,1.0,1.0,1.0,0.0,,2026-12-16
+833292,Modiomorphida,accepted,Order,833292,Modiomorphida,Mollusca,Bivalvia,Modiomorphida,,,1.0,,1.0,,1.0,2026-12-16
+154157,Siluriformes,accepted,Order,154157,Siluriformes,Chordata,Teleostei,Siluriformes,,,1.0,1.0,1.0,0.0,,2026-12-16
+10317,Gobiesociformes,accepted,Order,10317,Gobiesociformes,Chordata,Teleostei,Gobiesociformes,,,1.0,1.0,1.0,0.0,,2026-12-16
+152241,Osteoglossiformes,accepted,Order,152241,Osteoglossiformes,Chordata,Teleostei,Osteoglossiformes,,,0.0,1.0,1.0,0.0,,2026-12-16
+833022,Fordillida,accepted,Order,833022,Fordillida,Mollusca,Bivalvia,Fordillida,,,1.0,,,,1.0,2026-12-16
+123096,Millericrinida,accepted,Order,123096,Millericrinida,Echinodermata,Crinoidea,Millericrinida,,,1.0,0.0,0.0,0.0,1.0,2026-12-16
+833089,Cyrtodontida,accepted,Order,833089,Cyrtodontida,Mollusca,Bivalvia,Cyrtodontida,,,1.0,,,,1.0,2026-12-16
+154244,Gymnotiformes,accepted,Order,154244,Gymnotiformes,Chordata,Teleostei,Gymnotiformes,,,0.0,0.0,1.0,0.0,,2026-12-16
+10319,Cyprinodontiformes,accepted,Order,10319,Cyprinodontiformes,Chordata,Teleostei,Cyprinodontiformes,,,1.0,1.0,1.0,0.0,,2026-12-16
+154571,Lepisosteiformes,accepted,Order,154571,Lepisosteiformes,Chordata,Holostei,Lepisosteiformes,,,0.0,1.0,1.0,0.0,,2026-12-16
+1600603,,quarantined,,1600603,,,,,,,,,,,,2026-12-16
+10318,Atheriniformes,accepted,Order,10318,Atheriniformes,Chordata,Teleostei,Atheriniformes,,,1.0,1.0,1.0,0.0,,2026-12-16
+484684,Encrinida,accepted,Order,484684,Encrinida,Echinodermata,Crinoidea,Encrinida,,,1.0,0.0,0.0,0.0,1.0,2026-12-16
+715608,Leperditicopida,accepted,Order,715608,Leperditicopida,Arthropoda,,Leperditicopida,,,1.0,1.0,0.0,0.0,1.0,2026-12-16
+10201,Petromyzontiformes,accepted,Order,10201,Petromyzontiformes,Chordata,Petromyzonti,Petromyzontiformes,,,1.0,1.0,1.0,0.0,,2026-12-16
+1374984,Orthocerida,alternative representation,Order,1727098,Orthoceratida,Mollusca,Cephalopoda,Orthocerida,,,1.0,0.0,0.0,0.0,1.0,2026-12-16
+1100,Calanoida,accepted,Order,1100,Calanoida,Arthropoda,Copepoda,Calanoida,,,1.0,1.0,1.0,,,2026-12-16
+1101,Cyclopoida,accepted,Order,1101,Cyclopoida,Arthropoda,Copepoda,Cyclopoida,,,1.0,1.0,1.0,,,2026-12-16
+345938,Gelyelloida,accepted,Order,345938,Gelyelloida,Arthropoda,Copepoda,Gelyelloida,,,,,1.0,,0.0,2026-12-16
+22597,Misophrioida,accepted,Order,22597,Misophrioida,Arthropoda,Copepoda,Misophrioida,,,1.0,1.0,1.0,,,2026-12-16
+1106,Monstrilloida,accepted,Order,1106,Monstrilloida,Arthropoda,Copepoda,Monstrilloida,,,1.0,,,,,2026-12-16
+22598,Mormonilloida,accepted,Order,22598,Mormonilloida,Arthropoda,Copepoda,Mormonilloida,,,1.0,0.0,0.0,,0.0,2026-12-16
+22605,Platycopioida,accepted,Order,22605,Platycopioida,Arthropoda,Copepoda,Platycopioida,,,1.0,,,,,2026-12-16
+1035042,Canuelloida,accepted,Order,1035042,Canuelloida,Arthropoda,Copepoda,Canuelloida,,,1.0,1.0,0.0,,,2026-12-16
+1104,Siphonostomatoida,accepted,Order,1104,Siphonostomatoida,Arthropoda,Copepoda,Siphonostomatoida,,,1.0,1.0,1.0,,0.0,2026-12-16
+1128,Euphausiacea,accepted,Order,1128,Euphausiacea,Arthropoda,Malacostraca,Euphausiacea,,,1.0,,,,,2026-12-16
+153726,Paludicellidae,accepted,Family,153726,Paludicellidae,Bryozoa,Gymnolaemata,Ctenostomatida,Paludicellidae,,0.0,0.0,1.0,0.0,0.0,2026-12-16
+845456,Spongillida,accepted,Order,845456,Spongillida,Porifera,Demospongiae,Spongillida,,,0.0,1.0,1.0,0.0,0.0,2026-12-16
+160326,Unionida,accepted,Order,160326,Unionida,Mollusca,Bivalvia,Unionida,,,0.0,1.0,1.0,0.0,0.0,2026-12-16
+1370,Limnomedusae,accepted,Order,1370,Limnomedusae,Cnidaria,Hydrozoa,Limnomedusae,,,1.0,1.0,1.0,0.0,0.0,2026-12-16
+16350,Trachymedusae,accepted,Order,16350,Trachymedusae,Cnidaria,Hydrozoa,Trachymedusae,,,1.0,0.0,0.0,0.0,0.0,2026-12-16
+135225,Semaeostomeae,accepted,Order,135225,Semaeostomeae,Cnidaria,Scyphozoa,Semaeostomeae,,,1.0,1.0,0.0,0.0,0.0,2026-12-16
+101417,Hyperiidae,accepted,Family,101417,Hyperiidae,Arthropoda,Malacostraca,Amphipoda,Hyperiidae,,1.0,,,,,2026-12-16
+101420,Phronimidae,accepted,Family,101420,Phronimidae,Arthropoda,Malacostraca,Amphipoda,Phronimidae,,1.0,0.0,0.0,0.0,,2026-12-16
+101418,Lanceolidae,accepted,Family,101418,Lanceolidae,Arthropoda,Malacostraca,Amphipoda,Lanceolidae,,1.0,,,,,2026-12-16
+101422,Platyscelidae,accepted,Family,101422,Platyscelidae,Arthropoda,Malacostraca,Amphipoda,Platyscelidae,,1.0,0.0,0.0,0.0,0.0,2026-12-16
+236594,Paraphronimidae,accepted,Family,236594,Paraphronimidae,Arthropoda,Malacostraca,Amphipoda,Paraphronimidae,,1.0,0.0,0.0,0.0,0.0,2026-12-16
+101415,Cystisomatidae,accepted,Family,101415,Cystisomatidae,Arthropoda,Malacostraca,Amphipoda,Cystisomatidae,,1.0,0.0,0.0,0.0,,2026-12-16
+196118,Oxycephalidae,accepted,Family,196118,Oxycephalidae,Arthropoda,Malacostraca,Amphipoda,Oxycephalidae,,1.0,0.0,0.0,0.0,0.0,2026-12-16
+158321,Lycaeidae,accepted,Family,158321,Lycaeidae,Arthropoda,Malacostraca,Amphipoda,Lycaeidae,,1.0,0.0,0.0,0.0,,2026-12-16
+110671,Euphausiidae,accepted,Family,110671,Euphausiidae,Arthropoda,Malacostraca,Euphausiacea,Euphausiidae,,1.0,0.0,0.0,0.0,0.0,2026-12-16
+154884,Lumbricidae,accepted,Family,154884,Lumbricidae,Annelida,Clitellata,Crassiclitellata,Lumbricidae,,0.0,0.0,0.0,1.0,,2026-12-16
+104077,Augaptilidae,accepted,Family,104077,Augaptilidae,Arthropoda,Copepoda,Calanoida,Augaptilidae,,1.0,,,,,2026-12-16
+104079,Calanidae,accepted,Family,104079,Calanidae,Arthropoda,Copepoda,Calanoida,Calanidae,,1.0,,,,,2026-12-16
+104084,Discoidae,accepted,Family,104084,Discoidae,Arthropoda,Copepoda,Calanoida,Discoidae,,1.0,,,,,2026-12-16
+104087,Heterorhabdidae,accepted,Family,104087,Heterorhabdidae,Arthropoda,Copepoda,Calanoida,Heterorhabdidae,,1.0,,,,,2026-12-16
+104092,Metridinidae,accepted,Family,104092,Metridinidae,Arthropoda,Copepoda,Calanoida,Metridinidae,,1.0,,,,,2026-12-16
+128586,Oncaeidae,accepted,Family,128586,Oncaeidae,Arthropoda,Copepoda,Cyclopoida,Oncaeidae,,1.0,,,,0.0,2026-12-16
+345271,Rhincalanidae,accepted,Family,345271,Rhincalanidae,Arthropoda,Copepoda,Calanoida,Rhincalanidae,,1.0,,0.0,0.0,,2026-12-16
+5953,Sagittidae,accepted,Family,5953,Sagittidae,Chaetognatha,Sagittoidea,Aphragmophora,Sagittidae,,1.0,,0.0,0.0,,2026-12-16
+101424,Scinidae,accepted,Family,101424,Scinidae,Arthropoda,Malacostraca,Amphipoda,Scinidae,,1.0,,,,,2026-12-16
+104103,Scolecitrichidae,accepted,Family,104103,Scolecitrichidae,Arthropoda,Copepoda,Calanoida,Scolecitrichidae,,1.0,,,,,2026-12-16
+104104,Spinocalanidae,accepted,Family,104104,Spinocalanidae,Arthropoda,Copepoda,Calanoida,Spinocalanidae,,1.0,,,,,2026-12-16
+958,Tomopteridae,accepted,Family,958,Tomopteridae,Annelida,Polychaeta,Phyllodocida,Tomopteridae,,1.0,0.0,0.0,0.0,0.0,2026-12-16
+227115,Onchulidae,accepted,Family,227115,Onchulidae,Nematoda,Enoplea,Triplonchida,Onchulidae,,,,1.0,1.0,,2026-12-16
+244471,Acanthogammaridae,accepted,Family,244471,Acanthogammaridae,Arthropoda,Malacostraca,Amphipoda,Acanthogammaridae,,0.0,0.0,1.0,0.0,,2026-12-16
+234095,Cambaridae,accepted,Family,234095,Cambaridae,Arthropoda,Malacostraca,Decapoda,Cambaridae,,0.0,0.0,1.0,0.0,0.0,2026-12-16
+430454,Crangonyctidae,accepted,Family,430454,Crangonyctidae,Arthropoda,Malacostraca,Amphipoda,Crangonyctidae,,0.0,0.0,1.0,0.0,,2026-12-16
+732565,Crypturopodidae,accepted,Family,732565,Crypturopodidae,Arthropoda,Malacostraca,Amphipoda,Crypturopodidae,,0.0,0.0,1.0,0.0,,2026-12-16
+834811,Heterakidae,accepted,Family,834811,Heterakidae,Nematoda,Chromadorea,Rhabditida,Heterakidae,,,,1.0,1.0,,2026-12-16
+158103,Hyalellidae,accepted,Family,158103,Hyalellidae,Arthropoda,Malacostraca,Amphipoda,Hyalellidae,,0.0,0.0,1.0,0.0,0.0,2026-12-16
+151708,Hydridae,accepted,Family,151708,Hydridae,Cnidaria,Hydrozoa,Anthoathecata,Hydridae,,0.0,1.0,1.0,0.0,0.0,2026-12-16
+160343,Lymnaeidae,accepted,Family,160343,Lymnaeidae,Mollusca,Gastropoda,,Lymnaeidae,,0.0,1.0,1.0,0.0,0.0,2026-12-16
+826205,Oxyuridae,accepted,Family,826205,Oxyuridae,Nematoda,Chromadorea,Rhabditida,Oxyuridae,,,,1.0,1.0,,2026-12-16
+153908,Planorbidae,accepted,Family,153908,Planorbidae,Mollusca,Gastropoda,,Planorbidae,,0.0,0.0,1.0,0.0,,2026-12-16
+248310,Porcellionidae,accepted,Family,248310,Porcellionidae,Arthropoda,Malacostraca,Isopoda,Porcellionidae,,0.0,0.0,0.0,1.0,,2026-12-16
+443294,Sinolapotamon patellifer,accepted,Species,443294,Sinolapotamon patellifer,Arthropoda,Malacostraca,Decapoda,Potamidae,Sinolapotamon,0.0,0.0,1.0,0.0,0.0,2026-12-16
+489101,Sphaeriidae,accepted,Family,489101,Sphaeriidae,Mollusca,Bivalvia,Sphaeriida,Sphaeriidae,,0.0,,1.0,0.0,0.0,2026-12-16
+248325,Trachelipodidae,accepted,Family,248325,Trachelipodidae,Arthropoda,Malacostraca,Isopoda,Trachelipodidae,,0.0,0.0,0.0,1.0,,2026-12-16
+129715,Tomopteris,accepted,Genus,129715,Tomopteris,Annelida,Polychaeta,Phyllodocida,Tomopteridae,Tomopteris,1.0,0.0,0.0,0.0,0.0,2026-12-16
+129329,Pelagobia,accepted,Genus,129329,Pelagobia,Annelida,Polychaeta,Phyllodocida,Lopadorrhynchidae,Pelagobia,1.0,0.0,0.0,0.0,0.0,2026-12-16
+206129,Phalacrophorus,accepted,Genus,206129,Phalacrophorus,Annelida,Polychaeta,Phyllodocida,Iospilidae,Phalacrophorus,1.0,0.0,0.0,0.0,0.0,2026-12-16
+129722,Typhloscolex,accepted,Genus,129722,Typhloscolex,Annelida,Polychaeta,Phyllodocida,Typhloscolecidae,Typhloscolex,1.0,0.0,0.0,0.0,0.0,2026-12-16
+104108,Acartia,accepted,Genus,104108,Acartia,Arthropoda,Copepoda,Calanoida,Acartiidae,Acartia,1.0,0.0,0.0,0.0,,2026-12-16
+104111,Aetideopsis,accepted,Genus,104111,Aetideopsis,Arthropoda,Copepoda,Calanoida,Aetideidae,Aetideopsis,1.0,0.0,0.0,0.0,,2026-12-16
+117212,Aglantha,accepted,Genus,117212,Aglantha,Cnidaria,Hydrozoa,Trachymedusae,Rhopalonematidae,Aglantha,1.0,0.0,0.0,0.0,0.0,2026-12-16
+104137,Augaptilus,accepted,Genus,104137,Augaptilus,Arthropoda,Copepoda,Calanoida,Augaptilidae,Augaptilus,1.0,0.0,0.0,0.0,,2026-12-16
+458856,Bathykorus,accepted,Genus,458856,Bathykorus,Cnidaria,Hydrozoa,Narcomedusae,Aeginidae,Bathykorus,1.0,,0.0,0.0,0.0,2026-12-16
+125815,Benthosema,accepted,Genus,125815,Benthosema,Chordata,Teleostei,Myctophiformes,Myctophidae,Benthosema,1.0,0.0,0.0,0.0,,2026-12-16
+1434994,Beroe,unaccepted,Genus,1434803,Beroe,Ctenophora,Nuda,Beroida,Beroidae,Beroe,1.0,,0.0,0.0,,2026-12-16
+117107,Botrynema,accepted,Genus,117107,Botrynema,Cnidaria,Hydrozoa,Trachymedusae,Halicreatidae,Botrynema,1.0,0.0,0.0,0.0,0.0,2026-12-16
+104115,Bradyidius,accepted,Genus,104115,Bradyidius,Arthropoda,Copepoda,Calanoida,Aetideidae,Bradyidius,1.0,0.0,0.0,0.0,,2026-12-16
+104193,Calocalanus,accepted,Genus,104193,Calocalanus,Arthropoda,Copepoda,Calanoida,Paracalanidae,Calocalanus,1.0,0.0,0.0,0.0,,2026-12-16
+104159,Centropages,accepted,Genus,104159,Centropages,Arthropoda,Copepoda,Calanoida,Centropagidae,Centropages,1.0,0.0,0.0,0.0,,2026-12-16
+104116,Chiridiella,accepted,Genus,104116,Chiridiella,Arthropoda,Copepoda,Calanoida,Aetideidae,Chiridiella,1.0,0.0,0.0,0.0,,2026-12-16
+104117,Chiridius,accepted,Genus,104117,Chiridius,Arthropoda,Copepoda,Calanoida,Aetideidae,Chiridius,1.0,0.0,0.0,0.0,,2026-12-16
+127533,Conchoecia,accepted,Genus,127533,Conchoecia,Arthropoda,Ostracoda,Halocyprida,Halocyprididae,Conchoecia,1.0,,0.0,0.0,0.0,2026-12-16
+117216,Crossota,accepted,Genus,117216,Crossota,Cnidaria,Hydrozoa,Trachymedusae,Rhopalonematidae,Crossota,1.0,,,0.0,,2026-12-16
+101602,Cyclocaris,accepted,Genus,101602,Cyclocaris,Arthropoda,Malacostraca,Amphipoda,Cyclocaridae,Cyclocaris,1.0,0.0,0.0,0.0,0.0,2026-12-16
+148370,Daphnia,accepted,Genus,148370,Daphnia,Arthropoda,Branchiopoda,Anomopoda,Daphniidae,Daphnia,1.0,1.0,1.0,0.0,,2026-12-16
+135361,Dimophyes,accepted,Genus,135361,Dimophyes,Cnidaria,Hydrozoa,Siphonophorae,Diphyidae,Dimophyes,1.0,0.0,0.0,0.0,0.0,2026-12-16
+122429,Dinonemertes,accepted,Genus,122429,Dinonemertes,Nemertea,Hoplonemertea,Polystilifera,Dinonemertidae,Dinonemertes,1.0,,,,,2026-12-16
+104174,Euchaeta,accepted,Genus,104174,Euchaeta,Arthropoda,Copepoda,Calanoida,Euchaetidae,Euchaeta,1.0,0.0,0.0,0.0,,2026-12-16
+105399,Eukrohnia,accepted,Genus,105399,Eukrohnia,Chaetognatha,Sagittoidea,Phragmophora,Eukrohniidae,Eukrohnia,1.0,,0.0,0.0,,2026-12-16
+110673,Euphausia,accepted,Genus,110673,Euphausia,Arthropoda,Malacostraca,Euphausiacea,Euphausiidae,Euphausia,1.0,0.0,0.0,0.0,0.0,2026-12-16
+103358,Fritillaria,accepted,Genus,103358,Fritillaria,Chordata,Appendicularia,Copelata,Fritillariidae,Fritillaria,1.0,,0.0,0.0,,2026-12-16
+104121,Gaetanus,accepted,Genus,104121,Gaetanus,Arthropoda,Copepoda,Calanoida,Aetideidae,Gaetanus,1.0,0.0,0.0,0.0,,2026-12-16
+117111,Homoeonema,accepted,Genus,117111,Homoeonema,Cnidaria,Hydrozoa,Trachymedusae,Rhopalonematidae,Homoeonema,1.0,0.0,0.0,0.0,0.0,2026-12-16
+104183,Lucicutia,accepted,Genus,104183,Lucicutia,Arthropoda,Copepoda,Calanoida,Lucicutiidae,Lucicutia,1.0,0.0,0.0,0.0,,2026-12-16
+104190,Metridia,accepted,Genus,104190,Metridia,Arthropoda,Copepoda,Calanoida,Metridinidae,Metridia,1.0,0.0,0.0,0.0,,2026-12-16
+104164,Microcalanus,accepted,Genus,104164,Microcalanus,Arthropoda,Copepoda,Calanoida,Clausocalanidae,Microcalanus,1.0,0.0,0.0,0.0,,2026-12-16
+115341,Microsetella,accepted,Genus,115341,Microsetella,Arthropoda,Copepoda,Harpacticoida,Ectinosomatidae,Microsetella,1.0,0.0,0.0,0.0,,2026-12-16
+103367,Oikopleura,accepted,Genus,103367,Oikopleura,Chordata,Appendicularia,Copelata,Oikopleuridae,Oikopleura,1.0,1.0,0.0,0.0,,2026-12-16
+104201,Onchocalanus,accepted,Genus,104201,Onchocalanus,Arthropoda,Copepoda,Calanoida,Phaennidae,Onchocalanus,1.0,0.0,0.0,0.0,,2026-12-16
+196874,Paraeuchaeta,accepted,Genus,196874,Paraeuchaeta,Arthropoda,Copepoda,Calanoida,Euchaetidae,Paraeuchaeta,1.0,0.0,0.0,0.0,0.0,2026-12-16
+104165,Pseudocalanus,accepted,Genus,104165,Pseudocalanus,Arthropoda,Copepoda,Calanoida,Clausocalanidae,Pseudocalanus,1.0,0.0,0.0,0.0,,2026-12-16
+104126,Pseudochirella,accepted,Genus,104126,Pseudochirella,Arthropoda,Copepoda,Calanoida,Aetideidae,Pseudochirella,1.0,0.0,0.0,0.0,,2026-12-16
+105410,Sagitta,accepted,Genus,105410,Sagitta,Chaetognatha,Sagittoidea,Aphragmophora,Sagittidae,Sagitta,1.0,,0.0,0.0,,2026-12-16
+104228,Scaphocalanus,accepted,Genus,104228,Scaphocalanus,Arthropoda,Copepoda,Calanoida,Scolecitrichidae,Scaphocalanus,1.0,0.0,0.0,0.0,,2026-12-16
+104229,Scolecithricella,accepted,Genus,104229,Scolecithricella,Arthropoda,Copepoda,Calanoida,Scolecitrichidae,Scolecithricella,1.0,0.0,0.0,0.0,,2026-12-16
+104236,Spinocalanus,accepted,Genus,104236,Spinocalanus,Arthropoda,Copepoda,Calanoida,Spinocalanidae,Spinocalanus,1,0,0,0,,2026-12-16
+104149,Temorites,accepted,Genus,104149,Temorites,Arthropoda,Copepoda,Calanoida,Bathypontiidae,Temorites,1,0,0,0,,2026-12-16
+110679,Thysanoessa,accepted,Genus,110679,Thysanoessa,Arthropoda,Malacostraca,Euphausiacea,Euphausiidae,Thysanoessa,1,0,0,0,0,2026-12-16
+128691,Triconia,accepted,Genus,128691,Triconia,Arthropoda,Copepoda,Cyclopoida,Oncaeidae,Triconia,1,0,0,0,,2026-12-16
+104204,Xanthocalanus,accepted,Genus,104204,Xanthocalanus,Arthropoda,Copepoda,Calanoida,Phaennidae,Xanthocalanus,1,0,0,0,,2026-12-16
+227368,Kinonchulus,accepted,Genus,227368,Kinonchulus,Nematoda,Enoplea,Triplonchida,Onchulidae,Kinonchulus,,,1,1,,2026-12-16
+1296320,Micoletzkya,accepted,Genus,1296320,Micoletzkya,Nematoda,Chromadorea,Rhabditida,Diplogastridae,Micoletzkya,,,0,1,,2026-12-16
+181554,Pisidium,accepted,Genus,181554,Pisidium,Mollusca,Bivalvia,Sphaeriida,Sphaeriidae,Pisidium,0,,1,,0,2026-12-16
+575798,Pyrgula,accepted,Genus,575798,Pyrgula,Mollusca,Gastropoda,Littorinimorpha,Hydrobiidae,Pyrgula,0,0,1,0,0,2026-12-16
+955416,Acanthechiniscus,accepted,Genus,955416,Acanthechiniscus,Tardigrada,Heterotardigrada,Echiniscoidea,Echiniscidae,Acanthechiniscus,0,0,0,1,,2026-12-16
+149909,Bryocamptus,accepted,Genus,149909,Bryocamptus,Arthropoda,Copepoda,Harpacticoida,Canthocamptidae,Bryocamptus,,,1,,,2026-12-16
+342551,Bryodelphax,accepted,Genus,342551,Bryodelphax,Tardigrada,Heterotardigrada,Echiniscoidea,Echiniscidae,Bryodelphax,0,0,0,1,,2026-12-16
+1040034,Bryodrilus,accepted,Genus,1040034,Bryodrilus,Annelida,Clitellata,Enchytraeida,Enchytraeidae,Bryodrilus,0,,1,0,,2026-12-16
+137356,Chaetogaster,accepted,Genus,137356,Chaetogaster,Annelida,Clitellata,Tubificida,Naididae,Chaetogaster,0,0,1,0,0,2026-12-16
+342556,Cornechiniscus,accepted,Genus,342556,Cornechiniscus,Tardigrada,Heterotardigrada,Echiniscoidea,Echiniscidae,Cornechiniscus,0,0,0,1,,2026-12-16
+342562,Echiniscus,accepted,Genus,342562,Echiniscus,Tardigrada,Heterotardigrada,Echiniscoidea,Echiniscidae,Echiniscus,0,0,0,1,,2026-12-16
+1062020,Enchytronia,accepted,Genus,1062020,Enchytronia,Annelida,Clitellata,Enchytraeida,Enchytraeidae,Enchytronia,,,,1,0,2026-12-16
+153384,Eudorylaimus,accepted,Genus,153384,Eudorylaimus,Nematoda,Enoplea,Dorylaimida,Dorylaimidae,Eudorylaimus,0,0,1,1,0,2026-12-16
+468526,Euritina,accepted,Genus,468526,Euritina,Bryozoa,Gymnolaemata,Cheilostomatida,Onychocellidae,Euritina,1,0,0,0,1,2026-12-16
+1590744,Glibertia,accepted,Genus,1590744,Glibertia,Mollusca,Bivalvia,Galeommatida,Lasaeidae,Glibertia,1,,0,0,1,2026-12-16
+150155,Harpacticella,accepted,Genus,150155,Harpacticella,Arthropoda,Copepoda,Harpacticoida,Harpacticidae,Harpacticella,0,0,1,0,,2026-12-16
+160018,Helobdella,accepted,Genus,160018,Helobdella,Annelida,Clitellata,Rhynchobdellida,Glossiphoniidae,Helobdella,0,,1,1,0,2026-12-16
+422842,Howeina,accepted,Genus,422842,Howeina,Arthropoda,Ostracoda,Podocopida,Cytheruridae,Howeina,1,,0,0,1,2026-12-16
+342573,Hypechiniscus,accepted,Genus,342573,Hypechiniscus,Tardigrada,Heterotardigrada,Echiniscoidea,Echiniscidae,Hypechiniscus,0,0,0,1,,2026-12-16
+833124,Inoceramidae,accepted,Family,833124,Inoceramidae,Mollusca,Bivalvia,,Inoceramidae,,1,,,,1,2026-12-16
+1590943,Kikuchicamptus,accepted,Genus,1590943,Kikuchicamptus,Arthropoda,Copepoda,Harpacticoida,Canthocamptidae,Kikuchicamptus,,,1,,,2026-12-16
+422845,Kuiperiana,accepted,Genus,422845,Kuiperiana,Arthropoda,Ostracoda,Podocopida,Loxoconchidae,Kuiperiana,1,,0,0,1,2026-12-16
+137388,Limnodrilus,accepted,Genus,137388,Limnodrilus,Annelida,Clitellata,Tubificida,Naididae,Limnodrilus,0,1,1,0,0,2026-12-16
+347529,Moraria,accepted,Genus,347529,Moraria,Arthropoda,Copepoda,Harpacticoida,Canthocamptidae,Moraria,0,0,1,0,,2026-12-16
+769713,Orthonotacythere,accepted,Genus,769713,Orthonotacythere,Arthropoda,Ostracoda,Podocopida,Cytheruridae,Orthonotacythere,1,,0,0,1,2026-12-16
+227271,Plectus,accepted,Genus,227271,Plectus,Nematoda,Chromadorea,Plectida,Plectidae,Plectus,0,0,1,1,0,2026-12-16
+342605,Pseudechiniscus,accepted,Genus,342605,Pseudechiniscus,Tardigrada,Heterotardigrada,Echiniscoidea,Echiniscidae,Pseudechiniscus,0,0,0,1,,2026-12-16
+422869,Pteroloxa,accepted,Genus,422869,Pteroloxa,Arthropoda,Ostracoda,Podocopida,Loxoconchidae,Pteroloxa,1,,0,0,1,2026-12-16
+1372207,Reticulipora,accepted,Genus,1372207,Reticulipora,Bryozoa,Stenolaemata,Cyclostomatida,Plagioeciidae,Reticulipora,1,,,,1,2026-12-16
+176320,Rhyacodrilus,accepted,Genus,176320,Rhyacodrilus,Annelida,Clitellata,Tubificida,Naididae,Rhyacodrilus,0,0,1,0,,2026-12-16
+157596,Slavina,accepted,Genus,157596,Slavina,Annelida,Clitellata,Tubificida,Naididae,Slavina,0,0,1,0,0,2026-12-16
+475530,Spirosperma,accepted,Genus,475530,Spirosperma,Annelida,Clitellata,Tubificida,Naididae,Spirosperma,0,,1,0,0,2026-12-16
+1255793,Stephanosella,accepted,Genus,1255793,Stephanosella,Bryozoa,Gymnolaemata,Cheilostomatida,Schizoporellidae,Stephanosella,1,,,,1,2026-12-16
+137359,Stylaria,accepted,Genus,137359,Stylaria,Annelida,Clitellata,Tubificida,Naididae,Stylaria,0,0,1,0,0,2026-12-16
+342614,Testechiniscus,accepted,Genus,342614,Testechiniscus,Tardigrada,Heterotardigrada,Echiniscoidea,Echiniscidae,Testechiniscus,0,0,0,1,,2026-12-16
+137360,Uncinais,accepted,Genus,137360,Uncinais,Annelida,Clitellata,Tubificida,Naididae,Uncinais,0,0,1,0,0,2026-12-16
+994225,Varichaetadrilus,accepted,Genus,994225,Varichaetadrilus,Annelida,Clitellata,Tubificida,Naididae,Varichaetadrilus,,1,1,,0,2026-12-16
+157599,Vejdovskyella,accepted,Genus,157599,Vejdovskyella,Annelida,Clitellata,Tubificida,Naididae,Vejdovskyella,0,0,1,0,0,2026-12-16
+827473,Wallerconcha,accepted,Genus,827473,Wallerconcha,Mollusca,Bivalvia,Lucinida,Thyasiridae,Wallerconcha,1,,,,1,2026-12-16
+395102,Urnatella,accepted,Genus,395102,Urnatella,Entoprocta,,,Barentsiidae,Urnatella,0,0,1,0,,2026-12-16
+104251,Acartia clausi,misspelling - incorrect subsequent spelling,Species,149755,Acartia (Acartiura) clausii,Arthropoda,Copepoda,Calanoida,Acartiidae,Acartia,1,0,0,0,,2026-12-16
+104257,Acartia longiremis,alternative representation,Species,346037,Acartia (Acartiura) longiremis,Arthropoda,Copepoda,Calanoida,Acartiidae,Acartia,1,0,0,0,,2026-12-16
+104267,Aetideopsis armata,accepted,Species,104267,Aetideopsis armata,Arthropoda,Copepoda,Calanoida,Aetideidae,Aetideopsis,1,0,0,0,,2026-12-16
+254600,Aetideopsis minor,accepted,Species,254600,Aetideopsis minor,Arthropoda,Copepoda,Calanoida,Aetideidae,Aetideopsis,1,0,0,0,,2026-12-16
+104270,Aetideopsis multiserrata,accepted,Species,104270,Aetideopsis multiserrata,Arthropoda,Copepoda,Calanoida,Aetideidae,Aetideopsis,1,0,0,0,,2026-12-16
+104272,Aetideopsis rostrata,accepted,Species,104272,Aetideopsis rostrata,Arthropoda,Copepoda,Calanoida,Aetideidae,Aetideopsis,1,0,0,0,,2026-12-16
+117849,Aglantha digitale,accepted,Species,117849,Aglantha digitale,Cnidaria,Hydrozoa,Trachymedusae,Rhopalonematidae,Aglantha,1,,0,0,0,2026-12-16
+157611,Aglantha digitalis,unaccepted,Species,117849,Aglantha digitale,Cnidaria,Hydrozoa,Trachymedusae,Rhopalonematidae,Aglantha,1,0,0,0,0,2026-12-16
+104372,Augaptilus glacialis,accepted,Species,104372,Augaptilus glacialis,Arthropoda,Copepoda,Calanoida,Augaptilidae,Augaptilus,1,0,0,0,,2026-12-16
+104375,Augaptilus spinifrons,accepted,Species,104375,Augaptilus spinifrons,Arthropoda,Copepoda,Calanoida,Augaptilidae,Augaptilus,1,0,0,0,,2026-12-16
+265150,Beroe abyssicola,accepted,Species,265150,Beroe abyssicola,Ctenophora,Nuda,Beroida,Beroidae,Beroe,1,0,0,0,,2026-12-16
+127766,Boroecia borealis,accepted,Species,127766,Boroecia borealis,Arthropoda,Ostracoda,Halocyprida,Halocyprididae,Boroecia,1,,0,0,0,2026-12-16
+127767,Boroecia maxima,accepted,Species,127767,Boroecia maxima,Arthropoda,Ostracoda,Halocyprida,Halocyprididae,Boroecia,1,,0,0,0,2026-12-16
+148379,Bosmina (Bosmina) longirostris,accepted,Species,148379,Bosmina (Bosmina) longirostris,Arthropoda,Branchiopoda,Anomopoda,Bosminidae,Bosmina,1,1,1,0,,2026-12-16
+117615,Botrynema brucei,accepted,Species,117615,Botrynema brucei,Cnidaria,Hydrozoa,Trachymedusae,Halicreatidae,Botrynema,1,,,0,,2026-12-16
+117616,Botrynema ellinorae,superseded rank,Species,1645582,Botrynema brucei ellinorae,Cnidaria,Hydrozoa,Trachymedusae,Halicreatidae,Botrynema,1,0,0,0,0,2026-12-16
+117333,Bougainvillia superciliaris,accepted,Species,117333,Bougainvillia superciliaris,Cnidaria,Hydrozoa,Anthoathecata,Bougainvilliidae,Bougainvillia,1,,,0,,2026-12-16
+146735,Bradyidius armatus,accepted,Species,146735,Bradyidius armatus,Arthropoda,Copepoda,Calanoida,Aetideidae,Bradyidius,1,0,0,0,,2026-12-16
+104283,Bradyidius similis,accepted,Species,104283,Bradyidius similis,Arthropoda,Copepoda,Calanoida,Aetideidae,Bradyidius,1,0,0,0,,2026-12-16
+104464,Calanus finmarchicus,accepted,Species,104464,Calanus finmarchicus,Arthropoda,Copepoda,Calanoida,Calanidae,Calanus,1,0,0,0,,2026-12-16
+104465,Calanus glacialis,accepted,Species,104465,Calanus glacialis,Arthropoda,Copepoda,Calanoida,Calanidae,Calanus,1,0,0,0,,2026-12-16
+104467,Calanus hyperboreus,accepted,Species,104467,Calanus hyperboreus,Arthropoda,Copepoda,Calanoida,Calanidae,Calanus,1,0,0,0,,2026-12-16
+104496,Centropages hamatus,accepted,Species,104496,Centropages hamatus,Arthropoda,Copepoda,Calanoida,Centropagidae,Centropages,1,0,0,0,,2026-12-16
+104284,Chiridiella abyssalis,accepted,Species,104284,Chiridiella abyssalis,Arthropoda,Copepoda,Calanoida,Aetideidae,Chiridiella,1,0,0,0,,2026-12-16
+104287,Chiridiella macrodactyla,accepted,Species,104287,Chiridiella macrodactyla,Arthropoda,Copepoda,Calanoida,Aetideidae,Chiridiella,1,0,0,0,,2026-12-16
+346271,Chiridiella pacifica,accepted,Species,346271,Chiridiella pacifica,Arthropoda,Copepoda,Calanoida,Aetideidae,Chiridiella,1,0,0,0,,2026-12-16
+350046,Chiridiella reducta,unaccepted,Species,104284,Chiridiella abyssalis,Arthropoda,Copepoda,Calanoida,Aetideidae,Chiridiella,1,0,0,0,,2026-12-16
+346272,Chiridiella reductella,accepted,Species,346272,Chiridiella reductella,Arthropoda,Copepoda,Calanoida,Aetideidae,Chiridiella,1,0,0,0,,2026-12-16
+104290,Chiridius gracilis,accepted,Species,104290,Chiridius gracilis,Arthropoda,Copepoda,Calanoida,Aetideidae,Chiridius,1,0,0,0,,2026-12-16
+104292,Chiridius obtusifrons,accepted,Species,104292,Chiridius obtusifrons,Arthropoda,Copepoda,Calanoida,Aetideidae,Chiridius,1,0,0,0,,2026-12-16
+346278,Chiridius pacificus,accepted,Species,346278,Chiridius pacificus,Arthropoda,Copepoda,Calanoida,Aetideidae,Chiridius,1,0,0,0,,2026-12-16
+139178,Clione limacina,accepted,Species,139178,Clione limacina,Mollusca,Gastropoda,Pteropoda,Clionidae,Clione,1,,,,,2026-12-16
+146852,Conchoecia borealis,superseded combination,Species,127766,Boroecia borealis,Arthropoda,Ostracoda,Halocyprida,Halocyprididae,Conchoecia,1,,0,0,0,2026-12-16
+150191,Conchoecia elegans,superseded combination,Species,127782,Discoconchoecia elegans,Arthropoda,Ostracoda,Halocyprida,Halocyprididae,Conchoecia,1,,0,0,0,2026-12-16
+183084,Conchoecia maxima,unaccepted,Species,127767,Boroecia maxima,Arthropoda,Ostracoda,Halocyprida,Halocyprididae,Conchoecia,1,,0,0,0,2026-12-16
+183086,Conchoecia obtusata,superseded combination,Species,127828,Obtusoecia obtusata,Arthropoda,Ostracoda,Halocyprida,Halocyprididae,Conchoecia,1,,0,0,0,2026-12-16
+285347,Crossota millsae,accepted,Species,285347,Crossota millsae,Cnidaria,Hydrozoa,Trachymedusae,Rhopalonematidae,Crossota,1,,0,0,0,2026-12-16
+117855,Crossota norvegica,accepted,Species,117855,Crossota norvegica,Cnidaria,Hydrozoa,Trachymedusae,Rhopalonematidae,Crossota,1,,,0,,2026-12-16
+135414,Crystallophyes amygdalina,accepted,Species,135414,Crystallophyes amygdalina,Cnidaria,Hydrozoa,Siphonophorae,Clausophyidae,Crystallophyes,1,0,0,0,0,2026-12-16
+135301,Cyanea capillata,accepted,Species,135301,Cyanea capillata,Cnidaria,Scyphozoa,Semaeostomeae,Cyaneidae,Cyanea,1,,0,0,,2026-12-16
+102553,Cyclocaris guilelmi,accepted,Species,102553,Cyclocaris guilelmi,Arthropoda,Malacostraca,Amphipoda,Cyclocaridae,Cyclocaris,1,0,0,0,0,2026-12-16
+135418,Dimophyes arctica,accepted,Species,135418,Dimophyes arctica,Cnidaria,Hydrozoa,Siphonophorae,Diphyidae,Dimophyes,1,0,0,0,0,2026-12-16
+346375,Disco triangularis,accepted,Species,346375,Disco triangularis,Arthropoda,Copepoda,Calanoida,Discoidae,Disco,1,0,0,0,,2026-12-16
+127782,Discoconchoecia elegans,accepted,Species,127782,Discoconchoecia elegans,Arthropoda,Ostracoda,Halocyprida,Halocyprididae,Discoconchoecia,1,,0,0,0,2026-12-16
+149756,Drepanopus bungei,accepted,Species,149756,Drepanopus bungei,Arthropoda,Copepoda,Calanoida,Clausocalanidae,Drepanopus,1,0,0,0,,2026-12-16
+104396,Euaugaptilus hyperboreus,accepted,Species,104396,Euaugaptilus hyperboreus,Arthropoda,Copepoda,Calanoida,Augaptilidae,Euaugaptilus,1,0,0,0,,2026-12-16
+196775,Eucalanus bungii,accepted,Species,196775,Eucalanus bungii,Arthropoda,Copepoda,Calanoida,Eucalanidae,Eucalanus,1,0,0,0,,2026-12-16
+220851,Euchaeta farrani,unaccepted,Species,1507271,Paraeuchaeta barbata barbata,Arthropoda,Copepoda,Calanoida,Euchaetidae,Euchaeta,1,0,0,0,,2026-12-16
+105414,Eukrohnia bathypelagica,accepted,Species,105414,Eukrohnia bathypelagica,Chaetognatha,Sagittoidea,Phragmophora,Eukrohniidae,Eukrohnia,1,0,0,0,,2026-12-16
+105416,Eukrohnia hamata,accepted,Species,105416,Eukrohnia hamata,Chaetognatha,Sagittoidea,Phragmophora,Eukrohniidae,Eukrohnia,1,0,0,0,,2026-12-16
+254621,Eurytemora richingsi,accepted,Species,254621,Eurytemora richingsi,Arthropoda,Copepoda,Calanoida,Temoridae,Eurytemora,1,0,0,0,,2026-12-16
+103375,Fritillaria borealis,accepted,Species,103375,Fritillaria borealis,Chordata,Appendicularia,Copelata,Fritillariidae,Fritillaria,1,0,0,0,,2026-12-16
+266042,Fritillaria polaris,accepted,Species,266042,Fritillaria polaris,Chordata,Appendicularia,Copelata,Fritillariidae,Fritillaria,1,,0,0,,2026-12-16
+346483,Gaetanus brevirostris,accepted,Species,346483,Gaetanus brevirostris,Arthropoda,Copepoda,Calanoida,Aetideidae,Gaetanus,1,0,0,0,,2026-12-16
+254602,Gaetanus brevispinus,accepted,Species,254602,Gaetanus brevispinus,Arthropoda,Copepoda,Calanoida,Aetideidae,Gaetanus,1,0,0,0,,2026-12-16
+237965,Gaetanus tenuispinus,accepted,Species,237965,Gaetanus tenuispinus,Arthropoda,Copepoda,Calanoida,Aetideidae,Gaetanus,1,0,0,0,0,2026-12-16
+104316,Gaidius brevispinus,unaccepted,Species,254602,Gaetanus brevispinus,Arthropoda,Copepoda,Calanoida,Aetideidae,Gaidius,1,0,0,0,,2026-12-16
+104321,Gaidius tenuispinus,unaccepted,Species,237965,Gaetanus tenuispinus,Arthropoda,Copepoda,Calanoida,Aetideidae,Gaidius,1,0,0,0,,2026-12-16
+196593,Gilia reticulata,accepted,Species,196593,Gilia reticulata,Cnidaria,Hydrozoa,Siphonophorae,Diphyidae,Gilia,1,0,0,0,0,2026-12-16
+104422,Haloptilus acutifrons,accepted,Species,104422,Haloptilus acutifrons,Arthropoda,Copepoda,Calanoida,Augaptilidae,Haloptilus,1,0,0,0,,2026-12-16
+346520,Haloptilus pseudooxycephalus,accepted,Species,346520,Haloptilus pseudooxycephalus,Arthropoda,Copepoda,Calanoida,Augaptilidae,Haloptilus,1,0,0,0,,2026-12-16
+104578,Heterorhabdus compactus,unaccepted,Species,254603,Paraheterorhabdus compactus,Arthropoda,Copepoda,Calanoida,Heterorhabdidae,Heterorhabdus,1,0,0,0,,2026-12-16
+104579,Heterorhabdus norvegicus,accepted,Species,104579,Heterorhabdus norvegicus,Arthropoda,Copepoda,Calanoida,Heterorhabdidae,Heterorhabdus,1,0,0,0,,2026-12-16
+117623,Homoeonema platygonon,accepted,Species,117623,Homoeonema platygonon,Cnidaria,Hydrozoa,Trachymedusae,Rhopalonematidae,Homoeonema,1,,0,0,,2026-12-16
+135900,Hyalopontius typicus,accepted,Species,135900,Hyalopontius typicus,Arthropoda,Copepoda,Siphonostomatoida,Megapontiidae,Hyalopontius,1,0,0,0,,2026-12-16
+107590,Hymenodora glacialis,accepted,Species,107590,Hymenodora glacialis,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,Hymenodora,1,0,0,0,0,2026-12-16
+107591,Hymenodora gracilis,accepted,Species,107591,Hymenodora gracilis,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,Hymenodora,1,0,0,0,0,2026-12-16
+103251,Hyperia galba,accepted,Species,103251,Hyperia galba,Arthropoda,Malacostraca,Amphipoda,Hyperiidae,Hyperia,1,0,0,0,,2026-12-16
+103253,Hyperia medusarum,accepted,Species,103253,Hyperia medusarum,Arthropoda,Malacostraca,Amphipoda,Hyperiidae,Hyperia,1,0,0,0,,2026-12-16
+247787,Jaschnovia tolli,accepted,Species,247787,Jaschnovia tolli,Arthropoda,Copepoda,Calanoida,Aetideidae,Jaschnovia,1,,,,,2026-12-16
+325370,Lanceola clausii,accepted,Species,325370,Lanceola clausii,Arthropoda,Malacostraca,Amphipoda,Lanceolidae,Lanceola,1,0,0,0,,2026-12-16
+353202,Lubbockia brevis,unaccepted,Species,128892,Homeognathia brevis,Arthropoda,Copepoda,Cyclopoida,Lubbockiidae,Lubbockia,1,0,0,0,,2026-12-16
+254606,Lubbockia glacialis,unaccepted,Species,346121,Atrophia glacialis,Arthropoda,Copepoda,Cyclopoida,Lubbockiidae,Lubbockia,1,0,0,0,,2026-12-16
+104593,Lucicutia anomala,accepted,Species,104593,Lucicutia anomala,Arthropoda,Copepoda,Calanoida,Lucicutiidae,Lucicutia,1,0,0,0,,2026-12-16
+353211,Lucicutia pacifica,accepted,Species,353211,Lucicutia pacifica,Arthropoda,Copepoda,Calanoida,Lucicutiidae,Lucicutia,1,0,0,0,,2026-12-16
+220910,Lucicutia polaris,accepted,Species,220910,Lucicutia polaris,Arthropoda,Copepoda,Calanoida,Lucicutiidae,Lucicutia,1,0,0,0,,2026-12-16
+346637,Lucicutia pseudopolaris,accepted,Species,346637,Lucicutia pseudopolaris,Arthropoda,Copepoda,Calanoida,Lucicutiidae,Lucicutia,1,0,0,0,,2026-12-16
+117742,Margelopsis hartlaubii,accepted,Species,117742,Margelopsis hartlaubii,Cnidaria,Hydrozoa,Anthoathecata,Margelopsidae,Margelopsis,1,0,0,0,0,2026-12-16
+110690,Meganyctiphanes norvegica,accepted,Species,110690,Meganyctiphanes norvegica,Arthropoda,Malacostraca,Euphausiacea,Euphausiidae,Meganyctiphanes,1,0,0,0,0,2026-12-16
+106377,Mertensia ovum,accepted,Species,106377,Mertensia ovum,Ctenophora,Tentaculata,Cydippida,Mertensiidae,Mertensia,1,0,0,0,,2026-12-16
+104632,Metridia longa,alternative representation,Species,1806771,Metridia longa longa,Arthropoda,Copepoda,Calanoida,Metridinidae,Metridia,1,0,0,0,,2026-12-16
+104633,Metridia lucens,alternative representation,Species,850801,Metridia lucens lucens,Arthropoda,Copepoda,Calanoida,Metridinidae,Metridia,1,0,0,0,,2026-12-16
+196784,Metridia pacifica,accepted,Species,196784,Metridia pacifica,Arthropoda,Copepoda,Calanoida,Metridinidae,Metridia,1,0,0,0,,2026-12-16
+157675,Microcalanus pusillus,accepted,Species,157675,Microcalanus pusillus,Arthropoda,Copepoda,Calanoida,Clausocalanidae,Microcalanus,1,0,0,0,,2026-12-16
+104513,Microcalanus pygmaeus,accepted,Species,104513,Microcalanus pygmaeus,Arthropoda,Copepoda,Calanoida,Clausocalanidae,Microcalanus,1,0,0,0,,2026-12-16
+116115,Microsetella norvegica,accepted,Species,116115,Microsetella norvegica,Arthropoda,Copepoda,Harpacticoida,Ectinosomatidae,Microsetella,1,1,0,0,,2026-12-16
+346683,Mimocalanus crassus,accepted,Species,346683,Mimocalanus crassus,Arthropoda,Copepoda,Calanoida,Spinocalanidae,Mimocalanus,1,0,0,0,,2026-12-16
+348210,Mimocalanus damkaeri,accepted,Species,348210,Mimocalanus damkaeri,Arthropoda,Copepoda,Calanoida,Spinocalanidae,Mimocalanus,1,0,0,0,,2026-12-16
+104841,Mimocalanus nudus,accepted,Species,104841,Mimocalanus nudus,Arthropoda,Copepoda,Calanoida,Spinocalanidae,Mimocalanus,1,0,0,0,,2026-12-16
+353500,Mimocalanus sulcifrons,unaccepted,Species,104841,Mimocalanus nudus,Arthropoda,Copepoda,Calanoida,Spinocalanidae,Mimocalanus,1,0,0,0,,2026-12-16
+715130,Mimonectes stephenseni,accepted,Species,715130,Mimonectes stephenseni,Arthropoda,Malacostraca,Amphipoda,Mimonectidae,Mimonectes,1,0,0,0,,2026-12-16
+135442,Muggiaea bargmannae,accepted,Species,135442,Muggiaea bargmannae,Cnidaria,Hydrozoa,Siphonophorae,Diphyidae,Muggiaea,1,0,0,0,0,2026-12-16
+104470,Neocalanus cristatus,accepted,Species,104470,Neocalanus cristatus,Arthropoda,Copepoda,Calanoida,Calanidae,Neocalanus,1,0,0,0,,2026-12-16
+1770057,Oikopleura dioica,alternative representation,Species,103407,Oikopleura (Vexillaria) dioica,Chordata,Appendicularia,Copelata,Oikopleuridae,Oikopleura,1,1,0,0,,2026-12-16
+103417,Oikopleura (Vexillaria) vanhoeffeni,accepted,Species,103417,Oikopleura (Vexillaria) vanhoeffeni,Chordata,Appendicularia,Copelata,Oikopleuridae,Oikopleura,1,0,0,0,,2026-12-16
+103413,Oikopleura (Vexillaria) labradoriensis,accepted,Species,103413,Oikopleura (Vexillaria) labradoriensis,Chordata,Appendicularia,Copelata,Oikopleuridae,Oikopleura,1,,0,0,,2026-12-16
+254722,,deleted,,103417,Oikopleura (Vexillaria) vanhoeffeni,,,,,,,,,,,2026-12-16
+106642,Oithona atlantica,accepted,Species,106642,Oithona atlantica,Arthropoda,Copepoda,Cyclopoida,Oithonidae,Oithona,1,1,1,0,,2026-12-16
+106656,Oithona similis,accepted,Species,106656,Oithona similis,Arthropoda,Copepoda,Cyclopoida,Oithonidae,Oithona,1,1,1,0,,2026-12-16
+129110,Oligobrachia haakonmosbiensis,accepted,Species,129110,Oligobrachia haakonmosbiensis,Annelida,Polychaeta,Sabellida,Siboglinidae,Oligobrachia,1,0,0,0,0,2026-12-16
+149765,Oncaea borealis,unaccepted,Species,128956,Triconia borealis,Arthropoda,Copepoda,Cyclopoida,Oncaeidae,Oncaea,1,0,0,0,0,2026-12-16
+344717,Oncaea compacta,accepted,Species,344717,Oncaea compacta,Arthropoda,Copepoda,Cyclopoida,Oncaeidae,Oncaea,1,0,0,0,,2026-12-16
+128930,Oncaea delicata,accepted,Species,128930,Oncaea delicata,Arthropoda,Copepoda,Cyclopoida,Oncaeidae,Oncaea,1,0,0,0,,2026-12-16
+128931,Oncaea englishi,accepted,Species,128931,Oncaea englishi,Arthropoda,Copepoda,Cyclopoida,Oncaeidae,Oncaea,1,0,0,0,,2026-12-16
+128935,Oncaea lacinia,accepted,Species,128935,Oncaea lacinia,Arthropoda,Copepoda,Cyclopoida,Oncaeidae,Oncaea,1,0,0,0,,2026-12-16
+149767,Oncaea minuta,unaccepted,Species,128960,Triconia minuta,Arthropoda,Copepoda,Cyclopoida,Oncaeidae,Oncaea,1,0,0,0,,2026-12-16
+128944,Oncaea ornata,accepted,Species,128944,Oncaea ornata,Arthropoda,Copepoda,Cyclopoida,Oncaeidae,Oncaea,1,0,0,0,,2026-12-16
+128946,Oncaea parila,accepted,Species,128946,Oncaea parila,Arthropoda,Copepoda,Cyclopoida,Oncaeidae,Oncaea,1,0,0,0,,2026-12-16
+344725,Oncaea prolata,accepted,Species,344725,Oncaea prolata,Arthropoda,Copepoda,Cyclopoida,Oncaeidae,Oncaea,1,0,0,0,,2026-12-16
+128948,Oncaea pumilis,accepted,Species,128948,Oncaea pumilis,Arthropoda,Copepoda,Cyclopoida,Oncaeidae,Oncaea,1,0,0,0,,2026-12-16
+104694,Onchocalanus cristatus,accepted,Species,104694,Onchocalanus cristatus,Arthropoda,Copepoda,Calanoida,Phaennidae,Onchocalanus,1,0,0,0,,2026-12-16
+104557,Paraeuchaeta barbata,unaccepted,Species,1507271,Paraeuchaeta barbata barbata,Arthropoda,Copepoda,Calanoida,Euchaetidae,Paraeuchaeta,1,0,0,0,,2026-12-16
+104560,Paraeuchaeta glacialis,accepted,Species,104560,Paraeuchaeta glacialis,Arthropoda,Copepoda,Calanoida,Euchaetidae,Paraeuchaeta,1,0,0,0,,2026-12-16
+104561,Paraeuchaeta gracilis,accepted,Species,104561,Paraeuchaeta gracilis,Arthropoda,Copepoda,Calanoida,Euchaetidae,Paraeuchaeta,1,0,0,0,,2026-12-16
+104566,Paraeuchaeta norvegica,accepted,Species,104566,Paraeuchaeta norvegica,Arthropoda,Copepoda,Calanoida,Euchaetidae,Paraeuchaeta,1,0,0,0,,2026-12-16
+104568,Paraeuchaeta polaris,accepted,Species,104568,Paraeuchaeta polaris,Arthropoda,Copepoda,Calanoida,Euchaetidae,Paraeuchaeta,1,0,0,0,,2026-12-16
+117457,Paragotoea bathybia,accepted,Species,117457,Paragotoea bathybia,Cnidaria,Hydrozoa,Anthoathecata,Corymorphidae,Paragotoea,1,,,0,,2026-12-16
+254603,Paraheterorhabdus compactus,accepted,Species,254603,Paraheterorhabdus compactus,Arthropoda,Copepoda,Calanoida,Heterorhabdidae,Paraheterorhabdus,1,0,0,0,,2026-12-16
+130219,Pelagobia longicirrata,accepted,Species,130219,Pelagobia longicirrata,Annelida,Polychaeta,Phyllodocida,Lopadorrhynchidae,Pelagobia,1,0,0,0,0,2026-12-16
+135294,Periphylla periphylla,accepted,Species,135294,Periphylla periphylla,Cnidaria,Scyphozoa,Coronatae,Periphyllidae,Periphylla,1,0,0,0,0,2026-12-16
+362050,Phaennocalanus unispinosus,accepted,Species,362050,Phaennocalanus unispinosus,Arthropoda,Copepoda,Calanoida,Phaennidae,Phaennocalanus,1,0,0,0,,2026-12-16
+338262,Phalacrophorus borealis,accepted,Species,338262,Phalacrophorus borealis,Annelida,Polychaeta,Phyllodocida,Iospilidae,Phalacrophorus,1,0,0,0,0,2026-12-16
+117458,Plotocnide borealis,accepted,Species,117458,Plotocnide borealis,Cnidaria,Hydrozoa,Anthoathecata,Boreohydridae,Plotocnide,1,0,0,0,0,2026-12-16
+1565062,Proceroecia vityazi,accepted,Species,1565062,Proceroecia vityazi,Arthropoda,Ostracoda,Halocyprida,Halocyprididae,Proceroecia,1,,0,0,0,2026-12-16
+104514,Pseudocalanus acuspes,accepted,Species,104514,Pseudocalanus acuspes,Arthropoda,Copepoda,Calanoida,Clausocalanidae,Pseudocalanus,1,0,0,0,,2026-12-16
+104515,Pseudocalanus elongatus,accepted,Species,104515,Pseudocalanus elongatus,Arthropoda,Copepoda,Calanoida,Clausocalanidae,Pseudocalanus,1,0,0,0,,2026-12-16
+104516,Pseudocalanus major,taxon inquirendum,Species,104516,Pseudocalanus major,Arthropoda,Copepoda,Calanoida,Clausocalanidae,Pseudocalanus,1,0,0,0,,2026-12-16
+104517,Pseudocalanus minutus,accepted,Species,104517,Pseudocalanus minutus,Arthropoda,Copepoda,Calanoida,Clausocalanidae,Pseudocalanus,1,0,0,0,,2026-12-16
+104339,Pseudochirella spectabilis,accepted,Species,104339,Pseudochirella spectabilis,Arthropoda,Copepoda,Calanoida,Aetideidae,Pseudochirella,1,0,0,0,,2026-12-16
+105445,Pseudosagitta maxima,accepted,Species,105445,Pseudosagitta maxima,Chaetognatha,Sagittoidea,Aphragmophora,Sagittidae,Pseudosagitta,1,0,0,0,,2026-12-16
+254609,Rhabdoon reesi,accepted,Species,254609,Rhabdoon reesi,Cnidaria,Hydrozoa,Anthoathecata,,Rhabdoon,1,,0,0,0,2026-12-16
+117989,Rhabdoon singulare,accepted,Species,117989,Rhabdoon singulare,Cnidaria,Hydrozoa,Anthoathecata,,Rhabdoon,1,,,0,,2026-12-16
+105448,Sagitta bipunctata,accepted,Species,105448,Sagitta bipunctata,Chaetognatha,Sagittoidea,Aphragmophora,Sagittidae,Sagitta,1,0,0,0,,2026-12-16
+105457,Sagitta maxima,unaccepted,Species,105445,Pseudosagitta maxima,Chaetognatha,Sagittoidea,Aphragmophora,Sagittidae,Sagitta,1,0,0,0,,2026-12-16
+254610,Scaphocalanus acrocephalus,unaccepted,Species,104798,Scaphocalanus magnus,Arthropoda,Copepoda,Calanoida,Scolecitrichidae,Scaphocalanus,1,0,0,0,,2026-12-16
+104790,Scaphocalanus brevicornis,accepted,Species,104790,Scaphocalanus brevicornis,Arthropoda,Copepoda,Calanoida,Scolecitrichidae,Scaphocalanus,1,0,0,0,,2026-12-16
+104798,Scaphocalanus magnus,accepted,Species,104798,Scaphocalanus magnus,Arthropoda,Copepoda,Calanoida,Scolecitrichidae,Scaphocalanus,1,0,0,0,,2026-12-16
+104799,Scaphocalanus medius,accepted,Species,104799,Scaphocalanus medius,Arthropoda,Copepoda,Calanoida,Scolecitrichidae,Scaphocalanus,1,0,0,0,,2026-12-16
+254611,Scaphocalanus polaris,unaccepted,Species,720272,Scolecitrichopsis polaris,Arthropoda,Copepoda,Calanoida,Scolecitrichidae,Scaphocalanus,1,0,0,0,,2026-12-16
+103278,Scina borealis,accepted,Species,103278,Scina borealis,Arthropoda,Malacostraca,Amphipoda,Scinidae,Scina,1,0,0,0,0,2026-12-16
+104811,Scolecithricella minor,alternative representation,Species,1509944,Scolecithricella minor minor,Arthropoda,Copepoda,Calanoida,Scolecitrichidae,Scolecithricella,1,0,0,0,,2026-12-16
+720272,Scolecitrichopsis polaris,taxon inquirendum,Species,720272,Scolecitrichopsis polaris,Arthropoda,Copepoda,Calanoida,Scolecitrichidae,Scolecitrichopsis,1,0,0,0,,2026-12-16
+117866,Sminthea arctica,taxon inquirendum,Species,117866,Sminthea arctica,Cnidaria,Hydrozoa,Trachymedusae,Rhopalonematidae,Sminthea,1,0,0,0,0,2026-12-16
+117267,Solmundella bitentaculata,accepted,Species,117267,Solmundella bitentaculata,Cnidaria,Hydrozoa,Narcomedusae,Solmundaeginidae,Solmundella,1,0,0,0,0,2026-12-16
+104846,Spinocalanus abyssalis,alternative representation,Species,1792081,Spinocalanus abyssalis abyssalis,Arthropoda,Copepoda,Calanoida,Spinocalanidae,Spinocalanus,1,0,0,0,,2026-12-16
+254612,Spinocalanus antarcticus,accepted,Species,254612,Spinocalanus antarcticus,Arthropoda,Copepoda,Calanoida,Spinocalanidae,Spinocalanus,1,0,0,0,,2026-12-16
+104848,Spinocalanus brevicaudatus,accepted,Species,104848,Spinocalanus brevicaudatus,Arthropoda,Copepoda,Calanoida,Spinocalanidae,Spinocalanus,1,0,0,0,,2026-12-16
+254613,Spinocalanus elongatus,accepted,Species,254613,Spinocalanus elongatus,Arthropoda,Copepoda,Calanoida,Spinocalanidae,Spinocalanus,1,0,0,0,,2026-12-16
+104851,Spinocalanus horridus,accepted,Species,104851,Spinocalanus horridus,Arthropoda,Copepoda,Calanoida,Spinocalanidae,Spinocalanus,1,0,0,0,,2026-12-16
+104852,Spinocalanus longicornis,accepted,Species,104852,Spinocalanus longicornis,Arthropoda,Copepoda,Calanoida,Spinocalanidae,Spinocalanus,1,0,0,0,,2026-12-16
+104853,Spinocalanus magnus,accepted,Species,104853,Spinocalanus magnus,Arthropoda,Copepoda,Calanoida,Spinocalanidae,Spinocalanus,1,0,0,0,,2026-12-16
+104855,Spinocalanus polaris,accepted,Species,104855,Spinocalanus polaris,Arthropoda,Copepoda,Calanoida,Spinocalanidae,Spinocalanus,1,0,0,0,,2026-12-16
+104856,Spinocalanus spinosus,accepted,Species,104856,Spinocalanus spinosus,Arthropoda,Copepoda,Calanoida,Spinocalanidae,Spinocalanus,1,0,0,0,,2026-12-16
+104878,Temora longicornis,accepted,Species,104878,Temora longicornis,Arthropoda,Copepoda,Calanoida,Temoridae,Temora,1,0,0,0,,2026-12-16
+104459,Temorites brevis,accepted,Species,104459,Temorites brevis,Arthropoda,Copepoda,Calanoida,Bathypontiidae,Temorites,1,0,0,0,,2026-12-16
+103259,Themisto abyssorum,accepted,Species,103259,Themisto abyssorum,Arthropoda,Malacostraca,Amphipoda,Hyperiidae,Themisto,1,0,0,0,,2026-12-16
+156451,Themisto compressa,accepted,Species,156451,Themisto compressa,Arthropoda,Malacostraca,Amphipoda,Hyperiidae,Themisto,1,0,0,0,,2026-12-16
+325384,Themisto gaudichaudii,accepted,Species,325384,Themisto gaudichaudii,Arthropoda,Malacostraca,Amphipoda,Hyperiidae,Themisto,1,0,0,0,,2026-12-16
+110708,Thysanoessa inermis,accepted,Species,110708,Thysanoessa inermis,Arthropoda,Malacostraca,Euphausiacea,Euphausiidae,Thysanoessa,1,0,0,0,0,2026-12-16
+110709,Thysanoessa longicaudata,accepted,Species,110709,Thysanoessa longicaudata,Arthropoda,Malacostraca,Euphausiacea,Euphausiidae,Thysanoessa,1,0,0,0,0,2026-12-16
+110711,Thysanoessa raschii,accepted,Species,110711,Thysanoessa raschii,Arthropoda,Malacostraca,Euphausiacea,Euphausiidae,Thysanoessa,1,0,0,0,0,2026-12-16
+131554,Tomopteris helgolandica,alternative representation,Species,334946,Tomopteris (Johnstonella) helgolandica,Annelida,Polychaeta,Phyllodocida,Tomopteridae,Tomopteris,1,0,0,0,0,2026-12-16
+128956,Triconia borealis,accepted,Species,128956,Triconia borealis,Arthropoda,Copepoda,Cyclopoida,Oncaeidae,Triconia,1,0,0,0,,2026-12-16
+128957,Triconia conifera,accepted,Species,128957,Triconia conifera,Arthropoda,Copepoda,Cyclopoida,Oncaeidae,Triconia,1,0,0,0,0,2026-12-16
+128960,Triconia minuta,accepted,Species,128960,Triconia minuta,Arthropoda,Copepoda,Cyclopoida,Oncaeidae,Triconia,1,0,0,0,0,2026-12-16
+131582,Typhloscolex muelleri,accepted,Species,131582,Typhloscolex muelleri,Annelida,Polychaeta,Phyllodocida,Typhloscolecidae,Typhloscolex,1,0,0,0,0,2026-12-16
+104701,Xanthocalanus borealis,unaccepted,Species,360768,Xanthocalanus hirtipes,Arthropoda,Copepoda,Calanoida,Phaennidae,Xanthocalanus,1,0,0,0,,2026-12-16
+360768,Xanthocalanus hirtipes,accepted,Species,360768,Xanthocalanus hirtipes,Arthropoda,Copepoda,Calanoida,Phaennidae,Xanthocalanus,1,0,0,0,,2026-12-16
+423829,Xanthocalanus polarsternae,accepted,Species,423829,Xanthocalanus polarsternae,Arthropoda,Copepoda,Calanoida,Phaennidae,Xanthocalanus,1,0,0,0,,2026-12-16
+104713,Xanthocalanus profundus,accepted,Species,104713,Xanthocalanus profundus,Arthropoda,Copepoda,Calanoida,Phaennidae,Xanthocalanus,1,0,0,0,,2026-12-16
+423830,Xanthocalanus spinodenticulatus,accepted,Species,423830,Xanthocalanus spinodenticulatus,Arthropoda,Copepoda,Calanoida,Phaennidae,Xanthocalanus,1,0,0,0,,2026-12-16
+102166,Apherusa glacialis,accepted,Species,102166,Apherusa glacialis,Arthropoda,Malacostraca,Amphipoda,Calliopiidae,Apherusa,1,0,0,0,0,2026-12-16
+102297,Gammarus wilkitzkii,accepted,Species,102297,Gammarus wilkitzkii,Arthropoda,Malacostraca,Amphipoda,Gammaridae,Gammarus,1,0,0,0,0,2026-12-16
+102644,Onisimus glacialis,accepted,Species,102644,Onisimus glacialis,Arthropoda,Malacostraca,Amphipoda,Uristidae,Onisimus,1,0,0,0,,2026-12-16
+102647,Onisimus nanseni,accepted,Species,102647,Onisimus nanseni,Arthropoda,Malacostraca,Amphipoda,Uristidae,Onisimus,1,0,0,0,,2026-12-16
+1765892,Paracratis minuta,accepted,Species,1765892,Paracratis minuta,Mollusca,Bivalvia,Arcida,Limopsidae,Paracratis,1,0,0,0,0,2026-12-16
+139662,Spirotropis modiolus,accepted,Species,139662,Spirotropis modiolus,Mollusca,Gastropoda,Neogastropoda,Drilliidae,Spirotropis,1,0,0,0,1,2026-12-16
+1412088,Membranipora limbata,accepted,Species,1412088,Membranipora limbata,Bryozoa,Gymnolaemata,Cheilostomatida,Membraniporidae,Membranipora,1,0,0,0,1,2026-12-16
+254615,Cristatella mucedo,accepted,Species,254615,Cristatella mucedo,Bryozoa,Phylactolaemata,Plumatellida,Cristatellidae,Cristatella,0,0,1,0,,2026-12-16
+1040959,Embolocephalus nikolskyi,accepted,Species,1040959,Embolocephalus nikolskyi,Annelida,Clitellata,Tubificida,Naididae,Embolocephalus,0,,1,0,0,2026-12-16
+137398,Cernosvitoviella atrata,accepted,Species,137398,Cernosvitoviella atrata,Annelida,Clitellata,Enchytraeida,Enchytraeidae,Cernosvitoviella,0,0,1,1,,2026-12-16
+1043400,Clavisparsa clavata,accepted,Species,1043400,Clavisparsa clavata,Bryozoa,Stenolaemata,Cyclostomatida,Entalophoridae,Clavisparsa,1,,,,1,2026-12-16
+1665457,Claxtonia wendti,accepted,Species,1665457,Claxtonia wendti,Tardigrada,Heterotardigrada,Echiniscoidea,Echiniscidae,Claxtonia,0,0,0,1,,2026-12-16
+128183,Cluthia cluthae,accepted,Species,128183,Cluthia cluthae,Arthropoda,Ostracoda,Podocopida,Leptocytheridae,Cluthia,1,,0,0,1,2026-12-16
+1073463,Cognettia lapponica,accepted,Species,1073463,Cognettia lapponica,Annelida,Clitellata,Enchytraeida,Enchytraeidae,Cognettia,,,1,,,2026-12-16
+1320683,Cognettia varisetosa,accepted,Species,1320683,Cognettia varisetosa,Annelida,Clitellata,Enchytraeida,Enchytraeidae,Cognettia,0,0,1,1,,2026-12-16
+460821,Cytheridea punctillata,accepted,Species,460821,Cytheridea punctillata,Arthropoda,Ostracoda,Podocopida,Cytherideidae,Cytheridea,1,,0,0,1,2026-12-16
+157637,Cytheropteron arcuatum,accepted,Species,157637,Cytheropteron arcuatum,Arthropoda,Ostracoda,Podocopida,Cytheruridae,Cytheropteron,1,,0,0,1,2026-12-16
+460942,Cytheropteron biconvexa,accepted,Species,460942,Cytheropteron biconvexa,Arthropoda,Ostracoda,Podocopida,Cytheruridae,Cytheropteron,1,,0,0,1,2026-12-16
+423307,Cytheropteron champlainum,accepted,Species,423307,Cytheropteron champlainum,Arthropoda,Ostracoda,Podocopida,Cytheruridae,Cytheropteron,1,,0,0,1,2026-12-16
+461022,Cytheropteron sulense,accepted,Species,461022,Cytheropteron sulense,Arthropoda,Ostracoda,Podocopida,Cytheruridae,Cytheropteron,1,,0,0,1,2026-12-16
+423320,Cytheropteron suzdalskyi,accepted,Species,423320,Cytheropteron suzdalskyi,Arthropoda,Ostracoda,Podocopida,Cytheruridae,Cytheropteron,1,,0,0,1,2026-12-16
+461032,Cytheropteron tumefactum,accepted,Species,461032,Cytheropteron tumefactum,Arthropoda,Ostracoda,Podocopida,Cytheruridae,Cytheropteron,1,,0,0,1,2026-12-16
+1402051,Escharella trispinosa,accepted,Species,1402051,Escharella trispinosa,Bryozoa,Gymnolaemata,Cheilostomatida,Escharellidae,Escharella,1,0,0,0,1,2026-12-16
+1054492,Eumonhystera minuta,accepted,Species,1054492,Eumonhystera minuta,Nematoda,Chromadorea,Monhysterida,Monhysteridae,Eumonhystera,0,0,1,,,2026-12-16
+234074,Gammarus pulex,accepted,Species,234074,Gammarus pulex,Arthropoda,Malacostraca,Amphipoda,Gammaridae,Gammarus,0,0,1,0,0,2026-12-16
+160017,Glossiphonia complanata,accepted,Species,160017,Glossiphonia complanata,Annelida,Clitellata,Rhynchobdellida,Glossiphoniidae,Glossiphonia,,,1,,,2026-12-16
+1372692,Glossiphonia verrucata,accepted,Species,1372692,Glossiphonia verrucata,Annelida,Clitellata,Rhynchobdellida,Glossiphoniidae,Glossiphonia,0,0,1,0,0,2026-12-16
+1073916,Henlea dicksoni,taxon inquirendum,Species,1073916,Henlea dicksoni,Annelida,Clitellata,Enchytraeida,Enchytraeidae,Henlea,,,,1,0,2026-12-16
+1071120,Henlea heleotropha,accepted,Species,1071120,Henlea heleotropha,Annelida,Clitellata,Enchytraeida,Enchytraeidae,Henlea,,,,1,,2026-12-16
+1070114,Henlea similis,accepted,Species,1070114,Henlea similis,Annelida,Clitellata,Enchytraeida,Enchytraeidae,Henlea,,,,1,,2026-12-16
+423472,Krithe glacialis,accepted,Species,423472,Krithe glacialis,Arthropoda,Ostracoda,Podocopida,Krithidae,Krithe,1,,0,0,1,2026-12-16
+140184,Lepetella laterocompressa,accepted,Species,140184,Lepetella laterocompressa,Mollusca,Gastropoda,Lepetellida,Lepetellidae,Lepetella,1,,,,1,2026-12-16
+423498,Macoma obliqua,accepted,Species,423498,Macoma obliqua,Mollusca,Bivalvia,Cardiida,Tellinidae,Macoma,1,,,,1,2026-12-16
+706613,Mancikellia divae,accepted,Species,706613,Mancikellia divae,Mollusca,Bivalvia,Galeommatida,Lasaeidae,Mancikellia,1,,,,1,2026-12-16
+1346539,Marionina deminuta,accepted,Species,1346539,Marionina deminuta,Annelida,Clitellata,Enchytraeida,Enchytraeidae,Marionina,,,,1,,2026-12-16
+1068860,Mesenchytraeus beringensis,accepted,Species,1068860,Mesenchytraeus beringensis,Annelida,Clitellata,Enchytraeida,Enchytraeidae,Mesenchytraeus,,,,1,,2026-12-16
+1070488,Mesenchytraeus chaunus,accepted,Species,1070488,Mesenchytraeus chaunus,Annelida,Clitellata,Enchytraeida,Enchytraeidae,Mesenchytraeus,0,0,0,1,,2026-12-16
+1068806,Mesenchytraeus falciformis,accepted,Species,1068806,Mesenchytraeus falciformis,Annelida,Clitellata,Enchytraeida,Enchytraeidae,Mesenchytraeus,,,,1,0,2026-12-16
+1348014,Mesenchytraeus flavus,accepted,Species,1348014,Mesenchytraeus flavus,Annelida,Clitellata,Enchytraeida,Enchytraeidae,Mesenchytraeus,,,,1,0,2026-12-16
+1070490,Mesenchytraeus kontrimavichusi,accepted,Species,1070490,Mesenchytraeus kontrimavichusi,Annelida,Clitellata,Enchytraeida,Enchytraeidae,Mesenchytraeus,,,,1,,2026-12-16
+1068807,Mesenchytraeus primaevus,accepted,Species,1068807,Mesenchytraeus primaevus,Annelida,Clitellata,Enchytraeida,Enchytraeidae,Mesenchytraeus,0,0,0,1,0,2026-12-16
+1070491,Mesenchytraeus svetae,accepted,Species,1070491,Mesenchytraeus svetae,Annelida,Clitellata,Enchytraeida,Enchytraeidae,Mesenchytraeus,0,0,0,1,,2026-12-16
+1070492,Mesenchytraeus tundrus,accepted,Species,1070492,Mesenchytraeus tundrus,Annelida,Clitellata,Enchytraeida,Enchytraeidae,Mesenchytraeus,0,0,0,1,,2026-12-16
+730406,Mesenteripora meandrina,accepted,Species,730406,Mesenteripora meandrina,Bryozoa,Stenolaemata,Cyclostomatida,Plagioeciidae,Mesenteripora,1,0,0,0,1,2026-12-16
+444591,Metopaulias depressus,accepted,Species,444591,Metopaulias depressus,Arthropoda,Malacostraca,Decapoda,Sesarmidae,Metopaulias,0,0,0,1,0,2026-12-16
+137480,Nais communis,accepted,Species,137480,Nais communis,Annelida,Clitellata,Tubificida,Naididae,Nais,0,0,1,0,0,2026-12-16
+1510149,Nucula minima,unassessed,Species,,,Mollusca,Bivalvia,Nuculida,Nuculidae,Nucula,1,0,0,0,1,2026-12-16
+1412563,Onychocella propinqua,accepted,Species,1412563,Onychocella propinqua,Bryozoa,Gymnolaemata,Cheilostomatida,Onychocellidae,Onychocella,1,0,0,0,1,2026-12-16
+423638,Paracyprideis pseudopunctillata,accepted,Species,423638,Paracyprideis pseudopunctillata,Arthropoda,Ostracoda,Podocopida,Cytherideidae,Paracyprideis,1,,0,0,1,2026-12-16
+1406479,Phylactella peristomata,accepted,Species,1406479,Phylactella peristomata,Bryozoa,Gymnolaemata,Cheilostomatida,Smittinidae,Phylactella,1,0,0,0,1,2026-12-16
+1642842,Saccella pennula,accepted,Species,1642842,Saccella pennula,Mollusca,Bivalvia,Nuculanida,Nuculanidae,Saccella,1,0,0,0,1,2026-12-16
+156389,Schizoporella biaperta,taxon inquirendum,Species,156389,Schizoporella biaperta,Bryozoa,Gymnolaemata,Cheilostomatida,Schizoporellidae,Schizoporella,1,0,0,0,1,2026-12-16
+423752,Semicytherura complanata,accepted,Species,423752,Semicytherura complanata,Arthropoda,Ostracoda,Podocopida,Cytheruridae,Semicytherura,1,,0,0,1,2026-12-16
+1040983,Tasserkidrilus americanus,accepted,Species,1040983,Tasserkidrilus americanus,Annelida,Clitellata,Tubificida,Naididae,Tasserkidrilus,0,,1,0,,2026-12-16
+264152,Asellus (Asellus) aquaticus,alternative representation,Species,607633,Asellus (Asellus) aquaticus aquaticus,Arthropoda,Malacostraca,Isopoda,Asellidae,Asellus,0,1,1,0,0,2026-12-16
+118086,Collembola,accepted,Class,118086,Collembola,Arthropoda,Collembola,,,,1,1,1,1,,2026-12-16
+1307,Insecta,accepted,Class,1307,Insecta,Arthropoda,Insecta,,,,1,1,1,1,,2026-12-16
+1888303,Protura,accepted,Class,1888303,Protura,Arthropoda,Protura,,,,,,,1,,2026-12-16
+391197,Potamidae,accepted,Family,391197,Potamidae,Arthropoda,Malacostraca,Decapoda,Potamidae,,0,0,1,1,,2026-12-16
+1434803,Beroe,accepted,Genus,1434803,Beroe,Ctenophora,Nuda,Beroida,Beroidae,Beroe,1,1,0,0,,2026-12-16
+458859,Bathykorus bouilloni,accepted,Species,458859,Bathykorus bouilloni,Cnidaria,Hydrozoa,Narcomedusae,Aeginidae,Bathykorus,1,,,0,0,2026-12-16
+126580,Benthosema glaciale,accepted,Species,126580,Benthosema glaciale,Chordata,Teleostei,Myctophiformes,Myctophidae,Benthosema,1,0,0,0,,2026-12-16
+1347872,Henlea dicksoni,unaccepted,Species,1071768,Henlea tolli,Annelida,Clitellata,Enchytraeida,Enchytraeidae,Henlea,,,,1,0,2026-12-16
+148667,Asellus aquaticus,alternative representation,Species,607633,Asellus (Asellus) aquaticus aquaticus,Arthropoda,Malacostraca,Isopoda,Asellidae,Asellus,0,1,1,0,0,2026-12-16
+22609,Myzostomatidae,accepted,Family,22609,Myzostomatidae,Annelida,,Myzostomida,Myzostomatidae,,1,0,0,0,0,2026-12-16
+129364,Myzostoma,accepted,Genus,129364,Myzostoma,Annelida,,Myzostomida,Myzostomatidae,Myzostoma,1,0,0,0,0,2026-12-16
+1636899,Hansenocarididae,accepted,Family,1636899,Hansenocarididae,Arthropoda,Thecostraca,,Hansenocarididae,,1,0,0,0,,2026-12-16
+150308,Hansenocaris itoi,accepted,Species,150308,Hansenocaris itoi,Arthropoda,Thecostraca,,Hansenocarididae,Hansenocaris,1,,,,,2026-12-16
+150305,Facetotecta,accepted,Subclass,150305,Facetotecta,Arthropoda,Thecostraca,,,,1,,,,0,2026-12-16
+10194,Actinopterygii,accepted,Gigaclass,10194,Actinopterygii,Chordata,,,,,1,1,1,0,,2026-12-16
+1829,Agnatha,accepted,Infraphylum,1829,Agnatha,Chordata,,,,,1,1,1,,0,2026-12-16
+2,Animalia,accepted,Kingdom,2,Animalia,,,,,,1,1,1,1,,2026-12-16
+146873,Cyprididae,accepted,Family,146873,Cyprididae,Arthropoda,Ostracoda,Podocopida,Cyprididae,,0,0,1,0,0,2026-12-16
+415154,Candona,accepted,Genus,415154,Candona,Arthropoda,Ostracoda,Podocopida,Candonidae,Candona,0,0,1,0,0,2026-12-16
+558761,Cyclocypris ovum,accepted,Species,558761,Cyclocypris ovum,Arthropoda,Ostracoda,Podocopida,Cyclocyprididae,Cyclocypris,0,0,1,0,,2026-12-16
+227133,Mononchidae,accepted,Family,227133,Mononchidae,Nematoda,Enoplea,Mononchida,Mononchidae,,0,1,1,1,0,2026-12-16
+583012,Prionchulus,accepted,Genus,583012,Prionchulus,Nematoda,Enoplea,Mononchida,Mononchidae,Prionchulus,0,1,1,1,0,2026-12-16
+342537,Milnesiidae,accepted,Family,342537,Milnesiidae,Tardigrada,Eutardigrada,Apochela,Milnesiidae,,,1,1,1,,2026-12-16
+342534,Macrobiotidae,accepted,Family,342534,Macrobiotidae,Tardigrada,Eutardigrada,Parachela,Macrobiotidae,,,1,1,1,,2026-12-16
+342581,Macrobiotus,accepted,Genus,342581,Macrobiotus,Tardigrada,Eutardigrada,Parachela,Macrobiotidae,Macrobiotus,0,1,1,1,,2026-12-16
+342586,Milnesium,accepted,Genus,342586,Milnesium,Tardigrada,Eutardigrada,Apochela,Milnesiidae,Milnesium,0,1,1,1,,2026-12-16
+1779404,Acanthobdellidae,accepted,Family,1779404,Acanthobdellidae,Annelida,Clitellata,Acanthobdellida,Acanthobdellidae,,1,0,1,0,0,2026-12-16
+763070,Acanthobdella peledina,accepted,Species,763070,Acanthobdella peledina,Annelida,Clitellata,Acanthobdellida,Acanthobdellidae,Acanthobdella,1,,,,,2026-12-16
+103948,Dendrogastrida,accepted,Order,103948,Dendrogastrida,Arthropoda,Thecostraca,Dendrogastrida,,,1,,,,,2026-12-16
+429624,Dendrogaster arctica,accepted,Species,429624,Dendrogaster arctica,Arthropoda,Thecostraca,Dendrogastrida,Dendrogastridae,Dendrogaster,1,,,,,2026-12-16
+103968,Ulophysema oeresundense,accepted,Species,103968,Ulophysema oeresundense,Arthropoda,Thecostraca,Dendrogastrida,Dendrogastridae,Ulophysema,1,,,,,2026-12-16
+160008,Glossiphoniidae,accepted,Family,160008,Glossiphoniidae,Annelida,Clitellata,Rhynchobdellida,Glossiphoniidae,,1,,1,1,,2026-12-16
+160016,Glossiphonia,accepted,Genus,160016,Glossiphonia,Annelida,Clitellata,Rhynchobdellida,Glossiphoniidae,Glossiphonia,1,,1,,,2026-12-16
+1661369,Echinomermellidae,accepted,Family,1661369,Echinomermellidae,Nematoda,Enoplea,Enoplida,Echinomermellidae,,1,0,0,0,0,2026-12-16
+123071,Echinomermella matsi,accepted,Species,123071,Echinomermella matsi,Nematoda,Enoplea,Enoplida,Echinomermellidae,Echinomermella,1,,,,,2026-12-16
+834872,Trichostrongylidae,accepted,Family,834872,Trichostrongylidae,Nematoda,Chromadorea,Rhabditida,Trichostrongylidae,,1,1,1,1,,2026-12-16
+1584794,Epomidiostomum,accepted,Genus,,,Nematoda,Chromadorea,Rhabditida,Trichostrongylidae,Epomidiostomum,1,1,1,1,,2026-12-16
+1391654,Triangulidae,accepted,Family,1391654,Triangulidae,Arthropoda,Thecostraca,,Triangulidae,,1,0,0,0,0,2026-12-16
+134760,Clistosaccidae,accepted,Family,134760,Clistosaccidae,Arthropoda,Thecostraca,,Clistosaccidae,,1,0,0,0,0,2026-12-16
+134761,Duplorbidae,accepted,Family,134761,Duplorbidae,Arthropoda,Thecostraca,,Duplorbidae,,1,0,0,0,0,2026-12-16
+293295,Mycetomorphidae,accepted,Family,293295,Mycetomorphidae,Arthropoda,Thecostraca,,Mycetomorphidae,,1,0,0,0,0,2026-12-16
+1391653,Peltogasterellidae,accepted,Family,1391653,Peltogasterellidae,Arthropoda,Thecostraca,,Peltogasterellidae,,1,0,0,0,0,2026-12-16
+134763,Peltogastridae,accepted,Family,134763,Peltogastridae,Arthropoda,Thecostraca,,Peltogastridae,,1,0,0,0,0,2026-12-16
+134764,Sacculinidae,accepted,Family,134764,Sacculinidae,Arthropoda,Thecostraca,,Sacculinidae,,1,1,1,0,0,2026-12-16
+835619,Sylon,accepted,Genus,835619,Sylon,Arthropoda,Thecostraca,,Clistosaccidae,Sylon,1,0,0,0,0,2026-12-16
+134777,Peltogaster,accepted,Genus,134777,Peltogaster,Arthropoda,Thecostraca,,Peltogastridae,Peltogaster,1,0,0,0,0,2026-12-16
+134786,Clistosaccus paguri,accepted,Species,134786,Clistosaccus paguri,Arthropoda,Thecostraca,,Clistosaccidae,Clistosaccus,1,0,0,0,0,2026-12-16
+463688,Duplorbis ocarina,accepted,Species,463688,Duplorbis ocarina,Arthropoda,Thecostraca,,Duplorbidae,Duplorbis,1,0,0,0,0,2026-12-16
+463702,Mycetomorpha vancouverensis,accepted,Species,463702,Mycetomorpha vancouverensis,Arthropoda,Thecostraca,,Mycetomorphidae,Mycetomorpha,1,0,0,0,0,2026-12-16
+134794,Cyphosaccus norvegicus,accepted,Species,134794,Cyphosaccus norvegicus,Arthropoda,Thecostraca,,Peltogasterellidae,Cyphosaccus,1,0,0,0,0,2026-12-16
+463717,Peltogasterella gracilis,accepted,Species,463717,Peltogasterella gracilis,Arthropoda,Thecostraca,,Peltogasterellidae,Peltogasterella,1,0,0,0,0,2026-12-16
+157797,Briarosaccus callosus,accepted,Species,157797,Briarosaccus callosus,Arthropoda,Thecostraca,,Peltogastridae,Briarosaccus,1,0,0,0,0,2026-12-16
+134795,Galatheascus striatus,accepted,Species,134795,Galatheascus striatus,Arthropoda,Thecostraca,,Peltogastridae,Galatheascus,1,0,0,0,0,2026-12-16
+134800,Tortugaster boschmai,accepted,Species,134800,Tortugaster boschmai,Arthropoda,Thecostraca,,Peltogastridae,Tortugaster,1,0,0,0,0,2026-12-16
+134801,Trachelosaccus hymenodorae,accepted,Species,134801,Trachelosaccus hymenodorae,Arthropoda,Thecostraca,,Peltogastridae,Trachelosaccus,1,0,0,0,0,2026-12-16
+463739,Heterosaccus papillosus,accepted,Species,463739,Heterosaccus papillosus,Arthropoda,Thecostraca,,Sacculinidae,Heterosaccus,1,0,0,0,0,2026-12-16
+134805,Sacculina carcini,accepted,Species,134805,Sacculina carcini,Arthropoda,Thecostraca,,Sacculinidae,Sacculina,1,0,0,0,0,2026-12-16
+134793,Triangulus munidae,accepted,Species,134793,Triangulus munidae,Arthropoda,Thecostraca,,Triangulidae,Triangulus,1,0,0,0,0,2026-12-16
+101603,Cyphocaris,accepted,Genus,101603,Cyphocaris,Arthropoda,Malacostraca,Amphipoda,Cyphocarididae,Cyphocaris,1,0,0,0,0,2026-12-16
+102622,Metacyphocaris helgae,accepted,Species,102622,Metacyphocaris helgae,Arthropoda,Malacostraca,Amphipoda,Cebocaridae,Metacyphocaris,1,0,0,0,,2026-12-16
+881904,Zoea,taxon inquirendum,Genus,881904,Zoea,Arthropoda,Malacostraca,Decapoda,,Zoea,1,,,,,2026-12-16
+959,Typhloscolecidae,accepted,Family,959,Typhloscolecidae,Annelida,Polychaeta,Phyllodocida,Typhloscolecidae,,1,0,0,0,0,2026-12-16
+933,Lopadorrhynchidae,accepted,Family,933,Lopadorrhynchidae,Annelida,Polychaeta,Phyllodocida,Lopadorrhynchidae,,1,0,0,0,0,2026-12-16
+155189,Iospilidae,accepted,Family,155189,Iospilidae,Annelida,Polychaeta,Phyllodocida,Iospilidae,,1,0,0,0,0,2026-12-16
+129326,Lopadorrhynchus,accepted,Genus,129326,Lopadorrhynchus,Annelida,Polychaeta,Phyllodocida,Lopadorrhynchidae,Lopadorrhynchus,1,0,0,0,0,2026-12-16
+932,Alciopini,accepted,Tribe,932,Alciopini,Annelida,Polychaeta,Phyllodocida,Phyllodocidae,,1,0,0,0,0,2026-12-16
+1465515,Bathypelagobia polaris,accepted,Species,1465515,Bathypelagobia polaris,Annelida,Polychaeta,Phyllodocida,Lopadorrhynchidae,Bathypelagobia,1,0,0,1,0,2026-12-16
+130211,Lopadorrhynchus brevis,accepted,Species,130211,Lopadorrhynchus brevis,Annelida,Polychaeta,Phyllodocida,Lopadorrhynchidae,Lopadorrhynchus,1,0,0,0,0,2026-12-16
+138849,Japetella diaphana,accepted,Species,138849,Japetella diaphana,Mollusca,Cephalopoda,Octopoda,Amphitretidae,Japetella,1,,0,0,,2026-12-16
+127715,Gigantocypris muelleri,accepted,Species,127715,Gigantocypris muelleri,Arthropoda,Ostracoda,Myodocopida,Cypridinidae,Gigantocypris,1,0,0,0,0,2026-12-16
+146419,Vertebrata,accepted,Subphylum,146419,Vertebrata,Chordata,,,,,1,1,1,1,,2026-12-16
+164,Gymnosomata,accepted,Suborder,164,Gymnosomata,Mollusca,Gastropoda,Pteropoda,,,1,,,,0,2026-12-16
+166,Clionidae,accepted,Family,166,Clionidae,Mollusca,Gastropoda,Pteropoda,Clionidae,,1,0,0,0,,2026-12-16
+1414,Prostigmata,accepted,Suborder,1414,Prostigmata,Arthropoda,Arachnida,Trombidiformes,,,1,1,1,1,,2026-12-16
+1484,Halacaridae,accepted,Family,1484,Halacaridae,Arthropoda,Arachnida,Trombidiformes,Halacaridae,,1,1,1,0,,2026-12-16
+11741,Octopoteuthidae,accepted,Family,11741,Octopoteuthidae,Mollusca,Cephalopoda,Oegopsida,Octopoteuthidae,,1,0,0,0,,2026-12-16
+11743,Gonatidae,accepted,Family,11743,Gonatidae,Mollusca,Cephalopoda,Oegopsida,Gonatidae,,1,0,0,0,,2026-12-16
+13704,Limacinidae,accepted,Family,13704,Limacinidae,Mollusca,Gastropoda,Pteropoda,Limacinidae,,1,0,0,0,0,2026-12-16
+16842,Rhopalonematidae,accepted,Family,16842,Rhopalonematidae,Cnidaria,Hydrozoa,Trachymedusae,Rhopalonematidae,,1,,0,0,0,2026-12-16
+16846,Aeginidae,accepted,Family,16846,Aeginidae,Cnidaria,Hydrozoa,Narcomedusae,Aeginidae,,1,0,0,0,0,2026-12-16
+22812,Ptychogastriidae,accepted,Family,22812,Ptychogastriidae,Cnidaria,Hydrozoa,Trachymedusae,Ptychogastriidae,,1,0,0,0,0,2026-12-16
+23000,Cavoliniidae,accepted,Family,23000,Cavoliniidae,Mollusca,Gastropoda,Pteropoda,Cavoliniidae,,1,0,0,0,,2026-12-16
+23020,Euthecosomata,accepted,Suborder,23020,Euthecosomata,Mollusca,Gastropoda,Pteropoda,,,1,0,0,0,0,2026-12-16
+101796,Hyperia,accepted,Genus,101796,Hyperia,Arthropoda,Malacostraca,Amphipoda,Hyperiidae,Hyperia,1,0,0,0,0,2026-12-16
+101798,Hyperoche,accepted,Genus,101798,Hyperoche,Arthropoda,Malacostraca,Amphipoda,Hyperiidae,Hyperoche,1,0,0,0,0,2026-12-16
+101800,Themisto,accepted,Genus,101800,Themisto,Arthropoda,Malacostraca,Amphipoda,Hyperiidae,Themisto,1,0,0,0,0,2026-12-16
+101801,Lanceola,accepted,Genus,101801,Lanceola,Arthropoda,Malacostraca,Amphipoda,Lanceolidae,Lanceola,1,0,0,0,0,2026-12-16
+101810,Scina,accepted,Genus,101810,Scina,Arthropoda,Malacostraca,Amphipoda,Scinidae,Scina,1,0,0,0,0,2026-12-16
+103254,Hyperia spinigera,accepted,Species,103254,Hyperia spinigera,Arthropoda,Malacostraca,Amphipoda,Hyperiidae,Hyperia,1,0,0,0,,2026-12-16
+103256,Hyperoche medusarum,accepted,Species,103256,Hyperoche medusarum,Arthropoda,Malacostraca,Amphipoda,Hyperiidae,Hyperoche,1,0,0,0,0,2026-12-16
+103266,Lanceola serrata,accepted,Species,103266,Lanceola serrata,Arthropoda,Malacostraca,Amphipoda,Lanceolidae,Lanceola,1,0,0,0,,2026-12-16
+103271,Phronima atlantica,accepted,Species,103271,Phronima atlantica,Arthropoda,Malacostraca,Amphipoda,Phronimidae,Phronima,1,,,,,2026-12-16
+103272,Phronima sedentaria,accepted,Species,103272,Phronima sedentaria,Arthropoda,Malacostraca,Amphipoda,Phronimidae,Phronima,1,,,,,2026-12-16
+103283,Scina rattrayi,accepted,Species,103283,Scina rattrayi,Arthropoda,Malacostraca,Amphipoda,Scinidae,Scina,1,0,0,0,,2026-12-16
+103354,Fritillariidae,accepted,Family,103354,Fritillariidae,Chordata,Appendicularia,Copelata,Fritillariidae,,1,,0,0,,2026-12-16
+103356,Oikopleuridae,accepted,Family,103356,Oikopleuridae,Chordata,Appendicularia,Copelata,Oikopleuridae,,1,1,0,0,,2026-12-16
+103357,Appendicularia,accepted,Genus,103357,Appendicularia,Chordata,Appendicularia,Copelata,Fritillariidae,Appendicularia,1,,0,0,,2026-12-16
+103370,Appendicularia sicula,accepted,Species,103370,Appendicularia sicula,Chordata,Appendicularia,Copelata,Fritillariidae,Appendicularia,1,,0,0,,2026-12-16
+103382,Fritillaria haplostoma,accepted,Species,103382,Fritillaria haplostoma,Chordata,Appendicularia,Copelata,Fritillariidae,Fritillaria,1,,0,0,,2026-12-16
+103386,Fritillaria pellucida,accepted,Species,103386,Fritillaria pellucida,Chordata,Appendicularia,Copelata,Fritillariidae,Fritillaria,1,,0,0,,2026-12-16
+103407,Oikopleura (Vexillaria) dioica,accepted,Species,103407,Oikopleura (Vexillaria) dioica,Chordata,Appendicularia,Copelata,Oikopleuridae,Oikopleura,1,1,0,0,,2026-12-16
+104071,Argulus,accepted,Genus,104071,Argulus,Arthropoda,Ichthyostraca,Arguloida,Argulidae,Argulus,1,1,1,0,,2026-12-16
+104074,Acartiidae,accepted,Family,104074,Acartiidae,Arthropoda,Copepoda,Calanoida,Acartiidae,,1,1,0,0,,2026-12-16
+104075,Aetideidae,accepted,Family,104075,Aetideidae,Arthropoda,Copepoda,Calanoida,Aetideidae,,1,,1,,,2026-12-16
+104080,Candaciidae,accepted,Family,104080,Candaciidae,Arthropoda,Copepoda,Calanoida,Candaciidae,,1,,,,,2026-12-16
+104081,Centropagidae,accepted,Family,104081,Centropagidae,Arthropoda,Copepoda,Calanoida,Centropagidae,,1,1,1,,,2026-12-16
+104082,Clausocalanidae,accepted,Family,104082,Clausocalanidae,Arthropoda,Copepoda,Calanoida,Clausocalanidae,,1,,,,,2026-12-16
+104085,Eucalanidae,accepted,Family,104085,Eucalanidae,Arthropoda,Copepoda,Calanoida,Eucalanidae,,1,,,,,2026-12-16
+104086,Euchaetidae,accepted,Family,104086,Euchaetidae,Arthropoda,Copepoda,Calanoida,Euchaetidae,,1,,,,,2026-12-16
+104095,Phaennidae,accepted,Family,104095,Phaennidae,Arthropoda,Copepoda,Calanoida,Phaennidae,,1,,,,,2026-12-16
+104097,Pontellidae,accepted,Family,104097,Pontellidae,Arthropoda,Copepoda,Calanoida,Pontellidae,,1,,,,,2026-12-16
+104106,Temoridae,accepted,Family,104106,Temoridae,Arthropoda,Copepoda,Calanoida,Temoridae,,1,1,1,,,2026-12-16
+104107,Tharybidae,accepted,Family,104107,Tharybidae,Arthropoda,Copepoda,Calanoida,Tharybidae,,1,,,,,2026-12-16
+104112,Aetideus,accepted,Genus,104112,Aetideus,Arthropoda,Copepoda,Calanoida,Aetideidae,Aetideus,1,0,0,0,,2026-12-16
+104119,Comantenna,accepted,Genus,104119,Comantenna,Arthropoda,Copepoda,Calanoida,Aetideidae,Comantenna,1,0,0,0,,2026-12-16
+104120,Euchirella,accepted,Genus,104120,Euchirella,Arthropoda,Copepoda,Calanoida,Aetideidae,Euchirella,1,0,0,0,,2026-12-16
+104123,Jaschnovia,accepted,Genus,104123,Jaschnovia,Arthropoda,Copepoda,Calanoida,Aetideidae,Jaschnovia,1,,,,,2026-12-16
+104128,Undeuchaeta,accepted,Genus,104128,Undeuchaeta,Arthropoda,Copepoda,Calanoida,Aetideidae,Undeuchaeta,1,0,0,0,,2026-12-16
+104139,Euaugaptilus,accepted,Genus,104139,Euaugaptilus,Arthropoda,Copepoda,Calanoida,Augaptilidae,Euaugaptilus,1,0,0,0,,2026-12-16
+104140,Haloptilus,accepted,Genus,104140,Haloptilus,Arthropoda,Copepoda,Calanoida,Augaptilidae,Haloptilus,1,0,0,0,,2026-12-16
+104142,Pachyptilus,accepted,Genus,104142,Pachyptilus,Arthropoda,Copepoda,Calanoida,Augaptilidae,Pachyptilus,1,0,0,0,,2026-12-16
+104152,Calanus,accepted,Genus,104152,Calanus,Arthropoda,Copepoda,Calanoida,Calanidae,Calanus,1,0,0,0,,2026-12-16
+104153,Mesocalanus,accepted,Genus,104153,Mesocalanus,Arthropoda,Copepoda,Calanoida,Calanidae,Mesocalanus,1,0,0,0,,2026-12-16
+104155,Neocalanus,accepted,Genus,104155,Neocalanus,Arthropoda,Copepoda,Calanoida,Calanidae,Neocalanus,1,0,0,0,,2026-12-16
+104157,Candacia,accepted,Genus,104157,Candacia,Arthropoda,Copepoda,Calanoida,Candaciidae,Candacia,1,0,0,0,,2026-12-16
+104161,Clausocalanus,accepted,Genus,104161,Clausocalanus,Arthropoda,Copepoda,Calanoida,Clausocalanidae,Clausocalanus,1,0,0,0,,2026-12-16
+104162,Ctenocalanus,accepted,Genus,104162,Ctenocalanus,Arthropoda,Copepoda,Calanoida,Clausocalanidae,Ctenocalanus,1,0,0,0,,2026-12-16
+104171,Eucalanus,accepted,Genus,104171,Eucalanus,Arthropoda,Copepoda,Calanoida,Eucalanidae,Eucalanus,1,0,0,0,,2026-12-16
+104172,Rhincalanus,accepted,Genus,104172,Rhincalanus,Arthropoda,Copepoda,Calanoida,Rhincalanidae,Rhincalanus,1,0,0,0,,2026-12-16
+104178,Heterorhabdus,accepted,Genus,104178,Heterorhabdus,Arthropoda,Copepoda,Calanoida,Heterorhabdidae,Heterorhabdus,1,0,0,0,,2026-12-16
+104179,Heterostylites,accepted,Genus,104179,Heterostylites,Arthropoda,Copepoda,Calanoida,Heterorhabdidae,Heterostylites,1,0,0,0,,2026-12-16
+104185,Bathycalanus,accepted,Genus,104185,Bathycalanus,Arthropoda,Copepoda,Calanoida,Megacalanidae,Bathycalanus,1,0,0,0,,2026-12-16
+104191,Pleuromamma,accepted,Genus,104191,Pleuromamma,Arthropoda,Copepoda,Calanoida,Metridinidae,Pleuromamma,1,0,0,0,,2026-12-16
+104196,Paracalanus,accepted,Genus,104196,Paracalanus,Arthropoda,Copepoda,Calanoida,Paracalanidae,Paracalanus,1,0,0,0,,2026-12-16
+104202,Phaenna,accepted,Genus,104202,Phaenna,Arthropoda,Copepoda,Calanoida,Phaennidae,Phaenna,1,0,0,0,,2026-12-16
+104208,Labidocera,accepted,Genus,104208,Labidocera,Arthropoda,Copepoda,Calanoida,Pontellidae,Labidocera,1,0,0,0,,2026-12-16
+104230,Scolecithrix,accepted,Genus,104230,Scolecithrix,Arthropoda,Copepoda,Calanoida,Scolecitrichidae,Scolecithrix,1,0,0,0,,2026-12-16
+104232,Scottocalanus,accepted,Genus,104232,Scottocalanus,Arthropoda,Copepoda,Calanoida,Scolecitrichidae,Scottocalanus,1,0,0,0,,2026-12-16
+104233,Damkaeria,accepted,Genus,104233,Damkaeria,Arthropoda,Copepoda,Calanoida,Spinocalanidae,Damkaeria,1,0,0,0,,2026-12-16
+104234,Mimocalanus,accepted,Genus,104234,Mimocalanus,Arthropoda,Copepoda,Calanoida,Spinocalanidae,Mimocalanus,1,0,0,0,,2026-12-16
+104239,Stephos,accepted,Genus,104239,Stephos,Arthropoda,Copepoda,Calanoida,Stephidae,Stephos,1,0,0,0,,2026-12-16
+104240,Eurytemora,accepted,Genus,104240,Eurytemora,Arthropoda,Copepoda,Calanoida,Temoridae,Eurytemora,1,1,1,0,,2026-12-16
+104241,Temora,accepted,Genus,104241,Temora,Arthropoda,Copepoda,Calanoida,Temoridae,Temora,1,0,0,0,,2026-12-16
+104246,Tharybis,accepted,Genus,104246,Tharybis,Arthropoda,Copepoda,Calanoida,Tharybidae,Tharybis,1,0,0,0,,2026-12-16
+104247,Undinella,accepted,Genus,104247,Undinella,Arthropoda,Copepoda,Calanoida,Tharybidae,Undinella,1,0,0,0,,2026-12-16
+104275,Aetideus armatus,accepted,Species,104275,Aetideus armatus,Arthropoda,Copepoda,Calanoida,Aetideidae,Aetideus,1,0,0,0,,2026-12-16
+104295,Comantenna brevicornis,accepted,Species,104295,Comantenna brevicornis,Arthropoda,Copepoda,Calanoida,Aetideidae,Comantenna,1,0,0,0,,2026-12-16
+104296,Euchirella amoena,accepted,Species,104296,Euchirella amoena,Arthropoda,Copepoda,Calanoida,Aetideidae,Euchirella,1,0,0,0,,2026-12-16
+104303,Euchirella rostrata,accepted,Species,104303,Euchirella rostrata,Arthropoda,Copepoda,Calanoida,Aetideidae,Euchirella,1,0,0,0,,2026-12-16
+104308,Gaetanus curvicornis,accepted,Species,104308,Gaetanus curvicornis,Arthropoda,Copepoda,Calanoida,Aetideidae,Gaetanus,1,0,0,0,,2026-12-16
+104312,Gaetanus minor,accepted,Species,104312,Gaetanus minor,Arthropoda,Copepoda,Calanoida,Aetideidae,Gaetanus,1,0,0,0,,2026-12-16
+104313,Gaetanus pileatus,accepted,Species,104313,Gaetanus pileatus,Arthropoda,Copepoda,Calanoida,Aetideidae,Gaetanus,1,0,0,0,,2026-12-16
+104322,Jaschnovia brevis,accepted,Species,104322,Jaschnovia brevis,Arthropoda,Copepoda,Calanoida,Aetideidae,Jaschnovia,1,,,,,2026-12-16
+104338,Pseudochirella scopularis,accepted,Species,104338,Pseudochirella scopularis,Arthropoda,Copepoda,Calanoida,Aetideidae,Pseudochirella,1,0,0,0,,2026-12-16
+104342,Undeuchaeta major,accepted,Species,104342,Undeuchaeta major,Arthropoda,Copepoda,Calanoida,Aetideidae,Undeuchaeta,1,0,0,0,,2026-12-16
+104343,Undeuchaeta plumosa,accepted,Species,104343,Undeuchaeta plumosa,Arthropoda,Copepoda,Calanoida,Aetideidae,Undeuchaeta,1,0,0,0,,2026-12-16
+104359,Paramisophria cluthae,accepted,Species,104359,Paramisophria cluthae,Arthropoda,Copepoda,Calanoida,Arietellidae,Paramisophria,1,0,0,0,,2026-12-16
+104390,Euaugaptilus filigerus,accepted,Species,104390,Euaugaptilus filigerus,Arthropoda,Copepoda,Calanoida,Augaptilidae,Euaugaptilus,1,0,0,0,,2026-12-16
+104431,Haloptilus longicornis,accepted,Species,104431,Haloptilus longicornis,Arthropoda,Copepoda,Calanoida,Augaptilidae,Haloptilus,1,0,0,0,,2026-12-16
+104466,Calanus helgolandicus,alternative representation,Species,1805501,Calanus helgolandicus helgolandicus,Arthropoda,Copepoda,Calanoida,Calanidae,Calanus,1,0,0,0,,2026-12-16
+104468,Mesocalanus tenuicornis,accepted,Species,104468,Mesocalanus tenuicornis,Arthropoda,Copepoda,Calanoida,Calanidae,Mesocalanus,1,0,0,0,,2026-12-16
+104469,Nannocalanus minor,accepted,Species,104469,Nannocalanus minor,Arthropoda,Copepoda,Calanoida,Calanidae,Nannocalanus,1,0,0,0,,2026-12-16
+104471,Neocalanus gracilis,accepted,Species,104471,Neocalanus gracilis,Arthropoda,Copepoda,Calanoida,Calanidae,Neocalanus,1,0,0,0,,2026-12-16
+104472,Neocalanus robustior,accepted,Species,104472,Neocalanus robustior,Arthropoda,Copepoda,Calanoida,Calanidae,Neocalanus,1,0,0,0,,2026-12-16
+104474,Candacia armata,accepted,Species,104474,Candacia armata,Arthropoda,Copepoda,Calanoida,Candaciidae,Candacia,1,0,0,0,,2026-12-16
+104475,Candacia bipinnata,accepted,Species,104475,Candacia bipinnata,Arthropoda,Copepoda,Calanoida,Candaciidae,Candacia,1,0,0,0,,2026-12-16
+104476,Candacia curta,accepted,Species,104476,Candacia curta,Arthropoda,Copepoda,Calanoida,Candaciidae,Candacia,1,0,0,0,,2026-12-16
+104477,Candacia elongata,accepted,Species,104477,Candacia elongata,Arthropoda,Copepoda,Calanoida,Candaciidae,Candacia,1,0,0,0,,2026-12-16
+104478,Candacia ethiopica,accepted,Species,104478,Candacia ethiopica,Arthropoda,Copepoda,Calanoida,Candaciidae,Candacia,1,0,0,0,,2026-12-16
+104482,Candacia norvegica,alternative representation,Species,1437526,Candacia norvegica norvegica,Arthropoda,Copepoda,Calanoida,Candaciidae,Candacia,1,0,0,0,,2026-12-16
+104483,Candacia pachydactyla,accepted,Species,104483,Candacia pachydactyla,Arthropoda,Copepoda,Calanoida,Candaciidae,Candacia,1,0,0,0,,2026-12-16
+104491,Centropages bradyi,accepted,Species,104491,Centropages bradyi,Arthropoda,Copepoda,Calanoida,Centropagidae,Centropages,1,0,0,0,,2026-12-16
+104499,Centropages typicus,accepted,Species,104499,Centropages typicus,Arthropoda,Copepoda,Calanoida,Centropagidae,Centropages,1,0,0,0,,2026-12-16
+104501,Isias clavipes,accepted,Species,104501,Isias clavipes,Arthropoda,Copepoda,Calanoida,Centropagidae,Isias,1,0,0,0,,2026-12-16
+104502,Clausocalanus arcuicornis,alternative representation,Species,1461626,Clausocalanus arcuicornis arcuicornis,Arthropoda,Copepoda,Calanoida,Clausocalanidae,Clausocalanus,1,0,0,0,,2026-12-16
+104503,Clausocalanus furcatus,accepted,Species,104503,Clausocalanus furcatus,Arthropoda,Copepoda,Calanoida,Clausocalanidae,Clausocalanus,1,0,0,0,,2026-12-16
+104508,Clausocalanus paululus,accepted,Species,104508,Clausocalanus paululus,Arthropoda,Copepoda,Calanoida,Clausocalanidae,Clausocalanus,1,0,0,0,,2026-12-16
+104509,Clausocalanus pergens,accepted,Species,104509,Clausocalanus pergens,Arthropoda,Copepoda,Calanoida,Clausocalanidae,Clausocalanus,1,0,0,0,,2026-12-16
+104510,Ctenocalanus vanus,accepted,Species,104510,Ctenocalanus vanus,Arthropoda,Copepoda,Calanoida,Clausocalanidae,Ctenocalanus,1,0,0,0,,2026-12-16
+104521,Diaixis hibernica,accepted,Species,104521,Diaixis hibernica,Arthropoda,Copepoda,Calanoida,Diaixidae,Diaixis,1,0,0,0,,2026-12-16
+104542,Rhincalanus cornutus,alternative representation,Species,1488083,Rhincalanus cornutus cornutus,Arthropoda,Copepoda,Calanoida,Rhincalanidae,Rhincalanus,1,0,0,0,,2026-12-16
+104543,Rhincalanus nasutus,accepted,Species,104543,Rhincalanus nasutus,Arthropoda,Copepoda,Calanoida,Rhincalanidae,Rhincalanus,1,0,0,0,,2026-12-16
+104544,Subeucalanus crassus,accepted,Species,104544,Subeucalanus crassus,Arthropoda,Copepoda,Calanoida,Eucalanidae,Subeucalanus,1,0,0,0,,2026-12-16
+104545,Subeucalanus monachus,accepted,Species,104545,Subeucalanus monachus,Arthropoda,Copepoda,Calanoida,Eucalanidae,Subeucalanus,1,0,0,0,,2026-12-16
+104546,Subeucalanus mucronatus,accepted,Species,104546,Subeucalanus mucronatus,Arthropoda,Copepoda,Calanoida,Eucalanidae,Subeucalanus,1,0,0,0,,2026-12-16
+104547,Subeucalanus pileatus,accepted,Species,104547,Subeucalanus pileatus,Arthropoda,Copepoda,Calanoida,Eucalanidae,Subeucalanus,1,0,0,0,,2026-12-16
+104550,Euchaeta acuta,accepted,Species,104550,Euchaeta acuta,Arthropoda,Copepoda,Calanoida,Euchaetidae,Euchaeta,1,0,0,0,,2026-12-16
+104552,Euchaeta marina,accepted,Species,104552,Euchaeta marina,Arthropoda,Copepoda,Calanoida,Euchaetidae,Euchaeta,1,0,0,0,,2026-12-16
+104555,Euchaeta spinosa,accepted,Species,104555,Euchaeta spinosa,Arthropoda,Copepoda,Calanoida,Euchaetidae,Euchaeta,1,0,0,0,,2026-12-16
+104558,Paraeuchaeta bisinuata,accepted,Species,104558,Paraeuchaeta bisinuata,Arthropoda,Copepoda,Calanoida,Euchaetidae,Paraeuchaeta,1,0,0,0,,2026-12-16
+104559,Paraeuchaeta bradyi,accepted,Species,104559,Paraeuchaeta bradyi,Arthropoda,Copepoda,Calanoida,Euchaetidae,Paraeuchaeta,1,0,0,0,,2026-12-16
+104563,Paraeuchaeta hebes,accepted,Species,104563,Paraeuchaeta hebes,Arthropoda,Copepoda,Calanoida,Euchaetidae,Paraeuchaeta,1,0,0,0,,2026-12-16
+104576,Heterorhabdus abyssalis,accepted,Species,104576,Heterorhabdus abyssalis,Arthropoda,Copepoda,Calanoida,Heterorhabdidae,Heterorhabdus,1,0,0,0,,2026-12-16
+104580,Heterorhabdus papilliger,accepted,Species,104580,Heterorhabdus papilliger,Arthropoda,Copepoda,Calanoida,Heterorhabdidae,Heterorhabdus,1,0,0,0,,2026-12-16
+104586,Heterostylites longicornis,accepted,Species,104586,Heterostylites longicornis,Arthropoda,Copepoda,Calanoida,Heterorhabdidae,Heterostylites,1,0,0,0,,2026-12-16
+104587,Heterostylites major,accepted,Species,104587,Heterostylites major,Arthropoda,Copepoda,Calanoida,Heterorhabdidae,Heterostylites,1,0,0,0,,2026-12-16
+104597,Lucicutia flavicornis,accepted,Species,104597,Lucicutia flavicornis,Arthropoda,Copepoda,Calanoida,Lucicutiidae,Lucicutia,1,0,0,0,,2026-12-16
+104599,Lucicutia gaussae,accepted,Species,104599,Lucicutia gaussae,Arthropoda,Copepoda,Calanoida,Lucicutiidae,Lucicutia,1,0,0,0,,2026-12-16
+104602,Lucicutia longicornis,accepted,Species,104602,Lucicutia longicornis,Arthropoda,Copepoda,Calanoida,Lucicutiidae,Lucicutia,1,0,0,0,,2026-12-16
+104609,Lucicutia ovalis,accepted,Species,104609,Lucicutia ovalis,Arthropoda,Copepoda,Calanoida,Lucicutiidae,Lucicutia,1,0,0,0,,2026-12-16
+104616,Mecynocera clausi,accepted,Species,104616,Mecynocera clausi,Arthropoda,Copepoda,Calanoida,Paracalanidae,Mecynocera,1,0,0,0,,2026-12-16
+104617,Bathycalanus bradyi,accepted,Species,104617,Bathycalanus bradyi,Arthropoda,Copepoda,Calanoida,Megacalanidae,Bathycalanus,1,0,0,0,,2026-12-16
+104620,Bathycalanus richardi,accepted,Species,104620,Bathycalanus richardi,Arthropoda,Copepoda,Calanoida,Megacalanidae,Bathycalanus,1,0,0,0,,2026-12-16
+104627,Metridia brevicauda,accepted,Species,104627,Metridia brevicauda,Arthropoda,Copepoda,Calanoida,Metridinidae,Metridia,1,0,0,0,,2026-12-16
+104637,Pleuromamma abdominalis,alternative representation,Species,596242,Pleuromamma abdominalis abdominalis,Arthropoda,Copepoda,Calanoida,Metridinidae,Pleuromamma,1,0,0,0,,2026-12-16
+104638,Pleuromamma borealis,accepted,Species,104638,Pleuromamma borealis,Arthropoda,Copepoda,Calanoida,Metridinidae,Pleuromamma,1,0,0,0,,2026-12-16
+104639,Pleuromamma gracilis,alternative representation,Species,1436445,Pleuromamma gracilis gracilis,Arthropoda,Copepoda,Calanoida,Metridinidae,Pleuromamma,1,0,0,0,,2026-12-16
+104642,Pleuromamma robusta,alternative representation,Species,746007,Pleuromamma robusta robusta,Arthropoda,Copepoda,Calanoida,Metridinidae,Pleuromamma,1,0,0,0,,2026-12-16
+104643,Pleuromamma xiphias,accepted,Species,104643,Pleuromamma xiphias,Arthropoda,Copepoda,Calanoida,Metridinidae,Pleuromamma,1,0,0,0,,2026-12-16
+104673,Calocalanus styliremis,accepted,Species,104673,Calocalanus styliremis,Arthropoda,Copepoda,Calanoida,Paracalanidae,Calocalanus,1,0,0,0,,2026-12-16
+104685,Paracalanus parvus,alternative representation,Species,745865,Paracalanus parvus parvus,Arthropoda,Copepoda,Calanoida,Paracalanidae,Paracalanus,1,1,0,0,,2026-12-16
+104698,Phaenna spinifera,accepted,Species,104698,Phaenna spinifera,Arthropoda,Copepoda,Calanoida,Phaennidae,Phaenna,1,0,0,0,,2026-12-16
+104705,Xanthocalanus fallax,accepted,Species,104705,Xanthocalanus fallax,Arthropoda,Copepoda,Calanoida,Phaennidae,Xanthocalanus,1,0,0,0,,2026-12-16
+104708,Xanthocalanus minor,accepted,Species,104708,Xanthocalanus minor,Arthropoda,Copepoda,Calanoida,Phaennidae,Xanthocalanus,1,0,0,0,,2026-12-16
+104728,Labidocera aestiva,accepted,Species,104728,Labidocera aestiva,Arthropoda,Copepoda,Calanoida,Pontellidae,Labidocera,1,0,0,0,,2026-12-16
+104736,Labidocera wollastoni,accepted,Species,104736,Labidocera wollastoni,Arthropoda,Copepoda,Calanoida,Pontellidae,Labidocera,1,0,0,0,,2026-12-16
+104784,Racovitzanus antarcticus,accepted,Species,104784,Racovitzanus antarcticus,Arthropoda,Copepoda,Calanoida,Scolecitrichidae,Racovitzanus,1,0,0,0,,2026-12-16
+104791,Scaphocalanus brevirostris,accepted,Species,104791,Scaphocalanus brevirostris,Arthropoda,Copepoda,Calanoida,Scolecitrichidae,Scaphocalanus,1,0,0,0,,2026-12-16
+104821,Scolecithrix danae,accepted,Species,104821,Scolecithrix danae,Arthropoda,Copepoda,Calanoida,Scolecitrichidae,Scolecithrix,1,0,0,0,,2026-12-16
+104833,Scottocalanus securifrons,accepted,Species,104833,Scottocalanus securifrons,Arthropoda,Copepoda,Calanoida,Scolecitrichidae,Scottocalanus,1,0,0,0,,2026-12-16
+104867,Stephos lamellatus,accepted,Species,104867,Stephos lamellatus,Arthropoda,Copepoda,Calanoida,Stephidae,Stephos,1,0,0,0,,2026-12-16
+104872,Eurytemora affinis,alternative representation,Species,1416974,Eurytemora affinis affinis,Arthropoda,Copepoda,Calanoida,Temoridae,Eurytemora,1,1,0,0,,2026-12-16
+104873,Eurytemora americana,accepted,Species,104873,Eurytemora americana,Arthropoda,Copepoda,Calanoida,Temoridae,Eurytemora,1,1,0,0,,2026-12-16
+104876,Eurytemora raboti,accepted,Species,104876,Eurytemora raboti,Arthropoda,Copepoda,Calanoida,Temoridae,Eurytemora,1,1,1,0,,2026-12-16
+104879,Temora stylifera,accepted,Species,104879,Temora stylifera,Arthropoda,Copepoda,Calanoida,Temoridae,Temora,1,0,0,0,,2026-12-16
+104884,Neoscolecithrix farrani,accepted,Species,104884,Neoscolecithrix farrani,Arthropoda,Copepoda,Calanoida,Tharybidae,Neoscolecithrix,1,0,0,0,,2026-12-16
+104887,Pseudophaenna typica,accepted,Species,104887,Pseudophaenna typica,Arthropoda,Copepoda,Calanoida,Scolecitrichidae,Pseudophaenna,1,0,0,0,,2026-12-16
+104892,Tharybis macrophthalma,accepted,Species,104892,Tharybis macrophthalma,Arthropoda,Copepoda,Calanoida,Tharybidae,Tharybis,1,0,0,0,,2026-12-16
+104895,Undinella oblonga,accepted,Species,104895,Undinella oblonga,Arthropoda,Copepoda,Calanoida,Tharybidae,Undinella,1,0,0,0,,2026-12-16
+104921,Tetraphyllidea,accepted,Order,104921,Tetraphyllidea,Platyhelminthes,Cestoda,Tetraphyllidea,,,1,1,1,,,2026-12-16
+105199,Diphyllobothrium cordatum,accepted,Species,105199,Diphyllobothrium cordatum,Platyhelminthes,Cestoda,Diphyllobothriidea,Diphyllobothriidae,Diphyllobothrium,1,,,,,2026-12-16
+105204,Diphyllobothrium lanceolatum,accepted,Species,105204,Diphyllobothrium lanceolatum,Platyhelminthes,Cestoda,Diphyllobothriidea,Diphyllobothriidae,Diphyllobothrium,1,,,,,2026-12-16
+105210,Ligula intestinalis,accepted,Species,105210,Ligula intestinalis,Platyhelminthes,Cestoda,Diphyllobothriidea,Diphyllobothriidae,Ligula,1,,1,1,,2026-12-16
+105212,Schistocephalus solidus,accepted,Species,105212,Schistocephalus solidus,Platyhelminthes,Cestoda,Diphyllobothriidea,Diphyllobothriidae,Schistocephalus,1,,1,1,,2026-12-16
+105218,Anchistrocephalus microcephalus,accepted,Species,105218,Anchistrocephalus microcephalus,Platyhelminthes,Cestoda,Bothriocephalidea,Triaenophoridae,Anchistrocephalus,1,,,,,2026-12-16
+105230,Diplocotyle olrikii,accepted,Species,105230,Diplocotyle olrikii,Platyhelminthes,Cestoda,Spathebothriidea,Acrobothriidae,Diplocotyle,1,1,1,,,2026-12-16
+105356,Floriceps saccatus,accepted,Species,105356,Floriceps saccatus,Platyhelminthes,Cestoda,Trypanorhyncha,Lacistorhynchidae,Floriceps,1,,,,,2026-12-16
+106265,Bosmina,accepted,Genus,106265,Bosmina,Arthropoda,Branchiopoda,Anomopoda,Bosminidae,Bosmina,1,1,1,0,,2026-12-16
+106267,Evadne,accepted,Genus,106267,Evadne,Arthropoda,Branchiopoda,Onychopoda,Podonidae,Evadne,1,1,1,0,,2026-12-16
+106269,Podon,accepted,Genus,106269,Podon,Arthropoda,Branchiopoda,Onychopoda,Podonidae,Podon,1,1,0,0,,2026-12-16
+106271,Bosmina (Eubosmina) coregoni,accepted,Species,106271,Bosmina (Eubosmina) coregoni,Arthropoda,Branchiopoda,Anomopoda,Bosminidae,Bosmina,1,1,1,0,,2026-12-16
+106273,Evadne nordmanni,accepted,Species,106273,Evadne nordmanni,Arthropoda,Branchiopoda,Onychopoda,Podonidae,Evadne,1,0,0,0,,2026-12-16
+106274,Evadne spinifera,accepted,Species,106274,Evadne spinifera,Arthropoda,Branchiopoda,Onychopoda,Podonidae,Evadne,1,0,0,0,,2026-12-16
+106276,Podon intermedius,accepted,Species,106276,Podon intermedius,Arthropoda,Branchiopoda,Onychopoda,Podonidae,Podon,1,0,0,0,,2026-12-16
+106277,Podon leuckartii,accepted,Species,106277,Podon leuckartii,Arthropoda,Branchiopoda,Onychopoda,Podonidae,Podon,1,0,0,0,,2026-12-16
+106413,Cyclopidae,accepted,Family,106413,Cyclopidae,Arthropoda,Copepoda,Cyclopoida,Cyclopidae,,1,1,1,,,2026-12-16
+106414,Cyclopinidae,accepted,Family,106414,Cyclopinidae,Arthropoda,Copepoda,Cyclopoida,Cyclopinidae,,1,1,,,,2026-12-16
+106421,Notodelphyidae,accepted,Family,106421,Notodelphyidae,Arthropoda,Copepoda,Cyclopoida,Notodelphyidae,,1,,0,,,2026-12-16
+106422,Oithonidae,accepted,Family,106422,Oithonidae,Arthropoda,Copepoda,Cyclopoida,Oithonidae,,1,1,1,,,2026-12-16
+106432,Euryte,accepted,Genus,106432,Euryte,Arthropoda,Copepoda,Cyclopoida,Euryteidae,Euryte,1,0,0,0,,2026-12-16
+106437,Cyclopina,accepted,Genus,106437,Cyclopina,Arthropoda,Copepoda,Cyclopoida,Cyclopinidae,Cyclopina,1,0,0,0,,2026-12-16
+106469,Doropygopsis,accepted,Genus,106469,Doropygopsis,Arthropoda,Copepoda,Cyclopoida,Notodelphyidae,Doropygopsis,1,0,0,0,,2026-12-16
+106485,Oithona,accepted,Genus,106485,Oithona,Arthropoda,Copepoda,Cyclopoida,Oithonidae,Oithona,1,1,1,0,,2026-12-16
+106497,Schizoproctus inflatus,accepted,Species,106497,Schizoproctus inflatus,Arthropoda,Copepoda,Cyclopoida,Botryllophilidae,Schizoproctus,1,0,0,0,,2026-12-16
+106525,Cyclopina gracilis,accepted,Species,106525,Cyclopina gracilis,Arthropoda,Copepoda,Cyclopoida,Cyclopinidae,Cyclopina,1,0,0,0,,2026-12-16
+106529,Cyclopina norvegica,accepted,Species,106529,Cyclopina norvegica,Arthropoda,Copepoda,Cyclopoida,Cyclopinidae,Cyclopina,1,0,0,0,,2026-12-16
+106535,Cyclopina schneideri,accepted,Species,106535,Cyclopina schneideri,Arthropoda,Copepoda,Cyclopoida,Cyclopinidae,Cyclopina,1,0,0,0,,2026-12-16
+106538,Cyclopinoides littoralis,accepted,Species,106538,Cyclopinoides littoralis,Arthropoda,Copepoda,Cyclopoida,Smirnovipinidae,Cyclopinoides,1,0,0,0,,2026-12-16
+106578,Enteropsis roscoffensis,accepted,Species,106578,Enteropsis roscoffensis,Arthropoda,Copepoda,Cyclopoida,Enteropsidae,Enteropsis,1,0,0,0,,2026-12-16
+106607,Doropygopsis longicauda,accepted,Species,106607,Doropygopsis longicauda,Arthropoda,Copepoda,Cyclopoida,Notodelphyidae,Doropygopsis,1,0,0,0,,2026-12-16
+106608,Doropygus pulex,accepted,Species,106608,Doropygus pulex,Arthropoda,Copepoda,Cyclopoida,Notodelphyidae,Doropygus,1,0,0,0,,2026-12-16
+106643,Oithona brevicornis,alternative representation,Species,367245,Oithona brevicornis brevicornis,Arthropoda,Copepoda,Cyclopoida,Oithonidae,Oithona,1,1,0,0,,2026-12-16
+106651,Oithona nana,accepted,Species,106651,Oithona nana,Arthropoda,Copepoda,Cyclopoida,Oithonidae,Oithona,1,1,1,0,,2026-12-16
+106652,Oithona plumifera,accepted,Species,106652,Oithona plumifera,Arthropoda,Copepoda,Cyclopoida,Oithonidae,Oithona,1,1,1,0,,2026-12-16
+106655,Oithona setigera,alternative representation,Species,734517,Oithona setigera setigera,Arthropoda,Copepoda,Cyclopoida,Oithonidae,Oithona,1,0,0,0,,2026-12-16
+106662,Thaumatopsyllus paradoxus,accepted,Species,106662,Thaumatopsyllus paradoxus,Arthropoda,Copepoda,Cyclopoida,Thaumatopsyllidae,Thaumatopsyllus,1,0,0,0,,2026-12-16
+108667,Zoogonus,accepted,Genus,108667,Zoogonus,Platyhelminthes,Trematoda,Plagiorchiida,Zoogonidae,Zoogonus,1,1,1,,,2026-12-16
+108722,Derogenes,accepted,Genus,108722,Derogenes,Platyhelminthes,Trematoda,Plagiorchiida,Derogenidae,Derogenes,1,1,1,,,2026-12-16
+108908,Podocotyle atomon,accepted,Species,108908,Podocotyle atomon,Platyhelminthes,Trematoda,Plagiorchiida,Opecoelidae,Podocotyle,1,1,,,,2026-12-16
+108921,Stenakron vetustum,accepted,Species,108921,Stenakron vetustum,Platyhelminthes,Trematoda,Plagiorchiida,Stenakridae,Stenakron,1,,,,,2026-12-16
+108955,Orthosplanchnus arcticus,accepted,Species,108955,Orthosplanchnus arcticus,Platyhelminthes,Trematoda,Plagiorchiida,Brachycladiidae,Orthosplanchnus,1,,,,,2026-12-16
+109128,Brachyenteron pycnorganum,accepted,Species,109128,Brachyenteron pycnorganum,Platyhelminthes,Trematoda,Plagiorchiida,Zoogonidae,Brachyenteron,1,,,,,2026-12-16
+109137,Lepidophyllum appyi,accepted,Species,109137,Lepidophyllum appyi,Platyhelminthes,Trematoda,Plagiorchiida,Zoogonidae,Lepidophyllum,1,,,,,2026-12-16
+109213,Steringophorus furciger,accepted,Species,109213,Steringophorus furciger,Platyhelminthes,Trematoda,Plagiorchiida,Fellodistomidae,Steringophorus,1,1,,,,2026-12-16
+109219,Steringotrema ovacutum,accepted,Species,109219,Steringotrema ovacutum,Platyhelminthes,Trematoda,Plagiorchiida,Fellodistomidae,Steringotrema,1,,,,,2026-12-16
+109264,Derogenes varicus,accepted,Species,109264,Derogenes varicus,Platyhelminthes,Trematoda,Plagiorchiida,Derogenidae,Derogenes,1,1,1,,,2026-12-16
+109275,Progonus muelleri,accepted,Species,109275,Progonus muelleri,Platyhelminthes,Trematoda,Plagiorchiida,Derogenidae,Progonus,1,1,1,,,2026-12-16
+109334,Hemiurus communis,accepted,Species,109334,Hemiurus communis,Platyhelminthes,Trematoda,Plagiorchiida,Hemiuridae,Hemiurus,1,1,,,,2026-12-16
+109335,Hemiurus levinseni,accepted,Species,109335,Hemiurus levinseni,Platyhelminthes,Trematoda,Plagiorchiida,Hemiuridae,Hemiurus,1,1,1,,,2026-12-16
+109336,Hemiurus luehei,accepted,Species,109336,Hemiurus luehei,Platyhelminthes,Trematoda,Plagiorchiida,Hemiuridae,Hemiurus,1,1,,,,2026-12-16
+109359,Aponurus laguncula,accepted,Species,109359,Aponurus laguncula,Platyhelminthes,Trematoda,Plagiorchiida,Lecithophyllidae,Aponurus,1,1,,,,2026-12-16
+109375,Aporocotyle simplex,accepted,Species,109375,Aporocotyle simplex,Platyhelminthes,Trematoda,Diplostomida,Aporocotylidae,Aporocotyle,1,,,,,2026-12-16
+110674,Meganyctiphanes,accepted,Genus,110674,Meganyctiphanes,Arthropoda,Malacostraca,Euphausiacea,Euphausiidae,Meganyctiphanes,1,0,0,0,0,2026-12-16
+110677,Nyctiphanes,accepted,Genus,110677,Nyctiphanes,Arthropoda,Malacostraca,Euphausiacea,Euphausiidae,Nyctiphanes,1,0,0,0,0,2026-12-16
+110678,Stylocheiron,accepted,Genus,110678,Stylocheiron,Arthropoda,Malacostraca,Euphausiacea,Euphausiidae,Stylocheiron,1,0,0,0,0,2026-12-16
+110680,Thysanopoda,accepted,Genus,110680,Thysanopoda,Arthropoda,Malacostraca,Euphausiacea,Euphausiidae,Thysanopoda,1,0,0,0,0,2026-12-16
+110687,Euphausia krohnii,accepted,Species,110687,Euphausia krohnii,Arthropoda,Malacostraca,Euphausiacea,Euphausiidae,Euphausia,1,0,0,0,0,2026-12-16
+110691,Nematobrachion boopis,accepted,Species,110691,Nematobrachion boopis,Arthropoda,Malacostraca,Euphausiacea,Euphausiidae,Nematobrachion,1,0,0,0,0,2026-12-16
+110702,Stylocheiron elongatum,accepted,Species,110702,Stylocheiron elongatum,Arthropoda,Malacostraca,Euphausiacea,Euphausiidae,Stylocheiron,1,0,0,0,0,2026-12-16
+110703,Stylocheiron longicorne,accepted,Species,110703,Stylocheiron longicorne,Arthropoda,Malacostraca,Euphausiacea,Euphausiidae,Stylocheiron,1,0,0,0,0,2026-12-16
+110704,Stylocheiron maximum,accepted,Species,110704,Stylocheiron maximum,Arthropoda,Malacostraca,Euphausiacea,Euphausiidae,Stylocheiron,1,0,0,0,0,2026-12-16
+110712,Thysanopoda acutifrons,accepted,Species,110712,Thysanopoda acutifrons,Arthropoda,Malacostraca,Euphausiacea,Euphausiidae,Thysanopoda,1,0,0,0,0,2026-12-16
+114765,Copidognathus,accepted,Genus,114765,Copidognathus,Arthropoda,Arachnida,Trombidiformes,Halacaridae,Copidognathus,1,1,1,0,,2026-12-16
+114966,Thalassarachna caecoides,accepted,Species,114966,Thalassarachna caecoides,Arthropoda,Arachnida,Trombidiformes,Halacaridae,Thalassarachna,1,0,0,0,,2026-12-16
+114982,Lohmannella falcata,accepted,Species,114982,Lohmannella falcata,Arthropoda,Arachnida,Trombidiformes,Halacaridae,Lohmannella,1,1,0,0,,2026-12-16
+115006,Metarhombognathus armatus,accepted,Species,115006,Metarhombognathus armatus,Arthropoda,Arachnida,Trombidiformes,Halacaridae,Metarhombognathus,1,1,0,0,,2026-12-16
+115722,Canuella furcigera,accepted,Species,115722,Canuella furcigera,Arthropoda,Copepoda,Canuelloida,Canuellidae,Canuella,1,0,0,0,,2026-12-16
+115728,Canuellopsis typica,accepted,Species,115728,Canuellopsis typica,Arthropoda,Copepoda,Canuelloida,Canuellidae,Canuellopsis,1,0,0,0,,2026-12-16
+116116,Microsetella rosea,accepted,Species,116116,Microsetella rosea,Arthropoda,Copepoda,Harpacticoida,Ectinosomatidae,Microsetella,1,0,0,0,,2026-12-16
+116994,Aegina,accepted,Genus,116994,Aegina,Cnidaria,Hydrozoa,Narcomedusae,Aeginidae,Aegina,1,0,0,0,0,2026-12-16
+116995,Aeginopsis,accepted,Genus,116995,Aeginopsis,Cnidaria,Hydrozoa,Narcomedusae,Solmundaeginidae,Aeginopsis,1,0,0,0,0,2026-12-16
+117074,Solmissus,accepted,Genus,117074,Solmissus,Cnidaria,Hydrozoa,Narcomedusae,Cuninidae,Solmissus,1,0,0,0,0,2026-12-16
+117171,Gonionemus,accepted,Genus,117171,Gonionemus,Cnidaria,Hydrozoa,Limnomedusae,Olindiidae,Gonionemus,1,,0,0,0,2026-12-16
+117213,Aglaura,accepted,Genus,117213,Aglaura,Cnidaria,Hydrozoa,Trachymedusae,Rhopalonematidae,Aglaura,1,0,0,0,0,2026-12-16
+117263,Aegina citrea,accepted,Species,117263,Aegina citrea,Cnidaria,Hydrozoa,Narcomedusae,Aeginidae,Aegina,1,0,0,0,0,2026-12-16
+117264,Aegina rosea,accepted,Species,117264,Aegina rosea,Cnidaria,Hydrozoa,Narcomedusae,Aeginidae,Aegina,1,0,0,0,0,2026-12-16
+117265,Aeginopsis laurentii,accepted,Species,117265,Aeginopsis laurentii,Cnidaria,Hydrozoa,Narcomedusae,Solmundaeginidae,Aeginopsis,1,,,0,,2026-12-16
+117266,Aeginura grimaldii,accepted,Species,117266,Aeginura grimaldii,Cnidaria,Hydrozoa,Narcomedusae,Aeginidae,Aeginura,1,0,0,0,0,2026-12-16
+117504,Solmissus incisa,accepted,Species,117504,Solmissus incisa,Cnidaria,Hydrozoa,Narcomedusae,Cuninidae,Solmissus,1,,,0,,2026-12-16
+117617,Halicreas minimum,accepted,Species,117617,Halicreas minimum,Cnidaria,Hydrozoa,Trachymedusae,Halicreatidae,Halicreas,1,,,0,,2026-12-16
+117619,Haliscera bigelowi,accepted,Species,117619,Haliscera bigelowi,Cnidaria,Hydrozoa,Trachymedusae,Halicreatidae,Haliscera,1,,,0,,2026-12-16
+117768,Gonionemus vertens,accepted,Species,117768,Gonionemus vertens,Cnidaria,Hydrozoa,Limnomedusae,Olindiidae,Gonionemus,1,,0,0,0,2026-12-16
+117773,Monobrachium parasitum,accepted,Species,117773,Monobrachium parasitum,Cnidaria,Hydrozoa,Limnomedusae,Monobrachiidae,Monobrachium,1,,0,0,0,2026-12-16
+117846,Ptychogastria polaris,accepted,Species,117846,Ptychogastria polaris,Cnidaria,Hydrozoa,Trachymedusae,Ptychogastriidae,Ptychogastria,1,0,0,0,0,2026-12-16
+117860,Pantachogon haeckeli,accepted,Species,117860,Pantachogon haeckeli,Cnidaria,Hydrozoa,Trachymedusae,Rhopalonematidae,Pantachogon,1,0,0,0,0,2026-12-16
+117865,Rhopalonema velatum,accepted,Species,117865,Rhopalonema velatum,Cnidaria,Hydrozoa,Trachymedusae,Rhopalonematidae,Rhopalonema,1,0,0,0,0,2026-12-16
+118085,Coleoptera,accepted,Order,118085,Coleoptera,Arthropoda,Insecta,Coleoptera,,,1,1,1,1,,2026-12-16
+118093,Staphylinidae,accepted,Family,118093,Staphylinidae,Arthropoda,Insecta,Coleoptera,Staphylinidae,,1,,1,1,,2026-12-16
+118100,Chironomidae,accepted,Family,118100,Chironomidae,Arthropoda,Insecta,Diptera,Chironomidae,,1,1,1,1,,2026-12-16
+118104,Petrobius,accepted,Genus,118104,Petrobius,Arthropoda,Insecta,Archaeognatha,Machilidae,Petrobius,1,,,1,,2026-12-16
+118119,Clunio,accepted,Genus,118119,Clunio,Arthropoda,Insecta,Diptera,Chironomidae,Clunio,1,,,1,,2026-12-16
+118127,Petrobius brevistylis,accepted,Species,118127,Petrobius brevistylis,Arthropoda,Insecta,Archaeognatha,Machilidae,Petrobius,1,,,,,2026-12-16
+118135,Micralymma marinum,accepted,Species,118135,Micralymma marinum,Arthropoda,Insecta,Coleoptera,Staphylinidae,Micralymma,1,,,1,,2026-12-16
+118139,Anurida maritima,accepted,Species,118139,Anurida maritima,Arthropoda,Collembola,Poduromorpha,Neanuridae,Anurida,1,,,1,,2026-12-16
+118146,Clunio marinus,accepted,Species,118146,Clunio marinus,Arthropoda,Insecta,Diptera,Chironomidae,Clunio,1,,,,,2026-12-16
+118152,Halocladius variabilis,accepted,Species,118152,Halocladius variabilis,Arthropoda,Insecta,Diptera,Chironomidae,Halocladius,1,,,,,2026-12-16
+119204,Arcticomisophria hispida,accepted,Species,119204,Arcticomisophria hispida,Arthropoda,Copepoda,Misophrioida,Misophriidae,Arcticomisophria,1,0,0,0,,2026-12-16
+119431,Entobdella hippoglossi,accepted,Species,119431,Entobdella hippoglossi,Platyhelminthes,Monogenea,Capsalidea,Capsalidae,Entobdella,1,,,,,2026-12-16
+119630,Tetraonchus monenteron,accepted,Species,119630,Tetraonchus monenteron,Platyhelminthes,Monogenea,Dactylogyridea,Tetraonchidae,Tetraonchus,1,1,1,0,,2026-12-16
+119723,Kuhnia scombri,accepted,Species,119723,Kuhnia scombri,Platyhelminthes,Monogenea,Mazocraeidea,Mazocraeidae,Kuhnia,1,,,,,2026-12-16
+119777,Monstrillidae,accepted,Family,119777,Monstrillidae,Arthropoda,Copepoda,Monstrilloida,Monstrillidae,,1,,,,,2026-12-16
+119780,Monstrilla,accepted,Genus,119780,Monstrilla,Arthropoda,Copepoda,Monstrilloida,Monstrillidae,Monstrilla,1,0,0,0,,2026-12-16
+119781,Monstrillopsis,accepted,Genus,119781,Monstrillopsis,Arthropoda,Copepoda,Monstrilloida,Monstrillidae,Monstrillopsis,1,0,0,0,,2026-12-16
+119805,Monstrilla longiremis,accepted,Species,119805,Monstrilla longiremis,Arthropoda,Copepoda,Monstrilloida,Monstrillidae,Monstrilla,1,0,0,0,,2026-12-16
+119816,Mormonilla,accepted,Genus,119816,Mormonilla,Arthropoda,Copepoda,Mormonilloida,Mormonillidae,Mormonilla,1,0,0,0,0,2026-12-16
+120256,Trilosporidae,accepted,Family,120256,Trilosporidae,Cnidaria,Myxozoa,Multivalvulida,Trilosporidae,,1,,1,,,2026-12-16
+120398,Myxidium gadi,accepted,Species,120398,Myxidium gadi,Cnidaria,Myxozoa,Bivalvulida,Myxidiidae,Myxidium,1,,,,,2026-12-16
+122837,Dinonemertes alberti,accepted,Species,122837,Dinonemertes alberti,Nemertea,Hoplonemertea,Polystilifera,Dinonemertidae,Dinonemertes,1,0,0,0,0,2026-12-16
+128568,Clausiidae,accepted,Family,128568,Clausiidae,Arthropoda,Copepoda,Cyclopoida,Clausiidae,,1,,,,,2026-12-16
+128569,Corycaeidae,accepted,Family,128569,Corycaeidae,Arthropoda,Copepoda,Cyclopoida,Corycaeidae,,1,1,,,,2026-12-16
+128571,Ergasilidae,accepted,Family,128571,Ergasilidae,Arthropoda,Copepoda,Cyclopoida,Ergasilidae,,1,1,1,,,2026-12-16
+128595,Sapphirinidae,accepted,Family,128595,Sapphirinidae,Arthropoda,Copepoda,Cyclopoida,Sapphirinidae,,1,,,,,2026-12-16
+128634,Corycaeus,accepted,Genus,128634,Corycaeus,Arthropoda,Copepoda,Cyclopoida,Corycaeidae,Corycaeus,1,1,0,0,,2026-12-16
+128666,Lichomolgus,accepted,Genus,128666,Lichomolgus,Arthropoda,Copepoda,Cyclopoida,Lichomolgidae,Lichomolgus,1,0,0,0,,2026-12-16
+128672,Lubbockia,accepted,Genus,128672,Lubbockia,Arthropoda,Copepoda,Cyclopoida,Lubbockiidae,Lubbockia,1,0,0,0,,2026-12-16
+128688,Conaea,accepted,Genus,128688,Conaea,Arthropoda,Copepoda,Cyclopoida,Oncaeidae,Conaea,1,0,0,0,,2026-12-16
+128690,Oncaea,accepted,Genus,128690,Oncaea,Arthropoda,Copepoda,Cyclopoida,Oncaeidae,Oncaea,1,0,0,0,,2026-12-16
+128711,Pseudanthessius,accepted,Genus,128711,Pseudanthessius,Arthropoda,Copepoda,Cyclopoida,Pseudanthessiidae,Pseudanthessius,1,0,0,0,,2026-12-16
+128722,Sapphirina,accepted,Genus,128722,Sapphirina,Arthropoda,Copepoda,Cyclopoida,Sapphirinidae,Sapphirina,1,0,0,0,,2026-12-16
+128767,Chondracanthus nodosus,accepted,Species,128767,Chondracanthus nodosus,Arthropoda,Copepoda,Cyclopoida,Chondracanthidae,Chondracanthus,1,0,0,0,,2026-12-16
+128805,Ditrichocorycaeus anglicus,accepted,Species,128805,Ditrichocorycaeus anglicus,Arthropoda,Copepoda,Cyclopoida,Corycaeidae,Ditrichocorycaeus,1,1,0,0,,2026-12-16
+128839,Eurysilenium oblongum,accepted,Species,128839,Eurysilenium oblongum,Arthropoda,Copepoda,Cyclopoida,Herpyllobiidae,Eurysilenium,1,0,0,0,,2026-12-16
+128842,Herpyllobius polynoes,accepted,Species,128842,Herpyllobius polynoes,Arthropoda,Copepoda,Cyclopoida,Herpyllobiidae,Herpyllobius,1,0,0,0,,2026-12-16
+128891,Atrophia minuta,accepted,Species,128891,Atrophia minuta,Arthropoda,Copepoda,Cyclopoida,Lubbockiidae,Atrophia,1,0,0,0,,2026-12-16
+128892,Homeognathia brevis,accepted,Species,128892,Homeognathia brevis,Arthropoda,Copepoda,Cyclopoida,Lubbockiidae,Homeognathia,1,0,0,0,,2026-12-16
+128895,Pseudolubbockia dilatata,accepted,Species,128895,Pseudolubbockia dilatata,Arthropoda,Copepoda,Cyclopoida,Lubbockiidae,Pseudolubbockia,1,0,0,0,,2026-12-16
+128919,Epicalymma brittoni,accepted,Species,128919,Epicalymma brittoni,Arthropoda,Copepoda,Cyclopoida,Oncaeidae,Epicalymma,1,0,0,0,,2026-12-16
+128943,Oncaea notopus,accepted,Species,128943,Oncaea notopus,Arthropoda,Copepoda,Cyclopoida,Oncaeidae,Oncaea,1,0,0,0,,2026-12-16
+128961,Triconia similis,accepted,Species,128961,Triconia similis,Arthropoda,Copepoda,Cyclopoida,Oncaeidae,Triconia,1,0,0,0,,2026-12-16
+128993,Cyclorhiza eteonicola,accepted,Species,128993,Cyclorhiza eteonicola,Arthropoda,Copepoda,Cyclopoida,Phyllodicolidae,Cyclorhiza,1,0,0,0,,2026-12-16
+129002,Pachos punctatum,accepted,Species,129002,Pachos punctatum,Arthropoda,Copepoda,Cyclopoida,Cyclopoida incertae sedis,Pachos,1,0,0,0,,2026-12-16
+129035,Melinnacheres terebellidis,accepted,Species,129035,Melinnacheres terebellidis,Arthropoda,Copepoda,Cyclopoida,Saccopsidae,Melinnacheres,1,0,0,0,,2026-12-16
+129060,Sapphirina stellata,accepted,Species,129060,Sapphirina stellata,Arthropoda,Copepoda,Cyclopoida,Sapphirinidae,Sapphirina,1,0,0,0,,2026-12-16
+131566,Tomopteris planktonis,accepted,Species,131566,Tomopteris planktonis,Annelida,Polychaeta,Phyllodocida,Tomopteridae,Tomopteris,1,0,0,0,0,2026-12-16
+131568,Tomopteris septentrionalis,accepted,Species,131568,Tomopteris septentrionalis,Annelida,Polychaeta,Phyllodocida,Tomopteridae,Tomopteris,1,0,0,0,0,2026-12-16
+135223,Coronamedusae,accepted,Subclass,135223,Coronamedusae,Cnidaria,Scyphozoa,,,,1,0,0,0,0,2026-12-16
+135240,Pelagiidae,accepted,Family,135240,Pelagiidae,Cnidaria,Scyphozoa,Semaeostomeae,Pelagiidae,,1,0,0,0,0,2026-12-16
+135246,Tetraplatia,accepted,Genus,135246,Tetraplatia,Cnidaria,Hydrozoa,Narcomedusae,Tetraplatiidae,Tetraplatia,1,0,0,0,0,2026-12-16
+135248,Atolla,accepted,Genus,135248,Atolla,Cnidaria,Scyphozoa,Coronatae,Atollidae,Atolla,1,0,0,0,0,2026-12-16
+135250,Nausithoe,accepted,Genus,135250,Nausithoe,Cnidaria,Scyphozoa,Coronatae,Nausithoidae,Nausithoe,1,0,0,0,0,2026-12-16
+135252,Periphylla,accepted,Genus,135252,Periphylla,Cnidaria,Scyphozoa,Coronatae,Periphyllidae,Periphylla,1,0,0,0,0,2026-12-16
+135259,Cyanea,accepted,Genus,135259,Cyanea,Cnidaria,Scyphozoa,Semaeostomeae,Cyaneidae,Cyanea,1,0,0,0,0,2026-12-16
+135261,Chrysaora,accepted,Genus,135261,Chrysaora,Cnidaria,Scyphozoa,Semaeostomeae,Pelagiidae,Chrysaora,1,1,0,0,0,2026-12-16
+135263,Aurelia,accepted,Genus,135263,Aurelia,Cnidaria,Scyphozoa,Semaeostomeae,Ulmaridae,Aurelia,1,0,0,0,0,2026-12-16
+135267,Poralia,accepted,Genus,135267,Poralia,Cnidaria,Scyphozoa,Semaeostomeae,Ulmaridae,Poralia,1,0,0,0,0,2026-12-16
+135278,Tetraplatia volitans,accepted,Species,135278,Tetraplatia volitans,Cnidaria,Hydrozoa,Narcomedusae,Tetraplatiidae,Tetraplatia,1,,,0,,2026-12-16
+135280,Atolla parva,accepted,Species,135280,Atolla parva,Cnidaria,Scyphozoa,Coronatae,Atollidae,Atolla,1,0,0,0,0,2026-12-16
+135282,Atolla wyvillei,accepted,Species,135282,Atolla wyvillei,Cnidaria,Scyphozoa,Coronatae,Atollidae,Atolla,1,0,0,0,0,2026-12-16
+135287,Nausithoe limpida,accepted,Species,135287,Nausithoe limpida,Cnidaria,Scyphozoa,Coronatae,Nausithoidae,Nausithoe,1,0,0,0,0,2026-12-16
+135290,Nausithoe punctata,accepted,Species,135290,Nausithoe punctata,Cnidaria,Scyphozoa,Coronatae,Nausithoidae,Nausithoe,1,0,0,0,0,2026-12-16
+135299,Rhizostoma pulmo,accepted,Species,135299,Rhizostoma pulmo,Cnidaria,Scyphozoa,Rhizostomeae,Rhizostomatidae,Rhizostoma,1,,0,0,,2026-12-16
+135302,Cyanea lamarckii,accepted,Species,135302,Cyanea lamarckii,Cnidaria,Scyphozoa,Semaeostomeae,Cyaneidae,Cyanea,1,0,0,0,0,2026-12-16
+135305,Pelagia noctiluca,accepted,Species,135305,Pelagia noctiluca,Cnidaria,Scyphozoa,Semaeostomeae,Pelagiidae,Pelagia,1,,0,0,,2026-12-16
+135306,Aurelia aurita,accepted,Species,135306,Aurelia aurita,Cnidaria,Scyphozoa,Semaeostomeae,Ulmaridae,Aurelia,1,,0,0,,2026-12-16
+135309,Phacellophora camtschatica,accepted,Species,135309,Phacellophora camtschatica,Cnidaria,Scyphozoa,Semaeostomeae,Phacellophoridae,Phacellophora,1,0,0,0,0,2026-12-16
+135511,Asterocheridae,accepted,Family,135511,Asterocheridae,Arthropoda,Copepoda,Siphonostomatoida,Asterocheridae,,1,,1,,,2026-12-16
+135513,Caligidae,accepted,Family,135513,Caligidae,Arthropoda,Copepoda,Siphonostomatoida,Caligidae,,1,1,1,,,2026-12-16
+135515,Cancerillidae,accepted,Family,135515,Cancerillidae,Arthropoda,Copepoda,Siphonostomatoida,Cancerillidae,,1,,,,,2026-12-16
+135541,Artotrogus,accepted,Genus,135541,Artotrogus,Arthropoda,Copepoda,Siphonostomatoida,Artotrogidae,Artotrogus,1,0,0,0,,2026-12-16
+135542,Bradypontius,accepted,Genus,135542,Bradypontius,Arthropoda,Copepoda,Siphonostomatoida,Artotrogidae,Bradypontius,1,0,0,0,,2026-12-16
+135566,Caligus,accepted,Genus,135566,Caligus,Arthropoda,Copepoda,Siphonostomatoida,Caligidae,Caligus,1,1,1,0,,2026-12-16
+135568,Lepeophtheirus,accepted,Genus,135568,Lepeophtheirus,Arthropoda,Copepoda,Siphonostomatoida,Caligidae,Lepeophtheirus,1,1,0,0,,2026-12-16
+135574,Cecrops,accepted,Genus,135574,Cecrops,Arthropoda,Copepoda,Siphonostomatoida,Pandaridae,Cecrops,1,0,0,0,,2026-12-16
+135616,Hyalopontius,accepted,Genus,135616,Hyalopontius,Arthropoda,Copepoda,Siphonostomatoida,Megapontiidae,Hyalopontius,1,0,0,0,,2026-12-16
+135661,Trebius,accepted,Genus,135661,Trebius,Arthropoda,Copepoda,Siphonostomatoida,Trebiidae,Trebius,1,0,0,0,,2026-12-16
+135666,Artotrogus orbicularis,accepted,Species,135666,Artotrogus orbicularis,Arthropoda,Copepoda,Siphonostomatoida,Artotrogidae,Artotrogus,1,0,0,0,,2026-12-16
+135726,Dermatomyzon nigripes,alternative representation,Species,744780,Dermatomyzon nigripes nigripes,Arthropoda,Copepoda,Siphonostomatoida,Asterocheridae,Dermatomyzon,1,0,0,0,,2026-12-16
+135735,Scottomyzon gibberum,accepted,Species,135735,Scottomyzon gibberum,Arthropoda,Copepoda,Siphonostomatoida,Scottomyzontidae,Scottomyzon,1,0,0,0,,2026-12-16
+135749,Caligus curtus,accepted,Species,135749,Caligus curtus,Arthropoda,Copepoda,Siphonostomatoida,Caligidae,Caligus,1,0,0,0,,2026-12-16
+135776,Lepeophtheirus hippoglossi,accepted,Species,135776,Lepeophtheirus hippoglossi,Arthropoda,Copepoda,Siphonostomatoida,Caligidae,Lepeophtheirus,1,1,0,0,,2026-12-16
+135782,Lepeophtheirus salmonis,alternative representation,Species,762378,Lepeophtheirus salmonis salmonis,Arthropoda,Copepoda,Siphonostomatoida,Caligidae,Lepeophtheirus,1,1,0,0,,2026-12-16
+135842,Clavella adunca,accepted,Species,135842,Clavella adunca,Arthropoda,Copepoda,Siphonostomatoida,Lernaeopodidae,Clavella,1,0,0,0,,2026-12-16
+135880,Salmincola salmoneus,accepted,Species,135880,Salmincola salmoneus,Arthropoda,Copepoda,Siphonostomatoida,Lernaeopodidae,Salmincola,1,1,1,0,,2026-12-16
+135882,Schistobrachia ramosa,accepted,Species,135882,Schistobrachia ramosa,Arthropoda,Copepoda,Siphonostomatoida,Lernaeopodidae,Schistobrachia,1,0,0,0,,2026-12-16
+135885,Vanbenedenia kroeyeri,accepted,Species,135885,Vanbenedenia kroeyeri,Arthropoda,Copepoda,Siphonostomatoida,Lernaeopodidae,Vanbenedenia,1,0,0,0,,2026-12-16
+135982,Pandarus cranchii,accepted,Species,135982,Pandarus cranchii,Arthropoda,Copepoda,Siphonostomatoida,Pandaridae,Pandarus,1,0,0,0,,2026-12-16
+135993,Lernaeocera branchialis,accepted,Species,135993,Lernaeocera branchialis,Arthropoda,Copepoda,Siphonostomatoida,Pennellidae,Lernaeocera,1,1,0,0,,2026-12-16
+136010,Sphyrion lumpi,accepted,Species,136010,Sphyrion lumpi,Arthropoda,Copepoda,Siphonostomatoida,Sphyriidae,Sphyrion,1,0,0,0,,2026-12-16
+136612,Tantulacus hoegi,accepted,Species,136612,Tantulacus hoegi,Arthropoda,Tantulocarida,,Cumoniscidae,Tantulacus,1,,,,,2026-12-16
+136615,Microdajus langi,accepted,Species,136615,Microdajus langi,Arthropoda,Tantulocarida,,Microdajidae,Microdajus,1,,,,,2026-12-16
+137205,Caretta caretta,accepted,Species,137205,Caretta caretta,Chordata,,Testudines,Cheloniidae,Caretta,1,,,,,2026-12-16
+137209,Dermochelys coriacea,accepted,Species,137209,Dermochelys coriacea,Chordata,,Testudines,Dermochelyidae,Dermochelys,1,,,,,2026-12-16
+137212,Doliolida,accepted,Order,137212,Doliolida,Chordata,Thaliacea,Doliolida,,,1,0,0,0,0,2026-12-16
+137214,Salpida,accepted,Order,137214,Salpida,Chordata,Thaliacea,Salpida,,,1,0,0,0,0,2026-12-16
+137215,Doliolidae,accepted,Family,137215,Doliolidae,Chordata,Thaliacea,Doliolida,Doliolidae,,1,0,0,0,0,2026-12-16
+137217,Salpidae,accepted,Family,137217,Salpidae,Chordata,Thaliacea,Salpida,Salpidae,,1,0,0,0,0,2026-12-16
+137233,Salpa,accepted,Genus,137233,Salpa,Chordata,Thaliacea,Salpida,Salpidae,Salpa,1,0,0,0,0,2026-12-16
+137486,Stylaria lacustris,accepted,Species,137486,Stylaria lacustris,Annelida,Clitellata,Tubificida,Naididae,Stylaria,0,,1,0,,2026-12-16
+137556,Limnodrilus hoffmeisteri,accepted,Species,137556,Limnodrilus hoffmeisteri,Annelida,Clitellata,Tubificida,Naididae,Limnodrilus,0,1,1,0,0,2026-12-16
+137751,Clio,accepted,Genus,137751,Clio,Mollusca,Gastropoda,Pteropoda,Cliidae,Clio,1,,,,,2026-12-16
+137755,Diacria,accepted,Genus,137755,Diacria,Mollusca,Gastropoda,Pteropoda,Cavoliniidae,Diacria,1,0,0,0,,2026-12-16
+137777,Chiroteuthis,accepted,Genus,137777,Chiroteuthis,Mollusca,Cephalopoda,Oegopsida,Chiroteuthidae,Chiroteuthis,1,0,0,0,,2026-12-16
+137793,Clione,accepted,Genus,137793,Clione,Mollusca,Gastropoda,Pteropoda,Clionidae,Clione,1,,,,,2026-12-16
+137797,Thliptodon,accepted,Genus,137797,Thliptodon,Mollusca,Gastropoda,Pteropoda,Clionidae,Thliptodon,1,,,,,2026-12-16
+137874,Cymbulia,accepted,Genus,137874,Cymbulia,Mollusca,Gastropoda,Pteropoda,Cymbuliidae,Cymbulia,1,,0,0,,2026-12-16
+138036,Gonatus,accepted,Genus,138036,Gonatus,Mollusca,Cephalopoda,Oegopsida,Gonatidae,Gonatus,1,0,0,0,0,2026-12-16
+138074,Histioteuthis,accepted,Genus,138074,Histioteuthis,Mollusca,Cephalopoda,Oegopsida,Histioteuthidae,Histioteuthis,1,,0,0,,2026-12-16
+138122,Limacina,accepted,Genus,138122,Limacina,Mollusca,Gastropoda,Pteropoda,Limacinidae,Limacina,1,0,0,0,0,2026-12-16
+138168,Mastigoteuthis,accepted,Genus,138168,Mastigoteuthis,Mollusca,Cephalopoda,Oegopsida,Mastigoteuthidae,Mastigoteuthis,1,,0,0,,2026-12-16
+138278,Illex,accepted,Genus,138278,Illex,Mollusca,Cephalopoda,Oegopsida,Ommastrephidae,Illex,1,,0,0,,2026-12-16
+138279,Ommastrephes,accepted,Genus,138279,Ommastrephes,Mollusca,Cephalopoda,Oegopsida,Ommastrephidae,Ommastrephes,1,0,0,0,,2026-12-16
+138281,Todarodes,accepted,Genus,138281,Todarodes,Mollusca,Cephalopoda,Oegopsida,Ommastrephidae,Todarodes,1,,0,0,,2026-12-16
+138365,Pneumoderma,accepted,Genus,138365,Pneumoderma,Mollusca,Gastropoda,Pteropoda,Pneumodermatidae,Pneumoderma,1,,,,,2026-12-16
+138366,Pneumodermopsis,accepted,Genus,138366,Pneumodermopsis,Mollusca,Gastropoda,Pteropoda,Pneumodermatidae,Pneumodermopsis,1,0,0,0,,2026-12-16
+138852,Brachioteuthis riisei,accepted,Species,138852,Brachioteuthis riisei,Mollusca,Cephalopoda,Oegopsida,Brachioteuthidae,Brachioteuthis,1,,0,0,,2026-12-16
+139028,Cavolinia gibbosa,accepted,Species,139028,Cavolinia gibbosa,Mollusca,Gastropoda,Pteropoda,Cavoliniidae,Cavolinia,1,0,0,0,,2026-12-16
+139029,Cavolinia inflexa,accepted,Species,139029,Cavolinia inflexa,Mollusca,Gastropoda,Pteropoda,Cavoliniidae,Cavolinia,1,0,0,0,,2026-12-16
+139033,Clio pyramidata,accepted,Species,139033,Clio pyramidata,Mollusca,Gastropoda,Pteropoda,Cliidae,Clio,1,0,0,0,0,2026-12-16
+139034,Creseis acicula,accepted,Species,139034,Creseis acicula,Mollusca,Gastropoda,Pteropoda,Creseidae,Creseis,1,0,0,0,,2026-12-16
+139125,Chiroteuthis veranii,accepted,Species,139125,Chiroteuthis veranii,Mollusca,Cephalopoda,Oegopsida,Chiroteuthidae,Chiroteuthis,1,0,0,0,,2026-12-16
+139429,Teuthowenia megalops,accepted,Species,139429,Teuthowenia megalops,Mollusca,Cephalopoda,Oegopsida,Cranchiidae,Teuthowenia,1,,0,0,,2026-12-16
+139494,Cymbulia peronii,accepted,Species,139494,Cymbulia peronii,Mollusca,Gastropoda,Pteropoda,Cymbuliidae,Cymbulia,1,,,,,2026-12-16
+140222,Limacina bulimoides,accepted,Species,140222,Limacina bulimoides,Mollusca,Gastropoda,Pteropoda,Limacinidae,Limacina,1,0,0,0,0,2026-12-16
+140223,Limacina helicina,accepted,Species,140223,Limacina helicina,Mollusca,Gastropoda,Pteropoda,Limacinidae,Limacina,1,,,,,2026-12-16
+140227,Limacina retroversa,accepted,Species,140227,Limacina retroversa,Mollusca,Gastropoda,Pteropoda,Limacinidae,Limacina,1,0,0,0,,2026-12-16
+140609,Taningia danae,accepted,Species,140609,Taningia danae,Mollusca,Cephalopoda,Oegopsida,Octopoteuthidae,Taningia,1,,0,0,,2026-12-16
+140624,Todarodes sagittatus,accepted,Species,140624,Todarodes sagittatus,Mollusca,Cephalopoda,Oegopsida,Ommastrephidae,Todarodes,1,,0,0,,2026-12-16
+140650,Onykia carriboea,accepted,Species,140650,Onykia carriboea,Mollusca,Cephalopoda,Oegopsida,Onychoteuthidae,Onykia,1,,0,0,,2026-12-16
+140826,Pneumodermopsis paucidens,accepted,Species,140826,Pneumodermopsis paucidens,Mollusca,Gastropoda,Pteropoda,Pneumodermatidae,Pneumodermopsis,1,0,0,0,,2026-12-16
+146802,Chironomus,accepted,Genus,146802,Chironomus,Arthropoda,Insecta,Diptera,Chironomidae,Chironomus,1,1,1,1,,2026-12-16
+146803,Chironomus salinarius,accepted,Species,146803,Chironomus salinarius,Arthropoda,Insecta,Diptera,Chironomidae,Chironomus,1,,,1,,2026-12-16
+146896,Bembidion,accepted,Genus,146896,Bembidion,Arthropoda,Insecta,Coleoptera,Carabidae,Bembidion,1,1,1,1,,2026-12-16
+148373,Daphnia longispina,accepted,Species,148373,Daphnia longispina,Arthropoda,Branchiopoda,Anomopoda,Daphniidae,Daphnia,0,1,1,0,,2026-12-16
+148375,Daphnia pulex,accepted,Species,148375,Daphnia pulex,Arthropoda,Branchiopoda,Anomopoda,Daphniidae,Daphnia,0,1,1,0,,2026-12-16
+148376,Ceriodaphnia,accepted,Genus,148376,Ceriodaphnia,Arthropoda,Branchiopoda,Anomopoda,Daphniidae,Ceriodaphnia,0,1,1,0,,2026-12-16
+148404,Simocephalus vetulus,accepted,Species,148404,Simocephalus vetulus,Arthropoda,Branchiopoda,Anomopoda,Daphniidae,Simocephalus,0,1,1,0,,2026-12-16
+148406,Chydorus sphaericus,accepted,Species,148406,Chydorus sphaericus,Arthropoda,Branchiopoda,Anomopoda,Chydoridae,Chydorus,1,1,1,0,,2026-12-16
+148407,Acroperus harpae,accepted,Species,148407,Acroperus harpae,Arthropoda,Branchiopoda,Anomopoda,Chydoridae,Acroperus,1,1,1,0,,2026-12-16
+149718,Eucalanus elongatus,alternative representation,Species,847452,Eucalanus elongatus elongatus,Arthropoda,Copepoda,Calanoida,Eucalanidae,Eucalanus,1,0,0,0,,2026-12-16
+149746,Drepanopus,accepted,Genus,149746,Drepanopus,Arthropoda,Copepoda,Calanoida,Clausocalanidae,Drepanopus,1,0,0,0,,2026-12-16
+149751,Acartia (Acartiura) hudsonica,accepted,Species,149751,Acartia (Acartiura) hudsonica,Arthropoda,Copepoda,Calanoida,Acartiidae,Acartia,1,0,0,0,,2026-12-16
+149755,Acartia (Acartiura) clausii,accepted,Species,149755,Acartia (Acartiura) clausii,Arthropoda,Copepoda,Calanoida,Acartiidae,Acartia,1,0,0,0,,2026-12-16
+149769,Lernaeidae,nomen nudum,Family,1864810,Lernaeidae,Arthropoda,Copepoda,Cyclopoida,Lernaeidae,,0,1,1,0,,2026-12-16
+150319,Mesostigmata,accepted,Order,150319,Mesostigmata,Arthropoda,Arachnida,Mesostigmata,,,1,,,1,,2026-12-16
+150467,Araneae,accepted,Order,150467,Araneae,Arthropoda,Arachnida,Araneae,,,1,1,1,1,,2026-12-16
+150480,Erigone arctica,accepted,Species,150480,Erigone arctica,Arthropoda,Arachnida,Araneae,Linyphiidae,Erigone,1,0,0,1,0,2026-12-16
+150485,Pardosa pullata,accepted,Species,150485,Pardosa pullata,Arthropoda,Arachnida,Araneae,Lycosidae,Pardosa,1,0,0,1,0,2026-12-16
+150487,Dictyna,accepted,Genus,150487,Dictyna,Arthropoda,Arachnida,Araneae,Dictynidae,Dictyna,1,,,1,,2026-12-16
+150594,Bembidion (Peryphus),accepted,Subgenus,150594,Bembidion (Peryphus),Arthropoda,Insecta,Coleoptera,Carabidae,Bembidion,,1,1,1,,2026-12-16
+150649,Omalium,accepted,Genus,150649,Omalium,Arthropoda,Insecta,Coleoptera,Staphylinidae,Omalium,1,,,1,,2026-12-16
+150674,Anotylus maritimus,accepted,Species,150674,Anotylus maritimus,Arthropoda,Insecta,Coleoptera,Staphylinidae,Anotylus,1,,,1,,2026-12-16
+150738,Aphodius,accepted,Genus,150738,Aphodius,Arthropoda,Insecta,Coleoptera,Scarabaeidae,Aphodius,,,,1,,2026-12-16
+150763,Agabus,accepted,Genus,150763,Agabus,Arthropoda,Insecta,Coleoptera,Dytiscidae,Agabus,1,,1,,,2026-12-16
+150875,Halocladius vitripennis,nomen dubium,Species,150875,Halocladius vitripennis,Arthropoda,Insecta,Diptera,Chironomidae,Halocladius,1,,,,,2026-12-16
+150882,Chironomini,accepted,Tribe,150882,Chironomini,Arthropoda,Insecta,Diptera,Chironomidae,,1,1,1,1,,2026-12-16
+150904,Hydrellia,accepted,Genus,150904,Hydrellia,Arthropoda,Insecta,Diptera,Ephydridae,Hydrellia,1,,,1,,2026-12-16
+150918,Hydrellia griseola,accepted,Species,150918,Hydrellia griseola,Arthropoda,Insecta,Diptera,Ephydridae,Hydrellia,1,,,1,,2026-12-16
+150929,Tipulidae,accepted,Family,150929,Tipulidae,Arthropoda,Insecta,Diptera,Tipulidae,,,,,1,,2026-12-16
+150933,Empididae,accepted,Family,150933,Empididae,Arthropoda,Insecta,Diptera,Empididae,,1,1,1,1,,2026-12-16
+150937,Mycetophilidae,accepted,Family,150937,Mycetophilidae,Arthropoda,Insecta,Diptera,Mycetophilidae,,,,,1,,2026-12-16
+150943,Sciaridae,accepted,Family,150943,Sciaridae,Arthropoda,Insecta,Diptera,Sciaridae,,,,,1,,2026-12-16
+150945,Culicidae,accepted,Family,150945,Culicidae,Arthropoda,Insecta,Diptera,Culicidae,,1,1,1,1,,2026-12-16
+150948,Muscidae,accepted,Family,150948,Muscidae,Arthropoda,Insecta,Diptera,Muscidae,,,1,1,1,,2026-12-16
+150952,Anthomyiidae,accepted,Family,150952,Anthomyiidae,Arthropoda,Insecta,Diptera,Anthomyiidae,,1,,,1,,2026-12-16
+150957,Canacidae,accepted,Family,150957,Canacidae,Arthropoda,Insecta,Diptera,Canacidae,,1,,,1,,2026-12-16
+150965,Phoridae,accepted,Family,150965,Phoridae,Arthropoda,Insecta,Diptera,Phoridae,,,1,1,1,,2026-12-16
+150989,Aedes,accepted,Genus,150989,Aedes,Arthropoda,Insecta,Diptera,Culicidae,Aedes,1,,,1,,2026-12-16
+151031,Scathophaga,accepted,Genus,151031,Scathophaga,Arthropoda,Insecta,Diptera,Scathophagidae,Scathophaga,1,,,,,2026-12-16
+151054,Heterocheila buccata,accepted,Species,151054,Heterocheila buccata,Arthropoda,Insecta,Diptera,Heterocheilidae,Heterocheila,1,,,,,2026-12-16
+151065,Coelopa (Fucomyia) frigida,accepted,Species,151065,Coelopa (Fucomyia) frigida,Arthropoda,Insecta,Diptera,Coelopidae,Coelopa,1,,0,1,,2026-12-16
+151067,Scathophaga litorea,accepted,Species,151067,Scathophaga litorea,Arthropoda,Insecta,Diptera,Scathophagidae,Scathophaga,1,,,,,2026-12-16
+151088,Thoracochaeta zosterae,accepted,Species,151088,Thoracochaeta zosterae,Arthropoda,Insecta,Diptera,Sphaeroceridae,Thoracochaeta,1,,,,,2026-12-16
+151100,Lispe tentaculata,accepted,Species,151100,Lispe tentaculata,Arthropoda,Insecta,Diptera,Muscidae,Lispe,,,,,,2026-12-16
+151135,Corixidae,accepted,Family,151135,Corixidae,Arthropoda,Insecta,Hemiptera,Corixidae,,1,1,1,1,,2026-12-16
+153063,Galiteuthis armata,accepted,Species,153063,Galiteuthis armata,Mollusca,Cephalopoda,Oegopsida,Cranchiidae,Galiteuthis,1,,0,0,,2026-12-16
+153087,Illex illecebrosus,accepted,Species,153087,Illex illecebrosus,Mollusca,Cephalopoda,Oegopsida,Ommastrephidae,Illex,1,,0,0,,2026-12-16
+153097,Gonatus fabricii,accepted,Species,153097,Gonatus fabricii,Mollusca,Cephalopoda,Oegopsida,Gonatidae,Gonatus,1,,0,0,,2026-12-16
+155668,Phyllopoda,accepted,Subclass,155668,Phyllopoda,Arthropoda,Branchiopoda,,,,1,1,1,0,,2026-12-16
+155670,Diplostraca,accepted,Superorder,155670,Diplostraca,Arthropoda,Branchiopoda,,,,1,1,1,0,,2026-12-16
+156452,Themisto libellula,accepted,Species,156452,Themisto libellula,Arthropoda,Malacostraca,Amphipoda,Hyperiidae,Themisto,1,0,0,0,0,2026-12-16
+157667,Epischura,accepted,Genus,157667,Epischura,Arthropoda,Copepoda,Calanoida,Temoridae,Epischura,1,0,0,0,,2026-12-16
+157669,Epischura lacustris,accepted,Species,157669,Epischura lacustris,Arthropoda,Copepoda,Calanoida,Temoridae,Epischura,0,1,1,0,,2026-12-16
+157670,Eurytemora herdmani,accepted,Species,157670,Eurytemora herdmani,Arthropoda,Copepoda,Calanoida,Temoridae,Eurytemora,0,1,0,0,,2026-12-16
+157673,Limnocalanus,accepted,Genus,157673,Limnocalanus,Arthropoda,Copepoda,Calanoida,Centropagidae,Limnocalanus,1,1,0,0,,2026-12-16
+157674,Limnocalanus macrurus,accepted,Species,157674,Limnocalanus macrurus,Arthropoda,Copepoda,Calanoida,Centropagidae,Limnocalanus,1,1,0,0,,2026-12-16
+157678,Pseudocalanus moultoni,accepted,Species,157678,Pseudocalanus moultoni,Arthropoda,Copepoda,Calanoida,Clausocalanidae,Pseudocalanus,1,0,0,0,,2026-12-16
+157679,Pseudocalanus newmani,accepted,Species,157679,Pseudocalanus newmani,Arthropoda,Copepoda,Calanoida,Clausocalanidae,Pseudocalanus,1,0,0,0,,2026-12-16
+157680,Pseudodiaptomus,accepted,Genus,157680,Pseudodiaptomus,Arthropoda,Copepoda,Calanoida,Pseudodiaptomidae,Pseudodiaptomus,1,1,1,0,,2026-12-16
+157683,Tortanus,accepted,Genus,157683,Tortanus,Arthropoda,Copepoda,Calanoida,Tortanidae,Tortanus,1,0,0,0,,2026-12-16
+157766,Clavella uncinata,accepted,Species,157766,Clavella uncinata,Arthropoda,Copepoda,Siphonostomatoida,Lernaeopodidae,Clavella,1,0,0,0,,2026-12-16
+158199,Aurelia limbata,accepted,Species,158199,Aurelia limbata,Cnidaria,Scyphozoa,Semaeostomeae,Ulmaridae,Aurelia,1,0,0,0,0,2026-12-16
+158469,Unionicola,accepted,Genus,158469,Unionicola,Arthropoda,Arachnida,Trombidiformes,Unionicolidae,Unionicola,,,1,,,2026-12-16
+158482,Cricotopus sylvestris,accepted,Species,158482,Cricotopus sylvestris,Arthropoda,Insecta,Diptera,Chironomidae,Cricotopus,,1,1,1,,2026-12-16
+159993,Trichocorixa verticalis,accepted,Species,159993,Trichocorixa verticalis,Arthropoda,Insecta,Hemiptera,Corixidae,Trichocorixa,1,,,,,2026-12-16
+160020,Hirudinidae,accepted,Family,160020,Hirudinidae,Annelida,Clitellata,Arhynchobdellida,Hirudinidae,,0,,1,1,,2026-12-16
+160252,Trichoptera,accepted,Order,160252,Trichoptera,Arthropoda,Insecta,Trichoptera,,,1,,1,1,,2026-12-16
+160255,Limnephilidae,accepted,Family,160255,Limnephilidae,Arthropoda,Insecta,Trichoptera,Limnephilidae,,0,,1,1,,2026-12-16
+160269,Gerris,accepted,Genus,160269,Gerris,Arthropoda,Insecta,Hemiptera,Gerridae,Gerris,1,,1,,,2026-12-16
+160273,Holopedium gibberum,accepted,Species,160273,Holopedium gibberum,Arthropoda,Branchiopoda,Ctenopoda,Holopediidae,Holopedium,1,1,1,0,,2026-12-16
+174738,Benthocodon,accepted,Genus,174738,Benthocodon,Cnidaria,Hydrozoa,Trachymedusae,Rhopalonematidae,Benthocodon,1,0,0,0,0,2026-12-16
+174743,Crossota brunnea,accepted,Species,174743,Crossota brunnea,Cnidaria,Hydrozoa,Trachymedusae,Rhopalonematidae,Crossota,1,,,0,,2026-12-16
+177538,Lumbriculus variegatus,accepted,Species,177538,Lumbriculus variegatus,Annelida,Clitellata,Lumbriculida,Lumbriculidae,Lumbriculus,1,,,,,2026-12-16
+181382,Ommastrephes bartramii,accepted,Species,181382,Ommastrephes bartramii,Mollusca,Cephalopoda,Oegopsida,Ommastrephidae,Ommastrephes,1,,0,0,,2026-12-16
+181582,Lymnaea stagnalis,accepted,Species,181582,Lymnaea stagnalis,Mollusca,Gastropoda,,Lymnaeidae,Lymnaea,0,1,1,0,0,2026-12-16
+196266,Polyphemidae,accepted,Family,196266,Polyphemidae,Arthropoda,Branchiopoda,Onychopoda,Polyphemidae,,1,1,1,0,,2026-12-16
+196770,Calanus marshallae,accepted,Species,196770,Calanus marshallae,Arthropoda,Copepoda,Calanoida,Calanidae,Calanus,1,0,0,0,,2026-12-16
+196771,Calanus pacificus,alternative representation,Species,1790605,Calanus pacificus pacificus,Arthropoda,Copepoda,Calanoida,Calanidae,Calanus,1,0,0,0,,2026-12-16
+196772,Neocalanus plumchrus,accepted,Species,196772,Neocalanus plumchrus,Arthropoda,Copepoda,Calanoida,Calanidae,Neocalanus,1,0,0,0,,2026-12-16
+196774,Centropages abdominalis,accepted,Species,196774,Centropages abdominalis,Arthropoda,Copepoda,Calanoida,Centropagidae,Centropages,1,0,0,0,,2026-12-16
+196779,Paraeuchaeta elongata,accepted,Species,196779,Paraeuchaeta elongata,Arthropoda,Copepoda,Calanoida,Euchaetidae,Paraeuchaeta,1,0,0,0,,2026-12-16
+196782,Heterorhabdus tanneri,accepted,Species,196782,Heterorhabdus tanneri,Arthropoda,Copepoda,Calanoida,Heterorhabdidae,Heterorhabdus,1,0,0,0,,2026-12-16
+196783,Metridia okhotensis,accepted,Species,196783,Metridia okhotensis,Arthropoda,Copepoda,Calanoida,Metridinidae,Metridia,1,0,0,0,,2026-12-16
+196792,Euchirella pseudopulchra,accepted,Species,196792,Euchirella pseudopulchra,Arthropoda,Copepoda,Calanoida,Aetideidae,Euchirella,1,0,0,0,,2026-12-16
+196795,Undeuchaeta intermedia,accepted,Species,196795,Undeuchaeta intermedia,Arthropoda,Copepoda,Calanoida,Aetideidae,Undeuchaeta,1,0,0,0,,2026-12-16
+204105,Halobates,accepted,Genus,204105,Halobates,Arthropoda,Insecta,Hemiptera,Gerridae,Halobates,1,1,0,0,,2026-12-16
+205957,Rhabdosoma,accepted,Genus,205957,Rhabdosoma,Arthropoda,Malacostraca,Amphipoda,Oxycephalidae,Rhabdosoma,1,0,0,0,0,2026-12-16
+209714,Phalacrophorus pictus,accepted,Species,209714,Phalacrophorus pictus,Annelida,Polychaeta,Phyllodocida,Iospilidae,Phalacrophorus,1,0,0,0,0,2026-12-16
+221243,Solmissus marshalli,accepted,Species,221243,Solmissus marshalli,Cnidaria,Hydrozoa,Narcomedusae,Cuninidae,Solmissus,1,,0,0,0,2026-12-16
+224183,Spinocalanus abyssalis pygmaeus,accepted,Subspecies,224183,Spinocalanus abyssalis pygmaeus,Arthropoda,Copepoda,Calanoida,Spinocalanidae,Spinocalanus,1,0,0,0,,2026-12-16
+231937,Clubiona,accepted,Genus,231937,Clubiona,Arthropoda,Arachnida,Araneae,Clubionidae,Clubiona,1,,,1,,2026-12-16
+231949,Zelotes,accepted,Genus,231949,Zelotes,Arthropoda,Arachnida,Araneae,Gnaphosidae,Zelotes,1,,,1,,2026-12-16
+231986,Neomolgus littoralis,accepted,Species,231986,Neomolgus littoralis,Arthropoda,Arachnida,Trombidiformes,Bdellidae,Neomolgus,1,,,1,,2026-12-16
+232028,Eurytemora pacifica,accepted,Species,232028,Eurytemora pacifica,Arthropoda,Copepoda,Calanoida,Temoridae,Eurytemora,1,1,0,0,,2026-12-16
+234102,Unio pictorum,accepted,Species,234102,Unio pictorum,Mollusca,Bivalvia,Unionida,Unionidae,Unio,0,1,1,0,0,2026-12-16
+235165,Novocrania,accepted,Genus,235165,Novocrania,Brachiopoda,Craniata,Craniida,Craniidae,Novocrania,1,0,0,0,0,2026-12-16
+235385,Novocrania anomala,accepted,Species,235385,Novocrania anomala,Brachiopoda,Craniata,Craniida,Craniidae,Novocrania,1,0,0,0,0,2026-12-16
+235812,Ephemeroptera,accepted,Order,235812,Ephemeroptera,Arthropoda,Insecta,Ephemeroptera,,,,,1,1,,2026-12-16
+235814,Ephemeridae,accepted,Family,235814,Ephemeridae,Arthropoda,Insecta,Ephemeroptera,Ephemeridae,,0,,1,1,,2026-12-16
+235815,Ephemera,accepted,Genus,235815,Ephemera,Arthropoda,Insecta,Ephemeroptera,Ephemeridae,Ephemera,0,,1,1,,2026-12-16
+236218,Euphausia frigida,accepted,Species,236218,Euphausia frigida,Arthropoda,Malacostraca,Euphausiacea,Euphausiidae,Euphausia,1,0,0,0,0,2026-12-16
+236596,Paraphronima crassipes,accepted,Species,236596,Paraphronima crassipes,Arthropoda,Malacostraca,Amphipoda,Paraphronimidae,Paraphronima,1,0,0,0,0,2026-12-16
+237851,Euphausia pacifica,accepted,Species,237851,Euphausia pacifica,Arthropoda,Malacostraca,Euphausiacea,Euphausiidae,Euphausia,1,0,0,0,0,2026-12-16
+237870,Tessarabrachion oculatum,accepted,Species,237870,Tessarabrachion oculatum,Arthropoda,Malacostraca,Euphausiacea,Euphausiidae,Tessarabrachion,1,0,0,0,0,2026-12-16
+237872,Thysanoessa inspinata,accepted,Species,237872,Thysanoessa inspinata,Arthropoda,Malacostraca,Euphausiacea,Euphausiidae,Thysanoessa,1,0,0,0,0,2026-12-16
+237873,Thysanoessa longipes,accepted,Species,237873,Thysanoessa longipes,Arthropoda,Malacostraca,Euphausiacea,Euphausiidae,Thysanoessa,1,0,0,0,0,2026-12-16
+237874,Thysanoessa spinifera,accepted,Species,237874,Thysanoessa spinifera,Arthropoda,Malacostraca,Euphausiacea,Euphausiidae,Thysanoessa,1,0,0,0,0,2026-12-16
+237968,Pareucalanus attenuatus,accepted,Species,237968,Pareucalanus attenuatus,Arthropoda,Copepoda,Calanoida,Eucalanidae,Pareucalanus,1,0,0,0,0,2026-12-16
+247922,Leptodora,accepted,Genus,247922,Leptodora,Arthropoda,Branchiopoda,Haplopoda,Leptodoridae,Leptodora,0,1,1,0,,2026-12-16
+247980,Leptodora kindtii,accepted,Species,247980,Leptodora kindtii,Arthropoda,Branchiopoda,Haplopoda,Leptodoridae,Leptodora,0,1,1,0,,2026-12-16
+247981,Pleopis polyphemoides,accepted,Species,247981,Pleopis polyphemoides,Arthropoda,Branchiopoda,Onychopoda,Podonidae,Pleopis,1,1,0,0,,2026-12-16
+254316,Nyctiphanes couchii,accepted,Species,254316,Nyctiphanes couchii,Arthropoda,Malacostraca,Euphausiacea,Euphausiidae,Nyctiphanes,1,0,0,0,0,2026-12-16
+254329,Epilabidocera,accepted,Genus,254329,Epilabidocera,Arthropoda,Copepoda,Calanoida,Pontellidae,Epilabidocera,1,0,0,0,,2026-12-16
+254453,Themisto pacifica,accepted,Species,254453,Themisto pacifica,Arthropoda,Malacostraca,Amphipoda,Hyperiidae,Themisto,1,0,0,0,,2026-12-16
+254608,Pseudaugaptilus polaris,accepted,Species,254608,Pseudaugaptilus polaris,Arthropoda,Copepoda,Calanoida,Augaptilidae,Pseudaugaptilus,1,0,0,0,,2026-12-16
+254620,Epischura nevadensis,accepted,Species,254620,Epischura nevadensis,Arthropoda,Copepoda,Calanoida,Temoridae,Epischura,0,1,1,0,,2026-12-16
+254622,Heterocope septentrionalis,accepted,Species,254622,Heterocope septentrionalis,Arthropoda,Copepoda,Calanoida,Temoridae,Heterocope,0,1,1,0,,2026-12-16
+254648,Aetideus pacificus,accepted,Species,254648,Aetideus pacificus,Arthropoda,Copepoda,Calanoida,Aetideidae,Aetideus,1,0,0,0,,2026-12-16
+254651,Limnocalanus johanseni,accepted,Species,254651,Limnocalanus johanseni,Arthropoda,Copepoda,Calanoida,Centropagidae,Limnocalanus,1,1,0,0,,2026-12-16
+266545,Salpa thompsoni,accepted,Species,266545,Salpa thompsoni,Chordata,Thaliacea,Salpida,Salpidae,Salpa,1,,0,0,,2026-12-16
+268130,Iasis cylindrica,accepted,Species,268130,Iasis cylindrica,Chordata,Thaliacea,Salpida,Salpidae,Iasis,1,,0,0,0,2026-12-16
+287191,Cyanea citrea,accepted,Species,287191,Cyanea citrea,Cnidaria,Scyphozoa,Semaeostomeae,Cyaneidae,Cyanea,1,0,0,0,0,2026-12-16
+287192,Cyanea ferruginea,accepted,Species,287192,Cyanea ferruginea,Cnidaria,Scyphozoa,Semaeostomeae,Cyaneidae,Cyanea,1,0,0,0,0,2026-12-16
+287193,Cyanea fulva,accepted,Species,287193,Cyanea fulva,Cnidaria,Scyphozoa,Semaeostomeae,Cyaneidae,Cyanea,1,0,0,0,0,2026-12-16
+287206,Chrysaora fuscescens,accepted,Species,287206,Chrysaora fuscescens,Cnidaria,Scyphozoa,Semaeostomeae,Pelagiidae,Chrysaora,1,0,0,0,0,2026-12-16
+287209,Chrysaora melanaster,accepted,Species,287209,Chrysaora melanaster,Cnidaria,Scyphozoa,Semaeostomeae,Pelagiidae,Chrysaora,1,0,0,0,0,2026-12-16
+287213,Aurelia labiata,accepted,Species,287213,Aurelia labiata,Cnidaria,Scyphozoa,Semaeostomeae,Ulmaridae,Aurelia,1,0,0,0,0,2026-12-16
+290129,Hydra canadensis,accepted,Species,290129,Hydra canadensis,Cnidaria,Hydrozoa,Anthoathecata,Hydridae,Hydra,0,,1,0,,2026-12-16
+290135,Hydra hymanae,accepted,Species,290135,Hydra hymanae,Cnidaria,Hydrozoa,Anthoathecata,Hydridae,Hydra,0,,1,0,,2026-12-16
+290155,Hydra utahensis,accepted,Species,290155,Hydra utahensis,Cnidaria,Hydrozoa,Anthoathecata,Hydridae,Hydra,0,,1,0,0,2026-12-16
+292684,Acari,accepted,Subclass,292684,Acari,Arthropoda,Arachnida,,,,1,1,1,1,0,2026-12-16
+334946,Tomopteris (Johnstonella) helgolandica,accepted,Species,334946,Tomopteris (Johnstonella) helgolandica,Annelida,Polychaeta,Phyllodocida,Tomopteridae,Tomopteris,1,0,0,0,0,2026-12-16
+334948,Tomopteris (Johnstonella) pacifica,accepted,Species,334948,Tomopteris (Johnstonella) pacifica,Annelida,Polychaeta,Phyllodocida,Tomopteridae,Tomopteris,1,0,0,0,0,2026-12-16
+341413,Berryteuthis,accepted,Genus,341413,Berryteuthis,Mollusca,Cephalopoda,Oegopsida,Gonatidae,Berryteuthis,1,,0,0,,2026-12-16
+341421,Enoploteuthis,accepted,Genus,341421,Enoploteuthis,Mollusca,Cephalopoda,Oegopsida,Enoploteuthidae,Enoploteuthis,1,,0,0,,2026-12-16
+341428,Gonatopsis,accepted,Genus,341428,Gonatopsis,Mollusca,Cephalopoda,Oegopsida,Gonatidae,Gonatopsis,1,,0,0,,2026-12-16
+341796,Chiroteuthis calyx,accepted,Species,341796,Chiroteuthis calyx,Mollusca,Cephalopoda,Oegopsida,Chiroteuthidae,Chiroteuthis,1,,0,0,,2026-12-16
+341807,Galiteuthis phyllura,accepted,Species,341807,Galiteuthis phyllura,Mollusca,Cephalopoda,Oegopsida,Cranchiidae,Galiteuthis,1,0,0,0,,2026-12-16
+341855,Gonatus berryi,accepted,Species,341855,Gonatus berryi,Mollusca,Cephalopoda,Oegopsida,Gonatidae,Gonatus,1,,0,0,,2026-12-16
+341858,Gonatus madokai,accepted,Species,341858,Gonatus madokai,Mollusca,Cephalopoda,Oegopsida,Gonatidae,Gonatus,1,,0,0,,2026-12-16
+341859,Gonatus onyx,accepted,Species,341859,Gonatus onyx,Mollusca,Cephalopoda,Oegopsida,Gonatidae,Gonatus,1,,0,0,,2026-12-16
+341861,Gonatus pyros,accepted,Species,341861,Gonatus pyros,Mollusca,Cephalopoda,Oegopsida,Gonatidae,Gonatus,1,,0,0,,2026-12-16
+341862,Gonatus ursabrunae,accepted,Species,341862,Gonatus ursabrunae,Mollusca,Cephalopoda,Oegopsida,Gonatidae,Gonatus,1,,0,0,,2026-12-16
+342060,Octopoteuthis megaptera,accepted,Species,342060,Octopoteuthis megaptera,Mollusca,Cephalopoda,Oegopsida,Octopoteuthidae,Octopoteuthis,1,,0,0,,2026-12-16
+342218,Architeuthis dux,accepted,Species,342218,Architeuthis dux,Mollusca,Cephalopoda,Oegopsida,Architeuthidae,Architeuthis,1,,0,0,,2026-12-16
+342286,Berryteuthis magister,accepted,Species,342286,Berryteuthis magister,Mollusca,Cephalopoda,Oegopsida,Gonatidae,Berryteuthis,1,,0,0,,2026-12-16
+342326,Gonatopsis borealis,accepted,Species,342326,Gonatopsis borealis,Mollusca,Cephalopoda,Oegopsida,Gonatidae,Gonatopsis,1,,0,0,,2026-12-16
+342330,Gonatopsis okutanii,accepted,Species,342330,Gonatopsis okutanii,Mollusca,Cephalopoda,Oegopsida,Gonatidae,Gonatopsis,1,,0,0,,2026-12-16
+342442,Chiridius polaris,accepted,Species,342442,Chiridius polaris,Arthropoda,Copepoda,Calanoida,Aetideidae,Chiridius,1,0,0,0,,2026-12-16
+344689,Metridia gerlachei,accepted,Species,344689,Metridia gerlachei,Arthropoda,Copepoda,Calanoida,Metridinidae,Metridia,1,0,0,0,,2026-12-16
+344701,Neocalanus tonsus,accepted,Species,344701,Neocalanus tonsus,Arthropoda,Copepoda,Calanoida,Calanidae,Neocalanus,1,0,0,0,,2026-12-16
+344703,Neomormonilla minor,accepted,Species,344703,Neomormonilla minor,Arthropoda,Copepoda,Mormonilloida,Mormonillidae,Neomormonilla,1,0,0,0,,2026-12-16
+344712,Oithona frigida,accepted,Species,344712,Oithona frigida,Arthropoda,Copepoda,Cyclopoida,Oithonidae,Oithona,1,0,0,0,,2026-12-16
+345244,Pseudhaloptilus eurygnathus,accepted,Species,345244,Pseudhaloptilus eurygnathus,Arthropoda,Copepoda,Calanoida,Augaptilidae,Pseudhaloptilus,1,0,0,0,,2026-12-16
+345251,Pseudoamallothrix ovata,accepted,Species,345251,Pseudoamallothrix ovata,Arthropoda,Copepoda,Calanoida,Scolecitrichidae,Pseudoamallothrix,1,0,0,0,,2026-12-16
+345779,Disseta palumbii,accepted,Species,345779,Disseta palumbii,Arthropoda,Copepoda,Calanoida,Heterorhabdidae,Disseta,1,0,0,0,,2026-12-16
+345781,Eucalanus hyalinus,accepted,Species,345781,Eucalanus hyalinus,Arthropoda,Copepoda,Calanoida,Eucalanidae,Eucalanus,1,0,0,0,,2026-12-16
+345919,Acartia (Acanthacartia) bifilosa,accepted,Species,345919,Acartia (Acanthacartia) bifilosa,Arthropoda,Copepoda,Calanoida,Acartiidae,Acartia,1,1,0,0,,2026-12-16
+345943,Acartia (Acanthacartia) tonsa,accepted,Species,345943,Acartia (Acanthacartia) tonsa,Arthropoda,Copepoda,Calanoida,Acartiidae,Acartia,1,1,0,0,,2026-12-16
+345959,Cyclopettidae,accepted,Family,345959,Cyclopettidae,Arthropoda,Copepoda,Cyclopoida,Cyclopettidae,,1,1,1,,,2026-12-16
+346002,Splanchnotrophidae,accepted,Family,346002,Splanchnotrophidae,Arthropoda,Copepoda,Cyclopoida,Splanchnotrophidae,,1,,,,,2026-12-16
+346025,Acartia (Acanthacartia) tumida,accepted,Species,346025,Acartia (Acanthacartia) tumida,Arthropoda,Copepoda,Calanoida,Acartiidae,Acartia,1,1,0,0,,2026-12-16
+346026,Acartia (Acartia) danae,accepted,Species,346026,Acartia (Acartia) danae,Arthropoda,Copepoda,Calanoida,Acartiidae,Acartia,1,0,0,0,,2026-12-16
+346037,Acartia (Acartiura) longiremis,accepted,Species,346037,Acartia (Acartiura) longiremis,Arthropoda,Copepoda,Calanoida,Acartiidae,Acartia,1,0,0,0,,2026-12-16
+346109,Arcticomisophria bathylaptevensis,accepted,Species,346109,Arcticomisophria bathylaptevensis,Arthropoda,Copepoda,Misophrioida,Misophriidae,Arcticomisophria,1,0,0,0,,2026-12-16
+346111,Arctokonstantinus hardingi,accepted,Species,346111,Arctokonstantinus hardingi,Arthropoda,Copepoda,Calanoida,Arctokonstantinidae,Arctokonstantinus,1,,,,,2026-12-16
+346121,Atrophia glacialis,accepted,Species,346121,Atrophia glacialis,Arthropoda,Copepoda,Cyclopoida,Lubbockiidae,Atrophia,1,0,0,0,,2026-12-16
+346179,Bradyidius saanichi,accepted,Species,346179,Bradyidius saanichi,Arthropoda,Copepoda,Calanoida,Aetideidae,Bradyidius,1,0,0,0,,2026-12-16
+346397,Epicalymma vervoorti,accepted,Species,346397,Epicalymma vervoorti,Arthropoda,Copepoda,Cyclopoida,Oncaeidae,Epicalymma,1,0,0,0,,2026-12-16
+346398,Epilabidocera longipedata,accepted,Species,346398,Epilabidocera longipedata,Arthropoda,Copepoda,Calanoida,Pontellidae,Epilabidocera,1,0,0,0,,2026-12-16
+346436,Eucalanus muticus,accepted,Species,346436,Eucalanus muticus,Arthropoda,Copepoda,Calanoida,Eucalanidae,Eucalanus,1,0,0,0,,2026-12-16
+346489,Gaetanus minutus,accepted,Species,346489,Gaetanus minutus,Arthropoda,Copepoda,Calanoida,Aetideidae,Gaetanus,1,0,0,0,,2026-12-16
+346494,Gaetanus simplex,accepted,Species,346494,Gaetanus simplex,Arthropoda,Copepoda,Calanoida,Aetideidae,Gaetanus,1,0,0,0,,2026-12-16
+346500,Giselina,accepted,Genus,346500,Giselina,Arthropoda,Copepoda,Cyclopoida,Giselinidae,Giselina,1,0,0,0,,2026-12-16
+346579,Kirnesius groenlandicus,accepted,Species,346579,Kirnesius groenlandicus,Arthropoda,Copepoda,Calanoida,Phaennidae,Kirnesius,1,0,0,0,,2026-12-16
+346661,Mesaiokeras spitsbergensis,accepted,Species,346661,Mesaiokeras spitsbergensis,Arthropoda,Copepoda,Calanoida,Mesaiokeratidae,Mesaiokeras,1,0,0,0,,2026-12-16
+346674,Metridia asymmetrica,accepted,Species,346674,Metridia asymmetrica,Arthropoda,Copepoda,Calanoida,Metridinidae,Metridia,1,0,0,0,,2026-12-16
+347036,Cyclopinodes,accepted,Genus,347036,Cyclopinodes,Arthropoda,Copepoda,Cyclopoida,Hemicyclopinidae,Cyclopinodes,1,0,0,0,,2026-12-16
+347678,Paracyclopina,accepted,Genus,347678,Paracyclopina,Arthropoda,Copepoda,Cyclopoida,Cyclopettidae,Paracyclopina,1,1,0,0,,2026-12-16
+348320,Neomormonilla polaris,accepted,Species,348320,Neomormonilla polaris,Arthropoda,Copepoda,Mormonilloida,Mormonillidae,Neomormonilla,1,0,0,0,,2026-12-16
+348831,Antheacheres duebenii,accepted,Species,348831,Antheacheres duebenii,Arthropoda,Copepoda,Cyclopoida,Antheacheridae,Antheacheres,1,0,0,0,,2026-12-16
+348896,Aphotopontius mammillatus,accepted,Species,348896,Aphotopontius mammillatus,Arthropoda,Copepoda,Siphonostomatoida,Dirivultidae,Aphotopontius,1,0,0,0,,2026-12-16
+348959,Arctopontius hanseni,accepted,Species,348959,Arctopontius hanseni,Arthropoda,Copepoda,Siphonostomatoida,Artotrogidae,Arctopontius,1,0,0,0,,2026-12-16
+349416,Bradypontius macginitei,accepted,Species,349416,Bradypontius macginitei,Arthropoda,Copepoda,Siphonostomatoida,Artotrogidae,Bradypontius,1,0,0,0,,2026-12-16
+349562,Caligus arii,accepted,Species,349562,Caligus arii,Arthropoda,Copepoda,Siphonostomatoida,Caligidae,Caligus,1,0,0,0,,2026-12-16
+349800,Candacia columbiae,accepted,Species,349800,Candacia columbiae,Arthropoda,Copepoda,Calanoida,Candaciidae,Candacia,1,0,0,0,,2026-12-16
+350085,Chondracanthus irregularis,accepted,Species,350085,Chondracanthus irregularis,Arthropoda,Copepoda,Cyclopoida,Chondracanthidae,Chondracanthus,1,0,0,0,,2026-12-16
+350383,Cyclopina brevifurca,accepted,Species,350383,Cyclopina brevifurca,Arthropoda,Copepoda,Cyclopoida,Cyclopinidae,Cyclopina,1,0,0,0,,2026-12-16
+351865,Eurytemora arctica,accepted,Species,351865,Eurytemora arctica,Arthropoda,Copepoda,Calanoida,Temoridae,Eurytemora,0,1,1,0,,2026-12-16
+351868,Eurytemora canadensis,accepted,Species,351868,Eurytemora canadensis,Arthropoda,Copepoda,Calanoida,Temoridae,Eurytemora,0,1,1,0,,2026-12-16
+351869,Eurytemora composita,accepted,Species,351869,Eurytemora composita,Arthropoda,Copepoda,Calanoida,Temoridae,Eurytemora,0,1,1,0,,2026-12-16
+351870,Eurytemora foveola,accepted,Species,351870,Eurytemora foveola,Arthropoda,Copepoda,Calanoida,Temoridae,Eurytemora,0,1,1,0,,2026-12-16
+351871,Eurytemora gracilicauda,accepted,Species,351871,Eurytemora gracilicauda,Arthropoda,Copepoda,Calanoida,Temoridae,Eurytemora,0,1,1,0,,2026-12-16
+351872,Eurytemora gracilis,accepted,Species,351872,Eurytemora gracilis,Arthropoda,Copepoda,Calanoida,Temoridae,Eurytemora,0,1,0,0,,2026-12-16
+352762,Lepeophtheirus parviventris,accepted,Species,352762,Lepeophtheirus parviventris,Arthropoda,Copepoda,Siphonostomatoida,Caligidae,Lepeophtheirus,1,1,0,0,,2026-12-16
+353708,Neocalanus flemingeri,accepted,Species,353708,Neocalanus flemingeri,Arthropoda,Copepoda,Calanoida,Calanidae,Neocalanus,1,0,0,0,,2026-12-16
+354171,Paracyclopina nana,accepted,Species,354171,Paracyclopina nana,Arthropoda,Copepoda,Cyclopoida,Cyclopettidae,Paracyclopina,1,1,0,0,,2026-12-16
+354841,Pleuromamma scutullata,accepted,Species,354841,Pleuromamma scutullata,Arthropoda,Copepoda,Calanoida,Metridinidae,Pleuromamma,1,0,0,0,,2026-12-16
+355067,Pseudocalanus mimus,accepted,Species,355067,Pseudocalanus mimus,Arthropoda,Copepoda,Calanoida,Clausocalanidae,Pseudocalanus,1,0,0,0,,2026-12-16
+356376,Xanthocalanus alvinae,accepted,Species,356376,Xanthocalanus alvinae,Arthropoda,Copepoda,Calanoida,Phaennidae,Xanthocalanus,1,0,0,0,,2026-12-16
+356387,Xanthocalanus kurilensis,accepted,Species,356387,Xanthocalanus kurilensis,Arthropoda,Copepoda,Calanoida,Phaennidae,Xanthocalanus,1,0,0,0,,2026-12-16
+357416,Bomolochus cuneatus,accepted,Species,357416,Bomolochus cuneatus,Arthropoda,Copepoda,Cyclopoida,Bomolochidae,Bomolochus,1,0,0,0,,2026-12-16
+357820,Choniostoma mirabile,accepted,Species,357820,Choniostoma mirabile,Arthropoda,Copepoda,Siphonostomatoida,Nicothoidae,Choniostoma,1,0,0,0,,2026-12-16
+357973,Cyclopinoides longicornis,accepted,Species,357973,Cyclopinoides longicornis,Arthropoda,Copepoda,Cyclopoida,Smirnovipinidae,Cyclopinoides,1,0,0,0,,2026-12-16
+359879,Paraeuchaeta tonsa,accepted,Species,359879,Paraeuchaeta tonsa,Arthropoda,Copepoda,Calanoida,Euchaetidae,Paraeuchaeta,1,0,0,0,,2026-12-16
+360385,Acanthochondria kajika,accepted,Species,360385,Acanthochondria kajika,Arthropoda,Copepoda,Cyclopoida,Chondracanthidae,Acanthochondria,1,0,0,0,,2026-12-16
+360845,Choniostoma paradoxum,accepted,Species,360845,Choniostoma paradoxum,Arthropoda,Copepoda,Siphonostomatoida,Nicothoidae,Choniostoma,1,0,0,0,,2026-12-16
+360864,Cyclopicina sirenkoi,accepted,Species,360864,Cyclopicina sirenkoi,Arthropoda,Copepoda,Cyclopoida,Cyclopicinidae,Cyclopicina,1,0,0,0,,2026-12-16
+360865,Centobnaster severnicus,accepted,Species,360865,Centobnaster severnicus,Arthropoda,Copepoda,Cyclopoida,Erebonasteridae,Centobnaster,1,0,0,0,,2026-12-16
+360986,Smirnovipina barentsiana,accepted,Species,360986,Smirnovipina barentsiana,Arthropoda,Copepoda,Cyclopoida,Smirnovipinidae,Smirnovipina,1,0,0,0,,2026-12-16
+361293,Nansennaster innupta,accepted,Species,361293,Nansennaster innupta,Arthropoda,Copepoda,Cyclopoida,Erebonasteridae,Nansennaster,1,0,0,0,,2026-12-16
+361588,Pseudoamallothrix laminata,accepted,Species,361588,Pseudoamallothrix laminata,Arthropoda,Copepoda,Calanoida,Scolecitrichidae,Pseudoamallothrix,1,0,0,0,,2026-12-16
+361779,Cyclopetta boetiusae,accepted,Species,361779,Cyclopetta boetiusae,Arthropoda,Copepoda,Cyclopoida,Cyclopettidae,Cyclopetta,1,0,0,0,,2026-12-16
+361948,Monchenkiella lamellopinnata,accepted,Species,361948,Monchenkiella lamellopinnata,Arthropoda,Copepoda,Cyclopoida,Hemicyclopinidae,Monchenkiella,1,0,0,0,,2026-12-16
+362051,Tharybis groenlandica,accepted,Species,362051,Tharybis groenlandica,Arthropoda,Copepoda,Calanoida,Tharybidae,Tharybis,1,0,0,0,,2026-12-16
+362101,Xantharus siedleckii,accepted,Species,362101,Xantharus siedleckii,Arthropoda,Copepoda,Calanoida,Scolecitrichidae,Xantharus,1,0,0,0,,2026-12-16
+363442,Limnocalanus macrurus grimaldii,unaccepted,Subspecies,157674,Limnocalanus macrurus,Arthropoda,Copepoda,Calanoida,Centropagidae,Limnocalanus,1,1,1,0,,2026-12-16
+363743,Scolecithricella minor occidentalis,accepted,Subspecies,363743,Scolecithricella minor occidentalis,Arthropoda,Copepoda,Calanoida,Scolecitrichidae,Scolecithricella,1,0,0,0,,2026-12-16
+364368,Anomalocera patersonii,accepted,Species,364368,Anomalocera patersonii,Arthropoda,Copepoda,Calanoida,Pontellidae,Anomalocera,1,0,0,0,,2026-12-16
+366572,Polynyapodella ambrosei,accepted,Species,366572,Polynyapodella ambrosei,Arthropoda,Tantulocarida,,Basipodellidae,Polynyapodella,1,,,,,2026-12-16
+368129,Paraheterorhabdus robustus,accepted,Species,368129,Paraheterorhabdus robustus,Arthropoda,Copepoda,Calanoida,Heterorhabdidae,Paraheterorhabdus,1,0,0,0,,2026-12-16
+385071,Limnephilus affinis,accepted,Species,385071,Limnephilus affinis,Arthropoda,Insecta,Trichoptera,Limnephilidae,Limnephilus,1,,,,,2026-12-16
+407458,Halacarus basteri,accepted,Species,407458,Halacarus basteri,Arthropoda,Arachnida,Trombidiformes,Halacaridae,Halacarus,1,1,0,0,,2026-12-16
+410028,Sida,accepted,Genus,410028,Sida,Arthropoda,Branchiopoda,Ctenopoda,Sididae,Sida,0,1,1,0,,2026-12-16
+410029,Sida crystallina,accepted,Species,410029,Sida crystallina,Arthropoda,Branchiopoda,Ctenopoda,Sididae,Sida,0,1,1,0,,2026-12-16
+410385,Onykia robusta,accepted,Species,410385,Onykia robusta,Mollusca,Cephalopoda,Oegopsida,Onychoteuthidae,Onykia,1,,0,0,,2026-12-16
+410406,Taonius borealis,accepted,Species,410406,Taonius borealis,Mollusca,Cephalopoda,Oegopsida,Cranchiidae,Taonius,1,,0,0,,2026-12-16
+411098,Bembidion (Peryphus) petrosum,accepted,Species,411098,Bembidion (Peryphus) petrosum,Arthropoda,Insecta,Coleoptera,Carabidae,Bembidion,,1,1,,,2026-12-16
+411905,Creseidae,accepted,Family,411905,Creseidae,Mollusca,Gastropoda,Pteropoda,Creseidae,,1,,,,,2026-12-16
+412807,Alona affinis,accepted,Species,412807,Alona affinis,Arthropoda,Branchiopoda,Anomopoda,Chydoridae,Alona,0,1,1,0,,2026-12-16
+412852,Simocephalus serrulatus,accepted,Species,412852,Simocephalus serrulatus,Arthropoda,Branchiopoda,Anomopoda,Daphniidae,Simocephalus,0,1,1,0,,2026-12-16
+416526,Euryte minor,accepted,Species,416526,Euryte minor,Arthropoda,Copepoda,Cyclopoida,Euryteidae,Euryte,1,,,,,2026-12-16
+423167,Atolla tenella,accepted,Species,423167,Atolla tenella,Cnidaria,Scyphozoa,Coronatae,Atollidae,Atolla,1,0,0,0,0,2026-12-16
+423474,Kuiperiana venepidermoidea,accepted,Species,423474,Kuiperiana venepidermoidea,Arthropoda,Ostracoda,Podocopida,Loxoconchidae,Kuiperiana,1,,0,0,1,2026-12-16
+451654,Rostrocalanus cognatus,accepted,Species,451654,Rostrocalanus cognatus,Arthropoda,Copepoda,Calanoida,Rostrocalanidae,Rostrocalanus,1,0,0,0,,2026-12-16
+462071,Pteroloxa cumuloidea,accepted,Species,462071,Pteroloxa cumuloidea,Arthropoda,Ostracoda,Podocopida,Loxoconchidae,Pteroloxa,1,,0,0,1,2026-12-16
+465021,Gadimyxa,accepted,Genus,465021,Gadimyxa,Cnidaria,Myxozoa,Bivalvulida,Gadimyxidae,Gadimyxa,1,,,,,2026-12-16
+478424,Parabrachiella anserina,accepted,Species,478424,Parabrachiella anserina,Arthropoda,Copepoda,Siphonostomatoida,Lernaeopodidae,Parabrachiella,1,,,,,2026-12-16
+487770,Limnocalanus macrurus macrurus,unaccepted,Subspecies,157674,Limnocalanus macrurus,Arthropoda,Copepoda,Calanoida,Centropagidae,Limnocalanus,1,0,0,0,,2026-12-16
+493907,Tabanidae,accepted,Family,493907,Tabanidae,Arthropoda,Insecta,Diptera,Tabanidae,,1,,1,1,,2026-12-16
+493928,Corixinae,accepted,Subfamily,493928,Corixinae,Arthropoda,Insecta,Hemiptera,Corixidae,,1,1,1,,,2026-12-16
+494197,Aphididae,accepted,Family,494197,Aphididae,Arthropoda,Insecta,Hemiptera,Aphididae,,1,,,1,,2026-12-16
+494271,Callicorixa audeni,accepted,Species,494271,Callicorixa audeni,Arthropoda,Insecta,Hemiptera,Corixidae,Callicorixa,1,1,1,,,2026-12-16
+494298,Cenocorixa dakotensis,accepted,Species,494298,Cenocorixa dakotensis,Arthropoda,Insecta,Hemiptera,Corixidae,Cenocorixa,0,,,,,2026-12-16
+494313,Chaetopsis fulvifrons,accepted,Species,494313,Chaetopsis fulvifrons,Arthropoda,Insecta,Diptera,Ulidiidae,Chaetopsis,1,,,1,,2026-12-16
+495918,Folsomia sexoculata,accepted,Species,495918,Folsomia sexoculata,Arthropoda,Collembola,Entomobryomorpha,Isotomidae,Folsomia,1,,,1,,2026-12-16
+495955,Halosalda lateralis,accepted,Species,495955,Halosalda lateralis,Arthropoda,Insecta,Hemiptera,Saldidae,Halosalda,1,,,1,,2026-12-16
+503260,Lamproscatella quadrisetosa,accepted,Species,503260,Lamproscatella quadrisetosa,Arthropoda,Insecta,Diptera,Ephydridae,Lamproscatella,1,,,1,,2026-12-16
+503287,Liancalus virens,accepted,Species,503287,Liancalus virens,Arthropoda,Insecta,Diptera,Dolichopodidae,Liancalus,1,,,1,,2026-12-16
+504107,Salda,accepted,Genus,504107,Salda,Arthropoda,Insecta,Hemiptera,Saldidae,Salda,1,1,1,1,,2026-12-16
+504108,Salda littoralis,accepted,Species,504108,Salda littoralis,Arthropoda,Insecta,Hemiptera,Saldidae,Salda,1,1,1,1,,2026-12-16
+508064,Thinusa maritima,accepted,Species,508064,Thinusa maritima,Arthropoda,Insecta,Coleoptera,Staphylinidae,Thinusa,1,,,1,,2026-12-16
+508289,Ameronothrus lineatus,accepted,Species,508289,Ameronothrus lineatus,Arthropoda,Arachnida,Sarcoptiformes,Ameronothridae,Ameronothrus,1,,,,,2026-12-16
+516532,Pyramicocephalus phocarum,accepted,Species,516532,Pyramicocephalus phocarum,Platyhelminthes,Cestoda,Diphyllobothriidea,Diphyllobothriidae,Pyramicocephalus,1,,1,,,2026-12-16
+516536,Anophryocephalus inuitorum,accepted,Species,516536,Anophryocephalus inuitorum,Platyhelminthes,Cestoda,Tetrabothriidea,Tetrabothriidae,Anophryocephalus,1,,,,,2026-12-16
+518404,Lamellodiscus spari,accepted,Species,518404,Lamellodiscus spari,Platyhelminthes,Monogenea,Dactylogyridea,Diplectanidae,Lamellodiscus,1,,,,,2026-12-16
+518627,Capsala pricei,accepted,Species,518627,Capsala pricei,Platyhelminthes,Monogenea,Capsalidea,Capsalidae,Capsala,1,,,,,2026-12-16
+518920,Caballeraxine,accepted,Genus,518920,Caballeraxine,Platyhelminthes,Monogenea,Mazocraeidea,Microcotylidae,Caballeraxine,1,,,,,2026-12-16
+519025,Paratetraonchoides inermis,accepted,Species,519025,Paratetraonchoides inermis,Platyhelminthes,Monogenea,Gyrodactylidea,Tetraonchoididae,Paratetraonchoides,1,,,,,2026-12-16
+554638,Scina stebbingi,accepted,Species,554638,Scina stebbingi,Arthropoda,Malacostraca,Amphipoda,Scinidae,Scina,1,0,0,0,,2026-12-16
+567103,Pseudhaloptilus pacificus,accepted,Species,567103,Pseudhaloptilus pacificus,Arthropoda,Copepoda,Calanoida,Augaptilidae,Pseudhaloptilus,1,0,0,0,,2026-12-16
+567899,Pertsovius tridentatus,accepted,Species,567899,Pertsovius tridentatus,Arthropoda,Copepoda,Calanoida,Discoidae,Pertsovius,1,0,0,0,,2026-12-16
+709334,Daphnia longiremis,accepted,Species,709334,Daphnia longiremis,Arthropoda,Branchiopoda,Anomopoda,Daphniidae,Daphnia,0,1,1,0,,2026-12-16
+712122,Tanypodinae,accepted,Subfamily,712122,Tanypodinae,Arthropoda,Insecta,Diptera,Chironomidae,,1,1,1,1,,2026-12-16
+720271,Byrathis laptevorum,accepted,Species,720271,Byrathis laptevorum,Arthropoda,Copepoda,Calanoida,Scolecitrichidae,Byrathis,1,0,0,0,,2026-12-16
+720592,Tortanus (Boreotortanus) discaudatus,accepted,Species,720592,Tortanus (Boreotortanus) discaudatus,Arthropoda,Copepoda,Calanoida,Tortanidae,Tortanus,1,0,0,0,,2026-12-16
+720595,Tortanus (Eutortanus) vermiculus,accepted,Species,720595,Tortanus (Eutortanus) vermiculus,Arthropoda,Copepoda,Calanoida,Tortanidae,Tortanus,1,0,0,0,,2026-12-16
+723480,Paraeuchaeta barbata farrani,accepted,Subspecies,723480,Paraeuchaeta barbata farrani,Arthropoda,Copepoda,Calanoida,Euchaetidae,Paraeuchaeta,1,0,0,0,,2026-12-16
+725394,Polyangium,accepted,Genus,725394,Polyangium,Platyhelminthes,Trematoda,Plagiorchiida,Microscaphidiidae,Polyangium,1,,,,,2026-12-16
+728521,Caudotestis opisthorchis,accepted,Species,728521,Caudotestis opisthorchis,Platyhelminthes,Trematoda,Plagiorchiida,Stenakridae,Caudotestis,1,,,,,2026-12-16
+729876,Thielea helicoides,accepted,Species,729876,Thielea helicoides,Mollusca,Gastropoda,Pteropoda,Thieleidae,Thielea,1,0,0,0,,2026-12-16
+734517,Oithona setigera setigera,accepted,Subspecies,734517,Oithona setigera setigera,Arthropoda,Copepoda,Cyclopoida,Oithonidae,Oithona,1,0,0,0,,2026-12-16
+738272,Hydrachnidia,accepted,Suborder,738272,Hydrachnidia,Arthropoda,Arachnida,Trombidiformes,,,1,1,1,,,2026-12-16
+743921,Ryocalanus brasilianus,accepted,Species,743921,Ryocalanus brasilianus,Arthropoda,Copepoda,Calanoida,Ryocalanidae,Ryocalanus,1,0,0,0,,2026-12-16
+743923,Yrocalanus admirabilis,accepted,Species,743923,Yrocalanus admirabilis,Arthropoda,Copepoda,Calanoida,Ryocalanidae,Yrocalanus,1,0,0,0,,2026-12-16
+744579,Themisto japonica,accepted,Species,744579,Themisto japonica,Arthropoda,Malacostraca,Amphipoda,Hyperiidae,Themisto,1,0,0,0,,2026-12-16
+745865,Paracalanus parvus parvus,accepted,Subspecies,745865,Paracalanus parvus parvus,Arthropoda,Copepoda,Calanoida,Paracalanidae,Paracalanus,1,0,0,0,,2026-12-16
+746007,Pleuromamma robusta robusta,accepted,Subspecies,746007,Pleuromamma robusta robusta,Arthropoda,Copepoda,Calanoida,Metridinidae,Pleuromamma,1,0,0,0,,2026-12-16
+751812,Acartia longiremis spiniremis,accepted,Subspecies,751812,Acartia longiremis spiniremis,Arthropoda,Copepoda,Calanoida,Acartiidae,Acartia,1,0,0,0,,2026-12-16
+753907,Orthosplanchnus fraterculus,accepted,Species,753907,Orthosplanchnus fraterculus,Platyhelminthes,Trematoda,Plagiorchiida,Brachycladiidae,Orthosplanchnus,1,,,,,2026-12-16
+757186,Helicometra insolita,accepted,Species,757186,Helicometra insolita,Platyhelminthes,Trematoda,Plagiorchiida,Opecoelidae,Helicometra,1,,,,,2026-12-16
+757192,Helicometra plovmornini,accepted,Species,757192,Helicometra plovmornini,Platyhelminthes,Trematoda,Plagiorchiida,Opecoelidae,Helicometra,1,,,,,2026-12-16
+762203,Ixodes uriae,accepted,Species,762203,Ixodes uriae,Arthropoda,Arachnida,Ixodida,Ixodidae,Ixodes,1,0,0,0,,2026-12-16
+762378,Lepeophtheirus salmonis salmonis,accepted,Subspecies,762378,Lepeophtheirus salmonis salmonis,Arthropoda,Copepoda,Siphonostomatoida,Caligidae,Lepeophtheirus,1,1,0,0,,2026-12-16
+765514,Pertsovius fjordicus,accepted,Species,765514,Pertsovius fjordicus,Arthropoda,Copepoda,Calanoida,Discoidae,Pertsovius,1,0,0,0,,2026-12-16
+828347,Vaginella,accepted,Genus,828347,Vaginella,Mollusca,Gastropoda,Pteropoda,Cavoliniidae,Vaginella,1,0,0,0,1,2026-12-16
+829238,Tephrochlaena oraria,accepted,Species,829238,Tephrochlaena oraria,Arthropoda,Insecta,Diptera,Heleomyzidae,Tephrochlaena,1,1,,,,2026-12-16
+833070,Augaptilus polaris,nomen nudum,Species,,,Arthropoda,Copepoda,Calanoida,Augaptilidae,Augaptilus,1,,,,,2026-12-16
+836271,Taeniidae,accepted,Family,836271,Taeniidae,Platyhelminthes,Cestoda,Cyclophyllidea,Taeniidae,,1,,,1,,2026-12-16
+847452,Eucalanus elongatus elongatus,accepted,Subspecies,847452,Eucalanus elongatus elongatus,Arthropoda,Copepoda,Calanoida,Eucalanidae,Eucalanus,1,0,0,0,,2026-12-16
+850801,Metridia lucens lucens,accepted,Subspecies,850801,Metridia lucens lucens,Arthropoda,Copepoda,Calanoida,Metridinidae,Metridia,1,0,0,0,,2026-12-16
+851649,Coronatae,accepted,Order,851649,Coronatae,Cnidaria,Scyphozoa,Coronatae,,,1,0,0,0,0,2026-12-16
+869486,Gerrini,accepted,Tribe,869486,Gerrini,Arthropoda,Insecta,Hemiptera,Gerridae,,1,,1,,,2026-12-16
+881461,Anodonta anatina,accepted,Species,881461,Anodonta anatina,Mollusca,Bivalvia,Unionida,Unionidae,Anodonta,0,1,1,0,0,2026-12-16
+888439,Stephanoscyphistoma,accepted,Genus,888439,Stephanoscyphistoma,Cnidaria,Scyphozoa,Coronatae,Coronatae incertae sedis,Stephanoscyphistoma,1,0,0,0,0,2026-12-16
+987844,Limnophyes minimus,accepted,Species,987844,Limnophyes minimus,Arthropoda,Insecta,Diptera,Chironomidae,Limnophyes,,,1,1,,2026-12-16
+989167,Diphyllobothrium tetrapterum,accepted,Species,989167,Diphyllobothrium tetrapterum,Platyhelminthes,Cestoda,Diphyllobothriidea,Diphyllobothriidae,Diphyllobothrium,1,,,,,2026-12-16
+1027907,Sinuolinea arctica,unavailable name,Species,1027907,Sinuolinea arctica,Cnidaria,Myxozoa,Bivalvulida,Sinuolineidae,Sinuolinea,1,,,,,2026-12-16
+1031808,Haplobothrium globuliforme,accepted,Species,1031808,Haplobothrium globuliforme,Platyhelminthes,Cestoda,Haplobothriidea,Haplobothriidae,Haplobothrium,,,1,,,2026-12-16
+1035134,Aeginona,accepted,Genus,1035134,Aeginona,Cnidaria,Hydrozoa,Narcomedusae,Aeginidae,Aeginona,1,0,0,0,0,2026-12-16
+1040049,Dendrobaena,accepted,Genus,1040049,Dendrobaena,Annelida,Clitellata,Crassiclitellata,Lumbricidae,Dendrobaena,0,,0,1,0,2026-12-16
+1048749,Anophryocephalus ochotensis,accepted,Species,1048749,Anophryocephalus ochotensis,Platyhelminthes,Cestoda,Tetrabothriidea,Tetrabothriidae,Anophryocephalus,1,,,,,2026-12-16
+1056838,Bimastos rubidus,accepted,Species,1056838,Bimastos rubidus,Annelida,Clitellata,Crassiclitellata,Lumbricidae,Bimastos,,,,1,0,2026-12-16
+1214310,Branchinecta paludosa,accepted,Species,1214310,Branchinecta paludosa,Arthropoda,Branchiopoda,Anostraca,Branchinectidae,Branchinecta,,,1,,,2026-12-16
+1249963,Paragyrodactylus variegatus,accepted,Species,1249963,Paragyrodactylus variegatus,Platyhelminthes,Monogenea,Gyrodactylidea,Gyrodactylidae,Paragyrodactylus,,,1,,,2026-12-16
+1288085,Ampullaceana balthica,accepted,Species,1288085,Ampullaceana balthica,Mollusca,Gastropoda,,Lymnaeidae,Ampullaceana,0,1,1,0,0,2026-12-16
+1304971,Cyanea tzetlinii,accepted,Species,1304971,Cyanea tzetlinii,Cnidaria,Scyphozoa,Semaeostomeae,Cyaneidae,Cyanea,1,0,0,0,0,2026-12-16
+1370685,Helobdella modesta,accepted,Species,1370685,Helobdella modesta,Annelida,Clitellata,Rhynchobdellida,Glossiphoniidae,Helobdella,0,,1,,,2026-12-16
+1381346,Oithonida,accepted,Suborder,1381346,Oithonida,Arthropoda,Copepoda,Cyclopoida,,,1,1,1,0,,2026-12-16
+1393175,Aurelia hyalina,accepted,Species,1393175,Aurelia hyalina,Cnidaria,Scyphozoa,Semaeostomeae,Ulmaridae,Aurelia,1,0,0,0,0,2026-12-16
+1436445,Pleuromamma gracilis gracilis,accepted,Subspecies,1436445,Pleuromamma gracilis gracilis,Arthropoda,Copepoda,Calanoida,Metridinidae,Pleuromamma,1,0,0,0,,2026-12-16
+1437526,Candacia norvegica norvegica,accepted,Subspecies,1437526,Candacia norvegica norvegica,Arthropoda,Copepoda,Calanoida,Candaciidae,Candacia,1,0,0,0,,2026-12-16
+1461028,Loxana alabastrites,accepted,Species,1461028,Loxana alabastrites,Mollusca,Gastropoda,Stylommatophora,Helicidae,Loxana,,,,1,,2026-12-16
+1468871,Okutania anonycha,accepted,Species,1468871,Okutania anonycha,Mollusca,Cephalopoda,Oegopsida,Gonatidae,Okutania,1,0,0,0,,2026-12-16
+1476326,Hexagenia limbata,accepted,Species,1476326,Hexagenia limbata,Arthropoda,Insecta,Ephemeroptera,Ephemeridae,Hexagenia,,,1,,,2026-12-16
+1488486,Gracillariidae,accepted,Family,1488486,Gracillariidae,Arthropoda,Insecta,Lepidoptera,Gracillariidae,,,,,1,,2026-12-16
+1488755,Spodoptera frugiperda,accepted,Species,1488755,Spodoptera frugiperda,Arthropoda,Insecta,Lepidoptera,Noctuidae,Spodoptera,,,,1,,2026-12-16
+1489432,Agonum,accepted,Genus,1489432,Agonum,Arthropoda,Insecta,Coleoptera,Carabidae,Agonum,,,,1,,2026-12-16
+1490883,Milichiidae,accepted,Family,1490883,Milichiidae,Arthropoda,Insecta,Diptera,Milichiidae,,,,,1,,2026-12-16
+1491132,Ravinia derelicta,accepted,Species,1491132,Ravinia derelicta,Arthropoda,Insecta,Diptera,Sarcophagidae,Ravinia,,,,1,,2026-12-16
+1491134,Ravinia querula,accepted,Species,1491134,Ravinia querula,Arthropoda,Insecta,Diptera,Sarcophagidae,Ravinia,,,,1,,2026-12-16
+1491139,Coboldia fuscipes,accepted,Species,1491139,Coboldia fuscipes,Arthropoda,Insecta,Diptera,Scatopsidae,Coboldia,,,,1,,2026-12-16
+1507271,Paraeuchaeta barbata barbata,accepted,Subspecies,1507271,Paraeuchaeta barbata barbata,Arthropoda,Copepoda,Calanoida,Euchaetidae,Paraeuchaeta,1,0,0,0,,2026-12-16
+1509944,Scolecithricella minor minor,accepted,Subspecies,1509944,Scolecithricella minor minor,Arthropoda,Copepoda,Calanoida,Scolecitrichidae,Scolecithricella,1,0,0,0,,2026-12-16
+1561270,Lepidurus arcticus,accepted,Species,1561270,Lepidurus arcticus,Arthropoda,Branchiopoda,Notostraca,Triopsidae,Lepidurus,,,1,,,2026-12-16
+1585224,Enterobius,accepted,Genus,1585224,Enterobius,Nematoda,Chromadorea,Rhabditida,Oxyuridae,Enterobius,,,,1,,2026-12-16
+1590945,Kikuchicamptus coreensis,accepted,Species,1590945,Kikuchicamptus coreensis,Arthropoda,Copepoda,Harpacticoida,Canthocamptidae,Kikuchicamptus,,,1,,,2026-12-16
+1603679,Paramphistomum cervi,accepted,Species,1603679,Paramphistomum cervi,Platyhelminthes,Trematoda,Plagiorchiida,Paramphistomidae,Paramphistomum,,,,1,,2026-12-16
+1645582,Botrynema brucei ellinorae,accepted,Subspecies,1645582,Botrynema brucei ellinorae,Cnidaria,Hydrozoa,Trachymedusae,Halicreatidae,Botrynema,1,0,0,0,0,2026-12-16
+1649781,Hansarsia,accepted,Genus,1649781,Hansarsia,Arthropoda,Malacostraca,Euphausiacea,Euphausiidae,Hansarsia,1,0,0,0,0,2026-12-16
+1649787,Hansarsia gracilis,accepted,Species,1649787,Hansarsia gracilis,Arthropoda,Malacostraca,Euphausiacea,Euphausiidae,Hansarsia,1,0,0,0,0,2026-12-16
+1649789,Hansarsia megalops,accepted,Species,1649789,Hansarsia megalops,Arthropoda,Malacostraca,Euphausiacea,Euphausiidae,Hansarsia,1,0,0,0,0,2026-12-16
+1649790,Hansarsia microps,accepted,Species,1649790,Hansarsia microps,Arthropoda,Malacostraca,Euphausiacea,Euphausiidae,Hansarsia,1,0,0,0,0,2026-12-16
+1713351,Myxidium finnmarchicum,accepted,Species,1713351,Myxidium finnmarchicum,Cnidaria,Myxozoa,Bivalvulida,Myxidiidae,Myxidium,1,,,,,2026-12-16
+1725456,Rhynchelmis (Rhynchelmoides) brooksi,accepted,Species,1725456,Rhynchelmis (Rhynchelmoides) brooksi,Annelida,Clitellata,Lumbriculida,Lumbriculidae,Rhynchelmis,,,1,,0,2026-12-16
+1737369,Lyperosomum longicauda,accepted,Species,1737369,Lyperosomum longicauda,Platyhelminthes,Trematoda,Plagiorchiida,Dicrocoeliidae,Lyperosomum,,,,1,,2026-12-16
+1754274,Oncaea venusta venusta,accepted,Subspecies,1754274,Oncaea venusta venusta,Arthropoda,Copepoda,Cyclopoida,Oncaeidae,Oncaea,1,0,0,0,,2026-12-16
+1784556,Fascioloides jacksonii,accepted,Species,1784556,Fascioloides jacksonii,Platyhelminthes,Trematoda,Plagiorchiida,Fasciolidae,Fascioloides,,,1,1,,2026-12-16
+1805501,Calanus helgolandicus helgolandicus,accepted,Subspecies,1805501,Calanus helgolandicus helgolandicus,Arthropoda,Copepoda,Calanoida,Calanidae,Calanus,1,0,0,0,,2026-12-16
+1806752,Alloopistholecithum gibbosum,accepted,Species,1806752,Alloopistholecithum gibbosum,Platyhelminthes,Trematoda,Plagiorchiida,Lecithasteridae,Alloopistholecithum,1,1,,,,2026-12-16
+1806771,Metridia longa longa,accepted,Subspecies,1806771,Metridia longa longa,Arthropoda,Copepoda,Calanoida,Metridinidae,Metridia,1,0,0,0,,2026-12-16
+1918853,Tentaculita,accepted,Class,1918853,Tentaculita,,Tentaculita,,,,1,0,0,0,1,2026-12-16
+1849342,Actinistia,accepted,Class,1849342,Actinistia,Chordata,Actinistia,,,,1,0,0,0,0,2026-12-16
+1849341,Dipnoi,accepted,Class,1849341,Dipnoi,Chordata,Dipnoi,,,,0,0,1,0,,2026-12-16
+154247,Scorpaenoidei,accepted,Suborder,154247,Scorpaenoidei,Chordata,Teleostei,Perciformes,,,1,1,1,0,,2026-12-16
+1617137,Gasterosteoidei,accepted,Suborder,1617137,Gasterosteoidei,Chordata,Teleostei,Perciformes,,,1,1,1,0,,2026-12-16
+1849087,Stephanoberycoidei,accepted,Suborder,1849087,Stephanoberycoidei,Chordata,Teleostei,Beryciformes,,,1,0,0,0,,2026-12-16
+125460,Cetomimidae,accepted,Family,125460,Cetomimidae,Chordata,Teleostei,Beryciformes,Cetomimidae,,1,0,0,0,,2026-12-16
+1727098,Orthoceratida,accepted,Order,1727098,Orthoceratida,Mollusca,Cephalopoda,Orthoceratida,,,1,0,0,0,1,2026-12-16
+127828,Obtusoecia obtusata,accepted,Species,127828,Obtusoecia obtusata,Arthropoda,Ostracoda,Halocyprida,Halocyprididae,Obtusoecia,1,,0,0,0,2026-12-16
+1792081,Spinocalanus abyssalis abyssalis,accepted,Subspecies,1792081,Spinocalanus abyssalis abyssalis,Arthropoda,Copepoda,Calanoida,Spinocalanidae,Spinocalanus,1,0,0,0,,2026-12-16
+607633,Asellus (Asellus) aquaticus aquaticus,accepted,Subspecies,607633,Asellus (Asellus) aquaticus aquaticus,Arthropoda,Malacostraca,Isopoda,Asellidae,Asellus,0,0,1,0,0,2026-12-16
+1071768,Henlea tolli,accepted,Species,1071768,Henlea tolli,Annelida,Clitellata,Enchytraeida,Enchytraeidae,Henlea,,,,1,0,2026-12-16
+127531,Boroecia,accepted,Genus,127531,Boroecia,Arthropoda,Ostracoda,Halocyprida,Halocyprididae,Boroecia,1,,0,0,0,2026-12-16
+117015,Bougainvillia,accepted,Genus,117015,Bougainvillia,Cnidaria,Hydrozoa,Anthoathecata,Bougainvilliidae,Bougainvillia,1,,,0,,2026-12-16
+135358,Crystallophyes,accepted,Genus,135358,Crystallophyes,Cnidaria,Hydrozoa,Siphonophorae,Clausophyidae,Crystallophyes,1,0,0,0,0,2026-12-16
+104168,Disco,accepted,Genus,104168,Disco,Arthropoda,Copepoda,Calanoida,Discoidae,Disco,1,0,0,0,,2026-12-16
+127536,Discoconchoecia,accepted,Genus,127536,Discoconchoecia,Arthropoda,Ostracoda,Halocyprida,Halocyprididae,Discoconchoecia,1,,0,0,0,2026-12-16
+104122,Gaidius,unaccepted,Genus,104121,Gaetanus,Arthropoda,Copepoda,Calanoida,Aetideidae,Gaidius,1,0,0,0,,2026-12-16
+196592,Gilia,accepted,Genus,196592,Gilia,Cnidaria,Hydrozoa,Siphonophorae,Diphyidae,Gilia,1,0,0,0,0,2026-12-16
+107021,Hymenodora,accepted,Genus,107021,Hymenodora,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,Hymenodora,1,0,0,0,0,2026-12-16
+117151,Margelopsis,accepted,Genus,117151,Margelopsis,Cnidaria,Hydrozoa,Anthoathecata,Margelopsidae,Margelopsis,1,,0,0,0,2026-12-16
+106341,Mertensia,accepted,Genus,106341,Mertensia,Ctenophora,Tentaculata,Cydippida,Mertensiidae,Mertensia,1,,0,0,,2026-12-16
+101802,Mimonectes,accepted,Genus,101802,Mimonectes,Arthropoda,Malacostraca,Amphipoda,Mimonectidae,Mimonectes,1,,,,,2026-12-16
+135366,Muggiaea,accepted,Genus,135366,Muggiaea,Cnidaria,Hydrozoa,Siphonophorae,Diphyidae,Muggiaea,1,1,,0,,2026-12-16
+129102,Oligobrachia,accepted,Genus,129102,Oligobrachia,Annelida,Polychaeta,Sabellida,Siboglinidae,Oligobrachia,1,0,0,0,0,2026-12-16
+117063,Paragotoea,accepted,Genus,117063,Paragotoea,Cnidaria,Hydrozoa,Anthoathecata,Corymorphidae,Paragotoea,1,0,0,0,0,2026-12-16
+254394,Paraheterorhabdus,accepted,Genus,254394,Paraheterorhabdus,Arthropoda,Copepoda,Calanoida,Heterorhabdidae,Paraheterorhabdus,1,0,0,0,,2026-12-16
+347765,Phaennocalanus,accepted,Genus,347765,Phaennocalanus,Arthropoda,Copepoda,Calanoida,Phaennidae,Phaennocalanus,1,0,0,0,,2026-12-16
+117064,Plotocnide,accepted,Genus,117064,Plotocnide,Cnidaria,Hydrozoa,Anthoathecata,Boreohydridae,Plotocnide,1,0,0,0,0,2026-12-16
+127555,Proceroecia,accepted,Genus,127555,Proceroecia,Arthropoda,Ostracoda,Halocyprida,Halocyprididae,Proceroecia,1,,0,0,0,2026-12-16
+105409,Pseudosagitta,accepted,Genus,105409,Pseudosagitta,Chaetognatha,Sagittoidea,Aphragmophora,Sagittidae,Pseudosagitta,1,,0,0,,2026-12-16
+117257,Rhabdoon,accepted,Genus,117257,Rhabdoon,Cnidaria,Hydrozoa,Anthoathecata,,Rhabdoon,1,0,0,0,0,2026-12-16
+345359,Scolecitrichopsis,accepted,Genus,345359,Scolecitrichopsis,Arthropoda,Copepoda,Calanoida,Scolecitrichidae,Scolecitrichopsis,1,0,0,0,,2026-12-16
+117222,Sminthea,accepted,Genus,117222,Sminthea,Cnidaria,Hydrozoa,Trachymedusae,Rhopalonematidae,Sminthea,1,,0,0,0,2026-12-16
+116997,Solmundella,accepted,Genus,116997,Solmundella,Cnidaria,Hydrozoa,Narcomedusae,Solmundaeginidae,Solmundella,1,0,0,0,0,2026-12-16
+101509,Apherusa,accepted,Genus,101509,Apherusa,Arthropoda,Malacostraca,Amphipoda,Calliopiidae,Apherusa,1,0,0,0,0,2026-12-16
+101537,Gammarus,accepted,Genus,101537,Gammarus,Arthropoda,Malacostraca,Amphipoda,Gammaridae,Gammarus,1,1,1,0,,2026-12-16
+101631,Onisimus,accepted,Genus,101631,Onisimus,Arthropoda,Malacostraca,Amphipoda,Uristidae,Onisimus,1,1,0,0,,2026-12-16
+868234,Paracratis,accepted,Genus,868234,Paracratis,Mollusca,Bivalvia,Arcida,Limopsidae,Paracratis,1,0,0,0,0,2026-12-16
+137919,Spirotropis,accepted,Genus,137919,Spirotropis,Mollusca,Gastropoda,Neogastropoda,Drilliidae,Spirotropis,1,,1,,,2026-12-16
+110938,Membranipora,accepted,Genus,110938,Membranipora,Bryozoa,Gymnolaemata,Cheilostomatida,Membraniporidae,Membranipora,1,,,,,2026-12-16
+254314,Cristatella,accepted,Genus,254314,Cristatella,Bryozoa,Phylactolaemata,Plumatellida,Cristatellidae,Cristatella,0,0,1,0,0,2026-12-16
+1037351,Embolocephalus,accepted,Genus,1037351,Embolocephalus,Annelida,Clitellata,Tubificida,Naididae,Embolocephalus,0,0,1,0,0,2026-12-16
+137346,Cernosvitoviella,accepted,Genus,137346,Cernosvitoviella,Annelida,Clitellata,Enchytraeida,Enchytraeidae,Cernosvitoviella,1,,1,1,,2026-12-16
+1043399,Clavisparsa,accepted,Genus,1043399,Clavisparsa,Bryozoa,Stenolaemata,Cyclostomatida,Entalophoridae,Clavisparsa,1,,,,1,2026-12-16
+1629479,Claxtonia,accepted,Genus,1629479,Claxtonia,Tardigrada,Heterotardigrada,Echiniscoidea,Echiniscidae,Claxtonia,1,,,1,,2026-12-16
+127636,Cluthia,accepted,Genus,127636,Cluthia,Arthropoda,Ostracoda,Podocopida,Leptocytheridae,Cluthia,1,,0,0,,2026-12-16
+414970,Cognettia,accepted,Genus,414970,Cognettia,Annelida,Clitellata,Enchytraeida,Enchytraeidae,Cognettia,1,,1,1,0,2026-12-16
+127596,Cytheridea,accepted,Genus,127596,Cytheridea,Arthropoda,Ostracoda,Podocopida,Cytherideidae,Cytheridea,1,1,1,0,0,2026-12-16
+127608,Cytheropteron,accepted,Genus,127608,Cytheropteron,Arthropoda,Ostracoda,Podocopida,Cytheruridae,Cytheropteron,1,1,0,0,0,2026-12-16
+110965,Escharella,accepted,Genus,110965,Escharella,Bryozoa,Gymnolaemata,Cheilostomatida,Escharellidae,Escharella,1,,,,0,2026-12-16
+231716,Eumonhystera,accepted,Genus,231716,Eumonhystera,Nematoda,Chromadorea,Monhysterida,Monhysteridae,Eumonhystera,1,0,1,0,,2026-12-16
+137350,Henlea,accepted,Genus,137350,Henlea,Annelida,Clitellata,Enchytraeida,Enchytraeidae,Henlea,1,,1,1,,2026-12-16
+127632,Krithe,accepted,Genus,127632,Krithe,Arthropoda,Ostracoda,Podocopida,Krithidae,Krithe,1,,0,0,0,2026-12-16
+138109,Lepetella,accepted,Genus,138109,Lepetella,Mollusca,Gastropoda,Lepetellida,Lepetellidae,Lepetella,1,0,0,0,0,2026-12-16
+138531,Macoma,accepted,Genus,138531,Macoma,Mollusca,Bivalvia,Cardiida,Tellinidae,Macoma,1,1,0,0,0,2026-12-16
+156233,Mancikellia,accepted,Genus,156233,Mancikellia,Mollusca,Bivalvia,Galeommatida,Lasaeidae,Mancikellia,1,0,0,0,,2026-12-16
+137353,Marionina,accepted,Genus,137353,Marionina,Annelida,Clitellata,Enchytraeida,Enchytraeidae,Marionina,1,1,1,1,,2026-12-16
+177403,Mesenchytraeus,accepted,Genus,177403,Mesenchytraeus,Annelida,Clitellata,Enchytraeida,Enchytraeidae,Mesenchytraeus,1,1,1,1,0,2026-12-16
+468284,Mesenteripora,accepted,Genus,468284,Mesenteripora,Bryozoa,Stenolaemata,Cyclostomatida,Plagioeciidae,Mesenteripora,1,0,0,0,0,2026-12-16
+439839,Metopaulias,accepted,Genus,439839,Metopaulias,Arthropoda,Malacostraca,Decapoda,Sesarmidae,Metopaulias,0,0,0,1,0,2026-12-16
+137357,Nais,accepted,Genus,137357,Nais,Annelida,Clitellata,Tubificida,Naididae,Nais,1,1,1,,,2026-12-16
+110950,Onychocella,accepted,Genus,110950,Onychocella,Bryozoa,Gymnolaemata,Cheilostomatida,Onychocellidae,Onychocella,1,,,,0,2026-12-16
+127598,Paracyprideis,accepted,Genus,127598,Paracyprideis,Arthropoda,Ostracoda,Podocopida,Cytherideidae,Paracyprideis,1,,0,0,0,2026-12-16
+110984,Phylactella,accepted,Genus,110984,Phylactella,Bryozoa,Gymnolaemata,Cheilostomatida,Smittinidae,Phylactella,1,,,,0,2026-12-16
+236687,Saccella,accepted,Genus,236687,Saccella,Mollusca,Bivalvia,Nuculanida,Nuculanidae,Saccella,1,0,0,0,0,2026-12-16
+110975,Schizoporella,accepted,Genus,110975,Schizoporella,Bryozoa,Gymnolaemata,Cheilostomatida,Schizoporellidae,Schizoporella,1,,,,0,2026-12-16
+127617,Semicytherura,accepted,Genus,127617,Semicytherura,Arthropoda,Ostracoda,Podocopida,Cytheruridae,Semicytherura,1,1,0,0,0,2026-12-16
+475538,Tasserkidrilus,accepted,Genus,475538,Tasserkidrilus,Annelida,Clitellata,Tubificida,Naididae,Tasserkidrilus,1,1,1,,0,2026-12-16
+148666,Asellus,accepted,Genus,148666,Asellus,Arthropoda,Malacostraca,Isopoda,Asellidae,Asellus,0,0,1,0,0,2026-12-16

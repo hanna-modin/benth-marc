@@ -14,10 +14,10 @@ Usage (from the repository root):
     python run_pipeline.py                     # everything after the harvests (step 3 to the end)
     python run_pipeline.py --from 1            # new harvests from GBIF and OBIS first (hours; needs the GBIF account)
     python run_pipeline.py --from 12           # restart at a step, e.g. after filling a review file
-    python run_pipeline.py --from 15 --to 17   # only some steps
+    python run_pipeline.py --from 16 --to 18   # only some steps
 
 Steps that need a curator's decision STOP with a message that names the review file (new names:
-Filters/taxa_without_decision.csv; new gear strings, count/density candidates, low-resolution datasets,
+Filters/taxa_without_decision.csv; taxon rules that do not fit WoRMS: Filters/taxon_filter_manual.xlsx; new gear strings, count/density candidates, low-resolution datasets,
 observedindividualcount datasets, table datasets in absences: the step's own message). New datasets and positions not
 yet checked for land are only listed (Datasets/datasets_new.xlsx, LME_boundaries_2014/unique_stations_unreviewed.csv).
 Fill the file, then rerun with --from <that step> (see "Rerunning with new data" in README.md).
@@ -51,6 +51,7 @@ STEPS = [
     ("All_data/merge_all.ipynb", "merge, dataset removals, record corrections"),
     ("Validate_nomenclature/validate_nomenclature.r", "WoRMS records of NEW AphiaIDs -> validated_nomenclature_new.xlsx"),
     ("Functional_groups/functional_groups.r", "functional groups of NEW accepted taxa -> functional_groups_new.xlsx"),
+    ("Filters/taxon_filter_check.py", "check the taxon filter and harvest exclusions against WoRMS (stops on undecided rows)"),
     ("Filters/filters.ipynb", "taxonomy, specificEpithet, taxon rules, low-resolution filter"),
     ("Date/date.ipynb", "fill dates"),
     ("GEBCO/gebco_download.py", "download the GEBCO grid of the study area (skipped when it is there)"),
@@ -63,6 +64,8 @@ STEPS = [
     ("Geo/geo.ipynb", "geomorphology"),
     ("Final/final.ipynb", "final file, dataset table, per-LME csv"),
 ]
+# run before a step, in the same log: COL XR keys of the taxa that the GBIF harvest leaves out (rules with harvest = x)
+BEFORE = {"GBIF/GBIFharvest.R": "GBIF/gbif_taxon_keys.py"}
 DEFAULT_START = 3  # after the harvests
 
 
@@ -107,7 +110,10 @@ def main():
         note(f"START {number:>2} {step}")
         started = time.time()
         with open(log, "w", encoding="utf-8") as handle:
-            result = subprocess.run(command(step), cwd=ROOT, stdout=handle, stderr=subprocess.STDOUT)
+            for part in [BEFORE[step], step] if step in BEFORE else [step]:
+                result = subprocess.run(command(part), cwd=ROOT, stdout=handle, stderr=subprocess.STDOUT)
+                if result.returncode != 0:
+                    break
         minutes = (time.time() - started) / 60
         if result.returncode != 0:
             note(f"FAILED {number:>2} {step} after {minutes:.1f} min (see {log.name}; if it names a review file, "

@@ -586,6 +586,16 @@ OS-2. **One event's occurrenceIDs differ between the occurrence and the measurem
   does not match (prints the events concerned; stops on anything still unmatched).
 - Status: not reported.
 
+## WoRMS (info@marinespecies.org)
+
+WO-1. **Environment flags of two marine species** (found 2026-12-16 by `Filters/taxon_filter_check.py`).
+- Records: Abietinaria turgida (AphiaID 157609) 8, Bathypelagobia polaris 22, in `All_data/merged_all.parquet`.
+- Error: A. turgida (hydroid) has isMarine = 0 and isBrackish = 0; B. polaris (pelagic polychaete) has isTerrestrial = 1
+  beside isMarine = 1.
+- Evidence: the WoRMS records themselves, and these taxa occur in marine samples; no publication checked.
+- BENTH-MARC: no effect on the records (the taxon lists decide, not the flags alone).
+- Status: to check.
+
 ## Publications (errata for the authors)
 
 PU-1. **Vedenin et al. 2018 (PLoS ONE 13:e0200121, doi 10.1371/journal.pone.0200121) Table 1, station 54.**
