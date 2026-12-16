@@ -100,6 +100,7 @@ before running a step.
 **Taxa to leave out** are listed in one place: `Filters/taxon_removals_manual.xlsx`, sheet `remove`. Every rule is applied in step 13; rules
 with `harvest` = x (large groups such as birds, fish and insects) are also left out at the OBIS and GBIF harvests.
 Sheet `exceptions` lists taxa inside a rule's group that are kept (e.g. Arachnida, except the marine mites Halacaridae).
+Prefer rules for whole groups. Sheet `covered` is a record only: rules that a rule for a higher group made unnecessary.
 
 Record errors found in the source data in `SOURCE_ERRORS.md`. Position and depth corrections go in
 `Corrections/record_corrections_manual.xlsx` (applied in steps 9 and 17).

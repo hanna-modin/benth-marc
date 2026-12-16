@@ -243,6 +243,13 @@ class Filter:
         for r in read_exceptions(REMOVALS, self.rules).itertuples(index=False):
             self.exceptions.setdefault((r.rule_rank, r.rule_name), set()).add((r.rank, r.name))
         self.reasons = {(r.rank, r.name): r.reason for r in self.rules.itertuples(index=False)}
+        # sheet `covered`: rules moved out of `remove` because a rule for a higher group removes the same taxa
+        if "covered" in sheets:
+            current = {f"{rank} {name}" for rank, name in self.reasons}
+            lost = sheets["covered"][~sheets["covered"]["covered_by"].astype("string").str.strip().isin(current)]
+            if len(lost):
+                raise SystemExit(f"{REMOVALS.name}: rules in sheet covered whose group rule (covered_by) is no longer in sheet remove: "
+                                 f"{', '.join(lost['name'].astype(str).head(20))}. Move the ones still needed back to sheet remove, delete the others.")
         self.phyla = set(sheets["keep_phyla"]["phylum"].dropna().astype(str).str.strip())
         self.not_removed = {(str(r["rank"]).strip(), str(r["name"]).strip()): str(r["decision"])
                             for _, r in sheets["not_removed"].iterrows()}
