@@ -10,8 +10,8 @@ How to harvest, what was decided, and what to do at the next harvest. Logs, evid
 - OBIS: west 3,841,912, east 4,045,735 records downloaded; 1,700,662 in `merged_OBIS.parquet`, 344 datasets.
 - 21 phyla: those of the May 2026 harvest plus Gastrotricha (WoRMS 2078).
 - May 2026 harvest (2026-05-05, for comparison): GBIF 2,746,900 and OBIS 1,533,558 records; processed files in
-  `GBIF/harvest_2026-05/` and `OBIS/harvest_2026-05/`; raw files in the user's local backup. Its two GBIF DOIs in the README
-  (10.15468/dd.a8vs9g26, dd.qvy3m627) gave 404.
+  `GBIF/harvest_2026-05/` and `OBIS/harvest_2026-05/`; raw files in the user's local backup. Its two GBIF DOIs are
+  10.15468/dd.a8vs9g and dd.qvy3m6 (both resolve); the README has them with a citation number stuck to the end (404).
 
 ## Decisions and how the scripts work
 

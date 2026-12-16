@@ -519,6 +519,14 @@ OG-29. **Scale worm diversity in abyssal and hadal environments: space inside th
 - BENTH-MARC: `bibliographicCitation` carries the space as published.
 - Status: not reported (report to the CSIRO IPT / OBIS helpdesk).
 
+OG-30. **Vannmiljø - artsforekomster (GBIF 46293000-ddd1-4c32-a1e7-b5e793223ecd, doi 10.15468/u35j52): every individualCount is 1.**
+- Records: all 820,151 (final file, run of 2026-12-15).
+- Suspected error: individualCount = 1 in every record, also in the 810,615 soft-bottom fauna records taken by grab, where
+  one animal of every taxon in every sample is not plausible. Probably a placeholder for "present"; the real counts may be
+  in Vannmiljø itself (the data sheet links in `dynamicProperties`). Not confirmed with the publisher.
+- BENTH-MARC: value kept; flagged from the next run on (user 2026-12-16; `COUNT_ONE_DOUBTS` in Recovery). The manuscript figures show these records as presence (no sampled area).
+- Status: to check.
+
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 
 OS-1. **`acceptedNameUsageID` is the genus's AphiaID for four accepted species (found 2026-12-11).**

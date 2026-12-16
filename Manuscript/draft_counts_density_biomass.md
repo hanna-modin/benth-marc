@@ -31,6 +31,27 @@ both a count and areaSampled (or a density) can be standardized per area. biomas
 biomass: units differ between datasets (e.g. g per sample, g/m2, mg/m2, g dw/m2, g AFDM/m2). For [X] records densityUnit is
 empty because the source gives no reference area. flagged marks several kinds of doubt; flaggedComment tells them apart.
 
+## Reminder: flaggedComment in the usage notes (user, 2026-12-16)
+
+Tell all users to look at flaggedComment. Draft sentence: "Records marked as flagged should not be removed without reading flaggedComment, which gives the reason for each flag. The reasons range from an uncertain gear category to counts that may only denote presence, and many flagged records are suitable for most analyses."
+
+## Note: many counts without a sampled area (2026-12-16) - to mention in the manuscript
+
+Numbers from the final file of 2026-12-15 (2,792,551 records); update after a new run.
+
+- 2,080,504 records (74.5 % of all, 97.7 % of the records with a count) have an individualCount but neither areaSampled nor a
+  density. They cannot be standardized per area.
+- The manuscript counts a record as "count or density" only with a density with a known reference area, or a count with a
+  known sampled area (user, 2026-12-16): 295,277 records (10.6 %). The others are shown as "Presence" in the occurrence
+  metrics figure although they have a count: say so in the text or the caption.
+- 1,448,213 of them (69.6 %) have a count of exactly 1. Of these, 820,151 are all records of Vannmiljø - artsforekomster
+  (GBIF, doi 10.15468/u35j52), where 1 probably means "present" (not confirmed, SOURCE_ERRORS OG-30).
+
+Draft sentence (Usage notes): "A further 74.5% of the records have an individual count but no information about the sampled
+area. These counts are retained in the database, but cannot be standardized per area and are therefore shown as presence
+in Figure 4. Users should also note that a count of one may denote presence rather than a single counted individual in
+some source datasets."
+
 ## References to add
 
 - Deubel H (2000) Struktureigenschaften und Nahrungsbedarf der Zoobenthosgemeinschaften im Bereich des Lomonossowrückens im Arktischen Ozean. Berichte zur Polarforschung 370. https://doi.org/10.2312/BzP_0370_2000

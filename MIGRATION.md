@@ -29,8 +29,13 @@ a-b-b. Harvests of 2026-12-12 (OBIS, GBIF with COL XR, Gastrotricha added): `HAR
 ## Next
 
 1. Commit and push the code and the results of the run of 2026-12-15 17:30 (when the user asks).
+   Then run `--from 15`: Vannmiljø counts of 1 are flagged in Recovery (`COUNT_ONE_DOUBTS`, tested on scratch 2026-12-16, not run).
 2. `workflow.xlsx`: see "Workflow description".
-3. Manuscript/BENTH-MARC.docx: the Methods paragraph on deduplication describes the old rule.
+3. Manuscript revision (review process): text in `Manuscript/data_paper_manuscript.ipynb`, figures and numbers in
+   `Manuscript/manuscript_figures.ipynb` (split 2026-12-16; run it first, it writes `Figures/` and `manuscript_numbers.json`).
+   Submitted version = `BENTH-MARC_original_version.docx`: never edit; Word Compare against it for the editor. The user moves the
+   edits of `BENTH-MARC_edited.docx` by hand. To do: REMIND the user to tell readers in the usage notes to look at `flaggedComment`; Methods on deduplication describes the old rule; 56,102,941
+   downloaded records is the May harvest; submitted gear 89.8 % was wrong (empty text counted); `draft_counts_density_biomass.md`. Change log for the editor: `Manuscript/manuscript_change_log.xlsx`.
 4. The other open items below.
 
 ## Workflow description (plan agreed 2026-12-15, NOT started)
