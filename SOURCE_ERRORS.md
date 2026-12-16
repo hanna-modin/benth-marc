@@ -148,6 +148,28 @@ subsamples?** Found 2026-12-12.
 - Status: to check (unconfirmed: method text of the AeN protocol / the publication in eventRemarks, Jordà-Molina et
   al. 2023, not read here).
 
+CB-17. **MAREANO Grab: 16 grab samples have the position, date and depth of a beam trawl station (found 2026-12-16).**
+- Records: 733, all records of events 21868, 21871, 21873, 21877, 21883, 21884, 21888, 21889, 21894 (2006), 22002, 22007,
+  22011 (2008), 22029, 22034, 22042, 22044 (2009).
+- Error: each of the 16 events has exactly the position, date and depth of an event of CRITTERBASE's own MAREANO Beamtrawl.
+  The same fauna lists (same taxa and biomass) are in IMR's own dataset imr_mareano_grab (GBIF
+  d30a617e-cac3-470c-a070-601376f45d6b) at other positions, up to 65 km away. Example: event 22002 (MAREANO Reference
+  Station 297) is at 69.4657 N 15.2703 E, 790 m, 27 Oct 2008; GBIF has cruise 58GS-2008114 grab sample 346 at 68.6528 N
+  11.9078 E, 807 m, 14 Oct 2008, where CRITTERBASE has the other grab of Reference Station 297 (event 22003). Beam trawl
+  sample 346 of that cruise is at 69.4657 N 15.2703 E. So probably joined on cruise + sample number without the gear.
+- BENTH-MARC: the CRITTERBASE copy is removed as a copy of the GBIF dataset, which is kept with its own positions.
+- Status: not reported.
+
+CB-18. **MAREANO Grab and Beamtrawl: AphiaID of the neighbouring name in an alphabetical list (found 2026-12-16).**
+- Records (ScientificName (User) -> AphiaId): Eulima bilineata -> 102403 Ericthonius difformis (31 grab, 1 beam trawl);
+  Ericthonius difformis -> 506600 Ennucula convexa (3 grab); Eunice -> 139800 Eulima bilineata (2 grab, 2 beam trawl);
+  Galathea -> 129278 Eunice (3 grab).
+- Error: every name has the AphiaID of the name before it in alphabetical order (Ennucula, Ericthonius, Eulima, Eunice,
+  Galathea), so a snail became an amphipod. Probably a row shift in a name list. IMR's dataset (GBIF d30a617e) uses the names
+  as entered by the user.
+- BENTH-MARC: not in the final file (both CRITTERBASE copies are removed as copies of the GBIF datasets).
+- Status: not reported.
+
 ## PANGAEA
 
 PG-1. **PANGAEA.890149 / 890150 (Vedenin et al. 2018, macrobenthos, three expeditions to the Central Arctic):
@@ -525,6 +547,14 @@ OG-30. **Vannmiljø - artsforekomster (GBIF 46293000-ddd1-4c32-a1e7-b5e793223ecd
   one animal of every taxon in every sample is not plausible. Probably a placeholder for "present"; the real counts may be
   in Vannmiljø itself (the data sheet links in `dynamicProperties`). Not confirmed with the publisher.
 - BENTH-MARC: value kept; flagged from the next run on (user 2026-12-16; `COUNT_ONE_DOUBTS` in Recovery). The manuscript figures show these records as presence (no sampled area).
+- Status: to check.
+
+OG-31. **MAREANO grab, beam trawl and RP-sledge (GBIF d30a617e, 99006141, e7f1c38e; IMR): density 0.01 ind/m2 as placeholder.**
+- Records: 2,506 grab, 1,585 beam trawl, 422 RP-sledge (Recovery stage, 2026-12-16), mostly colonial taxa or high ranks.
+- Suspected error: 0.01 ind/m2 probably means "present, not counted". Evidence: the older OBIS copies (d556b9d4, 14fa3c3e,
+  152259dc) have no density for any of the 4,108 of these records that they share; in a grab of 0.1-0.25 m2 one animal is
+  already 4-10 ind/m2. Not confirmed with the publisher. (In the OBIS copies 0.01 is a real density, rounded.)
+- BENTH-MARC: value kept, flagged from the next run on (user 2026-12-16; `DENSITY_PLACEHOLDER_DOUBTS` in Recovery).
 - Status: to check.
 
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)

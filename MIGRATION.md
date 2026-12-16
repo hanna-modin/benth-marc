@@ -29,7 +29,10 @@ a-b-b. Harvests of 2026-12-12 (OBIS, GBIF with COL XR, Gastrotricha added): `HAR
 ## Next
 
 1. Commit and push the code and the results of the run of 2026-12-15 17:30 (when the user asks).
-   Then run `--from 15`: Vannmiljø counts of 1 are flagged in Recovery (`COUNT_ONE_DOUBTS`, tested on scratch 2026-12-16, not run).
+   Then run `--from 15`: Recovery flags Vannmiljø counts of 1 (`COUNT_ONE_DOUBTS`) and MAREANO
+   densities of 0.01 (`DENSITY_PLACEHOLDER_DOUBTS`); both tested on scratch 2026-12-16, not run.
+   `CB/original.xlsx`: Vedenin 2015 and 2022 removed by hand 2026-12-16 (no licence; not a pipeline step); old versions are
+   still in the public git history. A new CRITTERBASE export would bring them back.
 2. `workflow.xlsx`: see "Workflow description".
 3. Manuscript revision (review process): text in `Manuscript/data_paper_manuscript.ipynb`, figures and numbers in
    `Manuscript/manuscript_figures.ipynb` (split 2026-12-16; run it first, it writes `Figures/` and `manuscript_numbers.json`).
