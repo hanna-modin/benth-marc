@@ -1330,3 +1330,6 @@ key,scientificname,status,rank,valid_AphiaID,valid_name,phylum,class,order,famil
 127617,Semicytherura,accepted,Genus,127617,Semicytherura,Arthropoda,Ostracoda,Podocopida,Cytheruridae,Semicytherura,1,1,0,0,0,2026-12-16
 475538,Tasserkidrilus,accepted,Genus,475538,Tasserkidrilus,Annelida,Clitellata,Tubificida,Naididae,Tasserkidrilus,1,1,1,,0,2026-12-16
 148666,Asellus,accepted,Genus,148666,Asellus,Arthropoda,Malacostraca,Isopoda,Asellidae,Asellus,0,0,1,0,0,2026-12-16
+2043,Piscicolidae,accepted,Family,2043,Piscicolidae,Annelida,Clitellata,Rhynchobdellida,Piscicolidae,,1,1,1,0,,2026-12-16
+182912,Benthimermithidae,accepted,Family,182912,Benthimermithidae,Nematoda,Chromadorea,Plectida,Benthimermithidae,,1,0,0,0,,2026-12-16
+391379,Mermithidae,accepted,Family,391379,Mermithidae,Nematoda,Enoplea,Mermithida,Mermithidae,,1,,1,1,,2026-12-16

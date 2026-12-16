@@ -20,9 +20,10 @@ Problems that need a decision (sheet `review` of Filters/taxon_filter_manual.xls
   3 removed by the filter, but WoRMS says benthic (taxa in the merged data)
   4 excluded at the harvest, but WoRMS says benthic (taxa in the raw OBIS download; vertebrates are not checked)
   5 rule contradicted by WoRMS (rules for a genus or species, not already listed above)
-The curator fills `decision`: ok = leave it as it is; later = known, to be fixed (e.g. at the next harvest); both with a
-`note` saying why. To fix a row instead, change the rule (or its harvest mark), add an exception, or change the manual file: the row then gets status
-"solved" by itself. The step STOPS (exit code 1) while an open row has no decision.
+The review file says per taxon what happens NOW (KEPT or REMOVED). The curator types in `decision` what SHOULD happen: keep, remove,
+or later (not sure yet: leave it for now). Same as now = DONE. Different from now = CHANGE LIST: the column `how_to_change` says which
+list to edit; this script never edits the lists. Once the list is changed the row moves to the sheet `solved` by itself.
+The step STOPS (exit code 1) while a row is TO DECIDE or CHANGE LIST.
 
 Full tables, rewritten every run: Filters/taxon_filter_check.xlsx (sheets rules, harvest, taxa_in_data,
 taxa_excluded_obis, readme). WoRMS answers are cached in Filters/taxon_filter_worms_*.csv (in git); --refresh asks again.
@@ -47,6 +48,9 @@ from pathlib import Path
 
 import pandas as pd
 import pyarrow.parquet as pq
+from openpyxl import load_workbook
+from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.worksheet.datavalidation import DataValidation
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "Filters"))
@@ -81,7 +85,10 @@ P_RULE = "5 rule contradicted by WoRMS"
 KEY = ["problem", "rank", "name"]
 CURATOR = ["decision", "note"]
 SUGGESTION = ["suggestion", "suggestion_reason", "suggestion_source", "suggestion_confidence"]  # written by hand, kept at reruns
-DECISIONS = {"ok", "later"}
+DECISIONS = {"keep", "remove", "later"}  # what should happen to the taxon
+REVIEW_ORDER = ["status", "name", "rank", "now", "decision", "suggestion", "suggestion_reason", "how_to_change", "note", "suggestion_confidence",
+                "suggestion_source", "records", "worms", "where", "reason_on_file", "phylum", "class", "AphiaID", "problem", "problem_text"]
+STATUS = ["TO DECIDE", "CHANGE LIST", "LATER", "DONE"]
 
 
 # ---------------------------------------------------------------- WoRMS
@@ -341,51 +348,135 @@ def obis_excluded_taxa(rules, exceptions):
 
 
 # ---------------------------------------------------------------- review file
+def how_to_change(row):
+    """What to edit when the curator wants the opposite of what happens now."""
+    levels = {"class", "order", "family", "genus"}
+    rank, name = str(row["rank"]).lower(), row["name"]
+    if rank in ("species", "subspecies"):
+        rank = "acceptedScientificName"
+    elif rank not in levels:
+        rank = "acceptedAphiaID"
+        name = int(row["AphiaID"]) if pd.notna(row["AphiaID"]) else name
+    if row["now"] == "KEPT":
+        return f"To REMOVE it: in taxon_removals_manual.xlsx, sheet remove, add a row: rank = {rank}, name = {name}, reason = why."
+    where = "" if pd.isna(row["where"]) else str(row["where"])
+    for file in ("validated_nomenclature_manual", "functional_groups_manual"):
+        if where.startswith(file):
+            return f"To KEEP it: in {file}.xlsx, find AphiaID {row['AphiaID']:.0f} and delete the x in the column remove."
+    rule = re.search(r"rule: (\S+) ([^;]+)", where)
+    if rule:
+        rule_rank, rule_name = rule.group(1), rule.group(2).strip()
+        harvest = " It was left out of the download too, so it comes back only after a new harvest." if row["problem"] == P_EXCLUDED else ""
+        if rule_name == row["name"]:
+            return (f"To KEEP it: in taxon_removals_manual.xlsx, sheet remove, delete the row {rule_rank} {rule_name} "
+                    f"(put it in sheet not_removed with your reason)." + harvest)
+        return (f"To KEEP it: in taxon_removals_manual.xlsx, sheet exceptions, add a row: rule_rank = {rule_rank}, rule_name = {rule_name}, "
+                f"rank = {rank}, name = {name}, reason = why." + harvest)
+    return f"To KEEP it: change the list named in the column where ({where})."
+
+
 def update_review(problems, path):
-    """Adds new problems, keeps decision, note and the suggestion columns, marks rows that no longer occur as solved."""
-    old = pd.read_excel(path, sheet_name="review") if path.exists() else pd.DataFrame(columns=["status", *CURATOR, *SUGGESTION, *KEY])
-    old = old.reindex(columns=[*old.columns, *[c for c in SUGGESTION if c not in old.columns]])
+    """(review, solved): adds new problems, keeps decision, note and the suggestion columns, moves rows that no longer occur to solved."""
+    carried = [*CURATOR, *SUGGESTION]
+    old = pd.DataFrame(columns=["status", *carried, *KEY])
+    if path.exists():
+        sheets = pd.read_excel(path, sheet_name=None)
+        old = pd.concat([sheets[name].astype("object") for name in ("review", "solved") if name in sheets and len(sheets[name])] or [old])
+    old = old.reindex(columns=[*old.columns, *[c for c in carried if c not in old.columns]])
     old[KEY] = old[KEY].astype("object").fillna("")
-    new = problems.merge(old[[*KEY, *CURATOR, *SUGGESTION]].drop_duplicates(KEY), on=KEY, how="left", validate="one_to_one")
-    for column in [*CURATOR, *SUGGESTION]:
+    old = old.drop_duplicates(KEY)
+    new = problems.merge(old[[*KEY, *carried]], on=KEY, how="left", validate="one_to_one")
+    for column in carried:
         new[column] = new[column].astype("object")
-    clean = new["decision"].astype("string").str.strip().str.lower()
+    clean = new["decision"].astype("string").str.strip().str.lower().replace("", pd.NA)
     bad = clean.notna() & ~clean.isin(DECISIONS)
     if bad.any():
-        raise SystemExit(f"{path.name}: unknown decision {sorted(set(clean[bad]))}; use ok or later (empty = not decided)")
-    new["status"] = clean.map({"ok": "decided", "later": "to fix later"}).astype("object").fillna("OPEN")
+        raise SystemExit(f"{path.name}: unknown decision {sorted(set(clean[bad]))}; type keep, remove or later (empty = not decided)")
+    new["now"] = new["problem"].eq(P_KEPT).map({True: "KEPT", False: "REMOVED"})
+    same = clean.eq(new["now"].map({"KEPT": "keep", "REMOVED": "remove"})).fillna(False).astype(bool)
+    new["status"] = "CHANGE LIST"
+    new.loc[same, "status"] = "DONE"
+    new.loc[clean.eq("later").fillna(False).astype(bool), "status"] = "LATER"
+    new.loc[clean.isna(), "status"] = "TO DECIDE"
+    new["how_to_change"] = new.apply(how_to_change, axis=1) if len(new) else ""
     gone = old.merge(problems[KEY], on=KEY, how="left", indicator=True)
-    gone = gone[gone["_merge"].eq("left_only")].drop(columns="_merge")
-    if len(gone):
-        gone["status"] = "solved"
-        new = pd.concat([new.astype("object"), gone.reindex(columns=new.columns).astype("object")], ignore_index=True)
-    new["_order"] = new["status"].map({"OPEN": 0, "to fix later": 1, "decided": 2, "solved": 3})
-    new["_records"] = -pd.to_numeric(new["records"], errors="coerce").fillna(0)
-    new = new.sort_values(["_order", "problem", "_records", "name"]).reset_index(drop=True)
-    first = ["status", *CURATOR, *SUGGESTION]
-    return new[[*first, *[c for c in new.columns if c not in first and not c.startswith("_")]]]
+    gone = gone[gone["_merge"].eq("left_only")].drop(columns="_merge").assign(status="solved")
+
+    def ordered(table):
+        table = table.assign(_order=table["status"].map({s: i for i, s in enumerate(STATUS)}),
+                             _records=-pd.to_numeric(table["records"], errors="coerce").fillna(0))
+        return table.sort_values(["_order", "problem", "_records", "name"]).reset_index(drop=True)
+
+    solved = ordered(gone.reindex(columns=[c for c in REVIEW_ORDER if c not in ("now", "how_to_change")])) if len(gone) else gone
+    return ordered(new)[REVIEW_ORDER], solved[[c for c in REVIEW_ORDER if c in solved and c not in ("now", "how_to_change")]]
 
 
 REVIEW_README = pd.DataFrame([
-    ("status", "OPEN = needs a decision (the pipeline stops); to fix later / decided = from your decision; solved = no longer found"),
-    ("decision", "CURATOR: ok = leave it as it is; later = known, to be fixed later; empty = not decided"),
-    ("note", "CURATOR: why"),
-    ("suggestion", "Claude's suggestion (2026-12-16), not a decision: ok / later as in `decision`; delete rule = remove the rule "
-                   "from sheet `remove` of taxon_removals_manual.xlsx. The script does not read it; new rows have none"),
+    ("WHAT TO DO", "For each row in sheet review: read `now`, then type in the yellow column `decision` what SHOULD happen to the taxon."),
+    ("decision = keep", "this taxon should be in the database"),
+    ("decision = remove", "this taxon should not be in the database"),
+    ("decision = later", "not sure yet: it stays as it is now, and the pipeline can go on"),
+    ("decision empty", "not decided: the pipeline stops"),
+    ("", ""),
+    ("AND THEN?", "If your decision is the same as `now`, you are done. If it is different, the decision alone changes nothing: "
+                  "do what the column `how_to_change` says, save, and run the check again."),
+    ("Example 1", "now = REMOVED, you type remove: done"),
+    ("Example 2", "now = REMOVED, you type keep: follow `how_to_change`; after the next check the row moves to sheet solved"),
+    ("Run the check", r"..\arctic-benthic-hotspots\.conda\python.exe Filters\taxon_filter_check.py --report-only   (close the Excel files first)"),
+    ("", ""),
+    ("THE COLUMNS", ""),
+    ("status", "TO DECIDE = type a decision (pipeline stops); CHANGE LIST = your decision differs from `now`, the list must still be "
+               "changed (pipeline stops); LATER = postponed; DONE = nothing more to do. Updated when the check runs"),
+    ("now", "KEPT = in the database as the lists are today; REMOVED = taken out by a list (or not downloaded at all)"),
+    ("suggestion", "Claude's suggestion, in the same words as `decision`; not a decision. New rows have none"),
     ("suggestion_reason", "why, with what our own records show"),
-    ("suggestion_source", "literature (DOI) and data behind it; says so when only a title, abstract or database page was read"),
+    ("how_to_change", "only needed if you want the opposite of `now`"),
+    ("note", "yours: why (optional)"),
     ("suggestion_confidence", "high / medium / low"),
-    ("problem", "1-5, explained at the top of Filters/taxon_filter_check.py"),
-    ("rank / name / AphiaID", "the taxon (accepted in WoRMS)"),
-    ("records", "problem 2 and 3: "
-                "records in All_data/merged_all.parquet; 4: records in the raw OBIS download; 1 and 5: none"),
-    ("problem_text", "what does not fit"),
-    ("where", "the list that removes or excludes the taxon now (empty = none)"),
-    ("reason_on_file", "the reason given in taxon_removals_manual.xlsx"),
+    ("suggestion_source", "literature (DOI) and data behind the suggestion; says so when only a title, abstract or database page was read"),
+    ("records", "records of the taxon in All_data/merged_all.parquet (problem 4: in the raw OBIS download; 1 and 5: none)"),
     ("worms", "WoRMS environment flags | functional groups per life stage"),
-    ("to fix instead of deciding", "change the rule or add an exception in Filters/taxon_removals_manual.xlsx, or change the remove "
-                                   "column of the two manual files, then rerun"),
-], columns=["column", "meaning"])
+    ("where", "the list that removes the taxon now (empty = none)"),
+    ("reason_on_file", "the reason given in taxon_removals_manual.xlsx"),
+    ("problem", "why the row is here: your lists and WoRMS do not agree; numbers explained at the top of Filters/taxon_filter_check.py"),
+    ("sheet solved", "rows that no longer need attention, for the record"),
+], columns=["what", "meaning"])
+
+
+def format_review(path):
+    """Colours, wrapped text and a drop-down list for `decision` in the review file."""
+    book = load_workbook(path)
+    widths = {"name": 30, "rank": 11, "now": 11, "decision": 12, "suggestion": 12, "suggestion_reason": 65, "how_to_change": 55, "note": 25,
+              "suggestion_source": 50, "worms": 40, "where": 30, "reason_on_file": 30, "what": 24, "meaning": 110}
+    fill = {name: PatternFill("solid", start_color=colour) for name, colour in
+            {"KEPT": "C6E0B4", "REMOVED": "F4B6B6", "decision": "FFF2CC", "head": "D9E1F2"}.items()}
+    for sheet in book:
+        head = {cell.value: cell.column for cell in sheet[1]}
+        for cell in sheet[1]:
+            cell.fill, cell.font = fill["head"], Font(bold=True)
+            sheet.column_dimensions[cell.column_letter].width = widths.get(cell.value, 14)
+        for row in sheet.iter_rows(min_row=2):
+            for cell in row:
+                cell.alignment = Alignment(wrap_text=True, vertical="top")
+        if sheet.title == "readme":
+            for row in sheet.iter_rows(min_row=2, max_col=1):
+                row[0].font = Font(bold=True)
+        if sheet.title != "review" or sheet.max_row < 2:
+            continue
+        sheet.freeze_panes = sheet.cell(2, head["rank"])
+        for r in range(2, sheet.max_row + 1):
+            now = sheet.cell(r, head["now"])
+            now.fill = fill[now.value]
+            sheet.cell(r, head["decision"]).fill = fill["decision"]
+        letter = sheet.cell(1, head["decision"]).column_letter
+        choice = DataValidation(type="list", formula1='"keep,remove,later"', allow_blank=True, showErrorMessage=True,
+                                errorTitle="decision", error="Type keep, remove or later, or leave it empty.",
+                                showInputMessage=True, promptTitle="What should happen to this taxon?",
+                                prompt="keep = in the database; remove = not in the database; later = not sure yet. "
+                                       "If it differs from `now`, also do what how_to_change says.")
+        choice.add(f"{letter}2:{letter}{sheet.max_row}")
+        sheet.add_data_validation(choice)
+    book.save(path)
 
 
 def write_xlsx(path, sheets):
@@ -562,8 +653,9 @@ def main():
     rest = {c: (lambda s: s.sum(min_count=1)) if c == "records" else "first" for c in columns if c not in KEY}
     problems["records"] = pd.to_numeric(problems["records"])
     problems = problems.groupby(KEY, sort=False).agg(rest).reset_index()[columns]  # one row per problem and taxon
-    review = update_review(problems, review_path)
-    write_xlsx(review_path, {"review": review, "readme": REVIEW_README})
+    review, solved = update_review(problems, review_path)
+    write_xlsx(review_path, {"review": review, "readme": REVIEW_README, "solved": solved})
+    format_review(review_path)
     write_xlsx(report_path, {"rules": rules_table, "harvest": harvest_table, "taxa_in_data": in_data, "taxa_excluded_obis": obis_table,
                              "readme": pd.DataFrame({"text": __doc__.splitlines()})})
 
@@ -573,10 +665,15 @@ def main():
     print(f"\nTaxa in the data: {len(in_data):,}; kept without WoRMS information: "
           f"{int((in_data['removed_by'].eq('') & in_data['worms_verdict'].eq('no information')).sum()):,}")
     print(f"\nReview rows:\n{pd.crosstab(review['problem'], review['status']).to_string()}")
-    n_open = int(review["status"].eq("OPEN").sum())
-    if n_open and not args.report_only:
-        print(f"\nSTOP: {n_open} rows without a decision in {review_path}. Fill `decision` (ok / later) or change the list "
-              f"named in `where`, then rerun this step.")
+    counts = review["status"].value_counts()
+    n_open, n_change = int(counts.get("TO DECIDE", 0)), int(counts.get("CHANGE LIST", 0))
+    if n_change:
+        print("\nYour decision differs from what happens now; change the list first (column how_to_change):")
+        for row in review[review["status"].eq("CHANGE LIST")].itertuples():
+            print(f"  {row.name}: now {row.now}, you want {row.decision}. {row.how_to_change}")
+    if (n_open or n_change) and not args.report_only:
+        print(f"\nSTOP: {n_open} rows to decide and {n_change} lists to change, see {review_path} (sheet readme explains the decisions). "
+              f"Then rerun this step.")
         return 1
     return 0
 
