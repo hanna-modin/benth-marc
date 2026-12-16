@@ -557,6 +557,31 @@ OG-31. **MAREANO grab, beam trawl and RP-sledge (GBIF d30a617e, 99006141, e7f1c3
 - BENTH-MARC: value kept, flagged from the next run on (user 2026-12-16; `DENSITY_PLACEHOLDER_DOUBTS` in Recovery).
 - Status: to check.
 
+OG-32. **Marine ostracods named Cyprididae, a freshwater family (found 2026-12-16).** (to check)
+- Records: Environmental Monitoring database (MOD) DNV (OBIS e2c4a839-89b5-484f-a63c-df89c2f9f974, GBIF
+  bed78790-cbec-44af-82af-fe78e9692287), 28 records in each copy; CRITTERBASE Rijpfjorden macrobenthos, 2; Vannmiljø (GBIF
+  46293000-ddd1-4c32-a1e7-b5e793223ecd), 3 from marine grabs. Depths 184-380 m where given.
+- Error (suspected): Cyprididae typed or matched instead of the marine family Cypridinidae.
+- Evidence: Cyprididae are a non-marine family (Martens et al. 2008, doi 10.1007/s10750-007-9245-4); the same DNV dataset has 2,542
+  records of Vargula norvegica (Cypridinidae) in the GBIF copy alone. No specimen or original list checked.
+- BENTH-MARC: removed by the taxon rule family Cyprididae; name not corrected.
+- Status: not reported.
+
+OG-33. **ARMS-MBON COI data: species that cannot live at the site (found 2026-12-16).** (to check)
+- Records: OBIS 066f002f-58d5-4687-bdb8-b39cdaef0c2b, GBIF b9afe2d0-b264-4422-bf8c-096b2a53c18f; event
+  `ARMS_Bodo_GStraB_20190621_20201207` (Bodø, Norway, 2 m), ASV_1657, Gascoignella jabae (accepted: Swennenia jabae).
+- Error (suspected): wrong match of the sequence to a reference.
+- Evidence: the species is known from mangroves near Pattani, Gulf of Thailand (Buatip & Tan 2020, doi 10.26107/RBZ-2020-0078).
+  The sequence itself was not checked. Other names in this dataset may have the same problem.
+- BENTH-MARC: removed (`remove` = x in validated_nomenclature_manual.xlsx).
+- Status: not reported.
+
+OG-34. **Phyllopoda in marine sledge samples (OBIS 152259dc-9c20-4c1a-9644-8e4b509d4f73; found 2026-12-16).** (to check)
+- Records: 2, RP-sledge, 73.4 N 26.5 E (Barents Sea).
+- Error (suspected): Phyllopoda are branchiopods, mainly freshwater; perhaps the marine Phyllocarida (Nebalia) was meant (a guess).
+- BENTH-MARC: left out at the harvest (class Branchiopoda).
+- Status: not reported.
+
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 
 OS-1. **`acceptedNameUsageID` is the genus's AphiaID for four accepted species (found 2026-12-11).**
@@ -592,7 +617,10 @@ WO-1. **Environment flags of two marine species** (found 2026-12-16 by `Filters/
 - Records: Abietinaria turgida (AphiaID 157609) 8, Bathypelagobia polaris 22, in `All_data/merged_all.parquet`.
 - Error: A. turgida (hydroid) has isMarine = 0 and isBrackish = 0; B. polaris (pelagic polychaete) has isTerrestrial = 1
   beside isMarine = 1.
-- Evidence: the WoRMS records themselves, and these taxa occur in marine samples; no publication checked.
+- Evidence: the WoRMS records themselves, and these taxa occur in marine samples. A. turgida: SeaLifeBase gives 10-46 m, Atlantic,
+  Pacific and Arctic. B. polaris: doi 10.1016/j.dsr.2020.103327 (bathypelagic, Arctic Ocean).
+- Also suspected: Coloephora levinseni (153147; marine 0, brackish 0, type locality on the Greenland coast, 1 record) and
+  Acanthobdella peledina (763070; marine 1, but a parasite of freshwater salmonids, 5 records).
 - BENTH-MARC: no effect on the records (the taxon lists decide, not the flags alone).
 - Status: to check.
 

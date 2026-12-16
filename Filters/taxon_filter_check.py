@@ -80,6 +80,7 @@ P_EXCLUDED = "4 excluded at harvest, WoRMS says benthic"
 P_RULE = "5 rule contradicted by WoRMS"
 KEY = ["problem", "rank", "name"]
 CURATOR = ["decision", "note"]
+SUGGESTION = ["suggestion", "suggestion_reason", "suggestion_source", "suggestion_confidence"]  # written by hand, kept at reruns
 DECISIONS = {"ok", "later"}
 
 
@@ -341,11 +342,12 @@ def obis_excluded_taxa(rules, exceptions):
 
 # ---------------------------------------------------------------- review file
 def update_review(problems, path):
-    """Adds new problems, keeps decision and note, marks rows that no longer occur as solved."""
-    old = pd.read_excel(path, sheet_name="review") if path.exists() else pd.DataFrame(columns=["status", *CURATOR, *KEY])
+    """Adds new problems, keeps decision, note and the suggestion columns, marks rows that no longer occur as solved."""
+    old = pd.read_excel(path, sheet_name="review") if path.exists() else pd.DataFrame(columns=["status", *CURATOR, *SUGGESTION, *KEY])
+    old = old.reindex(columns=[*old.columns, *[c for c in SUGGESTION if c not in old.columns]])
     old[KEY] = old[KEY].astype("object").fillna("")
-    new = problems.merge(old[[*KEY, *CURATOR]].drop_duplicates(KEY), on=KEY, how="left", validate="one_to_one")
-    for column in CURATOR:
+    new = problems.merge(old[[*KEY, *CURATOR, *SUGGESTION]].drop_duplicates(KEY), on=KEY, how="left", validate="one_to_one")
+    for column in [*CURATOR, *SUGGESTION]:
         new[column] = new[column].astype("object")
     clean = new["decision"].astype("string").str.strip().str.lower()
     bad = clean.notna() & ~clean.isin(DECISIONS)
@@ -360,7 +362,7 @@ def update_review(problems, path):
     new["_order"] = new["status"].map({"OPEN": 0, "to fix later": 1, "decided": 2, "solved": 3})
     new["_records"] = -pd.to_numeric(new["records"], errors="coerce").fillna(0)
     new = new.sort_values(["_order", "problem", "_records", "name"]).reset_index(drop=True)
-    first = ["status", *CURATOR]
+    first = ["status", *CURATOR, *SUGGESTION]
     return new[[*first, *[c for c in new.columns if c not in first and not c.startswith("_")]]]
 
 
@@ -368,6 +370,11 @@ REVIEW_README = pd.DataFrame([
     ("status", "OPEN = needs a decision (the pipeline stops); to fix later / decided = from your decision; solved = no longer found"),
     ("decision", "CURATOR: ok = leave it as it is; later = known, to be fixed later; empty = not decided"),
     ("note", "CURATOR: why"),
+    ("suggestion", "Claude's suggestion (2026-12-16), not a decision: ok / later as in `decision`; delete rule = remove the rule "
+                   "from sheet `remove` of taxon_removals_manual.xlsx. The script does not read it; new rows have none"),
+    ("suggestion_reason", "why, with what our own records show"),
+    ("suggestion_source", "literature (DOI) and data behind it; says so when only a title, abstract or database page was read"),
+    ("suggestion_confidence", "high / medium / low"),
     ("problem", "1-5, explained at the top of Filters/taxon_filter_check.py"),
     ("rank / name / AphiaID", "the taxon (accepted in WoRMS)"),
     ("records", "problem 2 and 3: "
