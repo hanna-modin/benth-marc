@@ -675,6 +675,21 @@ LM-1. **Names in the Arctic LME shapefiles of 2013/2014** (found 2026-12-17; Arc
 - BENTH-MARC: corrected in `LME_2013_polygon_projected.shp` (`NAMES` in `LME_boundaries_2014/lme_download.py`).
 - Status: not reported.
 
+## Seafloor geomorphology (GRID-Arendal, Blue Habitats; Harris et al. 2014, doi 10.1016/j.margeo.2014.01.011)
+
+GM-1. **Damaged polygon in `Shelf_Classification.shp`** (found 2026-12-17; zip file linked on https://bluehabitats.org/?page_id=58).
+- Error: record 23441 (counted from 0; Class "low", 1,296,144 km2, shelf off eastern Siberia) has a ring of a single point
+  (179.99916 E, 69.90733 N). geopandas / GEOS cannot read the polygon; with errors ignored the whole polygon is lost.
+- Evidence: the bytes of the .shp file; 1,523 BENTH-MARC positions lie in this polygon.
+- BENTH-MARC: the ring is removed by `Geo/geo_download.py`. Until 2026-12-17 a copy repaired by hand (June 2025) was used; both
+  give the same class at all 185,746 positions.
+- Status: not reported.
+
+GM-2. **Contradicting license** (found 2026-12-17). The download page says CC BY 4.0; `Readme.txt` in the zip (2014) says "All rights
+reserved" and forbids copying, modifying and transfer.
+- BENTH-MARC: layers downloaded by script, not redistributed.
+- Status: to check with GRID-Arendal (which of the two holds).
+
 ## Publications (errata for the authors)
 
 PU-1. **Vedenin et al. 2018 (PLoS ONE 13:e0200121, doi 10.1371/journal.pone.0200121) Table 1, station 54.**

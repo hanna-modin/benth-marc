@@ -12,7 +12,7 @@ what both repos share is in `MIGRATION.md` (imported below).
 Anyone who clones the GitHub repo must be able to rerun the whole pipeline, at intervals, with the NEWEST data from the
 same sources (new GBIF/OBIS harvests, new CRITTERBASE/OGSL exports, newest GEBCO grid), not to reproduce one version
 exactly. So: no absolute paths, a documented environment, scripted downloads where possible, written instructions
-where not (CRITTERBASE portal, geomorphology layers; OGSL is downloaded by `OGSL/OGSL.ipynb`, the GEBCO grid of the study
+where not (CRITTERBASE portal; OGSL is downloaded by `OGSL/OGSL.ipynb`, the GEBCO grid of the study
 area by `GEBCO/gebco_download.py` via OPeNDAP), and clear stops with review files where new datasets, names,
 gear strings or count/density candidates need a curator's decision. API caches are in git (they only speed up reruns).
 
@@ -30,6 +30,7 @@ gear strings or count/density candidates need a curator's decision. API caches a
   `*.xlsx` is in `.gitignore` too, but 19 manual xlsx files are tracked anyway. New ones (e.g.
   `Filters/low_resolution_manual.xlsx`) need `git add -f` if the user wants them in git.
 - LME boundaries: not in git since 2026-12-17 (no license); `LME_boundaries_2014/lme_download.py` downloads and builds them, run by the runner before steps 6 and 20 when missing.
+- Geomorphology layers: not in git (license unclear); `Geo/geo_download.py` downloads nine layers and repairs `Shelf_Classification`, run by the runner before step 22 when missing.
 - **User rule 2026-12-17: as automatic as possible.** A step adds new cases to its manual file itself, goes on when nothing is undecided, else stops
   with instructions (`review_stop.py`; the runner shows them). Exception: new land positions stay in `unique_stations_unreviewed.csv`.
 - Many notebooks overwrite the same file several times (MoF, Final), so rerunning one cell can apply a fix twice.

@@ -5,10 +5,11 @@ the first failing step. Logs go to logs/pipeline/<date_time>/ (one file per step
 
 Setup (once): see "Running the pipeline" in README.md: conda env create -f environment.yml, the Jupyter kernel
 (python -m ipykernel install --user --name benth-marc), Rscript install_R_packages.R, a GBIF account in GBIF_USER /
-GBIF_PWD / GBIF_EMAIL, and the inputs that cannot be downloaded by a script (CRITTERBASE export, geomorphology
-layers; see the README). OGSL/OGSL.ipynb downloads the OGSL Darwin Core archive when its folder is missing;
+GBIF_PWD / GBIF_EMAIL, and the inputs that cannot be downloaded by a script (CRITTERBASE export; see the
+README). OGSL/OGSL.ipynb downloads the OGSL Darwin Core archive when its folder is missing;
 GEBCO/gebco_download.py downloads the GEBCO grid of the study area (OPeNDAP, CEDA) when it is missing or of another release;
-LME_boundaries_2014/lme_download.py downloads the LME boundaries when they are missing (before steps 6 and 20).
+LME_boundaries_2014/lme_download.py downloads the LME boundaries when they are missing (before steps 6 and 20);
+Geo/geo_download.py downloads the seafloor geomorphology layers when they are missing (before step 22).
 
 Usage (from the repository root):
     python run_pipeline.py --list              # show the steps and their numbers
@@ -25,7 +26,7 @@ positions not yet checked for land (LME_boundaries_2014/unique_stations_unreview
 Fill the file, then rerun with --from <that step> (see "Rerunning with new data" in README.md).
 
 Before the first step the runner checks that the inputs of the chosen steps are there (harvest files, CRITTERBASE export,
-geomorphology layers, R, the Jupyter kernel) and lists what is missing. A fresh clone has no harvest files: start with --from 1.
+R, the Jupyter kernel) and lists what is missing. A fresh clone has no harvest files: start with --from 1.
 
 Some steps overwrite their input (Deduplicate, LME, Final): always restart at the beginning of a step, never at a single cell.
 
@@ -76,6 +77,7 @@ TAXA = "Validate_nomenclature/taxa_decisions.py"
 # LME boundaries: downloaded before the steps that read them (skipped when they are there; not in git, no license)
 LME = ["LME_boundaries_2014/lme_download.py"]
 BEFORE = {"GBIF/GBIFharvest.R": ["GBIF/gbif_taxon_keys.py"], "CB/CB.ipynb": LME, "LME_boundaries_2014/lme.ipynb": LME,
+          "Geo/geo.ipynb": ["Geo/geo_download.py"],   # geomorphology layers, skipped when they are there
           "Filters/taxon_filter_check.py": [TAXA, "check"],
           "Filters/filters.ipynb": [TAXA, "check"]}
 AFTER = {"Validate_nomenclature/validate_nomenclature.r": [TAXA, "add-taxa"],
@@ -85,8 +87,6 @@ DEFAULT_START = 3  # after the harvests
 # Inputs checked before the run: (step that reads them, step that writes them or None, files, what to do when missing).
 # Files that a step of the same run writes are not checked.
 HARVEST_HINT = "harvest files are not in git: run python run_pipeline.py --from 1 (new harvests from GBIF and OBIS)"
-GEO_LAYERS = ["Shelf", "Shelf_Classification", "Slope", "Abyssal_Classification", "Hadal", "Ridges", "Spreading_ridges",
-              "Rift_valleys", "Seamounts"]   # the layers that Geo/geo.ipynb makes the categories from
 INPUTS = [
     ("Datasets/datasets.ipynb", "GBIF/GBIFharvest.R", ["GBIF/datasets_GBIF.parquet"], HARVEST_HINT),
     ("Datasets/datasets.ipynb", "OBIS/OBISharvest.R", ["OBIS/datasets_OBIS.parquet"], HARVEST_HINT),
@@ -100,8 +100,6 @@ INPUTS = [
     ("All_data/merge_all.ipynb", "OGSL/OGSL.ipynb", ["OGSL/ogsl_final.parquet"], "run from step 7"),
     ("Recovery/recovery.ipynb", "GBIF/GBIFharvest.R", ["GBIF/merged_GBIF.parquet"], HARVEST_HINT),
     ("Recovery/recovery.ipynb", "OBIS/OBISharvest.R", ["OBIS/merged_OBIS.parquet", "OBIS/mof_OBIS.parquet"], HARVEST_HINT),
-    ("Geo/geo.ipynb", None, [f"Geo/{name}.shp" for name in GEO_LAYERS],
-     "geomorphology layers (each with its .shx, .dbf and .prj file), see README.md; without them the run can go up to --to 21"),
 ]
 
 
