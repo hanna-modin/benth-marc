@@ -1,4 +1,5 @@
-"""Download the seafloor geomorphology layers that Geo/geo.ipynb needs into Geo/ (nine shapefiles: LAYERS below).
+"""Download the seafloor geomorphology layers of BENTH-MARC into Geo/ (ten shapefiles: LAYERS below):
+nine that Geo/geo.ipynb makes the categories from, and Abyss for the map in Manuscript/manuscript_figures.ipynb.
 
 Source: Global Seafloor Geomorphic Features Map, Harris, P.T., Macmillan-Lawler, M., Rupp, J. and Baker, E.K. (2014),
 Geomorphology of the oceans, Marine Geology 352: 4-24, https://doi.org/10.1016/j.margeo.2014.01.011. The download page
@@ -32,12 +33,13 @@ URL = ("https://www.dropbox.com/scl/fi/mm01uhaa0ohyfitckmru7/global-seafloor-geo
        "?rlkey=so36tzk2mfq6344xioq4v92y0&dl=1")
 FOLDER = "Geo"
 ENDINGS = (".shp", ".shx", ".dbf", ".prj")
-# Layers that geo.ipynb makes the categories from -> MD5 of the .shp and .dbf in the zip, downloaded 2026-12-17
+# Layers (Abyss: only for the map in manuscript_figures.ipynb) -> MD5 of the .shp and .dbf in the zip, downloaded 2026-12-17
 LAYERS = {
     "Shelf": ("db81e4f47002104237d52c5259e3535f", "8903c7aa5271e0884f46a6a49403619e"),
     "Shelf_Classification": ("ed1a1dd7bbf9fb9fd2b2b47c7f359efa", "b4bb3d30837cbb9b23b89b91613dbb6c"),
     "Slope": ("bdd65819b9db6f4c83889a966f3670b1", "d7a193b58f9294e2964b3403e99d333a"),
     "Abyssal_Classification": ("e435ea525a1a3be604114669503d0cbd", "d69d98b75d6f1229cb9e328e78d3b597"),
+    "Abyss": ("cbf9ce59ecd1d028d8738799a544a88c", "03be7527d9116b00e3a603d6037943af"),
     "Hadal": ("d57391d66e5e322235011ab4210e61e1", "d0c2e55bcfae8b1d919f2df1e9dc1e79"),
     "Ridges": ("4d035e8a2b51b72179cfd0405404cd52", "be6653882e1198924548b85c21391039"),
     "Spreading_ridges": ("f57a83d7e38669f8677ace4352db825c", "78bcad425fe487347b4f415cd70ee744"),

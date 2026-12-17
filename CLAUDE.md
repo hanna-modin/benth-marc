@@ -19,7 +19,7 @@ gear strings or count/density candidates need a curator's decision. API caches a
 ## Environment
 
 - Python used here: `C:\Users\hamod4691\Code\arctic-benthic-hotspots\.conda\python.exe` (a-b-h's conda env; a-b-b's own
-  `.conda/` is not used). User decision 2026-12-13: ONE shared env for a-b-b and a-b-h; a-b-b's `environment.yml` stays the
+  `.conda/` was deleted 2026-12-17). User decision 2026-12-13: ONE shared env for a-b-b and a-b-h; a-b-b's `environment.yml` stays the
   definition of what a-b-b needs: a package a-b-b needs goes into `environment.yml` AND the shared env at the same time;
   compare the env's versions with `environment.yml` before a release. For others: `environment.yml` (env + kernel "benth-marc"), `install_R_packages.R`.
   R: `Rscript` (R 4.5.2). Notebooks and R scripts find the repo root themselves (the folder with `run_pipeline.py`;
@@ -30,7 +30,7 @@ gear strings or count/density candidates need a curator's decision. API caches a
   `*.xlsx` is in `.gitignore` too, but 19 manual xlsx files are tracked anyway. New ones (e.g.
   `Filters/low_resolution_manual.xlsx`) need `git add -f` if the user wants them in git.
 - LME boundaries: not in git since 2026-12-17 (no license); `LME_boundaries_2014/lme_download.py` downloads and builds them, run by the runner before steps 6 and 20 when missing.
-- Geomorphology layers: not in git (license unclear); `Geo/geo_download.py` downloads nine layers and repairs `Shelf_Classification`, run by the runner before step 22 when missing.
+- Geomorphology layers: not in git (license unclear); `Geo/geo_download.py` downloads ten layers (nine for the categories, `Abyss` for the manuscript map) and repairs `Shelf_Classification`, run by the runner before step 22 when missing.
 - **User rule 2026-12-17: as automatic as possible.** A step adds new cases to its manual file itself, goes on when nothing is undecided, else stops
   with instructions (`review_stop.py`; the runner shows them). Exception: new land positions stay in `unique_stations_unreviewed.csv`.
 - Many notebooks overwrite the same file several times (MoF, Final), so rerunning one cell can apply a fix twice.
