@@ -7,7 +7,8 @@ Setup (once): see "Running the pipeline" in README.md: conda env create -f envir
 (python -m ipykernel install --user --name benth-marc), Rscript install_R_packages.R, a GBIF account in GBIF_USER /
 GBIF_PWD / GBIF_EMAIL, and the inputs that cannot be downloaded by a script (CRITTERBASE export, geomorphology
 layers; see the README). OGSL/OGSL.ipynb downloads the OGSL Darwin Core archive when its folder is missing;
-GEBCO/gebco_download.py downloads the GEBCO grid of the study area (OPeNDAP, CEDA) when it is missing or of another release.
+GEBCO/gebco_download.py downloads the GEBCO grid of the study area (OPeNDAP, CEDA) when it is missing or of another release;
+LME_boundaries_2014/lme_download.py downloads the LME boundaries when they are missing (before steps 6 and 20).
 
 Usage (from the repository root):
     python run_pipeline.py --list              # show the steps and their numbers
@@ -72,7 +73,10 @@ STEPS = [
 # run before a step, in the same log: COL XR keys of the taxa that the GBIF harvest leaves out (rules with harvest = x)
 # before and after steps 10-13: one decision per new taxon (adds the new rows to the manual files, stops while one is undecided)
 TAXA = "Validate_nomenclature/taxa_decisions.py"
-BEFORE = {"GBIF/GBIFharvest.R": ["GBIF/gbif_taxon_keys.py"], "Filters/taxon_filter_check.py": [TAXA, "check"],
+# LME boundaries: downloaded before the steps that read them (skipped when they are there; not in git, no license)
+LME = ["LME_boundaries_2014/lme_download.py"]
+BEFORE = {"GBIF/GBIFharvest.R": ["GBIF/gbif_taxon_keys.py"], "CB/CB.ipynb": LME, "LME_boundaries_2014/lme.ipynb": LME,
+          "Filters/taxon_filter_check.py": [TAXA, "check"],
           "Filters/filters.ipynb": [TAXA, "check"]}
 AFTER = {"Validate_nomenclature/validate_nomenclature.r": [TAXA, "add-taxa"],
          "Functional_groups/functional_groups.r": [TAXA, "add-groups"]}

@@ -1,4 +1,4 @@
-# R packages for the BENTH-MARC pipeline: the harvests (GBIF/GBIFharvest.R, OBIS/OBISharvest.R), GBIF/gbifID_to_aphiaID.R
+# R packages for the BENTH-MARC pipeline: the harvests (GBIF/GBIFharvest.R, OBIS/OBISharvest.R)
 # and the WoRMS look-ups (Validate_nomenclature/validate_nomenclature.r, Functional_groups/functional_groups.r).
 # Run once: Rscript install_R_packages.R
 # Versions that built BENTH-MARC v2 (R 4.5.2, 2026-12-11): rgbif 3.8.5.1, robis 2.11.3, worrms 0.4.3, arrow 23.0.0,

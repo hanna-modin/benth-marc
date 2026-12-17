@@ -665,6 +665,16 @@ WO-1. **Environment flags of two marine species** (found 2026-12-16 by `Filters/
 - BENTH-MARC: no effect on the records (the taxon lists decide, not the flags alone).
 - Status: to check.
 
+## LME boundaries (PAME / CAFF; abds@caff.is, pame@pame.is)
+
+LM-1. **Names in the Arctic LME shapefiles of 2013/2014** (found 2026-12-17; Arctic Biodiversity Data Service record
+4572e579-6e05-4365-85d7-b8db81a641d7, `LME_boundaries_2014.zip`, all three shapefiles).
+- Error: the names of the East and West Bering Sea LMEs are swapped (the area named "East Bering Sea LME", Id 9, lies at
+  157-180 E). Misspelled: "Fareo Plateau", "Norwegain Sea", "Alutian Islands".
+- Evidence: positions of the areas; PAME 2013, Revision of the Arctic LME map (http://hdl.handle.net/11374/61).
+- BENTH-MARC: corrected in `LME_2013_polygon_projected.shp` (`NAMES` in `LME_boundaries_2014/lme_download.py`).
+- Status: not reported.
+
 ## Publications (errata for the authors)
 
 PU-1. **Vedenin et al. 2018 (PLoS ONE 13:e0200121, doi 10.1371/journal.pone.0200121) Table 1, station 54.**

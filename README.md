@@ -51,10 +51,10 @@ repository root with `run_pipeline.py`; steps that need a curator's decision sto
 | CRITTERBASE | Export of the datasets from the CRITTERBASE portal of the Alfred Wegener Institute (https://critterbase.awi.de) as one Excel file with the sheets Cruise, Station, Device, Sample, Subsample, Subset, Biota, Dataset, Gear, Taxon, ... | `CB/original.xlsx` (the current export is in git; read "A new CRITTERBASE export" below before replacing it) |
 | OGSL | Archambault, P., Grant, C. and Treau De Coeli, L. (2026) "Ecological Characterization of Benthos and Physicochemical Properties of Sediments (Granulometry, Organic Matter, Pigments) from the Amundsen Missions (2007-2024)." doi:10.26071/805a32b6-347b-49e0 (CC-BY 4.0). Darwin Core archive from the OGSL catalogue: `OGSL/OGSL.ipynb` downloads version 1 itself when its input files are missing. For a newer version, look up its zip file and file names in the catalogue and change `DOWNLOAD_URL`, `INPUT_DIR` and the file names at the top of the notebook | `OGSL/DwC_ulaval_biome_amd_v1/` (folder name `INPUT_DIR` in `OGSL/OGSL.ipynb`); dataset metadata in `OGSL/dataset_info.xlsx` |
 | GEBCO grid | Downloaded by `GEBCO/gebco_download.py` (step 15, before Recovery) via OPeNDAP from CEDA (study area 49-90 N; set `GEBCO_YEAR` at the top of the script to the newest release, https://www.gebco.net) | `GEBCO/gebco_merged.tif` |
+| LME boundaries | The 18 Arctic Large Marine Ecosystems of PAME (Arctic Council), revision of 15 May 2013 (http://hdl.handle.net/11374/61). `LME_boundaries_2014/lme_download.py` downloads `LME_boundaries_2014.zip` from the [Arctic Biodiversity Data Service](https://geo.abds.is/geonetwork/cbmp/api/records/4572e579-6e05-4365-85d7-b8db81a641d7), builds the files and corrects five names; it runs before steps 6 and 20 when the files are missing. They are not in git, because no license is stated. Don't use `LME.shp.zip` of the same record (December 2026): its boundaries follow the coastline and differ off Labrador | `LME_boundaries_2014/` |
 | Seafloor geomorphology | Global Seafloor Geomorphic Features Map (Harris et al. 2014, Marine Geology 352: 4-24, https://doi.org/10.1016/j.margeo.2014.01.011), shapefiles from https://www.bluehabitats.org (its licence does not allow redistribution). Needed: `Shelf`, `Shelf_Classification`, `Slope`, `Abyssal_Classification`, `Hadal`, `Ridges`, `Spreading_ridges`, `Rift_valleys`, `Seamounts`, each with its `.shp`, `.shx`, `.dbf` and `.prj` file | `Geo/` (keep other shapefiles out: the step reads every `.shp` in the folder) |
 
-The LME boundaries (`LME_boundaries_2014/LME_2013_polygon_projected.*`), the study-area polygons (`east.wkt`,
-`west.wkt`) and all decision files are in git. The runner checks before it starts that the inputs of the chosen steps are
+The study-area polygons (`east.wkt`, `west.wkt`) and all decision files are in git. The runner checks before it starts that the inputs of the chosen steps are
 there, and lists what is missing.
 
 **A new CRITTERBASE export.** Export all datasets that are available in the portal. `CB/original.xlsx` is the export plus changes made by hand, and a new export does not have
@@ -80,7 +80,7 @@ The harvest files are too large for git, so the first run on a fresh clone must 
 5 hours (GBIF 1.5 h, OBIS 3.5 h); how they work and what to compare after a new harvest is in `HARVEST.md`.
 
 Logs: `logs/pipeline/<date_time>/`. From the merge to the final file the run took about one hour (2026-12-11, a laptop). Steps that
-query web services (WoRMS, OBIS, GBIF, PANGAEA, CRITTERBASE) keep caches in git (`Recovery/cache/`, `Date/*_cache.parquet`, `GBIF/gbif_aphiaid_cache.csv`,
+query web services (WoRMS, OBIS, GBIF, PANGAEA, CRITTERBASE) keep caches in git (`Recovery/cache/`, `Date/*_cache.parquet`, `GBIF/*_cache.csv`,
 `Filters/*_worms_cache.csv`); only records that are not in a cache are fetched.
 
 ## Rerunning with new data: decisions
@@ -141,7 +141,7 @@ The R, Python and LaTeX code that was used to create the database BENTH-MARC and
 # License and citation
 - **Code** (scripts and notebooks): MIT License, see `LICENSE`.
 - **Curated tables and documentation made for BENTH-MARC** (the decisions in the `*_manual.xlsx` files, the glossary, the workflow and column overviews, and the `.md` files): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), by Hanna Modin, Jannik Schnier and Bodil Bluhm.
-- **Material from others** is not covered by these licenses and keeps its own terms. This includes the CRITTERBASE export (`CB/original.xlsx`) and files derived from it, the OGSL files (`OGSL/`), the Large Marine Ecosystem boundaries (`LME_boundaries_2014/`), cached answers from GBIF, OBIS, WoRMS, PANGAEA and DataCite, and the citation style and LaTeX packages in `Manuscript/`.
+- **Material from others** is not covered by these licenses and keeps its own terms. This includes the CRITTERBASE export (`CB/original.xlsx`) and files derived from it, the OGSL files (`OGSL/`), cached answers from GBIF, OBIS, WoRMS, PANGAEA and DataCite, and the citation style and LaTeX packages in `Manuscript/`.
 - **The BENTH-MARC database** is published separately on Zenodo under its own license, see "Data availability".
 
 To cite the software, use `CITATION.cff` (on GitHub: "Cite this repository"). If you use the data, cite the database: https://doi.org/10.5281/zenodo.20782806.
