@@ -23,14 +23,17 @@ appended to Datasets/datasets_GBIF_OBIS_manual.xlsx and step 3 stops until each 
 positions not yet checked for land (LME_boundaries_2014/unique_stations_unreviewed.csv). The stop message is shown on screen.
 Fill the file, then rerun with --from <that step> (see "Rerunning with new data" in README.md).
 
-Some steps overwrite their input (Deduplicate cells 2 and 8; LME, GEBCO, Geo, Final in place): after a failure in
-Deduplicate rerun from absences; after a failure in LME..Final rerun from LME.
+Before the first step the runner checks that the inputs of the chosen steps are there (harvest files, CRITTERBASE export,
+geomorphology layers, R, the Jupyter kernel) and lists what is missing. A fresh clone has no harvest files: start with --from 1.
+
+Some steps overwrite their input (Deduplicate, LME, Final): always restart at the beginning of a step, never at a single cell.
 
 Kernel: "benth-marc" (set BENTH_MARC_KERNEL to use another Jupyter kernel, e.g. the one of an existing environment).
 """
 import argparse
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -75,6 +78,28 @@ AFTER = {"Validate_nomenclature/validate_nomenclature.r": [TAXA, "add-taxa"],
          "Functional_groups/functional_groups.r": [TAXA, "add-groups"]}
 DEFAULT_START = 3  # after the harvests
 
+# Inputs checked before the run: (step that reads them, step that writes them or None, files, what to do when missing).
+# Files that a step of the same run writes are not checked.
+HARVEST_HINT = "harvest files are not in git: run python run_pipeline.py --from 1 (new harvests from GBIF and OBIS)"
+GEO_LAYERS = ["Shelf", "Shelf_Classification", "Slope", "Abyssal_Classification", "Hadal", "Ridges", "Spreading_ridges",
+              "Rift_valleys", "Seamounts"]   # the layers that Geo/geo.ipynb makes the categories from
+INPUTS = [
+    ("Datasets/datasets.ipynb", "GBIF/GBIFharvest.R", ["GBIF/datasets_GBIF.parquet"], HARVEST_HINT),
+    ("Datasets/datasets.ipynb", "OBIS/OBISharvest.R", ["OBIS/datasets_OBIS.parquet"], HARVEST_HINT),
+    ("GBIF/GBIF.ipynb", "GBIF/GBIFharvest.R",
+     ["GBIF/merged_GBIF.parquet", "GBIF/west_data/verbatim.txt", "GBIF/east_data/verbatim.txt"], HARVEST_HINT),
+    ("OBIS/OBIS.ipynb", "OBIS/OBISharvest.R", ["OBIS/merged_OBIS.parquet", "OBIS/mof_OBIS.parquet"], HARVEST_HINT),
+    ("CB/CB.ipynb", None, ["CB/original.xlsx"], "CRITTERBASE export, see README.md"),
+    ("All_data/merge_all.ipynb", "GBIF/GBIF.ipynb", ["GBIF/gbif_final.parquet"], "run from step 4"),
+    ("All_data/merge_all.ipynb", "OBIS/OBIS.ipynb", ["OBIS/obis_final.parquet"], "run from step 5"),
+    ("All_data/merge_all.ipynb", "CB/CB.ipynb", ["CB/cb_final.parquet"], "run from step 6"),
+    ("All_data/merge_all.ipynb", "OGSL/OGSL.ipynb", ["OGSL/ogsl_final.parquet"], "run from step 7"),
+    ("Recovery/recovery.ipynb", "GBIF/GBIFharvest.R", ["GBIF/merged_GBIF.parquet"], HARVEST_HINT),
+    ("Recovery/recovery.ipynb", "OBIS/OBISharvest.R", ["OBIS/merged_OBIS.parquet", "OBIS/mof_OBIS.parquet"], HARVEST_HINT),
+    ("Geo/geo.ipynb", None, [f"Geo/{name}.shp" for name in GEO_LAYERS],
+     "geomorphology layers (each with its .shx, .dbf and .prj file), see README.md; without them the run can go up to --to 21"),
+]
+
 
 def command(step, *args):
     if step.endswith(".ipynb"):
@@ -83,6 +108,34 @@ def command(step, *args):
     if step.endswith(".py"):
         return [sys.executable, step, *args]
     return ["Rscript", step]
+
+
+def missing_inputs(first, last):
+    """What the steps first-last need and cannot find, as lines of text (empty = everything is there)."""
+    number = {step: i for i, (step, _) in enumerate(STEPS, 1)}
+    missing = {}   # hint -> files, each once
+    for reader, writer, files, hint in INPUTS:
+        if not first <= number[reader] <= last or (writer and first <= number[writer] < number[reader]):
+            continue
+        absent = missing.setdefault(hint, [])
+        absent += [f for f in files if not (ROOT / f).exists() and f not in absent]
+    lines = [f"{', '.join(files)}\n    -> {hint}" for hint, files in missing.items() if files]
+
+    chosen = [step for step, _ in STEPS[first - 1:last]]
+    if any(step.lower().endswith(".r") for step in chosen) and not shutil.which("Rscript"):
+        lines.append("Rscript\n    -> install R and put its bin folder on the PATH")
+    elif "GBIF/GBIFharvest.R" in chosen:   # asked through R, which also reads ~/.Renviron
+        names = ["GBIF_USER", "GBIF_PWD", "GBIF_EMAIL"]
+        code = "cat(nzchar(Sys.getenv(c('" + "','".join(names) + "'))))"
+        result = subprocess.run(["Rscript", "-e", code], cwd=ROOT, capture_output=True, text=True)
+        unset = [name for name, value in zip(names, result.stdout.split()) if value != "TRUE"]
+        if unset:
+            lines.append(f"{', '.join(unset)}\n    -> GBIF account, set them in ~/.Renviron (see README.md)")
+    if any(step.endswith(".ipynb") for step in chosen):
+        from jupyter_client.kernelspec import KernelSpecManager
+        if KERNEL not in KernelSpecManager().find_kernel_specs():
+            lines.append(f"Jupyter kernel {KERNEL}\n    -> python -m ipykernel install --user --name {KERNEL}, or set BENTH_MARC_KERNEL")
+    return lines
 
 
 def stop_message(log, most=25):
@@ -110,6 +163,11 @@ def main():
         return 0
     if not 1 <= args.start <= args.stop <= len(STEPS):
         parser.error(f"--from/--to must satisfy 1 <= from <= to <= {len(STEPS)}")
+
+    missing = missing_inputs(args.start, args.stop)
+    if missing:
+        print(f"NOT STARTED: inputs of steps {args.start}-{args.stop} are missing:\n\n  " + "\n  ".join(missing))
+        return 1
 
     log_dir = ROOT / "logs" / "pipeline" / datetime.now().strftime("%Y-%m-%d_%H%M")
     log_dir.mkdir(parents=True, exist_ok=True)

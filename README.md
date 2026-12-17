@@ -18,7 +18,7 @@ As the Arctic Ocean undergoes rapid environmental change and is subjected to inc
 <I><B>Figure 1.</B> Spatial distribution of sampling stations in the BENTH-MARC database. The Arctic Large Marine Ecosystems (purple lines) define the main study area. The Large Marine Ecosystems are Labrador Sea (LS), Hudson Bay (HB), Baffin Bay (BB), Beaufort Sea (BeS), Chukchi Sea (CS), West Bering Sea (WBS), East Bering Sea (EBS), Aleutian Islands (AI), East Siberian Sea (ESS), Laptev Sea (LS), Kara Sea (KS), Barents Sea (BaS), Norwegian Sea (NS), Iceland (I), Faroe Plateau (FP), Greenland Sea (GS), North Canadian Archipelago (NCA) and Central Arctic Ocean (CAO).</I>
 
 # Data sources
-BENTH-MARC includes publicly available, and previously unpublished, georeferenced and morphologically identified metazoan datasets of meio-, macro- and megabenthos in the Arctic LMEs. Only invertebrates were included, more specifically from the following phyla: Annelida, Mollusca, Arthropoda, Echinodermata, Cnidaria, Porifera, Sipuncula, Bryozoa, Chordata, Brachiopoda, Nematoda, Nemertea, Tardigrada, Platyhelminthes, Hemichordata, Kinorhyncha, Priapulida, Loricifera, Phoronida and Entoprocta. Data were extracted from GBIF and OBIS on 2026-05-05. The records were downloaded using the R packages rGBIF and robis, which offer programmatic access to the application programming interface (API) of GBIF and OBIS. To access associated metadata and information, complementary downloads targeted the related Extended Measurement or Fact (eMoF) extensions. The GBIF downloads are available at at https://doi.org/10.15468/dd.a8vs9g26 and https://doi.org/10.15468/dd.qvy3m627. Data from CRITTERBASE were downloaded through Alfred Wegener’s Institute’s dedicated web portal on 2026-02-06. Data from OGSL were obtained from the laboratory of P. Archambault (personal communication, 11 March 2026). References to all included datasets are available in the datasets.csv file.
+BENTH-MARC includes publicly available, and previously unpublished, georeferenced and morphologically identified metazoan datasets of meio-, macro- and megabenthos in the Arctic LMEs. Only invertebrates were included, more specifically from the following phyla: Annelida, Mollusca, Arthropoda, Echinodermata, Cnidaria, Porifera, Sipuncula, Bryozoa, Chordata, Brachiopoda, Nematoda, Nemertea, Tardigrada, Platyhelminthes, Hemichordata, Kinorhyncha, Priapulida, Loricifera, Phoronida and Entoprocta. Data were extracted from GBIF and OBIS on 2026-05-05. The records were downloaded using the R packages rGBIF and robis, which offer programmatic access to the application programming interface (API) of GBIF and OBIS. To access associated metadata and information, complementary downloads targeted the related Extended Measurement or Fact (eMoF) extensions. The GBIF downloads are available at https://doi.org/10.15468/dd.a8vs9g and https://doi.org/10.15468/dd.qvy3m6. Data from CRITTERBASE were downloaded through Alfred Wegener’s Institute’s dedicated web portal on 2026-02-06. Data from OGSL were obtained from the laboratory of P. Archambault (personal communication, 11 March 2026). References to all included datasets are available in the datasets.csv file.
 
 # Counts, densities and biomass (from version 2, in preparation)
 Sources report quantities in different ways: as numbers of animals in a sample, as numbers per square metre, as percentages, or as weights with or without a stated unit. The Recovery step (`Recovery/recovery.ipynb`) fills missing values from the source records, the eMoF extensions, CRITTERBASE and the datasets' publications, and keeps them apart as follows:
@@ -40,7 +40,7 @@ repository root with `run_pipeline.py`; steps that need a curator's decision sto
 1. Python: `conda env create -f environment.yml`, `conda activate benth-marc`, then
    `python -m ipykernel install --user --name benth-marc` (the Jupyter kernel the runner uses; set the environment
    variable `BENTH_MARC_KERNEL` to use another kernel).
-2. R (4.5): `Rscript install_R_packages.R`.
+2. R (4.5), with `Rscript` on the PATH: `Rscript install_R_packages.R`.
 3. GBIF account (https://www.gbif.org): set the environment variables `GBIF_USER`, `GBIF_PWD` and `GBIF_EMAIL`, e.g. in
    `~/.Renviron`. Needed for the GBIF download only.
 
@@ -48,22 +48,36 @@ repository root with `run_pipeline.py`; steps that need a curator's decision sto
 
 | Input | Where to get it | Put it in |
 |---|---|---|
-| CRITTERBASE | Export of the datasets from the CRITTERBASE portal of the Alfred Wegener Institute (https://critterbase.awi.de) as one Excel file with the sheets Cruise, Station, Device, Sample, Subsample, Subset, Biota, Dataset, Gear, Taxon, ... | `CB/original.xlsx` (the current export is in git) |
-| OGSL | Archambault, P., Grant, C. and Treau De Coeli, L. (2026) "Ecological Characterization of Benthos and Physicochemical Properties of Sediments (Granulometry, Organic Matter, Pigments) from the Amundsen Missions (2007-2024)." doi:10.26071/805a32b6-347b-49e0 (CC-BY 4.0). Darwin Core archive from the OGSL catalogue: `OGSL/OGSL.ipynb` downloads it itself when its input folder is missing (delete or rename the folder to get a newer version) | `OGSL/DwC_ulaval_biome_amd_v1/` (folder name `INPUT_DIR` in `OGSL/OGSL.ipynb`); dataset metadata in `OGSL/dataset_info.xlsx` |
+| CRITTERBASE | Export of the datasets from the CRITTERBASE portal of the Alfred Wegener Institute (https://critterbase.awi.de) as one Excel file with the sheets Cruise, Station, Device, Sample, Subsample, Subset, Biota, Dataset, Gear, Taxon, ... | `CB/original.xlsx` (the current export is in git; read "A new CRITTERBASE export" below before replacing it) |
+| OGSL | Archambault, P., Grant, C. and Treau De Coeli, L. (2026) "Ecological Characterization of Benthos and Physicochemical Properties of Sediments (Granulometry, Organic Matter, Pigments) from the Amundsen Missions (2007-2024)." doi:10.26071/805a32b6-347b-49e0 (CC-BY 4.0). Darwin Core archive from the OGSL catalogue: `OGSL/OGSL.ipynb` downloads version 1 itself when its input files are missing. For a newer version, look up its zip file and file names in the catalogue and change `DOWNLOAD_URL`, `INPUT_DIR` and the file names at the top of the notebook | `OGSL/DwC_ulaval_biome_amd_v1/` (folder name `INPUT_DIR` in `OGSL/OGSL.ipynb`); dataset metadata in `OGSL/dataset_info.xlsx` |
 | GEBCO grid | Downloaded by `GEBCO/gebco_download.py` (step 15, before Recovery) via OPeNDAP from CEDA (study area 49-90 N; set `GEBCO_YEAR` at the top of the script to the newest release, https://www.gebco.net) | `GEBCO/gebco_merged.tif` |
-| Seafloor geomorphology | Global Seafloor Geomorphic Features Map (Harris et al. 2014, Marine Geology 352: 4-24, https://doi.org/10.1016/j.margeo.2014.01.011), shapefiles from https://www.bluehabitats.org (its licence does not allow redistribution) | `Geo/*.shp` |
+| Seafloor geomorphology | Global Seafloor Geomorphic Features Map (Harris et al. 2014, Marine Geology 352: 4-24, https://doi.org/10.1016/j.margeo.2014.01.011), shapefiles from https://www.bluehabitats.org (its licence does not allow redistribution). Needed: `Shelf`, `Shelf_Classification`, `Slope`, `Abyssal_Classification`, `Hadal`, `Ridges`, `Spreading_ridges`, `Rift_valleys`, `Seamounts`, each with its `.shp`, `.shx`, `.dbf` and `.prj` file | `Geo/` (keep other shapefiles out: the step reads every `.shp` in the folder) |
 
 The LME boundaries (`LME_boundaries_2014/LME_2013_polygon_projected.*`), the study-area polygons (`east.wkt`,
-`west.wkt`) and all decision files are in git.
+`west.wkt`) and all decision files are in git. The runner checks before it starts that the inputs of the chosen steps are
+there, and lists what is missing.
+
+**A new CRITTERBASE export.** Export all datasets that are available in the portal. `CB/original.xlsx` is the export plus changes made by hand, and a new export does not have
+them. Before you replace the file:
+1. Copy the rows with a text in column `BENTHMARC_note` (sheets Station, Device, Sample, Subsample, Subset and Biota) into the
+   new file, with the column itself. They were added from publications (45 stations, 249 Biota rows) and have IDs from 9000001 up.
+   If the new export does not have their datasets, also copy the rows of "Benthos European Arctic ArcOD Kröncke (1994)" and
+   "(1998)" in the sheet Dataset (these have no note).
+2. Compare the projects in the sheet Dataset with those in the old file. A project that is only in the new file is either new or
+   was removed by hand earlier because of its licence. Check the licence before you keep it.
+3. Delete e-mail addresses from the sheet Person.
 
 ## Run
 
 ```
 python run_pipeline.py --list        # the 23 steps
-python run_pipeline.py --from 1      # new harvests from GBIF (download DOIs written to GBIF/harvest_*.txt) and OBIS, then everything else
-python run_pipeline.py               # without new harvests: from Datasets/datasets.ipynb (step 3) to the final file
+python run_pipeline.py --from 1      # FIRST RUN, or new data: harvests from GBIF (download DOIs written to GBIF/harvest_*.txt) and OBIS, then everything else
+python run_pipeline.py               # later runs without new harvests: from Datasets/datasets.ipynb (step 3) to the final file
 python run_pipeline.py --from 16     # restart at a step after filling a review file
 ```
+
+The harvest files are too large for git, so the first run on a fresh clone must start with `--from 1`. The harvests took about
+5 hours (GBIF 1.5 h, OBIS 3.5 h); how they work and what to compare after a new harvest is in `HARVEST.md`.
 
 Logs: `logs/pipeline/<date_time>/`. From the merge to the final file the run took about one hour (2026-12-11, a laptop). Steps that
 query web services (WoRMS, OBIS, GBIF, PANGAEA, CRITTERBASE) keep caches in git (`Recovery/cache/`, `Date/*_cache.parquet`, `GBIF/gbif_aphiaid_cache.csv`,
@@ -88,6 +102,7 @@ screen. Only new positions for the land check stay in a separate file.
 | 12 `Filters/taxon_filter_check.py` | taxa where the taxon filter (including the taxa left out at the harvests) and WoRMS (functional group, marine / brackish / freshwater / terrestrial, extinct, parasitic) do not agree | stops; full tables in `Filters/taxon_filter_check.xlsx` | type what should happen to each taxon (`keep` / `remove` / `later`; sheet `readme` explains it) in `Filters/taxon_filter_manual.xlsx`, or change the rule or manual file named there, 12 |
 | 13 `Filters/filters.ipynb` | taxa without a decision | safety net: steps 9-11 already stop for these (`Filters/taxa_without_decision.csv`) | see the rows of steps 9-11 |
 | 13 `Filters/filters.ipynb` | datasets with records named only by a phylum or Copepoda | adds the datasets to the file, stops | fill `decision` in `Filters/low_resolution_manual.xlsx`, 13 |
+| 13 `Filters/filters.ipynb` | datasets with records of medusa-dominated hydrozoans | adds the datasets to the file, stops | fill `decision` (`keep` / `remove`) in `Filters/medusa_manual.xlsx`, sheet `datasets`, 13 |
 | 13 `Filters/filters.ipynb` | new original names of medusa-dominated hydrozoans | adds the names to the file, stops | fill `decision` (hydroid / medusa / both) in `Filters/hydroid_names_manual.xlsx`, sheet `names`, 13 |
 | 13 `Filters/filters.ipynb` | taxa that should be removed (pelagic, parasitic, non-marine, ...) | not detected here: step 12 compares the lists with WoRMS | optional: add rules to `Filters/taxon_removals_manual.xlsx`, 12 |
 | 14 `Date/date.ipynb` | year conflicts | listed in `Date/date_conflicts.csv` | optional: lists in the notebook's first code cell, 14 |
@@ -96,10 +111,16 @@ screen. Only new positions for the land check stay in a separate file.
 | 16 `Recovery/recovery.ipynb` | datasets with organismQuantityType "individuals per area" | adds them to the file, stops | check the PANGAEA unit and fill `pangaea_units` and `checked` in `Recovery/individuals_per_area_units.csv`, 16 |
 | 16 `Recovery/recovery.ipynb` | a decided dataset republished under a new key | stops (decision matches no record) | add the new key to the decision or setting, 16 |
 | 17 `Gear/gear.ipynb` | gear strings | adds them to the file, stops | decide the rows with `status` = new in `Gear/gear_categories_manual.xlsx` and clear `status`, 17 (16 if a string is marked `not a gear`) |
+| after 17, not run by the runner | datasets that may be plankton samples | nothing stops: run `python Filters/plankton_review.py` yourself after a new harvest | look at the new rows in `Filters/plankton_manual.xlsx`; for a plankton dataset set `Keep` = `remove` in `Datasets/datasets_GBIF_OBIS_manual.xlsx`, 3 |
 | 18 `Filters/absences.ipynb` | station x taxon tables without counts or biomass | adds them to the file, stops | type `remove dataset` or `keep` in `Filters/table_datasets_manual.xlsx`, 18 |
 | 19 `Deduplicate/deduplicate.ipynb` | copies of a dataset (same dataset title or same record-level `datasetName`) whose records match less than 90 %; pairs linked only by a `datasetName` and matching < 5 % are treated as not a copy | stops; the copy with most records is kept and filled from the others (`filledFromDuplicate`) | decide `copy` / `not a copy` in `Deduplicate/copy_pairs_manual.xlsx` sheet `pairs` (the step adds new pairs); optional: sheet `titles`, column `keep` + `keep_why`, to keep another copy than the largest (`kept_because` says why each copy is kept); sheet `extra_pairs` for copies whose names differ, 19 |
 | 19 `Deduplicate/deduplicate.ipynb` | the same station (position, date, complete taxon list) in two datasets with different titles, but values that contradict; or only one taxon and no date, in datasets that share few other stations | both stations are kept; does not stop | decide in `Deduplicate/station_duplicates_manual.xlsx`: sheet `stations` (`duplicate` / `not a duplicate`), sheet `undated_pairs` (`copy` / `not a copy`), 19 |
 | 20 `LME_boundaries_2014/lme.ipynb` | positions not checked for land | stops; new positions are in their own file, `LME_boundaries_2014/unique_stations_unreviewed.csv` | check them in GIS, add them to `unique_stations_manual.csv` (`remove` = x on land), 20 |
+
+**Positions on land** (step 20) are checked by hand: the new positions are shown in a GIS (for BENTH-MARC: ArcGIS Pro, polar
+stereographic base map) and looked at one by one. Positions on land get `remove` = x. Borderline cases: a position with a high
+coordinate uncertainty that seems to be on land is kept when it is close enough to the sea that the mismatch is probably due
+to the low precision of the coordinates.
 
 **Taxa to leave out** are listed in one place: `Filters/taxon_removals_manual.xlsx`, sheet `remove`. Every rule is applied in step 13; rules
 with `harvest` = x (large groups such as birds, fish and insects) are also left out at the OBIS and GBIF harvests.
@@ -115,7 +136,7 @@ The data is primarily available as two separate files; one Parquet file with all
 All files are available on Zenodo at https://doi.org/10.5281/zenodo.20782806. Usage license is under the Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0).
 
 # Code availability
-The R, Python and LaTeX code that was used to create the database BENTH-MARC and to generate this manuscript can be found in the GitHub repository benth-marc at https://github.com/hanna-modin/benth-marc. The workflow behind the database includes 19 scripts, of which five are in R and 14 in Python. Note that certain scripts are computationally intensive and require substantial CPU and memory resources. In the main folder of the GitHub repository and on Zenodo are also Excel files that give an overview of the workflow, glossary, mapping of columns from source databases to BENTH-MARC, and the main taxonomic filter. In workflow.xlsx, we have described the execution order, purpose, location, potential input and output files, and potential requirement of manual work associated with each script. The full process can be repeated without any new manual work if the same input occurrence data is used, but if new harvests from OBIS and GBIF are performed, there will be a need to manually update the filters and MoF selection based on the new datasets. In glossary.xlsx, there is an overview of all 67 columns in BENTH-MARC's main occurrence file and the 12 columns in the dataset-level file. We have specified the data types and data coverage of each column, added explanations, and marked which columns are valid Darwin Core terms. The file column_mapping.xlsx describes which column in the source databases has been mapped to which column in BENTH-MARC, whereas taxonomic_filter.xlsx gives an overview of the main taxonomic filter and its validation through WoRMS.
+The R, Python and LaTeX code that was used to create the database BENTH-MARC and to generate this manuscript can be found in the GitHub repository benth-marc at https://github.com/hanna-modin/benth-marc. The workflow behind the database has 23 steps in R and Python, run in order by `run_pipeline.py` (see "Running the pipeline"). Note that certain scripts are computationally intensive and require substantial CPU and memory resources. In the main folder of the GitHub repository and on Zenodo are also Excel files that give an overview of the workflow, glossary, and mapping of columns from source databases to BENTH-MARC. In workflow.xlsx, we have described the execution order, purpose, location, potential input and output files, and potential requirement of manual work associated with each script. The full process can be repeated without any new manual work if the same input occurrence data is used, but if new harvests from OBIS and GBIF are performed, new datasets, taxa and gear types need a decision (see "Rerunning with new data: decisions"). In glossary.xlsx, there is an overview of all 75 columns in BENTH-MARC's main occurrence file and the 21 columns in the dataset-level file. We have specified the data types and data coverage of each column, added explanations, and marked which columns are valid Darwin Core terms. The file column_mapping.xlsx describes which column in the source databases has been mapped to which column in BENTH-MARC. The taxonomic filter is in `Filters/taxon_removals_manual.xlsx`, and `Filters/taxon_filter_check.py` checks it against WoRMS; taxonomic_filter.xlsx is the older overview made for version 1.
 
 # License and citation
 - **Code** (scripts and notebooks): MIT License, see `LICENSE`.
