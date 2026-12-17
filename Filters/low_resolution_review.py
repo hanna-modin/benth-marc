@@ -105,7 +105,8 @@ def main():
     table["share_low_resolution"] = (table["n_low_resolution"] / table["n_records"]).round(3)
 
     # titles: BENTH-MARC final file first (all sources), else the OBIS/GBIF dataset table; abstracts from that table
-    final = (pd.read_parquet(FINAL_PATH, columns=["datasetKey", "datasetTitle", "acceptedScientificName"])
+    final = (pd.read_parquet(FINAL_PATH, columns=["datasetKey", "datasetTitle", "acceptedNameUsage"])
+             .rename(columns={"acceptedNameUsage": "acceptedScientificName"})  # renamed at the end of final.ipynb
              if FINAL_PATH.exists() else  # previous BENTH-MARC version; optional
              pd.DataFrame({"datasetKey": pd.Series(dtype="string"), "datasetTitle": pd.Series(dtype="string"),
                            "acceptedScientificName": pd.Series(dtype="string")}))
@@ -161,9 +162,12 @@ def main():
     if OUTPUT_PATH.exists():
         old = pd.read_excel(OUTPUT_PATH, sheet_name="datasets", dtype={"datasetKey": "string"})
         table = table.merge(old[["datasetKey", *KEPT_COLUMNS]], on="datasetKey", how="left")
-        gone = old.loc[~old["datasetKey"].isin(table["datasetKey"]) & old["decision"].notna(), "datasetKey"]
-        if len(gone):
-            print(f"{len(gone)} reviewed datasets no longer have low-resolution records (rows dropped): {list(gone)}")
+        gone = old.loc[~old["datasetKey"].isin(table["datasetKey"]) & old["decision"].notna(),
+                       ["datasetKey", "datasetTitle", "sourceDatabase", *KEPT_COLUMNS]]
+        if len(gone):  # kept since 2026-12-17: the pipeline runs this script itself, decisions must not get lost
+            gone = gone.assign(suggestion_reason="no low-resolution records in the data now; decision kept")
+            table = pd.concat([table, gone.astype(object)], ignore_index=True)
+            print(f"{len(gone)} decided datasets have no low-resolution records now (rows kept): {list(gone['datasetKey'])}")
     else:
         for column in KEPT_COLUMNS:
             table[column] = pd.NA

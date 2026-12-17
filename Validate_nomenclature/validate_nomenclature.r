@@ -12,9 +12,9 @@ setwd(file.path(root, "Validate_nomenclature"))
 
 # Input: the AphiaIDs of the merged data (All_data/unique_aphiaIDs.csv, written by All_data/merge_all.ipynb). Only IDs
 # that are not yet in validated_nomenclature_manual.xlsx (the curator's file, read by Filters/filters.ipynb) are looked
-# up in WoRMS. They are written to validated_nomenclature_new.xlsx: the curator reviews them (remove = x for taxa to
-# drop; flagged / flaggedComment) and appends the rows to validated_nomenclature_manual.xlsx. Filters/filters.ipynb
-# stops while an AphiaID of the data has no row there. (Until 2026-12-11 the input was a hand-made update_aphiaID.csv.)
+# up in WoRMS and written to validated_nomenclature_new.xlsx. taxa_decisions.py add-taxa (run by run_pipeline.py right after
+# this script, since 2026-12-17) appends them to validated_nomenclature_manual.xlsx, where the curator decides them (column
+# decision = keep / remove; flagged / flaggedComment). (Until 2026-12-11 the input was a hand-made update_aphiaID.csv.)
 #
 # REFRESH MODE (added 2026-12-12, user: standardize all names against WoRMS at the same time after a new harvest):
 # `Rscript Validate_nomenclature/validate_nomenclature.r --refresh` looks up EVERY AphiaID of the input again (not only
@@ -66,7 +66,8 @@ if (refresh) {
 }
 
 # load existing cache (a named list saved as RDS) into an environment
-cache_env <- list2env(if (file.exists(cache_file)) readRDS(cache_file) else list(), parent = emptyenv())
+# (ids without an answer are not kept in the cache, so they are asked again)
+cache_env <- list2env(if (file.exists(cache_file)) Filter(Negate(is.null), readRDS(cache_file)) else list(), parent = emptyenv())
 
 ids_to_process <- ids[!vapply(as.character(ids), exists, logical(1), envir = cache_env)]
 if (length(ids_to_process) == 0) {
@@ -95,7 +96,7 @@ if (length(ids_to_process) == 0) {
 						assign(as.character(id), as.list(rec[1, , drop = FALSE]), envir = cache_env)
 						tryCatch(saveRDS(as.list(cache_env), cache_file), error = function(e) message("Failed saving cache: ", e$message))
 					} else {
-						assign(as.character(id), NULL, envir = cache_env)
+						message("No WoRMS record for AphiaID ", id)
 					}
 				}
 			}
@@ -147,7 +148,6 @@ if (refresh) {
 }
 write.csv(results, output_csv, row.names = FALSE)
 message("Wrote ", nrow(results), " rows to ", output_csv)
-results$remove <- NA_character_
 results$flagged <- NA
 results$flaggedComment <- NA_character_
 # Same columns in the same order as the manual file, so the rows can be pasted into it as they are. Columns of the
@@ -160,6 +160,6 @@ if (file.exists(manual_file)) {
 	results <- results[, c(manual_cols, extra_cols), drop = FALSE]
 }
 write_xlsx(results, "validated_nomenclature_new.xlsx")
-message("Review validated_nomenclature_new.xlsx and append its rows to ", manual_file)
+message("Next: python Validate_nomenclature/taxa_decisions.py add-taxa (appends the rows to ", manual_file, ")")
 
 # Extract the vali

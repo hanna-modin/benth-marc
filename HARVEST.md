@@ -11,9 +11,13 @@ How to harvest, what was decided, and what to do at the next harvest. Logs, evid
 - OBIS: west 3,837,577, east 4,045,711 records downloaded; 1,732,618 in `merged_OBIS.parquet`, 369 datasets.
 - Real run stopped at step 13 (641 new AphiaIDs, 300 records without one). A trial run on a scratch copy reached the end: all
   open decisions are in `Review_2026-12-17/open_decisions.xlsx`. The 641 taxa and 689 functional-group rows are appended (2026-12-17). The 78 new datasets are in
-  `Datasets/datasets_GBIF_OBIS_manual.xlsx`, undecided (suggestions in `Reason`). After the rest: `--from 9`.
+  `Datasets/datasets_GBIF_OBIS_manual.xlsx`, decided by the user 2026-12-17 (6 keep, 72 remove); step 3 passed. The rest is decided too, except the land positions; state of the run: `MIGRATION.md`.
 - Previous harvest (2026-12-12: GBIF 10.15468/dl.kkesqf and dl.sfad8q, 3,049,743; OBIS 1,700,662): copies in
   `GBIF/`, `OBIS/` and `Final/harvest_2026-12-12/`.
+- Fish, turtle and salp datasets came back in this harvest: the small vertebrate groups that the older exclusion lists had were not marked
+  `harvest` = x on 2026-12-16. Marked 2026-12-17 (user; now 28 rules): Holocephali, Petromyzonti, Myxini, Chondrostei, Holostei, Leptocardii,
+  Thaliacea, Testudines. Takes effect at the next harvest; step 13 removes their records from this one. Not covered: chordates without
+  a class (GBIF 14,716, OBIS 8,043, e.g. Actinopterygii; Tunicata holds sea squirts too, so it must not be left out).
 - 21 phyla: those of the May 2026 harvest plus Gastrotricha (WoRMS 2078).
 - May 2026 harvest (2026-05-05, for comparison): GBIF 2,746,900 and OBIS 1,533,558 records; processed files in
   `GBIF/harvest_2026-05/` and `OBIS/harvest_2026-05/`; raw files in the user's local backup. Its two GBIF DOIs are
@@ -25,7 +29,7 @@ How to harvest, what was decided, and what to do at the next harvest. Logs, evid
   Keys are translated in `GBIF/gbif_taxon_keys_manual.xlsx` (built by `GBIF/gbif_taxon_keys.py`; 21 phyla).
 - Taxa left out at both harvests (since 2026-12-16): the rules with `harvest` = x in `Filters/taxon_removals_manual.xlsx`, sheet
   `remove`: the ONLY list to edit. Every rule there is applied by the filter (step 13); mark only large groups, because a marked
-  taxon comes back only with a new harvest. 20 marked now. OBIS matches the names (`Filters/harvest_exclusions.R`); for GBIF
+  taxon comes back only with a new harvest. 28 marked now. OBIS matches the names (`Filters/harvest_exclusions.R`); for GBIF
   `gbif_taxon_keys.py` finds the COL XR key (run by the runner before step 1) and stops only on an uncertain match.
   Sheet `exceptions` = taxa inside a marked group that are downloaded anyway (Halacaridae, benthic Cyclopoida).
   Cyclopoida has no COL XR key: downloaded from GBIF, removed by the filter.

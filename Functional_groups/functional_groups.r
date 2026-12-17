@@ -359,12 +359,12 @@ if ("--refresh" %in% commandArgs(trailingOnly = TRUE)) {
 }
 
 # Input (since 2026-12-11): the accepted AphiaIDs (valid_AphiaID) of Validate_nomenclature/validated_nomenclature_manual.xlsx
-# whose rows are not marked remove = x, minus those already in functional_groups_manual.xlsx (the curator's file, read
-# by Filters/filters.ipynb). Results go to functional_groups_new.xlsx: the curator marks remove = x (e.g. pelagic
-# functional groups) and appends the rows to functional_groups_manual.xlsx. Filters/filters.ipynb stops while an
-# accepted AphiaID of the data has no row there. (Before: a hand-made valid_aphiaIDs.csv.)
+# whose rows are not marked decision = remove, minus those already in functional_groups_manual.xlsx (read by
+# Filters/filters.ipynb). Results go to functional_groups_new.xlsx; Validate_nomenclature/taxa_decisions.py add-groups (run
+# by run_pipeline.py right after this script, since 2026-12-17) appends them to functional_groups_manual.xlsx and stops while
+# a taxon has no decision in the nomenclature file. (Before: a hand-made valid_aphiaIDs.csv.)
 nomenclature <- readxl::read_excel(file.path(root, "Validate_nomenclature", "validated_nomenclature_manual.xlsx"))
-kept <- nomenclature[is.na(nomenclature$remove) | tolower(trimws(as.character(nomenclature$remove))) != "x", ]
+kept <- nomenclature[is.na(nomenclature$decision) | tolower(trimws(as.character(nomenclature$decision))) != "remove", ]
 new_ids <- unique(normalize_aphia_id(kept$valid_AphiaID))
 new_ids <- new_ids[!is.na(new_ids)]
 manual_file <- "functional_groups_manual.xlsx"
@@ -539,7 +539,7 @@ if (file.exists(manual_file)) {
 taxonomic_filter_workbook <- list()
 taxonomic_filter_workbook[[taxonomic_filter_sheet]] <- taxonomic_filter_out
 write_xlsx(taxonomic_filter_workbook, taxonomic_filter_xlsx)
-message("Wrote results to: ", taxonomic_filter_xlsx, ": review (remove = x) and append the rows to ", manual_file)
+message("Wrote results to: ", taxonomic_filter_xlsx, ". Next: python Validate_nomenclature/taxa_decisions.py add-groups (appends the rows to ", manual_file, ")")
 
 
 # Change reset_checkpoint = TRUE to reset_checkpoint = FALSE to resume from where it stopped if interrupted.

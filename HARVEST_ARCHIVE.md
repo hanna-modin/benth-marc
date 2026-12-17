@@ -1044,3 +1044,14 @@ With COL XR the exclusion keys of the request (pred_not) must be translated too 
 - `lme.ipynb`: leftover papermill cell `ALLOW_UNREVIEWED = True` (test of 2026-12-14) removed. Because of it the land check did not stop in the runs of
   2026-12-15; 2 positions were kept unchecked.
 - Test on the scratch copy: step 9 with all 78 set to keep = last night's `merged_all.parquet` in every column (4,369,338 records).
+
+## New cases appended automatically everywhere (2026-12-17, user)
+
+- `review_stop.py` (messages, runs the review scripts), `Validate_nomenclature/taxa_decisions.py`, `GBIF/missing_aphia_decisions.py`: new. Gear, Recovery
+  (count/density, observedindividualcount, individuals per area), low-resolution, medusa and absences steps add their new rows themselves, then stop.
+  Absences decisions moved from the notebook to `Filters/table_datasets_manual.xlsx`. Land positions stay in their own file.
+- Nomenclature file: `remove` (x) became `decision` (keep 13,377 / remove 1,048 older rows), plus `decided_by`, `worms_info`, `suggestion`.
+- First use: 641 new taxa -> 622 remove and 16 keep by the rules, 3 by the user (Oenopota schantaricum, Anomalisipho virgatus keep; Asellus aquaticus
+  aquaticus remove, freshwater). GBIF names: one left for the user, Ceritellopsis parvula removed (extinct). Gear "none specified" = not a gear.
+- Bug fixed: `Filters/low_resolution_review.py` read `acceptedScientificName` from the final file (renamed acceptedNameUsage). It and
+  `medusa_review.py` now keep the rows of decided datasets that are absent from a harvest.

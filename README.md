@@ -75,27 +75,30 @@ New harvests bring new datasets, names, gear strings and quantities. The decisio
 earlier decisions; only new cases need one. Run the review scripts from the repository root. Close the files in Excel
 before running a step.
 
+The steps add new cases to the decision files by themselves, go on when nothing is undecided, and otherwise stop with instructions on
+screen. Only new positions for the land check stay in a separate file.
+
 | Step (number in `--list`) | What is new | What happens | What to do, then rerun with `--from` |
 |---|---|---|---|
-| 3 `Datasets/datasets.ipynb` | datasets | appended automatically to `Datasets/datasets_GBIF_OBIS_manual.xlsx` with `Keep` empty; stops until all are decided (step 9 checks it too) | fill `Keep` = `keep` (wholly or partly benthic) or `remove`; optional `uncertain` = x and `Reason`, 3 |
+| 3 `Datasets/datasets.ipynb` | datasets | appended automatically to `Datasets/datasets_GBIF_OBIS_manual.xlsx` with `Keep` empty; stops until all are decided (step 9 checks it too) | fill `Keep` = `keep` (wholly or partly benthic) or `remove`; optional `uncertain` = x, 3 |
 | 4 `GBIF/GBIF.ipynb` | datasets that publish one observation as two records (`PAIRED_MEASUREMENTS`) | stops when the dataset is gone or its records no longer form pairs | update or delete the rule in the notebook, 4 |
-| 9 `All_data/merge_all.ipynb` | GBIF taxa without AphiaID | listed in `All_data/gbif_missing_aphiaID.xlsx`; step 13 stops | fill `aphiaID` or `remove` = x in `GBIF/gbif_missing_aphiaID_manual.xlsx`, 9 |
-| 10 `validate_nomenclature.r` | AphiaIDs | WoRMS records in `Validate_nomenclature/validated_nomenclature_new.xlsx`; step 13 stops | review (`remove` = x, `flagged`, `flaggedComment`) and append the rows to `validated_nomenclature_manual.xlsx`, 11 |
-| 11 `functional_groups.r` | accepted taxa | functional groups in `Functional_groups/functional_groups_new.xlsx`; step 13 stops | review (`remove` = x) and append the rows to `functional_groups_manual.xlsx`, 12 |
+| 9 `All_data/merge_all.ipynb` | GBIF taxa without AphiaID | appended to `GBIF/gbif_missing_aphiaID_manual.xlsx`; names that a taxon rule removes get `remove` = x by themselves (`decided_by` = auto); stops for the others | fill `aphiaID` or `remove` = x, 9 |
+| 10 `validate_nomenclature.r` | AphiaIDs | looked up in WoRMS and appended to `Validate_nomenclature/validated_nomenclature_manual.xlsx`; taxa that your rules settle are decided by themselves (`decided_by` = auto, worked out again on every run) | nothing here: step 11 stops for the others |
+| 11 `functional_groups.r` | accepted taxa | functional groups appended to `Functional_groups/functional_groups_manual.xlsx`; stops while a taxon has no decision | type `keep` or `remove` in column `decision` of `validated_nomenclature_manual.xlsx` (help: `worms_info`, `suggestion`), 11 |
 | 12 `Filters/taxon_filter_check.py` | taxa where the taxon filter (including the taxa left out at the harvests) and WoRMS (functional group, marine / brackish / freshwater / terrestrial, extinct, parasitic) do not agree | stops; full tables in `Filters/taxon_filter_check.xlsx` | type what should happen to each taxon (`keep` / `remove` / `later`; sheet `readme` explains it) in `Filters/taxon_filter_manual.xlsx`, or change the rule or manual file named there, 12 |
-| 13 `Filters/filters.ipynb` | taxa without a decision | stops, `Filters/taxa_without_decision.csv` | see the rows of steps 9-11 |
-| 13 `Filters/filters.ipynb` | datasets with records named only by a phylum or Copepoda | stops | `python Filters/low_resolution_review.py`, fill `decision` in `Filters/low_resolution_manual.xlsx`, 13 |
+| 13 `Filters/filters.ipynb` | taxa without a decision | safety net: steps 9-11 already stop for these (`Filters/taxa_without_decision.csv`) | see the rows of steps 9-11 |
+| 13 `Filters/filters.ipynb` | datasets with records named only by a phylum or Copepoda | adds the datasets to the file, stops | fill `decision` in `Filters/low_resolution_manual.xlsx`, 13 |
 | 13 `Filters/filters.ipynb` | taxa that should be removed (pelagic, parasitic, non-marine, ...) | not detected here: step 12 compares the lists with WoRMS | optional: add rules to `Filters/taxon_removals_manual.xlsx`, 12 |
 | 14 `Date/date.ipynb` | year conflicts | listed in `Date/date_conflicts.csv` | optional: lists in the notebook's first code cell, 14 |
-| 16 `Recovery/recovery.ipynb` | counts with decimals or density units | stops | `python Recovery/count_density_review.py`, decide in `Recovery/count_density_manual.xlsx`, 16 |
-| 16 `Recovery/recovery.ipynb` | datasets with `observedindividualcount` | stops | `python Recovery/observedindividualcount_review.py`, decide in `Recovery/observedindividualcount_manual.xlsx`, 16 |
-| 16 `Recovery/recovery.ipynb` | datasets with organismQuantityType "individuals per area" | stops | check the PANGAEA unit and add the dataset to `Recovery/individuals_per_area_units.csv`, 16 |
+| 16 `Recovery/recovery.ipynb` | counts with decimals or density units | adds them to the file, stops | decide in `Recovery/count_density_manual.xlsx`, 16 |
+| 16 `Recovery/recovery.ipynb` | datasets with `observedindividualcount` | adds them to the file, stops | decide in `Recovery/observedindividualcount_manual.xlsx`, 16 |
+| 16 `Recovery/recovery.ipynb` | datasets with organismQuantityType "individuals per area" | adds them to the file, stops | check the PANGAEA unit and fill `pangaea_units` and `checked` in `Recovery/individuals_per_area_units.csv`, 16 |
 | 16 `Recovery/recovery.ipynb` | a decided dataset republished under a new key | stops (decision matches no record) | add the new key to the decision or setting, 16 |
-| 17 `Gear/gear.ipynb` | gear strings | stops | `python Gear/gear_review.py`, decide the rows with `status` = new in `Gear/gear_categories_manual.xlsx`, 17 |
-| 18 `Filters/absences.ipynb` | station x taxon tables without counts or biomass | stops | add the dataset to `TABLE_DATASET_DECISIONS` in the notebook, 18 |
+| 17 `Gear/gear.ipynb` | gear strings | adds them to the file, stops | decide the rows with `status` = new in `Gear/gear_categories_manual.xlsx` and clear `status`, 17 (16 if a string is marked `not a gear`) |
+| 18 `Filters/absences.ipynb` | station x taxon tables without counts or biomass | adds them to the file, stops | type `remove dataset` or `keep` in `Filters/table_datasets_manual.xlsx`, 18 |
 | 19 `Deduplicate/deduplicate.ipynb` | copies of a dataset (same dataset title or same record-level `datasetName`) whose records match less than 90 %; pairs linked only by a `datasetName` and matching < 5 % are treated as not a copy | stops; the copy with most records is kept and filled from the others (`filledFromDuplicate`) | decide `copy` / `not a copy` in `Deduplicate/copy_pairs_manual.xlsx` sheet `pairs` (the step adds new pairs); optional: sheet `titles`, column `keep` + `keep_why`, to keep another copy than the largest (`kept_because` says why each copy is kept); sheet `extra_pairs` for copies whose names differ, 19 |
 | 19 `Deduplicate/deduplicate.ipynb` | the same station (position, date, complete taxon list) in two datasets with different titles, but values that contradict; or only one taxon and no date, in datasets that share few other stations | both stations are kept; does not stop | decide in `Deduplicate/station_duplicates_manual.xlsx`: sheet `stations` (`duplicate` / `not a duplicate`), sheet `undated_pairs` (`copy` / `not a copy`), 19 |
-| 20 `LME_boundaries_2014/lme.ipynb` | positions not checked for land | stops; listed in `LME_boundaries_2014/unique_stations_unreviewed.csv` | check them in GIS, add them to `unique_stations_manual.csv` (`remove` = x on land), 20 |
+| 20 `LME_boundaries_2014/lme.ipynb` | positions not checked for land | stops; new positions are in their own file, `LME_boundaries_2014/unique_stations_unreviewed.csv` | check them in GIS, add them to `unique_stations_manual.csv` (`remove` = x on land), 20 |
 
 **Taxa to leave out** are listed in one place: `Filters/taxon_removals_manual.xlsx`, sheet `remove`. Every rule is applied in step 13; rules
 with `harvest` = x (large groups such as birds, fish and insects) are also left out at the OBIS and GBIF harvests.

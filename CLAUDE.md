@@ -29,6 +29,8 @@ gear strings or count/density candidates need a curator's decision. API caches a
   First real runs 2026-12-11 (from the merge). README "Running the pipeline" = setup, inputs, review loop. Data files are gitignored;
   `*.xlsx` is in `.gitignore` too, but 19 manual xlsx files are tracked anyway. New ones (e.g.
   `Filters/low_resolution_manual.xlsx`) need `git add -f` if the user wants them in git.
+- **User rule 2026-12-17: as automatic as possible.** A step adds new cases to its manual file itself, goes on when nothing is undecided, else stops
+  with instructions (`review_stop.py`; the runner shows them). Exception: new land positions stay in `unique_stations_unreviewed.csv`.
 - Many notebooks overwrite the same file several times (MoF, Final), so rerunning one cell can apply a fix twice.
 
 ## Current pipeline (from `workflow.xlsx`)
@@ -38,9 +40,10 @@ Harvest (`GBIF/GBIFharvest.R` (dataset metadata from the EML: `GBIF/gbif_dataset
 `GBIF.ipynb`, `OBIS.ipynb`, `CB.ipynb`, `OGSL.ipynb`, `GBIF/gbif_aphiaid.py` (AphiaIDs from the publisher's
 scientificNameID, else WoRMS name match; replaced `gbifID_to_aphiaID.R` 2026-12-12) → `All_data/merge_all.ipynb` (last cell:
 position/depth corrections from `Corrections/record_corrections_manual.xlsx`) →
-`Validate_nomenclature/validate_nomenclature.r` → `Functional_groups/functional_groups.r` (new ids -> `*_new.xlsx`, curator
-appends to the manual files; `--refresh` in both = all ids again + `Validate_nomenclature/worms_refresh_review.py`;
-functional groups also write a `parasitic` column from WoRMS, 2026-12-13) →
+`Validate_nomenclature/validate_nomenclature.r` → `Functional_groups/functional_groups.r` (new ids -> `*_new.xlsx`, appended automatically; `--refresh` in both = all ids again + `Validate_nomenclature/worms_refresh_review.py`;
+functional groups also write a `parasitic` column from WoRMS, 2026-12-13; since 2026-12-17 `Validate_nomenclature/taxa_decisions.py`,
+run by the runner around steps 10-13, appends the new rows itself and decides what the rules settle: column `decision` = keep / remove replaced
+`remove` in the nomenclature file; `decided_by` = auto rows are recomputed every run; step 11 stops on undecided taxa) →
 `Filters/taxon_filter_check.py` (since 2026-12-16: compares the taxon filter with WoRMS functional groups,
 environment, isExtinct, parasitism; removes nothing; stops on undecided rows of `Filters/taxon_filter_manual.xlsx`; tables in
 `Filters/taxon_filter_check.xlsx`; `Filters/taxon_removals_manual.xlsx` is also the list of the harvests: rules with `harvest` = x) →

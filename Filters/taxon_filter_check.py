@@ -1,6 +1,6 @@
 """Check the taxonomic filter against WoRMS BEFORE it is applied (pipeline step between functional_groups.r and filters.ipynb).
 
-The filter = four lists that Filters/filters.ipynb applies: `remove` = x in validated_nomenclature_manual.xlsx and in
+The filter = four lists that Filters/filters.ipynb applies: `decision` = remove in validated_nomenclature_manual.xlsx, `remove` = x in
 functional_groups_manual.xlsx, and the sheets `keep_phyla` and `remove` (with `exceptions`) of taxon_removals_manual.xlsx. The
 rules with harvest = x (large groups) are also left out at both harvests. This step changes none of them and removes no records: it compares them with WoRMS
 (functional groups, isMarine / isBrackish / isFreshwater / isTerrestrial, isExtinct, parasitism) and with each other.
@@ -20,6 +20,7 @@ Problems that need a decision (sheet `review` of Filters/taxon_filter_manual.xls
   3 removed by the filter, but WoRMS says benthic (taxa in the merged data)
   4 excluded at the harvest, but WoRMS says benthic (taxa in the raw OBIS download; vertebrates are not checked)
   5 rule contradicted by WoRMS (rules for a genus or species, not already listed above)
+New taxa that the curator decided in validated_nomenclature_manual.xlsx (decided_by = curator) are not asked again in 2 and 3.
 The review file says per taxon what happens NOW (KEPT or REMOVED). The curator types in `decision` what SHOULD happen: keep, remove,
 or later (not sure yet: leave it for now). Same as now = DONE. Different from now = CHANGE LIST: the column `how_to_change` says which
 list to edit; this script never edits the lists. Once the list is changed the row moves to the sheet `solved` by itself.
@@ -56,6 +57,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "Filters"))
 from taxon_rules import read_exceptions  # noqa: E402
 from taxonomy import accepted_taxonomy  # noqa: E402
+
+sys.path.insert(0, str(ROOT / "Validate_nomenclature"))
+from taxa_decisions import curator_removed, read_nomenclature  # noqa: E402
 
 REMOVALS = ROOT / "Filters" / "taxon_removals_manual.xlsx"
 LOW_RES = ROOT / "Filters" / "low_resolution_manual.xlsx"
@@ -259,11 +263,13 @@ class Filter:
                 raise SystemExit(f"{REMOVALS.name}: rules in sheet covered whose group rule (covered_by) is no longer in sheet remove: "
                                  f"{', '.join(lost['name'].astype(str).head(20))}. Move the ones still needed back to sheet remove, delete the others.")
         self.phyla = set(sheets["keep_phyla"]["phylum"].dropna().astype(str).str.strip())
-        self.not_removed = {(str(r["rank"]).strip(), str(r["name"]).strip()): str(r["decision"])
+        self.not_removed = {(str(r["rank"]).strip(), str(r["name"]).strip()): str(next((r[c] for c in ("decision", "why kept") if pd.notna(r.get(c))), "kept"))
                             for _, r in sheets["not_removed"].iterrows()}
         self.low_res = set(pd.read_excel(LOW_RES, sheet_name="names")["name"].dropna().astype(str).str.strip())
         self.group_x = set(groups.loc[groups["remove"].astype(str).str.strip().str.lower().eq("x"), "AphiaID"].dropna().astype(int))
-        self.nomenclature_x = set(nomenclature.loc[nomenclature["remove"].eq("x"), "AphiaID"].dropna().astype(int))
+        self.nomenclature_x = curator_removed(nomenclature)
+        # taxa decided one by one since 2026-12-17: not asked again in the review file
+        self.decided_singly = set(nomenclature.loc[nomenclature["decided_by"].eq("curator").fillna(False), "valid_AphiaID"].dropna().astype(int))
 
     @staticmethod
     def _pairs(aphia_id, taxon):
@@ -276,7 +282,7 @@ class Filter:
         """(list that removes the taxon, reason); ('', '') when it is kept. Same order as filters.ipynb. source_ids: the
         ids of the records (the nomenclature list works on those, the other lists on the accepted taxon)."""
         if set(source_ids if source_ids is not None else [aphia_id]) & self.nomenclature_x:
-            return "validated_nomenclature_manual: remove = x", ""
+            return "validated_nomenclature_manual: decision = remove", ""
         if aphia_id in self.group_x:
             return "functional_groups_manual: remove = x", ""
         if str(taxon.get("phylum") or "").strip() not in self.phyla:
@@ -362,6 +368,8 @@ def how_to_change(row):
     where = "" if pd.isna(row["where"]) else str(row["where"])
     for file in ("validated_nomenclature_manual", "functional_groups_manual"):
         if where.startswith(file):
+            if file.startswith("validated"):
+                return f"To KEEP it: in {file}.xlsx, find AphiaID {row['AphiaID']:.0f} and type keep in the column decision."
             return f"To KEEP it: in {file}.xlsx, find AphiaID {row['AphiaID']:.0f} and delete the x in the column remove."
     rule = re.search(r"rule: (\S+) ([^;]+)", where)
     if rule:
@@ -507,7 +515,7 @@ def main():
             with open(path, "r+b"):
                 pass
 
-    nomenclature, groups = pd.read_excel(NOMENCLATURE), pd.read_excel(GROUPS)
+    nomenclature, groups = read_nomenclature(NOMENCLATURE), pd.read_excel(GROUPS)
     taxon_filter, manual_groups, worms = Filter(nomenclature, groups), text_groups(groups), Worms(out, args.refresh)
     accepted_cache = ROOT / "Filters" / "accepted_taxa_worms_cache.csv"
     if out != ROOT / "Filters" and accepted_cache.exists():
@@ -551,9 +559,11 @@ def main():
         in_data.append({"AphiaID": aphia_id, "name": taxon.get("valid_name"), "rank": taxon.get("rank"), "phylum": taxon.get("phylum"),
                         "class": taxon.get("class"), "records": records, "removed_by": where, "reason_on_file": reason,
                         "worms_verdict": ", ".join(reasons) or result, "worms": text, "kept_by_decision": decided})
+        if not decided and aphia_id in taxon_filter.decided_singly:
+            decided = "decided in validated_nomenclature_manual.xlsx"
         if not where and reasons and not decided:
             add(P_KEPT, aphia_id, taxon, records, "", "", text, f"WoRMS: {', '.join(reasons)}")
-        elif where and result == "benthic" and taxon.get("class") not in NOT_TARGET_CLASSES and taxon.get("phylum") in taxon_filter.phyla:
+        elif where and result == "benthic" and aphia_id not in taxon_filter.decided_singly and taxon.get("class") not in NOT_TARGET_CLASSES and taxon.get("phylum") in taxon_filter.phyla:
             add(P_REMOVED, aphia_id, taxon, records, where, reason, text, "WoRMS: benthic, marine or brackish, not extinct, not parasitic")
     in_data = pd.DataFrame(in_data).sort_values("records", ascending=False)
 

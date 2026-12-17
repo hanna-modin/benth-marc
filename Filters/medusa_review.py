@@ -154,9 +154,12 @@ def main():
     if OUTPUT_PATH.exists():
         old = pd.read_excel(OUTPUT_PATH, sheet_name="datasets", dtype={"datasetKey": "string"})
         table = table.merge(old[["datasetKey", *KEPT_COLUMNS]], on="datasetKey", how="left")
-        gone = old.loc[~old["datasetKey"].isin(table["datasetKey"]) & old["decision"].notna(), "datasetKey"]
-        if len(gone):
-            print(f"{len(gone)} reviewed datasets no longer have records of these taxa (rows dropped): {list(gone)}")
+        gone = old.loc[~old["datasetKey"].isin(table["datasetKey"]) & old["decision"].notna(),
+                       ["datasetKey", "datasetTitle", "sourceDatabase", *KEPT_COLUMNS]]
+        if len(gone):  # kept since 2026-12-17: the pipeline runs this script itself, decisions must not get lost
+            gone = gone.assign(suggestion_reason="no records of these taxa in the data now; decision kept")
+            table = pd.concat([table, gone.astype(object)], ignore_index=True)
+            print(f"{len(gone)} decided datasets have no records of these taxa now (rows kept): {list(gone['datasetKey'])}")
     else:
         for column in KEPT_COLUMNS:
             table[column] = pd.NA

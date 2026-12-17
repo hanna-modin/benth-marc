@@ -16,8 +16,8 @@ Usage (from the repository root):
     python run_pipeline.py --from 12           # restart at a step, e.g. after filling a review file
     python run_pipeline.py --from 16 --to 18   # only some steps
 
-Steps that need a curator's decision STOP with a message that names the review file (new names:
-Filters/taxa_without_decision.csv; taxon rules that do not fit WoRMS: Filters/taxon_filter_manual.xlsx; new gear strings, count/density candidates, low-resolution datasets,
+Steps that need a curator's decision add the new rows to the manual file, then STOP with a message that says what to do (new
+taxa: step 11, Validate_nomenclature/validated_nomenclature_manual.xlsx; taxon rules that do not fit WoRMS: Filters/taxon_filter_manual.xlsx; new gear strings, count/density candidates, low-resolution datasets,
 observedindividualcount datasets, table datasets in absences: the step's own message). New datasets are
 appended to Datasets/datasets_GBIF_OBIS_manual.xlsx and step 3 stops until each is marked keep or remove. Step 20 stops on
 positions not yet checked for land (LME_boundaries_2014/unique_stations_unreviewed.csv). The stop message is shown on screen.
@@ -51,8 +51,8 @@ STEPS = [
     ("OGSL/OGSL.ipynb", "prepare OGSL"),
     ("GBIF/gbif_aphiaid.py", "AphiaIDs for GBIF records (scientificNameID, else name in WoRMS)"),
     ("All_data/merge_all.ipynb", "merge, dataset removals, record corrections"),
-    ("Validate_nomenclature/validate_nomenclature.r", "WoRMS records of NEW AphiaIDs -> validated_nomenclature_new.xlsx"),
-    ("Functional_groups/functional_groups.r", "functional groups of NEW accepted taxa -> functional_groups_new.xlsx"),
+    ("Validate_nomenclature/validate_nomenclature.r", "WoRMS records of NEW AphiaIDs, appended to the manual file"),
+    ("Functional_groups/functional_groups.r", "functional groups of NEW accepted taxa, appended to the manual file (stops on undecided taxa)"),
     ("Filters/taxon_filter_check.py", "check the taxon filter and harvest exclusions against WoRMS (stops on undecided rows)"),
     ("Filters/filters.ipynb", "taxonomy, specificEpithet, taxon rules, low-resolution filter"),
     ("Date/date.ipynb", "fill dates"),
@@ -67,16 +67,21 @@ STEPS = [
     ("Final/final.ipynb", "final file, dataset table, per-LME csv"),
 ]
 # run before a step, in the same log: COL XR keys of the taxa that the GBIF harvest leaves out (rules with harvest = x)
-BEFORE = {"GBIF/GBIFharvest.R": "GBIF/gbif_taxon_keys.py"}
+# before and after steps 10-13: one decision per new taxon (adds the new rows to the manual files, stops while one is undecided)
+TAXA = "Validate_nomenclature/taxa_decisions.py"
+BEFORE = {"GBIF/GBIFharvest.R": ["GBIF/gbif_taxon_keys.py"], "Filters/taxon_filter_check.py": [TAXA, "check"],
+          "Filters/filters.ipynb": [TAXA, "check"]}
+AFTER = {"Validate_nomenclature/validate_nomenclature.r": [TAXA, "add-taxa"],
+         "Functional_groups/functional_groups.r": [TAXA, "add-groups"]}
 DEFAULT_START = 3  # after the harvests
 
 
-def command(step):
+def command(step, *args):
     if step.endswith(".ipynb"):
         return [sys.executable, "-m", "papermill", step, step, "--kernel", KERNEL, "--cwd", str(ROOT),
                 "--log-output", "--progress-bar"]
     if step.endswith(".py"):
-        return [sys.executable, step]
+        return [sys.executable, step, *args]
     return ["Rscript", step]
 
 
@@ -123,8 +128,8 @@ def main():
         note(f"START {number:>2} {step}")
         started = time.time()
         with open(log, "w", encoding="utf-8") as handle:
-            for part in [BEFORE[step], step] if step in BEFORE else [step]:
-                result = subprocess.run(command(part), cwd=ROOT, stdout=handle, stderr=subprocess.STDOUT)
+            for part in [p for p in (BEFORE.get(step), [step], AFTER.get(step)) if p]:
+                result = subprocess.run(command(*part), cwd=ROOT, stdout=handle, stderr=subprocess.STDOUT)
                 if result.returncode != 0:
                     break
         minutes = (time.time() - started) / 60

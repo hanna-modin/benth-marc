@@ -4,7 +4,7 @@ Keep      = keep    the dataset is used (wholly or partly benthic; the taxon fil
           = remove  all its records are removed in All_data/merge_all.ipynb
           = empty   no decision yet: step 3 (Datasets/datasets.ipynb) and step 9 (merge_all) stop
 uncertain = x       the curator was not sure (information only, no step acts on it)
-Reason    = free text
+(The column Reason was removed by the user on 2026-12-17: do not add it again.)
 
 Since 2026-12-17 (user): step 3 appends new datasets to the file by itself and stops until they are decided. Before, Keep
 was F (full) / P (partial) = keep, R = remove, U (uncertain) = remove; U is now remove + uncertain = x. Existing rows are
@@ -61,7 +61,7 @@ def append_new_datasets(datasets, path=MANUAL):
         values.pop("Keep", None)
         earlier = same_title.get(str(row["title"]).strip().lower())
         if earlier:
-            values["Reason"] = f"Suggestion: a dataset with the same title is already marked {earlier}"
+            print(f"Same title as a dataset marked {earlier}: {row['title']} ({row['source']}, {row['datasetKey']})")
         sheet.append([values.get(c) for c in header])
     try:
         book.save(path)
@@ -81,5 +81,5 @@ def stop_if_undecided(path=MANUAL, step=3):
         f"{len(undecided)} datasets have no decision yet.\n"
         f"WHAT TO DO:\n"
         f"  1. Open {Path(path).as_posix()} and filter column Keep on empty cells (new datasets are at the bottom).\n"
-        f"  2. Type keep or remove in column Keep (optional: x in column uncertain, text in column Reason).\n"
+        f"  2. Type keep or remove in column Keep (optional: x in column uncertain).\n"
         f"  3. Save and close the file, then run: python run_pipeline.py --from {step}")

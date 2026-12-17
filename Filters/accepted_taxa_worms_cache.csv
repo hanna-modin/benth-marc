@@ -12,3 +12,5 @@ AphiaID,scientificname,authority,status,unacceptreason,rank,valid_AphiaID,valid_
 182904,Vitjazema,"Zenkevitch, 1958",accepted,,Genus,182904,Vitjazema,"Zenkevitch, 1958",110347.0,Animalia,Annelida,Polychaeta,Echiuroidea,Bonelliidae,Vitjazema,1.0,0.0,0.0,0.0,2017-09-22T10:50:27.640Z,2026-12-11
 206284,Zoanthus,"Lamarck, 1801",accepted,,Genus,206284,Zoanthus,"Lamarck, 1801",100690.0,Animalia,Cnidaria,Hexacorallia,Zoantharia,Zoanthidae,Zoanthus,1.0,0.0,0.0,0.0,2019-09-13T14:37:42.713Z,2026-12-11
 741024,Antheidae,"Gosse, 1860",accepted,,Family,741024,Antheidae,"Gosse, 1860",100651.0,Animalia,Cnidaria,Hexacorallia,Actiniaria,Antheidae,,1.0,,,0.0,2015-10-06T07:29:30.780Z,2026-12-11
+233942,Acipenser baerii,"Brandt, 1869",accepted,,Species,233942,Acipenser baerii,"Brandt, 1869",125618.0,Animalia,Chordata,Chondrostei,Acipenseriformes,Acipenseridae,Acipenser,0.0,1.0,1.0,0.0,2025-12-17T04:00:23.213Z,2026-12-17
+271694,Acipenser fulvescens,"Rafinesque, 1817",accepted,,Species,271694,Acipenser fulvescens,"Rafinesque, 1817",125618.0,Animalia,Chordata,Chondrostei,Acipenseriformes,Acipenseridae,Acipenser,0.0,1.0,1.0,0.0,2025-12-19T05:38:21.077Z,2026-12-17

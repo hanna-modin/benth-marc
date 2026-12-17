@@ -114,6 +114,7 @@ def main():
 
     data_ids = set(to_id(pd.read_csv(args.ids)["aphiaID"]).dropna().astype(int))
     old = pd.read_excel(NOMEN_MANUAL)
+    old["remove"] = old["decision"].eq("remove").map({True: "x", False: None})  # column decision since 2026-12-17
     old["AphiaID"] = to_id(old["AphiaID"])
     old["valid_AphiaID"] = to_id(old["valid_AphiaID"])
     new = pd.read_csv(nomen_refresh_path, dtype=str)

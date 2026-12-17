@@ -590,6 +590,14 @@ OG-35. **DFO Arctic Metabarcoding (COI) 2015-2019 (OBIS e596c238-1aa1-4d56-a26c-
 - BENTH-MARC: no counts, weights or areas seen in the lost rows (the measurement types listed were laboratory details).
 - Status: not reported.
 
+OG-36. **Box jellies (Cubozoa) from the Canadian Arctic (GBIF b50dfef4-3f34-4829-9d6e-edd5fcdb2b29, Canadian Museum of Nature General Invertebrate Collection; found 2026-12-17).** (to check)
+- Records: 112, named only "Cubozoa", 62-64 N (Frobisher Bay, Sugluk Inlet), 1978-1990, several identifiers.
+- Error (suspected): other medusae entered as Cubozoa. Box jellies live mainly in warm and temperate water (general knowledge, no source checked).
+- Evidence: one station was sampled at 1, 15 and 30 m for about a day each (sample numbers PS..., 48 records), which points to free-swimming
+  animals in the water column, not polyps on the seabed. The specimens and the sampling method were not checked.
+- BENTH-MARC: kept since 2026-12-17 (user: benthic polyp according to WoRMS), up to then removed as pelagic; the user was told of this doubt.
+- Status: not reported.
+
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 
 OS-1. **`acceptedNameUsageID` is the genus's AphiaID for four accepted species (found 2026-12-11).**
