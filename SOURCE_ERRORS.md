@@ -202,8 +202,10 @@ PG-5. **PANGAEA datasets in GBIF and OBIS: the depth in the sediment is given as
   270-1,067 m of water.
 - Evidence: parameter list of PANGAEA.735534, .735538 and .726551 (all "DEPTH, sediment/rock"); the OBIS field `bathymetry` is 38-2,579 m for the
   same records. The other PANGAEA tables were not opened one by one.
-- BENTH-MARC: the three GBIF datasets and their OBIS copies are removed from the next run on (see PG-6). Not corrected in the four OBIS datasets
-  (3,660 records; user to decide: empty the depth; `gebcoDepth` gives the water depth).
+- BENTH-MARC: the three GBIF datasets and their OBIS copies are removed from the next run on (see PG-6). In the other PANGAEA datasets the
+  depth is kept and the record flagged from the next run on (user 2026-12-17; end of `GEBCO/GEBCO.ipynb`) where the depth is less than 20 % of
+  `gebcoDepth` and GEBCO is deeper than 20 m: 3,662 records, the 3,660 of the four OBIS datasets (all 0 m) and 2 of "Ocean margin exchange project
+  (OMEX I)" (33402693-a77d-443e-87a7-f9597315f76c; 10 and 30 m where GEBCO has 115 and 200 m; for these 2 the cause is not confirmed).
 - Status: not reported.
 
 PG-6. **Fossil ostracods from sediment cores published as occurrences without a sign that they are fossils (found 2026-12-17).**
@@ -227,7 +229,7 @@ PG-7. **Isotope tracer experiment (Guilini et al. 2011): numbers that are probab
 - Suspected: the first number is the nematodes picked for the isotope measurement (the table's only other variable is their delta 13C); the second is a
   subsample multiplied by 4. Both columns only say "[#]".
 - Evidence: the two tables. The paper (Guilini et al. 2010, doi 10.4319/lo.2010.55.5.1977) was not read.
-- BENTH-MARC: kept as counts.
+- BENTH-MARC: kept as counts, flagged from the next run on (user 2026-12-17; `COUNT_DATASET_DOUBTS` in Recovery).
 - Status: not reported.
 
 ## OBIS / GBIF datasets (report to the publisher via the dataset contact; OBIS node / GBIF)
@@ -675,17 +677,21 @@ OG-41. **RSMP Baseline Dataset (OBIS a9a3bdc6-209f-4c66-aafd-ce5271cb63b3, GBIF 
   the smallest value is 6. They may be numbers per m2 or a multiplied subsample. The gear is "Box Core, unknown dimensions" and the area 0 m2.
 - Second error: depth 0 m in 490 records (GBIF copy), where GEBCO gives a median of 917 m.
 - Evidence: the values themselves. The report (Cooper & Barry 2017) was not checked.
-- BENTH-MARC: kept as counts.
+- BENTH-MARC: kept as counts, flagged from the next run on (user 2026-12-17; `COUNT_DATASET_DOUBTS` in Recovery). The depth of 0 m is not flagged.
 - Status: not reported.
 
-OG-42. **Macrobenthos and Meiobenthos Tuktoyaktuk Harbor and Mason Bay 1985-1988 NOGAP (OBIS acb3f792-0f33-42e1-a2a8-28eb681e8cdb): densities published as `observedindividualcount` (found 2026-12-17).** (to check)
+OG-42. **Macrobenthos and Meiobenthos Tuktoyaktuk Harbor and Mason Bay 1985-1988 NOGAP (OBIS acb3f792-0f33-42e1-a2a8-28eb681e8cdb): densities published as `observedindividualcount` (found 2026-12-17).**
 - Records: 4,580 at the Recovery stage.
-- Error (suspected): the values are individuals per m2, not the animals in the sample (maximum 4,756,510).
-- Evidence: the values are multiples of one animal per core area: 588.2 (= 1 / 0.0017 m2) for whole cores, 1,176.5 (= 1 / 0.00085 m2) for half cores (94-100 %),
-  147.06 for the cores of sieve size 212 and 500 (82-89 %) and 64 (about 60 %); van Veen values below 200 are multiples of 2.59 (98 %). The remarks of
-  every record have "density=as2", meaning unknown. The data report (Hopky, Lawrence & Chiperzak 1994, Can. Data Rep. Fish. Aquat. Sci. 939) could
-  not be opened: check the unit in its tables.
-- BENTH-MARC: kept as counts (decided 2026-12-09, before this was found; user to decide again).
+- Error: the values are individuals per m2, not the animals in the sample (maximum 4,756,510).
+- Evidence: MarineInfo's description of the dataset (https://marineinfo.org/id/dataset/3832, doi 10.15468/9wnx7f) says that the data report gives abundance as
+  number per m2 and wet biomass as g per m2 (the exponents are garbled in the text). The report: Hopky GE, Lawrence MJ, Chiperzak DB (1994) NOGAP B2; Data on
+  the meio- and macrobenthos, and related bottom sediment from Tuktoyaktuk Harbour and Mason Bay, N.W.T., March, 1985 to 1988. Can. Data Rep. Fish. Aquat. Sci.
+  939 (its tables were not read: the PDF link returns a web page). The values fit the sampling described there: van Veen grabs of 0.1 m2 from which two
+  cores of 0.0017 m2 were taken, four grabs per station in 1986-1988. Van Veen values below 200 are multiples of 2.59 = 1 / (4 x 0.0966 m2) (99.6-100 %;
+  1985, one grab: 1 / 0.0966 m2, 96 %); core values are multiples of 147.06 = 1 / (4 x 0.0017 m2) (83-93 % for sieves 212 and 500, 64-75 % for
+  sieve 64; 1985: 588.2 = 1 / 0.0017 m2, half cores 1,176.5).
+- The biomass of the report is not in the OBIS dataset. The remarks of every record have "density=as2", meaning unknown.
+- BENTH-MARC: read as density (ind/m2) from the next run on (user 2026-12-17; `Recovery/observedindividualcount_manual.xlsx`).
 - Status: not reported.
 
 OG-43. **ICES Vulnerable Marine Ecosystems (OBIS e5389590-6d7e-4752-b84b-faa2a411db87): weights with the unit "nr" (found 2026-12-17).** (to check)
@@ -701,7 +707,7 @@ OG-44. **Svalbard Tidal Zone data (OBIS 857a8ddb-d144-416e-bc61-5f58280a0a01, GB
 - Error (suspected): most values of 1988, 1994 and 1996 are individuals per m2 (97-100 % are multiples of 25 = one animal in 0.04 m2; maximum 25,000); those
   of 1993 and most of 1997 look like real counts (1-27, and 9 % multiples of 25). The sample size says "1 m2" for all.
 - Evidence: the values per year; no publication was checked.
-- BENTH-MARC: kept as counts.
+- BENTH-MARC: kept as counts, flagged from the next run on (user 2026-12-17; `COUNT_DATASET_DOUBTS` in Recovery).
 - Status: not reported.
 
 OG-45. **DFO Zoobenthos data from upper Frobisher Bay, 1967 to 1973 (GBIF 31c8db7d-098d-4339-a77b-901865139f1c, doi 10.15468/svr5r8): density given as `individualCount`, and missing in half of the grab records (found 2026-12-17).**
@@ -711,6 +717,32 @@ OG-45. **DFO Zoobenthos data from upper Frobisher Bay, 1967 to 1973 (GBIF 31c8db
 - Evidence: the description of the dataset and the records. The data report (Wacasey, Atkinson & Glasspoole 1979, Can. Data Rep. Fish. Aquat. Sci. 164,
   https://waves-vagues.dfo-mpo.gc.ca/Library/24767.pdf, scanned) was not read: the missing numbers may be in it.
 - BENTH-MARC: read as density (ind/m2) and biomass (g dry weight per m2) from the next run on (`SAMPLE_SIZE_DENSITY` in Recovery).
+- Status: not reported.
+
+OG-46. **MAREANO grab, beam trawl and RP-sledge (OBIS d556b9d4-7625-4aa2-894d-441eabae47f7, 14fa3c3e-259c-4af9-9314-eee1dc3a119b, 152259dc-9c20-4c1a-9644-8e4b509d4f73; IMR): wet weight with the code for dry weight (found 2026-12-17).** (sledge: to check)
+- Records: every biomass: 55,924 grab, 28,446 beam trawl, 18,236 sledge (Recovery stage).
+- Error: `measurementTypeID` is NERC P01 ODRYBM01, "Dry weight biomass (in assayed sample)"; `measurementType` says only "Biomass". The harvested GBIF copies have no code.
+- Evidence: the description of the grab dataset says "wet-weight for each taxa" (doi 10.15468/dlaxsw), and the CRITTERBASE copies of grab and beam trawl
+  have the same values as wet mass. The description of the sledge dataset (doi 10.15468/gecvl4) states no weight type, so for the sledge wet is
+  only suspected, from the values: in 83 species with 10 or more weights in both, an animal weighs 0.86 times one of the grab (median). Dry weight would be about 0.2
+  times (Crustacea 17-25 %; Ricciardi & Bourget 1998, doi 10.3354/meps163245, Table 1). Not confirmed with the publisher.
+- BENTH-MARC: `biomassType` = wet for grab and beam trawl (from the CRITTERBASE copies); empty for the sledge until the publisher has confirmed it (user 2026-12-17).
+- Status: not reported; the user asks the publisher whether the sledge biomass is wet weight.
+
+OG-47. **Okeanos Explorer EX2304, Aleutians (OBIS 76870ffd-cad1-4940-beba-347c0fcbfa75, GBIF 9c3dc69b-1e8a-42ea-ad51-1f686f8f3e43, doi 10.15468/34x3ay): `organismQuantity` without `organismQuantityType` (found 2026-12-17).** (to check)
+- Records: 9,416 in OBIS (7,361 exact numbers, 2,055 classes: "21-50", "51-100", ">100"); GBIF has only the 7,361 exact numbers.
+- Error: the type is empty, so the source does not say what is counted. Probably the number of animals or colonies seen in one ROV video annotation.
+- Evidence: the values (1 in 4,391 records). The expedition report (https://repository.library.noaa.gov/view/noaa/70924) does not define them; the annotation
+  guide of NOAA Ocean Exploration could not be opened.
+- BENTH-MARC: the exact numbers are read as `individualCount` and flagged from the next run on (user 2026-12-17; `QUANTITY_WITHOUT_TYPE` in Recovery);
+  the classes are not used.
+- Status: not reported.
+
+OG-48. **RBINS collections (OBIS, e.g. 1503ae13-246a-4e1a-9255-30331c8f6a2c, Cnidaria): water depth given as `sampling_elevation` (found 2026-12-17).** (to check)
+- Records: 135 in seven collections; 122 of them have no depth.
+- Error (suspected): the values are positive (1-1,535 m), so as an elevation they would lie above sea level. In 12 of the 13 records that also have a depth, the two are equal.
+- Evidence: the values. Against GEBCO they are less exact than in other datasets (middle 90 %: 0.34-1.38 times the GEBCO depth).
+- BENTH-MARC: read as depth where there is none, and flagged, from the next run on (user 2026-12-17; `MOF_DEPTH_ASSUMED` in Recovery).
 - Status: not reported.
 
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
