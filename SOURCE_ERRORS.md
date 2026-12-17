@@ -595,7 +595,15 @@ OG-36. **Box jellies (Cubozoa) from the Canadian Arctic (GBIF b50dfef4-3f34-4829
 - Error (suspected): other medusae entered as Cubozoa. Box jellies live mainly in warm and temperate water (general knowledge, no source checked).
 - Evidence: one station was sampled at 1, 15 and 30 m for about a day each (sample numbers PS..., 48 records), which points to free-swimming
   animals in the water column, not polyps on the seabed. The specimens and the sampling method were not checked.
-- BENTH-MARC: kept since 2026-12-17 (user: benthic polyp according to WoRMS), up to then removed as pelagic; the user was told of this doubt.
+- BENTH-MARC: removed (user decision 2026-12-17, class rule in `Filters/taxon_removals_manual.xlsx`), like Scyphozoa; kept for a short time the same day, before any finished run.
+- Status: not reported.
+
+OG-37. **GBIF matches two names to hydrozoans that are other animals (found 2026-12-17).**
+- Records: 3. "Gemellaria loricata", 2 records (GBIF f49dd893-1e91-4ce6-9aa7-e1047ffee557, White Sea Branch of ZMMU), matched to Zanclea;
+  "Leptognathia%20sp.", 1 record (GBIF 84b72ee4-f762-11e1-a439-00145eb45e9a, Arctic Ocean Diversity, doi 10.15468/xrzanm), matched to Leuckartiara.
+- Error: Gemellaria loricata is the bryozoan Eucratea loricata; Leptognathia is a tanaid crustacean. In the second name the "%20" (a coded space) may have spoiled the match.
+- Evidence: GBIF itself gives Eucratea loricata for the same name in 6 other datasets; WoRMS AphiaID 136229 = Leptognathia Sars, 1882, Tanaidacea.
+- BENTH-MARC: the 2 Gemellaria records get AphiaID 111361 (`Corrections/record_corrections_manual.xlsx`, flagged; from the next run). The Leptognathia record is not corrected and is removed by the medusa filter.
 - Status: not reported.
 
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)

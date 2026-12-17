@@ -16,12 +16,24 @@ Rerunning keeps `decision` and `note` (by datasetKey) and the `taxa` sheet, adds
 and refreshes the evidence. The filter step (Filters/filters.ipynb, low-resolution cell) stops while any dataset with
 records of these taxa has no decision.
 
+Since 2026-12-17 the ORIGINAL name decides first (Filters/hydroid_names_manual.xlsx, user), because many of these genera now
+hold species that were described from the polyp, e.g. Stegopoma plicatile = polyp of Ptychogena crocea:
+- hydroid: the name means the polyp; kept from every dataset and gear.
+- medusa: removed from datasets decided `remove`, and from trawls (an open trawl also catches medusae on its way down and
+  up; medusa_trawl_removals, used by Gear/gear.ipynb, because the gear is complete only after Recovery).
+- both: the name does not tell; the decision per dataset applies.
+Names in sheet `other_names` count as medusa; a row in sheet `names` goes before. New names are added to sheet `names` by
+add_new_names(), and the filter step stops until they are decided.
+
 Run from the repo root:  python Filters/medusa_review.py
 """
+import re
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 
 import pandas as pd
+from openpyxl import load_workbook
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from low_resolution_review import (DATASETS_PATH, FINAL_PATH, GEAR_MANUAL_PATH, INPUT_PATH, PELAGIC_WORDS,  # noqa: E402
@@ -29,6 +41,8 @@ from low_resolution_review import (DATASETS_PATH, FINAL_PATH, GEAR_MANUAL_PATH, 
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT_PATH = ROOT / "Filters" / "medusa_manual.xlsx"
+NAMES_PATH = ROOT / "Filters" / "hydroid_names_manual.xlsx"
+STAGES = {"hydroid", "medusa", "both"}
 LOW_RES_MANUAL_PATH = ROOT / "Filters" / "low_resolution_manual.xlsx"
 KEPT_COLUMNS = ["decision", "note"]
 BENTHIC_GEAR = {"grab", "corer", "trawl", "dredge/sledge", "ROV", "image", "by hand", "trap", "fouling plate", "scrape"}
@@ -80,6 +94,70 @@ def read_taxa(path):
     if bad.any():
         raise ValueError(f"{path} sheet taxa: rank must be genus or acceptedAphiaID: {taxa.loc[bad, 'rank'].tolist()}")
     return taxa
+
+
+def clean_name(value):
+    """Original name without author, "sp.", "var." and web codes (%20): the key of hydroid_names_manual.xlsx."""
+    if pd.isna(value) or not str(value).strip():
+        return ""
+    words = re.sub(r"\s+", " ", unquote(str(value)).split("|")[0]).strip().split(" ")
+    kept = words[:1]
+    for word in words[1:]:
+        if word in ("sp.", "sp", "var."):
+            continue
+        if not re.match(r"^[a-z\-]+\.?$", word):
+            break
+        kept.append(word)
+    return " ".join(kept)
+
+
+def read_names(path=NAMES_PATH):
+    """original name -> hydroid / medusa / both, or None while a row of sheet `names` is undecided."""
+    sheets = pd.read_excel(path, sheet_name=["names", "other_names"], dtype="string")
+    stages = {name.strip(): "medusa" for name in sheets["other_names"]["original_name"].dropna()}
+    table = sheets["names"].dropna(subset=["original_name"])
+    table = table.assign(original_name=table["original_name"].str.strip(),
+                         decision=table["decision"].str.strip().str.lower().replace("", pd.NA))
+    if table["original_name"].duplicated().any():
+        raise ValueError(f"{path}, sheet names: duplicate names "
+                         f"{table.loc[table['original_name'].duplicated(), 'original_name'].tolist()}")
+    bad = table["decision"].notna() & ~table["decision"].isin(STAGES)
+    if bad.any():
+        raise ValueError(f"{path}, sheet names: decision must be hydroid, medusa or both, not "
+                         f"{sorted(set(table.loc[bad, 'decision']))}")
+    stages.update({name: (None if pd.isna(decision) else decision)
+                   for name, decision in zip(table["original_name"], table["decision"])})
+    return stages
+
+
+def record_stages(data, hit, path=NAMES_PATH):
+    """Stage of the original name for the records in `hit`; a record without an original name counts as both."""
+    stages = read_names(path)
+    names = data.loc[hit, "verbatimScientificName"].map(clean_name)
+    undecided = sorted({name for name in names if name and stages.get(name) is None})
+    if undecided:
+        raise ValueError(f"original names without a decision in {path}, sheet names: {undecided}")
+    return names.map(lambda name: stages[name] if name else "both").astype("object")
+
+
+def add_new_names(data, taxa_path=OUTPUT_PATH, path=NAMES_PATH):
+    """Adds original names that the file does not hold yet to sheet `names`; returns all names without a decision."""
+    part = data[taxon_mask(data, read_taxa(taxa_path))]
+    part = part.assign(original_name=part["verbatimScientificName"].map(clean_name))
+    stages = read_names(path)
+    new = part[part["original_name"].ne("") & ~part["original_name"].isin(list(stages))]
+    if len(new):
+        book = load_workbook(path)
+        sheet = book["names"]
+        header = [cell.value for cell in sheet[1]]
+        for name, group in new.groupby("original_name"):
+            row = {"original_name": name, "accepted_name": top_values(group["acceptedScientificName"]), "records": len(group),
+                   "datasets": top_values(group["datasetTitle"].fillna(group["datasetKey"])),
+                   "suggestion_reason": "new name, no suggestion: is it the name of a hydroid (polyp) or of a medusa?"}
+            sheet.append([row.get(column) for column in header])
+        book.save(path)
+    present = set(part["original_name"]) - {""}
+    return sorted(name for name in present if stages.get(name) is None)
 
 
 def suggest(row):
@@ -177,7 +255,7 @@ def main():
         "Medusa-dominated hydrozoan genera (WoRMS has no medusa stage for them, so the functional-group filter keeps "
         "them). Editable: rank genus or acceptedAphiaID; check = x until the curator has checked the reason.",
         "Yours: remove (plankton-type dataset: its records of these taxa are medusae from the water column and are "
-        "removed) or keep. The filter step stops while a dataset in this sheet has no decision.",
+        "removed, except original names decided hydroid in Filters/hydroid_names_manual.xlsx) or keep. The filter step stops while a dataset in this sheet has no decision.",
         "Yours: why.",
         "Claude's suggestion from the evidence columns. Not a decision; 'check' means the evidence is not enough.",
         "Records of these taxa in the dataset at the filter step (Filters/merged_all_filtered.parquet).",
@@ -200,8 +278,15 @@ def main():
     print(f"Saved {OUTPUT_PATH}")
 
 
-def medusa_removals(data, manual_path=OUTPUT_PATH):
-    """The filter step: records of medusa-dominated taxa in datasets decided `remove`.
+def medusa_trawl_removals(data, manual_path=OUTPUT_PATH, names_path=NAMES_PATH):
+    """The gear step: True for trawl records of medusa-dominated taxa whose original name means the medusa."""
+    hit = taxon_mask(data, read_taxa(manual_path))
+    medusa = record_stages(data, hit, names_path).eq("medusa").reindex(data.index, fill_value=False).astype(bool)
+    return medusa & data["gearCategory"].astype("string").eq("trawl").fillna(False).astype(bool)
+
+
+def medusa_removals(data, manual_path=OUTPUT_PATH, names_path=NAMES_PATH):
+    """The filter step: records of medusa-dominated taxa in datasets decided `remove`, except hydroid (polyp) names.
 
     Returns a boolean Series (True = remove) and a log per dataset. Raises ValueError, listing the datasets, while any
     dataset with records of these taxa has no decision (remove / keep) in the manual file.
@@ -222,7 +307,8 @@ def medusa_removals(data, manual_path=OUTPUT_PATH):
         raise ValueError(f"{len(missing)} datasets with records of medusa-dominated taxa have no decision in {manual_path} "
                          f"(run python Filters/medusa_review.py to add them): "
                          + "; ".join(f"{k} ({titles.get(k, '')})" for k in missing))
-    remove = hit & key.map(decided).eq("remove").fillna(False)
+    hydroid = record_stages(data, hit, names_path).eq("hydroid").reindex(data.index, fill_value=False).astype(bool)
+    remove = hit & ~hydroid & key.map(decided).eq("remove").fillna(False)
     log = (pd.DataFrame({"datasetKey": key[hit], "genus": data.loc[hit, "genus"], "removed": remove[hit]})
            .groupby(["datasetKey", "genus"])["removed"].agg(records="size", removed="sum").reset_index())
     return remove.fillna(False).astype(bool), log

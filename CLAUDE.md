@@ -49,7 +49,7 @@ environment, isExtinct, parasitism; removes nothing; stops on undecided rows of 
 `Filters/taxon_filter_check.xlsx`; `Filters/taxon_removals_manual.xlsx` is also the list of the harvests: rules with `harvest` = x) →
 `Filters/filters.ipynb` (taxonomy from the accepted taxon's own row, specificEpithet; writes
 `Filters/merged_all_filtered.parquet`, then, last cell, low-resolution + medusa filters (`Filters/low_resolution_manual.xlsx`,
-`Filters/medusa_manual.xlsx`) -> `Filters/merged_all_lowres.parquet`; plankton-type datasets: screen only,
+`Filters/medusa_manual.xlsx`; since 2026-12-17 the original name goes first: `Filters/hydroid_names_manual.xlsx`, also used by the gear step for trawls) -> `Filters/merged_all_lowres.parquet`; plankton-type datasets: screen only,
 `Filters/plankton_review.py` -> `Filters/plankton_manual.xlsx`, removals done as Keep = remove, no step reads it) → `Date/date.ipynb` (since
 2026-12-10, ported from a-b-h: fills year/day/month, dateSource → `Date/merged_all_dated.parquet`) → `GEBCO/gebco_download.py` (since 2026-12-13: GEBCO grid of the study area, 49-90 N,
 via OPeNDAP from CEDA when missing or of another release (`GEBCO_YEAR` in the script); before Recovery, which reads it) →
