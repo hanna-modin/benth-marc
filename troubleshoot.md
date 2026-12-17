@@ -84,13 +84,30 @@ the final file (2,796,034 records, 75 columns) are identical, and so are the dat
 | Harvest filters | `GBIF/` and `OBIS/harvest_filter_counts.csv`: records per dataset before and after each filter. OBIS now also stops when a harvest is much smaller than the last one. |
 | Land positions | The 138 rows without `x` at the 107 contradictory positions are deleted: these positions count as land (user). The result does not change, `x` won before too. |
 
+## Next review: where to look (written 2026-12-17 for the next chat)
+
+**Order, most important first.** None of these was read line by line in the first review.
+1. `Recovery/recovery.ipynb` (counts, densities, biomass, areas, units, depth): the largest and most complicated step (21 min) and the one that
+   changes values. Many rules and hard-coded dataset keys.
+2. `Deduplicate/deduplicate.ipynb`, `dedup_fill.py`, `dedup_stations.py` (16 min): removes 1.45 million records. A mistake here loses data or keeps doubles.
+3. `GBIF/gbif_aphiaid.py`: gives GBIF records their taxon.
+4. `Filters/taxon_filter_check.py`, `Final/dataset_metadata.py`: less risk for the data.
+
+**The kinds of error found in the first review; look for the same ones:** numbers compared as text; a check and an action that round differently; a join key
+changed on one side only (longitude 180); lists in the code that bypass the manual files; records that vanish without a log or count; a
+file left from an earlier run that is read as if it were new.
+
+**Not proven by the tests:** the simplified code was compared with the old code. An error that was in both is still there.
+
+**Not explained yet:** changes per dataset between the run of 2026-12-15 and the scratch run, e.g. DNV Environmental Monitoring (GBIF) +3,344, Swedish
+Museum of Natural History -716, Vulnerable Marine Ecosystems (OBIS) -409. Some may come from the new harvest, the land positions or the new decisions.
+
+**How to test:** on a scratch copy of the repo, old and new code side by side, then `tests/compare_parquet.py old new`. `tests/sample_run.py` takes
+about 15 minutes, but stops at step 13 until the open names are decided (in a scratch copy, use test values). Inputs that are not in git: the harvest files and
+`EXTRA` in `tests/sample_run.py`.
+
 ## Open
 
-- **Issungnak 1981-1982** (macrobenthos, OBIS 4b3c7211-bb96-4373-9ddf-73424e92c882, about 632 records) is left out at the harvest because its
-  `coordinatePrecision` is 0.16 degrees, although the position is given to 0.01 degrees. Probably an error in the source (SOURCE_ERRORS OG-40). Make an
-  exception?
-- **E-mail addresses in your own files**, not changed: `Datasets/datasets_GBIF_OBIS_manual.xlsx` (1 abstract, 1 citation) and
-  `Final/datasets_metadata_manual.xlsx` (4 abstracts).
 - **OGSL download:** not checked with a checksum (the Geo and LME downloads are).
 - **Notes "matches no record"** in `Filters/taxon_removals_manual.xlsx`, sheet `not_removed`: wrong for 4 of the 5 taxa. Records at the merge now:
   *Paracratis minuta* 7,095, *Oligobrachia haakonmosbiensis* 41, Canuelloida 25, Misophrioida 16, Platycopioida 0.
@@ -98,3 +115,6 @@ the final file (2,796,034 records, 75 columns) are identical, and so are the dat
 
 ## Decided
 - No automatic warning for positions that GEBCO has above sea level (2026-12-17).
+- Issungnak 1981-1982 (OBIS 4b3c7211-bb96-4373-9ddf-73424e92c882, about 632 records): no exception to the coordinate limit for now, so it stays out
+  (user 2026-12-17; SOURCE_ERRORS OG-40).
+- E-mail addresses are replaced by "[e-mail removed]", also in the two manual dataset files and in the dataset list of step 3; the rest of the text stays.

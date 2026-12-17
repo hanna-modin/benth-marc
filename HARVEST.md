@@ -39,7 +39,7 @@ How to harvest, what was decided, and what to do at the next harvest. Logs, evid
   (`precise_enough()` in `Filters/harvest_exclusions.R`, both harvests; 2026-12-17). Before: 0.01 degrees (not intended, user), in OBIS
   compared as text. Takes effect at the next harvest: about +47,600 OBIS and +9,400 GBIF records (new filters on the saved downloads).
 - Both scripts read the study area from `west.wkt` / `east.wkt` and write `harvest_filter_counts.csv` in their folder: records per dataset
-  before and after each filter (2026-12-17). Known loss: Issungnak 1981-1982 (SOURCE_ERRORS OG-40, user decides).
+  before and after each filter (2026-12-17). Known loss: Issungnak 1981-1982 (SOURCE_ERRORS OG-40; no exception for now, user 2026-12-17).
 - E-mail addresses are removed from the dataset JSONs and the metadata cache when they are written (2026-12-17).
 - occurrenceStatus can be PRESENT or DETECTED: both are accepted.
 - AphiaIDs: `GBIF/gbif_aphiaid.py` takes the publisher's WoRMS id from scientificNameID, else matches the name in WoRMS, so the
