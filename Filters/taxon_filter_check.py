@@ -26,7 +26,7 @@ or later (not sure yet: leave it for now). Same as now = DONE. Different from no
 list to edit; this script never edits the lists. Once the list is changed the row moves to the sheet `solved` by itself.
 The step STOPS (exit code 1) while a row is TO DECIDE or CHANGE LIST.
 
-Full tables, rewritten every run: Filters/taxon_filter_check.xlsx (sheets rules, harvest, taxa_in_data,
+Full tables, rewritten every run: Filters/logs/taxon_filter_check.xlsx (sheets rules, harvest, taxa_in_data,
 taxa_excluded_obis, readme). WoRMS answers are cached in Filters/taxon_filter_worms_*.csv (in git); --refresh asks again.
 
 Limits: GBIF leaves the excluded taxa out of the download, so only their record numbers north of 62 N are known (from
@@ -509,7 +509,8 @@ def main():
     args = parser.parse_args()
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
-    review_path, report_path = out / "taxon_filter_manual.xlsx", out / "taxon_filter_check.xlsx"
+    review_path, report_path = out / "taxon_filter_manual.xlsx", out / "logs" / "taxon_filter_check.xlsx"
+    report_path.parent.mkdir(exist_ok=True)
     for path in (review_path, report_path):  # stop now, not after the lookups, when a file is open in Excel
         if path.exists():
             with open(path, "r+b"):
@@ -520,7 +521,7 @@ def main():
     accepted_cache = ROOT / "Filters" / "accepted_taxa_worms_cache.csv"
     if out != ROOT / "Filters" and accepted_cache.exists():
         accepted_cache = Path(shutil.copy(accepted_cache, out))
-    accepted = accepted_taxonomy(nomenclature, accepted_cache, out / "accepted_taxa_from_worms.csv")
+    accepted = accepted_taxonomy(nomenclature, accepted_cache, out / "logs" / "accepted_taxa_from_worms.csv")
     problems = []
 
     def describe(aphia_id, taxon):

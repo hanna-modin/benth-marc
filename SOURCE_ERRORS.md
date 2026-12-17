@@ -606,6 +606,23 @@ OG-37. **GBIF matches two names to hydrozoans that are other animals (found 2026
 - BENTH-MARC: the 2 Gemellaria records get AphiaID 111361 (`Corrections/record_corrections_manual.xlsx`, flagged; from the next run). The Leptognathia record is not corrected and is removed by the medusa filter.
 - Status: not reported.
 
+OG-38. **"Hexacorallians of the world" (GBIF adb92d68-aaff-47ba-b197-d3d26f72f728): depths in fathoms given as metres (found 2026-12-17).** (to check)
+- Records: 8 found (GBIF 2520717143, 2520720335, 2520727394, 2520715315, 2520714119, 2520709345, 2520704902, 2520703814); others are likely.
+- Error (suspected): the depth is the number of fathoms, without conversion to metres (1 fathom = 1.8288 m).
+- Evidence: the same species at the same position in "Type locality distributions from the World Register of Marine Species"
+  (GBIF 2f7c33b3-ea7a-40ac-a3b7-bace96f978f7) has the same depth x 1.8288: Halcampa arctica 18 / 32.92 m, Epiactis incerta 12 / 21.95 m,
+  Edwardsia vegae 9-10 / 16.46-18.29 m, Actinostola abyssorum 100 / 182.88 m. The original descriptions were not checked.
+- BENTH-MARC: not corrected; both records are kept where the station has no decision (`Deduplicate/station_duplicates_manual.xlsx`).
+- Status: not reported.
+
+OG-39. **"Alaska Ocean Observing System" (OBIS 708b76e0-8e52-4387-834c-4f0d863cce0e): densities without decimals (found 2026-12-17).**
+- Records: 6 of Strongylocentrotus pallidus, Barents Sea 1991 (RV Polarstern); probably more, since none of its 670 densities has decimals.
+- Error: the decimals are cut off (not rounded) and the depth is missing.
+- Evidence: the same stations in BenthosBarentsSeaPolarstern1991 (OBIS ddb391eb-e918-4eb9-8a4b-65bddba563a4) have 6.9, 14.7, 1.3, 2.2, 8.4 and 4.6 ind/m2,
+  here 6, 14, 1, 2, 8 and 4.
+- BENTH-MARC: not corrected; both records are kept until the stations are decided (`Deduplicate/station_duplicates_manual.xlsx`).
+- Status: not reported.
+
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 
 OS-1. **`acceptedNameUsageID` is the genus's AphiaID for four accepted species (found 2026-12-11).**

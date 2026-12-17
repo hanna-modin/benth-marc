@@ -46,7 +46,7 @@ run by the runner around steps 10-13, appends the new rows itself and decides wh
 `remove` in the nomenclature file; `decided_by` = auto rows are recomputed every run; step 11 stops on undecided taxa) →
 `Filters/taxon_filter_check.py` (since 2026-12-16: compares the taxon filter with WoRMS functional groups,
 environment, isExtinct, parasitism; removes nothing; stops on undecided rows of `Filters/taxon_filter_manual.xlsx`; tables in
-`Filters/taxon_filter_check.xlsx`; `Filters/taxon_removals_manual.xlsx` is also the list of the harvests: rules with `harvest` = x) →
+`Filters/logs/taxon_filter_check.xlsx`; `Filters/taxon_removals_manual.xlsx` is also the list of the harvests: rules with `harvest` = x) →
 `Filters/filters.ipynb` (taxonomy from the accepted taxon's own row, specificEpithet; writes
 `Filters/merged_all_filtered.parquet`, then, last cell, low-resolution + medusa filters (`Filters/low_resolution_manual.xlsx`,
 `Filters/medusa_manual.xlsx`; since 2026-12-17 the original name goes first: `Filters/hydroid_names_manual.xlsx`, also used by the gear step for trawls) -> `Filters/merged_all_lowres.parquet`; plankton-type datasets: screen only,

@@ -38,7 +38,7 @@ SPECIES = "Species"
 PARENT_CACHE = Path("Filters/specific_epithet_worms_cache.csv")
 WORMS_URL = "https://www.marinespecies.org/rest/AphiaRecordByAphiaID/{}"
 ACCEPTED_CACHE = Path("Filters/accepted_taxa_worms_cache.csv")
-ACCEPTED_LOG = Path("Filters/accepted_taxa_from_worms.csv")
+ACCEPTED_LOG = Path("Filters/logs/accepted_taxa_from_worms.csv")
 # nomenclature column <- WoRMS AphiaRecord field
 WORMS_FIELDS = {"scientificname": "scientificname", "authority": "authority", "status": "status",
                 "unacceptreason": "unacceptreason", "rank": "rank", "valid_AphiaID": "valid_AphiaID",
@@ -99,6 +99,7 @@ def accepted_taxonomy(nomenclature, cache_path=ACCEPTED_CACHE, log_path=ACCEPTED
         else:
             kept.append(first)
     log = pd.DataFrame(log)
+    Path(log_path).parent.mkdir(parents=True, exist_ok=True)
     log.to_csv(log_path, index=False)
     print(f"{len(rest)} accepted AphiaIDs have no own row in the nomenclature file: {int(log['used'].eq('WoRMS').sum())} "
           f"taken from WoRMS (cache {cache_path}, list {log_path})")
