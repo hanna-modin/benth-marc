@@ -1333,3 +1333,4 @@ key,scientificname,status,rank,valid_AphiaID,valid_name,phylum,class,order,famil
 2043,Piscicolidae,accepted,Family,2043,Piscicolidae,Annelida,Clitellata,Rhynchobdellida,Piscicolidae,,1,1,1,0,,2026-12-16
 182912,Benthimermithidae,accepted,Family,182912,Benthimermithidae,Nematoda,Chromadorea,Plectida,Benthimermithidae,,1,0,0,0,,2026-12-16
 391379,Mermithidae,accepted,Family,391379,Mermithidae,Nematoda,Enoplea,Mermithida,Mermithidae,,1,,1,1,,2026-12-16
+148372,Daphnia magna,accepted,Species,148372,Daphnia magna,Arthropoda,Branchiopoda,Anomopoda,Daphniidae,Daphnia,0,1,1,0,,2026-12-17

@@ -77,7 +77,7 @@ before running a step.
 
 | Step (number in `--list`) | What is new | What happens | What to do, then rerun with `--from` |
 |---|---|---|---|
-| 3 `Datasets/datasets.ipynb` | datasets | listed in `Datasets/datasets_new.xlsx`; kept | add rows to `Datasets/datasets_GBIF_OBIS_manual.xlsx` (`Keep`: F = full, P = partial benthic: kept; U = uncertain, R = remove: removed; empty = kept), 3 |
+| 3 `Datasets/datasets.ipynb` | datasets | appended automatically to `Datasets/datasets_GBIF_OBIS_manual.xlsx` with `Keep` empty; stops until all are decided (step 9 checks it too) | fill `Keep` = `keep` (wholly or partly benthic) or `remove`; optional `uncertain` = x and `Reason`, 3 |
 | 4 `GBIF/GBIF.ipynb` | datasets that publish one observation as two records (`PAIRED_MEASUREMENTS`) | stops when the dataset is gone or its records no longer form pairs | update or delete the rule in the notebook, 4 |
 | 9 `All_data/merge_all.ipynb` | GBIF taxa without AphiaID | listed in `All_data/gbif_missing_aphiaID.xlsx`; step 13 stops | fill `aphiaID` or `remove` = x in `GBIF/gbif_missing_aphiaID_manual.xlsx`, 9 |
 | 10 `validate_nomenclature.r` | AphiaIDs | WoRMS records in `Validate_nomenclature/validated_nomenclature_new.xlsx`; step 13 stops | review (`remove` = x, `flagged`, `flaggedComment`) and append the rows to `validated_nomenclature_manual.xlsx`, 11 |
@@ -95,7 +95,7 @@ before running a step.
 | 18 `Filters/absences.ipynb` | station x taxon tables without counts or biomass | stops | add the dataset to `TABLE_DATASET_DECISIONS` in the notebook, 18 |
 | 19 `Deduplicate/deduplicate.ipynb` | copies of a dataset (same dataset title or same record-level `datasetName`) whose records match less than 90 %; pairs linked only by a `datasetName` and matching < 5 % are treated as not a copy | stops; the copy with most records is kept and filled from the others (`filledFromDuplicate`) | decide `copy` / `not a copy` in `Deduplicate/copy_pairs_manual.xlsx` sheet `pairs` (the step adds new pairs); optional: sheet `titles`, column `keep` + `keep_why`, to keep another copy than the largest (`kept_because` says why each copy is kept); sheet `extra_pairs` for copies whose names differ, 19 |
 | 19 `Deduplicate/deduplicate.ipynb` | the same station (position, date, complete taxon list) in two datasets with different titles, but values that contradict; or only one taxon and no date, in datasets that share few other stations | both stations are kept; does not stop | decide in `Deduplicate/station_duplicates_manual.xlsx`: sheet `stations` (`duplicate` / `not a duplicate`), sheet `undated_pairs` (`copy` / `not a copy`), 19 |
-| 20 `LME_boundaries_2014/lme.ipynb` | positions not checked for land | listed in `LME_boundaries_2014/unique_stations_unreviewed.csv`; kept | check them in GIS, add them to `unique_stations_manual.csv` (`remove` = x on land), 20 |
+| 20 `LME_boundaries_2014/lme.ipynb` | positions not checked for land | stops; listed in `LME_boundaries_2014/unique_stations_unreviewed.csv` | check them in GIS, add them to `unique_stations_manual.csv` (`remove` = x on land), 20 |
 
 **Taxa to leave out** are listed in one place: `Filters/taxon_removals_manual.xlsx`, sheet `remove`. Every rule is applied in step 13; rules
 with `harvest` = x (large groups such as birds, fish and insects) are also left out at the OBIS and GBIF harvests.

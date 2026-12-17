@@ -18,8 +18,9 @@ Usage (from the repository root):
 
 Steps that need a curator's decision STOP with a message that names the review file (new names:
 Filters/taxa_without_decision.csv; taxon rules that do not fit WoRMS: Filters/taxon_filter_manual.xlsx; new gear strings, count/density candidates, low-resolution datasets,
-observedindividualcount datasets, table datasets in absences: the step's own message). New datasets and positions not
-yet checked for land are only listed (Datasets/datasets_new.xlsx, LME_boundaries_2014/unique_stations_unreviewed.csv).
+observedindividualcount datasets, table datasets in absences: the step's own message). New datasets are
+appended to Datasets/datasets_GBIF_OBIS_manual.xlsx and step 3 stops until each is marked keep or remove. Step 20 stops on
+positions not yet checked for land (LME_boundaries_2014/unique_stations_unreviewed.csv). The stop message is shown on screen.
 Fill the file, then rerun with --from <that step> (see "Rerunning with new data" in README.md).
 
 Some steps overwrite their input (Deduplicate cells 2 and 8; LME, GEBCO, Geo, Final in place): after a failure in
@@ -29,6 +30,7 @@ Kernel: "benth-marc" (set BENTH_MARC_KERNEL to use another Jupyter kernel, e.g. 
 """
 import argparse
 import os
+import re
 import subprocess
 import sys
 import time
@@ -42,7 +44,7 @@ KERNEL = os.environ.get("BENTH_MARC_KERNEL", "benth-marc")
 STEPS = [
     ("GBIF/GBIFharvest.R", "harvest GBIF (download with DOI; needs GBIF_USER/GBIF_PWD/GBIF_EMAIL)"),
     ("OBIS/OBISharvest.R", "harvest OBIS"),
-    ("Datasets/datasets.ipynb", "dataset list + Keep decisions; lists new datasets"),
+    ("Datasets/datasets.ipynb", "dataset list; appends new datasets to the manual file (stops until decided)"),
     ("GBIF/GBIF.ipynb", "prepare GBIF"),
     ("OBIS/OBIS.ipynb", "prepare OBIS"),
     ("CB/CB.ipynb", "prepare CRITTERBASE (CB/original.xlsx)"),
@@ -76,6 +78,17 @@ def command(step):
     if step.endswith(".py"):
         return [sys.executable, step]
     return ["Rscript", step]
+
+
+def stop_message(log, most=25):
+    """The error text at the end of a step's log (it says what to do when a decision is missing)."""
+    text = re.sub(r"\x1b\[[0-9;]*m", "", Path(log).read_text(encoding="utf-8", errors="replace"))
+    lines = [line.rstrip() for line in text.splitlines()]
+    while lines and (not lines[-1] or lines[-1] == "Execution halted"):
+        lines.pop()
+    starts = [i for i, line in enumerate(lines) if re.match(r"(Error\b|[\w.]*(Error|Exception): )", line)]
+    start = starts[-1] if starts and len(lines) - starts[-1] <= 80 else max(len(lines) - 12, 0)
+    return "\n".join(lines[start:][:most])
 
 
 def main():
@@ -116,8 +129,9 @@ def main():
                     break
         minutes = (time.time() - started) / 60
         if result.returncode != 0:
-            note(f"FAILED {number:>2} {step} after {minutes:.1f} min (see {log.name}; if it names a review file, "
-                 f"fill it and rerun with --from {number})")
+            note(f"STOPPED {number:>2} {step} after {minutes:.1f} min. Message of the step (whole log: {log}):")
+            note("\n" + stop_message(log) + "\n")
+            note(f"When this is solved: python run_pipeline.py --from {number} (unless the message names another step)")
             return 1
         note(f"done  {number:>2} {step} ({minutes:.1f} min)")
     note("ALL DONE")

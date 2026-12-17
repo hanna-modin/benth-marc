@@ -1021,3 +1021,26 @@ With COL XR the exclusion keys of the request (pred_not) must be translated too 
 
 - Right DOIs of the May GBIF downloads (user's GBIF download history).
 - Backbone or COL XR for this harvest (user deciding; suggestion above).
+
+## Harvest and trial run of 2026-12-17
+
+- Harvests 00:05-02:59 (GBIF 83 min, OBIS 174 min, at the same time). Compared with 2026-12-12: GBIF +44,431 records (Chordata -31,290: all of
+  Teleostei is now left out; Oithonidae +18,661, Paracratis +3,493), OBIS +31,956. No OBIS dataset vanished; the 20 vanished GBIF datasets are nearly
+  all fish. OBIS MoF 1,443,056 -> 1,141,903 rows: only e596c238 (DFO Arctic Metabarcoding COI) lost rows (SOURCE_ERRORS OG-35).
+- Real run `--from 3`: steps 3-12 done, step 13 stopped (641 AphiaIDs without a nomenclature row, 300 records without an AphiaID).
+- Trial on a scratch copy of the repo: the 641 taxa and 689 functional groups appended as WoRMS gives them, the 300 records left out, step 12's 16 rows
+  skipped, `ALLOW_UNDECIDED` (gear) and `ALLOW_UNREVIEWED` (land) on. Reached the end: 2,797,282 records (last real run 2,792,551), 658 datasets,
+  75 columns, benthmarcID unique. Paracratis 1 -> 3,494, Cyclopinidae names 0 -> 606, Novocrania 0 -> 437, Halacaridae names 0 -> 144,
+  Monobrachium 0 -> 92; fish leeches out. Of the 641 taxa only 19 (353 records) pass the taxon filters.
+- No undecided copy pairs; station duplicates unchanged (88 stations, 39 dataset pairs, optional).
+
+## Dataset decisions automatic (2026-12-17, user)
+
+- `Keep` in `Datasets/datasets_GBIF_OBIS_manual.xlsx`: F (546) and P (330) -> keep, R (487) and U (6) -> remove; new column `uncertain` = x for the 6
+  former U. The F/P distinction is only in git (commit b8ef666). No step used it.
+- `Datasets/dataset_decisions.py` (new): step 3 appends new datasets with Keep empty and stops; step 9 reads the manual file directly (before: a copy made
+  by step 3) and stops too. `datasets_new.xlsx` is gone. 78 datasets appended, suggestions in `Reason`.
+- `run_pipeline.py` shows the message of a step that stops on screen.
+- `lme.ipynb`: leftover papermill cell `ALLOW_UNREVIEWED = True` (test of 2026-12-14) removed. Because of it the land check did not stop in the runs of
+  2026-12-15; 2 positions were kept unchecked.
+- Test on the scratch copy: step 9 with all 78 set to keep = last night's `merged_all.parquet` in every column (4,369,338 records).

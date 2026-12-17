@@ -1179,7 +1179,7 @@ MANUAL_README = [
                               "or initials) takes all its filled cells the first run after it was checked (entry "
                               "'(row checked)' in curator_cells); empty cells and columns added later stay automatic. Write 'auto' in a cell to hand it back to the "
                               "automatic value."),
-    ("remove", "x = remove the dataset from BENTH-MARC (All_data/merge_all.ipynb, right after the Keep = R removal; "
+    ("remove", "x = remove the dataset from BENTH-MARC (All_data/merge_all.ipynb, right after the Keep = remove removal; "
                "user decision 2026-12-14, e.g. datasets without a licence). The row stays in this file."),
     ("abstract", "Where the dataset has no abstract of its own: the abstract of its parent dataset, else of its source "
                  "publication, starting with 'Abstract of the parent dataset (DOI):' / 'Abstract of the source "

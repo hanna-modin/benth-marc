@@ -3,11 +3,17 @@
 How to harvest, what was decided, and what to do at the next harvest. Logs, evidence and test results up to 2026-12-15:
 `HARVEST_ARCHIVE.md` (search it, don't read it whole; parts are outdated). Pipeline state and next steps: `MIGRATION.md`.
 
-## Current harvest (2026-12-12; done, reviewed, in the final file)
+## Current harvest (2026-12-17; compared with 2026-12-12; NOT yet in the final file)
 
-- GBIF: west 10.15468/dl.kkesqf (662,294 records), east 10.15468/dl.sfad8q (2,525,838); 3,049,743 after the script's
-  filters, 988 datasets.
-- OBIS: west 3,841,912, east 4,045,735 records downloaded; 1,700,662 in `merged_OBIS.parquet`, 344 datasets.
+- First harvest with the exclusion list linked to the taxon rules. Both sources on the same date (user).
+- GBIF: west 10.15468/dl.f9zzrp (678,510 records), east 10.15468/dl.wcdfh9 (2,557,824); 3,094,174 after the script's
+  filters, 1,021 datasets.
+- OBIS: west 3,837,577, east 4,045,711 records downloaded; 1,732,618 in `merged_OBIS.parquet`, 369 datasets.
+- Real run stopped at step 13 (641 new AphiaIDs, 300 records without one). A trial run on a scratch copy reached the end: all
+  open decisions are in `Review_2026-12-17/open_decisions.xlsx`. The 641 taxa and 689 functional-group rows are appended (2026-12-17). The 78 new datasets are in
+  `Datasets/datasets_GBIF_OBIS_manual.xlsx`, undecided (suggestions in `Reason`). After the rest: `--from 9`.
+- Previous harvest (2026-12-12: GBIF 10.15468/dl.kkesqf and dl.sfad8q, 3,049,743; OBIS 1,700,662): copies in
+  `GBIF/`, `OBIS/` and `Final/harvest_2026-12-12/`.
 - 21 phyla: those of the May 2026 harvest plus Gastrotricha (WoRMS 2078).
 - May 2026 harvest (2026-05-05, for comparison): GBIF 2,746,900 and OBIS 1,533,558 records; processed files in
   `GBIF/harvest_2026-05/` and `OBIS/harvest_2026-05/`; raw files in the user's local backup. Its two GBIF DOIs are
@@ -46,18 +52,15 @@ They are independent and can run at the same time. Then `python run_pipeline.py 
    new total.
 2. Before harvesting, copy the old processed files (also `mof_OBIS.parquet`, which was forgotten in 2026-12). Compare old and
    new: records per phylum and dataset, new and vanished datasets. Explain large changes.
-3. Expect stops or review files for: new datasets (`Datasets/datasets_new.xlsx`), names without AphiaID
+3. Expect stops or review files for: new datasets (appended to `Datasets/datasets_GBIF_OBIS_manual.xlsx`, step 3 stops), names without AphiaID
    (`GBIF/gbif_missing_aphiaID_manual.xlsx`), new AphiaIDs (steps 10-13), taxon filter and harvest exclusions against WoRMS (step 12), low-resolution and medusa datasets, gear
    strings, count/density, observedindividualcount, individuals-per-area, absences, copy pairs (step 19), land check (step 20).
-4. Rerun `Filters/plankton_review.py` (screen only; removals are Keep = R in the dataset file).
+4. Rerun `Filters/plankton_review.py` (screen only; removals are Keep = remove in the dataset file).
 5. Optional WoRMS refresh of all ids: `--refresh` in `validate_nomenclature.r` and `functional_groups.r`, then
    `Validate_nomenclature/worms_refresh_review.py`.
 
 ## Open, for the next harvest
 
-- First harvest with the linked list: expect about 4 % more GBIF and 2 % more OBIS records and, in OBIS alone, about 340 taxa
-  without a nomenclature row (removed by rules anyway, but steps 10-11 need their rows). Paracratis minuta comes back
-  (3,530 OBIS records). Then update `PREVIOUS_FILTERED_RECORDS`.
 - Decide on the UAM
   dinosaur fossils (9a201e2f, 5,054 records).
 - Review list for GBIF records with COUNTRY_COORDINATE_MISMATCH (user: remember this; not an automatic rule; SOURCE_ERRORS OG-23;

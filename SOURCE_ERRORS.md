@@ -582,6 +582,14 @@ OG-34. **Phyllopoda in marine sledge samples (OBIS 152259dc-9c20-4c1a-9644-8e4b5
 - BENTH-MARC: left out at the harvest (class Branchiopoda).
 - Status: not reported.
 
+OG-35. **DFO Arctic Metabarcoding (COI) 2015-2019 (OBIS e596c238-1aa1-4d56-a26c-aac622c0c246): most measurements gone (found 2026-12-17).** (to check)
+- Records: 9,466 in the harvest of 2026-12-17 (11,962 on 2026-12-12); 422 of them have measurement rows (before: all 11,962).
+- Error (suspected): the dataset was published again between the two harvests (all record ids are new) and the MeasurementOrFact rows (sampling
+  and sequencing details, e.g. assay_name, seq_kit, samp_category) are now attached to 422 records only.
+- Evidence: `OBIS/mof_OBIS.parquet` 11,816 rows, `OBIS/harvest_2026-12-12/mof_OBIS.parquet` 334,936. The source archive was not checked.
+- BENTH-MARC: no counts, weights or areas seen in the lost rows (the measurement types listed were laboratory details).
+- Status: not reported.
+
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 
 OS-1. **`acceptedNameUsageID` is the genus's AphiaID for four accepted species (found 2026-12-11).**

@@ -1,7 +1,7 @@
 """Build or update Filters/plankton_manual.xlsx: datasets that may be plankton surveys rather than benthic samples.
 
 User request 2026-12-14 (after World Ocean Database 2009, OBIS 80479e14, was found to be plankton tows: 67 % larval
-stages, tow intervals 0-65 m, no gear; the user set Keep = R for it in Datasets/datasets_GBIF_OBIS_manual.xlsx):
+stages, tow intervals 0-65 m, no gear; the user set Keep = remove for it in Datasets/datasets_GBIF_OBIS_manual.xlsx):
 screen every dataset for signs of plankton sampling, so the curator can decide per dataset.
 
 A plankton sample catches benthic taxa mostly as larvae (meroplankton) or as pelagic stages (medusae). Such a record
@@ -25,7 +25,7 @@ A dataset is listed when one of the TRIGGERS holds. Claude's `suggestion` is not
 
 Curator columns (kept by datasetKey on a rerun): decision = remove dataset / remove pelagic stages / keep, note.
 NOT YET WIRED INTO THE PIPELINE (2026-12-14): the decisions take effect only once a filter step reads them (to build
-after the curator has looked at the file; 'remove dataset' can also be done with Keep = R in
+after the curator has looked at the file; 'remove dataset' can also be done with Keep = remove in
 Datasets/datasets_GBIF_OBIS_manual.xlsx).
 
 Run from the repo root:  python Filters/plankton_review.py [--output <path>]
@@ -219,7 +219,7 @@ def main(output_path=OUTPUT_PATH):
         "rather than benthic samples. One row per dataset copy (OBIS and GBIF copies separately).",
         "Yours: remove dataset / remove pelagic stages (records with a larval or pelagic lifeStage) / keep.",
         "Yours: why.",
-        "The dataset's Keep code in Datasets/datasets_GBIF_OBIS_manual.xlsx (R = already removed in the merge).",
+        "The dataset's Keep code in Datasets/datasets_GBIF_OBIS_manual.xlsx (remove = already removed in the merge).",
         "Claude's suggestion from the evidence columns. Not a decision; 'check' = evidence not enough.",
         "Why the dataset is listed.",
         "Records after the gear step (all copies, before deduplication) / in the current final file.",
