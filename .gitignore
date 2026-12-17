@@ -9,6 +9,7 @@
 *.pdf
 *.docx
 *.html
+*.zip
 
 # Geospatial data files
 *.tif
@@ -28,6 +29,8 @@
 *.sbn
 *.xml
 *.sbx
+*.qgs
+*.mxd
 
 # Large image files
 *.png
