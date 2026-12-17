@@ -37,11 +37,16 @@ repository root with `run_pipeline.py`; steps that need a curator's decision sto
 
 ## Setup (once)
 
-1. Python: `conda env create -f environment.yml`, `conda activate benth-marc`, then
+1. Get the code (version 2 is in the branch `v2`; `--depth 1` leaves out the history, which is about 1 GB):
+   ```
+   git clone --depth 1 -b v2 https://github.com/hanna-modin/benth-marc.git
+   cd benth-marc
+   ```
+2. Python: `conda env create -f environment.yml`, `conda activate benth-marc`, then
    `python -m ipykernel install --user --name benth-marc` (the Jupyter kernel the runner uses; set the environment
    variable `BENTH_MARC_KERNEL` to use another kernel).
-2. R (4.5), with `Rscript` on the PATH: `Rscript install_R_packages.R`.
-3. GBIF account (https://www.gbif.org): set the environment variables `GBIF_USER`, `GBIF_PWD` and `GBIF_EMAIL`, e.g. in
+3. R (4.5), with `Rscript` on the PATH: `Rscript install_R_packages.R`.
+4. GBIF account (https://www.gbif.org): set the environment variables `GBIF_USER`, `GBIF_PWD` and `GBIF_EMAIL`, e.g. in
    `~/.Renviron`. Needed for the GBIF download only.
 
 ## Inputs that are not downloaded by a script
@@ -52,7 +57,7 @@ repository root with `run_pipeline.py`; steps that need a curator's decision sto
 | OGSL | Archambault, P., Grant, C. and Treau De Coeli, L. (2026) "Ecological Characterization of Benthos and Physicochemical Properties of Sediments (Granulometry, Organic Matter, Pigments) from the Amundsen Missions (2007-2024)." doi:10.26071/805a32b6-347b-49e0 (CC-BY 4.0). Darwin Core archive from the OGSL catalogue: `OGSL/OGSL.ipynb` downloads version 1 itself when its input files are missing. For a newer version, look up its zip file and file names in the catalogue and change `DOWNLOAD_URL`, `INPUT_DIR` and the file names at the top of the notebook | `OGSL/DwC_ulaval_biome_amd_v1/` (folder name `INPUT_DIR` in `OGSL/OGSL.ipynb`); dataset metadata in `OGSL/dataset_info.xlsx` |
 | GEBCO grid | Downloaded by `GEBCO/gebco_download.py` (step 15, before Recovery) via OPeNDAP from CEDA (study area 49-90 N; set `GEBCO_YEAR` at the top of the script to the newest release, https://www.gebco.net) | `GEBCO/gebco_merged.tif` |
 | LME boundaries | The 18 Arctic Large Marine Ecosystems of PAME (Arctic Council), revision of 15 May 2013 (http://hdl.handle.net/11374/61). `LME_boundaries_2014/lme_download.py` downloads `LME_boundaries_2014.zip` from the [Arctic Biodiversity Data Service](https://geo.abds.is/geonetwork/cbmp/api/records/4572e579-6e05-4365-85d7-b8db81a641d7), builds the files and corrects five names; it runs before steps 6 and 20 when the files are missing. They are not in git, because no license is stated. Don't use `LME.shp.zip` of the same record (December 2026): its boundaries follow the coastline and differ off Labrador | `LME_boundaries_2014/` |
-| Seafloor geomorphology | Global Seafloor Geomorphic Features Map (Harris et al. 2014, Marine Geology 352: 4-24, https://doi.org/10.1016/j.margeo.2014.01.011). `Geo/geo_download.py` downloads the zip file (405 MB) linked on the [Blue Habitats download page](https://bluehabitats.org/?page_id=58), writes the ten layers that are needed (nine for the categories, `Abyss` only for the map in the manuscript) and repairs one damaged polygon in `Shelf_Classification`; it runs before step 22 when layers are missing. If the link is gone: `python Geo/geo_download.py --zip <file>`. The layers are not in git, because the page (CC BY 4.0) and the readme in the zip (no copying or transfer) contradict each other on the license | `Geo/` (keep other shapefiles out: the step reads every `.shp` in the folder) |
+| Seafloor geomorphology | Global Seafloor Geomorphic Features Map (Harris et al. 2014, Marine Geology 352: 4-24, https://doi.org/10.1016/j.margeo.2014.01.011). `Geo/geo_download.py` downloads the zip file (405 MB) linked on the [Blue Habitats download page](https://bluehabitats.org/?page_id=58), writes the ten layers that are needed (nine for the categories, `Abyss` only for the map in the manuscript) and repairs one damaged polygon in `Shelf_Classification`; it runs before step 22 when layers are missing. If the link is gone: `python Geo/geo_download.py --zip <file>`. The layers are not in git, because the page (CC BY 4.0) and the readme in the zip (no copying or transfer) contradict each other on the license | `Geo/` |
 
 The study-area polygons (`east.wkt`, `west.wkt`) and all decision files are in git. The runner checks before it starts that the inputs of the chosen steps are
 there, and lists what is missing.
@@ -82,6 +87,15 @@ The harvest files are too large for git, so the first run on a fresh clone must 
 Logs: `logs/pipeline/<date_time>/`. From the merge to the final file the run took about one hour (2026-12-11, a laptop). Steps that
 query web services (WoRMS, OBIS, GBIF, PANGAEA, CRITTERBASE) keep caches in git (`Recovery/cache/`, `Date/*_cache.parquet`, `GBIF/*_cache.csv`,
 `Filters/*_worms_cache.csv`); only records that are not in a cache are fetched.
+
+**Check the result.** After the last step, `Final/records_per_dataset.xlsx` shows how many records each dataset has after every step, and
+compared with earlier versions. After a harvest, look at `OBIS/harvest_filter_counts.csv` and `GBIF/harvest_filter_counts.csv`: records per dataset before and
+after each harvest filter, the datasets that lost most records to the coordinate and fossil filters first. A harvest with less than
+80 % of the records of the previous one stops with a message.
+
+**After changing code**, before a real run: `python tests/sample_run.py` runs steps 3-23 on a small sample in its own folder
+(`logs/sample_run/`) and compares the result with the previous sample run. For a change that should not change the data, compare a step's old
+and new output with `python tests/compare_parquet.py old.parquet new.parquet`.
 
 ## Rerunning with new data: decisions
 

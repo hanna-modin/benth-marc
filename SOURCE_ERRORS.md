@@ -623,6 +623,14 @@ OG-39. **"Alaska Ocean Observing System" (OBIS 708b76e0-8e52-4387-834c-4f0d863cc
 - BENTH-MARC: not corrected; both records are kept until the stations are decided (`Deduplicate/station_duplicates_manual.xlsx`).
 - Status: not reported.
 
+OG-40. **"MacroBenthos collected at Issungnak Artificial Island in Southern Beaufort Sea, 1981-1982" (OBIS 4b3c7211-bb96-4373-9ddf-73424e92c882, also in GBIF): `coordinatePrecision` probably wrong (found 2026-12-17).** (to check)
+- Records: all, 632 in OBIS and 636 in GBIF (downloads of 2026-12-17).
+- Error (suspected): `coordinatePrecision` = 0.16 degrees (up to 18 km), but the position (70.01 N, 134.31 W) is given to 0.01 degrees and
+  belongs to one artificial island.
+- Evidence: the records themselves; no publication was checked.
+- BENTH-MARC: the whole dataset is left out at the harvest by the 10 km limit (no exception made; user decides).
+- Status: not reported.
+
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 
 OS-1. **`acceptedNameUsageID` is the genus's AphiaID for four accepted species (found 2026-12-11).**

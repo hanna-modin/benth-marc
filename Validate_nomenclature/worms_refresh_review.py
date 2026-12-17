@@ -19,14 +19,11 @@ same input as the refresh). Sheets:
 - removal_rules: rules of Filters/taxon_removals_manual.xlsx (sheet remove) and the medusa genera
   (Filters/medusa_manual.xlsx sheet taxa) whose name matched a taxon of the data with the old names but does not with
   the refreshed names (the rule would stop working silently), and rules that newly match.
-- merge_removal_ids: the hard-coded AphiaIDs that All_data/merge_all.ipynb removes: ids whose status changed, and ids
-  of the data that are synonyms (today) of a listed id but not listed themselves.
 - readme.
 """
 from __future__ import annotations
 
 import argparse
-import json
 import re
 from pathlib import Path
 
@@ -37,7 +34,6 @@ NOMEN_MANUAL = ROOT / "Validate_nomenclature" / "validated_nomenclature_manual.x
 FG_MANUAL = ROOT / "Functional_groups" / "functional_groups_manual.xlsx"
 RULES = ROOT / "Filters" / "taxon_removals_manual.xlsx"
 MEDUSA = ROOT / "Filters" / "medusa_manual.xlsx"
-MERGE_NB = ROOT / "All_data" / "merge_all.ipynb"
 IDS = ROOT / "All_data" / "unique_aphiaIDs.csv"
 
 # fields of the nomenclature file the pipeline uses (Filters/filters.ipynb, Filters/taxonomy.py)
@@ -80,17 +76,6 @@ def name_sets(table):
     sets["acceptedScientificName"] = set(table["valid_name"].map(norm)) - {""}
     sets["acceptedAphiaID"] = {norm(v) for v in table["valid_AphiaID"]} - {""}
     return sets
-
-
-def merge_removal_ids():
-    cells = json.loads(MERGE_NB.read_text(encoding="utf-8"))["cells"]
-    for cell in cells:
-        source = "".join(cell["source"])
-        match = re.search(r"aphia_ids_to_remove\s*=\s*\[(.*?)\]", source, re.S)
-        if match:
-            body = re.sub(r"#.*", "", match.group(1))
-            return [int(x) for x in re.findall(r"\d+", body)]
-    raise ValueError(f"aphia_ids_to_remove not found in {MERGE_NB}")
 
 
 def stage_summary(table):
@@ -218,28 +203,9 @@ def main():
                           "names_of_these_taxa_" + ("now" if before else "before"): "; ".join(where), "note": ""})
     rule_changes = pd.DataFrame(rule_rows)
 
-    # --- merge_all's hard-coded removals
-    listed = merge_removal_ids()
-    listed_valid = set(found.reindex(listed)["valid_AphiaID"].dropna().astype(int)) | set(listed)
-    merge_rows = []
-    for aphia_id in listed:
-        if aphia_id in found.index and aphia_id in old_data.index:
-            if norm(old_data.loc[aphia_id, "status"]) != norm(found.loc[aphia_id, "status"]) or \
-               norm(old_data.loc[aphia_id, "valid_AphiaID"]) != norm(found.loc[aphia_id, "valid_AphiaID"]):
-                merge_rows.append({"AphiaID": aphia_id, "scientificname": found.loc[aphia_id, "scientificname"],
-                                   "issue": "listed id: status or valid id changed",
-                                   "old": f"{norm(old_data.loc[aphia_id, 'status'])} {norm(old_data.loc[aphia_id, 'valid_AphiaID'])}",
-                                   "new": f"{norm(found.loc[aphia_id, 'status'])} {norm(found.loc[aphia_id, 'valid_AphiaID'])}"})
-    for aphia_id, row in found.iterrows():
-        if aphia_id not in listed and pd.notna(row["valid_AphiaID"]) and int(row["valid_AphiaID"]) in listed_valid:
-            merge_rows.append({"AphiaID": aphia_id, "scientificname": row["scientificname"],
-                               "issue": "in the data, synonym of a listed id, not listed itself (not removed)",
-                               "old": "", "new": f"valid {norm(row['valid_AphiaID'])} {norm(row['valid_name'])}"})
-    merge_changes = pd.DataFrame(merge_rows)
-
     readme = pd.DataFrame({"item": [
         "what", "retrieved", "taxa compared", "decision (nomenclature_changes)", "remove (functional_group_changes)",
-        "removal_rules", "merge_removal_ids", "not done here"], "text": [
+        "removal_rules", "not done here"], "text": [
         "Comparison of a WoRMS refresh with the curator's files. NO manual file was changed.",
         f"WoRMS records retrieved {retrieved}; functional groups {fg_new['retrieved'].dropna().iloc[0] if fg_new['retrieved'].notna().any() else ''}.",
         f"{len(data_ids):,} AphiaIDs of the data ({args.ids}); {len(found):,} found in WoRMS; "
@@ -250,7 +216,6 @@ def main():
         "x = remove the taxon (as in functional_groups_manual.xlsx). Rows with kind 'new accepted id' need a decision.",
         "Name-based rules that stop matching after the refresh would let their taxa through silently: rename the "
         "rule (or add one) where the taxa are still to be removed.",
-        "Hard-coded ids in All_data/merge_all.ipynb (removed before the nomenclature step).",
         "Functional groups of accepted ids that are not in the data any more are not checked."]})
 
     with pd.ExcelWriter(args.out) as writer:
@@ -260,9 +225,8 @@ def main():
         not_in_worms.to_excel(writer, sheet_name="not_in_worms", index=False)
         fg_changes.to_excel(writer, sheet_name="functional_group_changes", index=False)
         rule_changes.to_excel(writer, sheet_name="removal_rules", index=False)
-        merge_changes.to_excel(writer, sheet_name="merge_removal_ids", index=False)
     print(readme.loc[2, "text"])
-    print(f"removal rules changing: {len(rule_changes)}; merge_all id issues: {len(merge_changes)}")
+    print(f"removal rules changing: {len(rule_changes)}")
     print(f"written: {args.out}")
 
 

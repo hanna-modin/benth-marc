@@ -35,6 +35,12 @@ How to harvest, what was decided, and what to do at the next harvest. Logs, evid
   Cyclopoida has no COL XR key: downloaded from GBIF, removed by the filter.
 - With COL XR, every taxonomic predicate needs its OWN checklistKey, or it matches almost nothing. rgbif 3.8.5.1 does not
   send it, so `colxr_download()` in `GBIFharvest.R` adds it.
+- coordinatePrecision (degrees): positions coarser than 10 km are dropped, the same distance as for coordinateUncertaintyInMeters
+  (`precise_enough()` in `Filters/harvest_exclusions.R`, both harvests; 2026-12-17). Before: 0.01 degrees (not intended, user), in OBIS
+  compared as text. Takes effect at the next harvest: about +47,600 OBIS and +9,400 GBIF records (new filters on the saved downloads).
+- Both scripts read the study area from `west.wkt` / `east.wkt` and write `harvest_filter_counts.csv` in their folder: records per dataset
+  before and after each filter (2026-12-17). Known loss: Issungnak 1981-1982 (SOURCE_ERRORS OG-40, user decides).
+- E-mail addresses are removed from the dataset JSONs and the metadata cache when they are written (2026-12-17).
 - occurrenceStatus can be PRESENT or DETECTED: both are accepted.
 - AphiaIDs: `GBIF/gbif_aphiaid.py` takes the publisher's WoRMS id from scientificNameID, else matches the name in WoRMS, so the
   GBIF taxonomy is not used. It replaced `gbifID_to_aphiaID.R` (wrong ids from homonyms).
@@ -52,8 +58,9 @@ They are independent and can run at the same time. Then `python run_pipeline.py 
 
 ## After a harvest
 
-1. Read `GBIF/harvest_west.txt`, `harvest_east.txt` and the logs; set `PREVIOUS_FILTERED_RECORDS` in `GBIFharvest.R` to the
-   new total.
+1. Read `GBIF/harvest_west.txt`, `harvest_east.txt`, the logs and both `harvest_filter_counts.csv` (sorted by what the coordinate and fossil
+   filters removed); set `PREVIOUS_FILTERED_RECORDS` in `GBIFharvest.R` and `OBISharvest.R` to the new totals (a harvest below 80 % of
+   them stops).
 2. Before harvesting, copy the old processed files (also `mof_OBIS.parquet`, which was forgotten in 2026-12). Compare old and
    new: records per phylum and dataset, new and vanished datasets. Explain large changes.
 3. Expect stops or review files for: new datasets (appended to `Datasets/datasets_GBIF_OBIS_manual.xlsx`, step 3 stops), names without AphiaID

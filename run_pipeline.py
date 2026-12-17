@@ -28,7 +28,11 @@ Fill the file, then rerun with --from <that step> (see "Rerunning with new data"
 Before the first step the runner checks that the inputs of the chosen steps are there (harvest files, CRITTERBASE export,
 R, the Jupyter kernel) and lists what is missing. A fresh clone has no harvest files: start with --from 1.
 
-Some steps overwrite their input (Deduplicate, LME, Final): always restart at the beginning of a step, never at a single cell.
+Every step reads the file of the step before it and saves its own file once, at the end (since 2026-12-17), so any step can be run again.
+Restart at the beginning of a step, never at a single cell.
+After the last step Final/records_per_dataset.xlsx shows how many records each dataset has after every step and in earlier versions.
+
+After changing code: python tests/sample_run.py runs steps 3-23 on a small sample, in logs/sample_run/.
 
 Kernel: "benth-marc" (set BENTH_MARC_KERNEL to use another Jupyter kernel, e.g. the one of an existing environment).
 """
@@ -81,7 +85,8 @@ BEFORE = {"GBIF/GBIFharvest.R": ["GBIF/gbif_taxon_keys.py"], "CB/CB.ipynb": LME,
           "Filters/taxon_filter_check.py": [TAXA, "check"],
           "Filters/filters.ipynb": [TAXA, "check"]}
 AFTER = {"Validate_nomenclature/validate_nomenclature.r": [TAXA, "add-taxa"],
-         "Functional_groups/functional_groups.r": [TAXA, "add-groups"]}
+         "Functional_groups/functional_groups.r": [TAXA, "add-groups"],
+         "Final/final.ipynb": ["Final/dataset_counts.py"]}   # records per dataset after every step
 DEFAULT_START = 3  # after the harvests
 
 # Inputs checked before the run: (step that reads them, step that writes them or None, files, what to do when missing).

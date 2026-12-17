@@ -42,3 +42,66 @@ obis_excluded <- function(data, rules, exceptions) {
   }
   out
 }
+
+# Coordinate precision (used by both harvests, 2026-12-17). coordinatePrecision is in degrees (Darwin Core): the limit is the
+# same distance as the limit for coordinateUncertaintyInMeters (10 km; 1 degree = 111.32 km), i.e. 0.0898 degrees. Positions
+# given to the nearest minute (0.01667) are kept; 0.1 degree and coarser are not. Before: 0.01 degrees, which was not intended
+# (user), and in the OBIS harvest compared as TEXT ("1e-06" < "0.01" is FALSE), which dropped the most precise positions.
+# Missing, or not a number (e.g. the text "NA"): kept, like a missing uncertainty.
+MAX_UNCERTAINTY_M <- 10000
+precise_enough <- function(precision) {
+  degrees <- suppressWarnings(as.numeric(as.character(precision)))
+  is.na(degrees) | degrees * 111320 < MAX_UNCERTAINTY_M
+}
+
+# The filters of both harvests (one copy since 2026-12-17). Per record: the first filter that removes it, NA = kept.
+# excluded: TRUE for the taxa left out; present: FALSE for absences (GBIF only).
+harvest_filter <- function(data, excluded, present = TRUE) {
+  uncertainty <- suppressWarnings(as.numeric(as.character(data$coordinateUncertaintyInMeters)))
+  out <- rep(NA_character_, nrow(data))
+  mark <- function(out, hit, why) replace(out, is.na(out) & hit, why)
+  out <- mark(out, !present, "absence")
+  out <- mark(out, excluded, "taxon left out")
+  out <- mark(out, data$basisOfRecord %in% "FOSSIL_SPECIMEN" | data$preparations %in% "FOSSIL", "fossil")
+  out <- mark(out, !precise_enough(data$coordinatePrecision), "coordinatePrecision")
+  # 301, 3036, 999 and 9999 m: placeholder values, not real uncertainties (the same list as before; its source was not noted)
+  mark(out, uncertainty %in% c(301, 3036, 999, 9999) | (!is.na(uncertainty) & uncertainty >= MAX_UNCERTAINTY_M), "coordinateUncertainty")
+}
+
+# Records per dataset and filter; write_filter_counts() adds the parts up: one row per dataset. First the datasets that lost
+# most records to the quality filters (not to the taxa left out or absences, which are expected). Look at it after every harvest.
+count_filters <- function(dataset, removed_by, name) {
+  data.table::data.table(datasetKey = as.character(dataset), datasetName = as.character(name),
+                         result = ifelse(is.na(removed_by), "kept", removed_by))[
+    , .(records = .N, datasetName = datasetName[!is.na(datasetName) & datasetName != ""][1]), by = .(datasetKey, result)]
+}
+write_filter_counts <- function(parts, path) {
+  counts <- data.table::rbindlist(parts)
+  names <- counts[!is.na(datasetName), .(datasetName = datasetName[1]), by = datasetKey]
+  table <- data.table::dcast(counts, datasetKey ~ result, value.var = "records", fun.aggregate = sum)
+  if (!"kept" %in% names(table)) table[, kept := 0L]
+  filters <- setdiff(names(table), c("datasetKey", "kept"))
+  table[, downloaded := rowSums(.SD), .SDcols = c("kept", filters)]
+  table[, kept_percent := round(100 * kept / downloaded, 1)]
+  table <- merge(names, table, by = "datasetKey", all.y = TRUE)
+  data.table::setcolorder(table, c("datasetKey", "datasetName", "downloaded", "kept", "kept_percent"))
+  quality <- setdiff(filters, c("taxon left out", "absence"))
+  table[, lost_to_quality_filters := rowSums(.SD), .SDcols = quality]
+  table <- table[order(-lost_to_quality_filters, kept - downloaded)]
+  data.table::fwrite(table, path)
+  cat("Records per dataset before and after the filters:", path, "\n")
+  cat("Removed per filter:", paste(filters, vapply(filters, function(f) format(sum(table[[f]]), big.mark = ","), ""), collapse = "; "), "\n")
+  gone <- table[kept == 0 & lost_to_quality_filters > 0, .(datasetKey, datasetName = substr(datasetName, 1, 60), downloaded, lost_to_quality_filters)]
+  cat("Datasets with no record left, at least some lost to the quality filters:", nrow(gone), "\n")
+  if (nrow(gone) > 0) print(utils::head(as.data.frame(gone), 15), row.names = FALSE)
+  invisible(table)
+}
+
+# Stops when a harvest is much smaller than the previous one (a download that went wrong)
+MIN_SHARE_OF_PREVIOUS <- 0.8
+check_harvest_size <- function(records, previous, check) {
+  cat("Previous harvest:", previous, "filtered records; now", records, "(update PREVIOUS_FILTERED_RECORDS once this harvest is accepted)\n")
+  if (records < MIN_SHARE_OF_PREVIOUS * previous)
+    stop("Only ", records, " filtered records, fewer than ", MIN_SHARE_OF_PREVIOUS, " x the previous harvest (", previous,
+         "). Check ", check, " before going on. If the number is right, update PREVIOUS_FILTERED_RECORDS.")
+}

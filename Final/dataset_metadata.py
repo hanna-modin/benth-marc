@@ -134,6 +134,21 @@ LICENSE_URLS = {
 # ---------------------------------------------------------------------------------------------------------------
 # cache and API access
 # ---------------------------------------------------------------------------------------------------------------
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@ ?[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")
+
+
+def strip_emails(value):
+    """E-mail addresses out of a fetched answer before it is cached: the cache is in git and nothing reads them
+    (2026-12-17). Same pattern as strip_emails() in OBIS/OBISharvest.R."""
+    if isinstance(value, str):
+        return EMAIL.sub("[e-mail removed]", value)
+    if isinstance(value, list):
+        return [strip_emails(v) for v in value]
+    if isinstance(value, dict):
+        return {k: strip_emails(v) for k, v in value.items()}
+    return value
+
+
 class Fetcher:
     def __init__(self, cache_path: Path = CACHE_PATH, max_age_days: int = MAX_CACHE_AGE_DAYS):
         self.path = Path(cache_path)
@@ -181,7 +196,7 @@ class Fetcher:
                     self.failed.append(url)
                     return None
                 raise RuntimeError(f"Could not fetch {url} ({last}); rerun later (cached answers are kept).")
-            self.cache[key] = {"fetched": date.today().isoformat(), "value": value}
+            self.cache[key] = {"fetched": date.today().isoformat(), "value": strip_emails(value)}
             self.fetched += 1
             if self.fetched % 50 == 0:
                 self.save()

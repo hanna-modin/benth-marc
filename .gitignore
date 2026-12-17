@@ -96,8 +96,11 @@ AU/
 # every curator file (*_manual.xlsx) belongs in git (files in ignored folders such as AU/ stay out)
 !*_manual.xlsx
 
-# pipeline runner logs (run_pipeline.py)
+# pipeline runner logs (run_pipeline.py), sample runs (tests/sample_run.py)
 logs/
+
+# records per dataset of earlier versions (Final/dataset_counts.py)
+!Final/records_per_dataset_reference.csv
 
 # Reproducibility (2026-12-11): API caches (speed up reruns; new records are fetched anyway)
 !Recovery/cache/

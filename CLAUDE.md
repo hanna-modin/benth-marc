@@ -33,7 +33,10 @@ gear strings or count/density candidates need a curator's decision. API caches a
 - Geomorphology layers: not in git (license unclear); `Geo/geo_download.py` downloads ten layers (nine for the categories, `Abyss` for the manuscript map) and repairs `Shelf_Classification`, run by the runner before step 22 when missing.
 - **User rule 2026-12-17: as automatic as possible.** A step adds new cases to its manual file itself, goes on when nothing is undecided, else stops
   with instructions (`review_stop.py`; the runner shows them). Exception: new land positions stay in `unique_stations_unreviewed.csv`.
-- Many notebooks overwrite the same file several times (MoF, Final), so rerunning one cell can apply a fix twice.
+- Since 2026-12-17 every step reads the previous step's file and saves its own once, at the end; rerun whole steps, not single cells. Shared column list
+  of the sources: `source_columns.py`. After changing code: `python tests/sample_run.py` (15 min, writes only to `logs/sample_run/`), and
+  `tests/compare_parquet.py old new` for changes that should not change the data. `Final/dataset_counts.py` (after step 23) writes
+  `Final/records_per_dataset.xlsx`; at a release add the version with `--add-reference`.
 
 ## Current pipeline (from `workflow.xlsx`)
 
