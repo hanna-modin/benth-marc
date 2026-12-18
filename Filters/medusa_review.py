@@ -13,17 +13,18 @@ Sheets:
 - readme: what the columns mean.
 
 Rerunning keeps `decision` and `note` (by datasetKey) and the `taxa` sheet, adds new datasets with an empty decision
-and refreshes the evidence. The filter step (Filters/filters.ipynb, low-resolution cell) stops while any dataset with
-records of these taxa has no decision.
+and refreshes the evidence. The gear step (Gear/gear.ipynb, step 17, after the gear categories; since 2026-12-18, before:
+the filter step) stops while any dataset with records of these taxa has no decision. Input: Gear/gear_review_input.parquet,
+written by the gear step (records after the taxonomic filters, Date and Recovery, with this run's gear and gearCategory).
 
 Since 2026-12-17 the ORIGINAL name decides first (Filters/hydroid_names_manual.xlsx, user), because many of these genera now
 hold species that were described from the polyp, e.g. Stegopoma plicatile = polyp of Ptychogena crocea:
 - hydroid: the name means the polyp; kept from every dataset and gear.
 - medusa: removed from datasets decided `remove`, and from trawls (an open trawl also catches medusae on its way down and
-  up; medusa_trawl_removals, used by Gear/gear.ipynb, because the gear is complete only after Recovery).
+  up; medusa_trawl_removals, used by Gear/gear.ipynb).
 - both: the name does not tell; the decision per dataset applies.
 Names in sheet `other_names` count as medusa; a row in sheet `names` goes before. New names are added to sheet `names` by
-add_new_names(), and the filter step stops until they are decided.
+add_new_names(), and the gear step stops until they are decided.
 
 Run from the repo root:  python Filters/medusa_review.py
 """
@@ -36,8 +37,8 @@ import pandas as pd
 from openpyxl import load_workbook
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from low_resolution_review import (DATASETS_PATH, FINAL_PATH, GEAR_MANUAL_PATH, INPUT_PATH, PELAGIC_WORDS,  # noqa: E402
-                                   RECOVERED_GEAR_PATH, UNFILTERED_PATH, final_dataset_key, top_values)
+from low_resolution_review import (DATASETS_PATH, FILTERED_PATH, FINAL_PATH, INPUT_PATH, PELAGIC_WORDS,  # noqa: E402
+                                   UNFILTERED_PATH, final_dataset_key, top_values)
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT_PATH = ROOT / "Filters" / "medusa_manual.xlsx"
@@ -179,7 +180,7 @@ def suggest(row):
 def main():
     taxa = read_taxa(OUTPUT_PATH)
     data = pd.read_parquet(INPUT_PATH, columns=["datasetKey", "datasetTitle", "sourceDatabase", "acceptedAphiaID",
-                                               "genus", "gear"])
+                                               "genus", "gear", "gearCategory"])
     data["datasetKey"] = final_dataset_key(data)
     hit = data[taxon_mask(data, taxa)]
 
@@ -194,17 +195,8 @@ def main():
     table["abstract_words"] = table["datasetKey"].map(meta["abstract"]).map(
         lambda text: "; ".join(sorted({w.lower() for w in PELAGIC_WORDS.findall(str(text))})) if pd.notna(text) else "")
 
-    # gear of the whole dataset: previous run after the gear step where available, else the filter stage
-    recovered = (pd.read_parquet(RECOVERED_GEAR_PATH, columns=["datasetKey", "sourceDatabase", "gear", "gearCategory"])
-                 if RECOVERED_GEAR_PATH.exists() else
-                 pd.DataFrame(columns=["datasetKey", "sourceDatabase", "gear", "gearCategory"]))
-    recovered["datasetKey"] = final_dataset_key(recovered)
-    here = data[data["datasetKey"].isin(table["datasetKey"]) & ~data["datasetKey"].isin(recovered["datasetKey"])]
-    gear_manual = pd.read_excel(GEAR_MANUAL_PATH)
-    category = dict(zip(gear_manual["gear"].astype(str).str.strip().str.lower(), gear_manual["gearCategory"]))
-    here = here.assign(gearCategory=here["gear"].astype("string").str.strip().str.lower().map(category))
-    gear = pd.concat([recovered[recovered["datasetKey"].isin(table["datasetKey"])],
-                      here[["datasetKey", "gear", "gearCategory"]]])
+    # gear of the whole dataset, this run (the gear step wrote them, since 2026-12-18)
+    gear = data[data["datasetKey"].isin(table["datasetKey"])].copy()
     gear["gear"] = gear["gear"].astype("string").str.strip().replace("", pd.NA)
     gears = gear.groupby("datasetKey").agg(
         gears=("gear", top_values),
@@ -213,7 +205,7 @@ def main():
     table = table.merge(gears, on="datasetKey", how="left")
 
     before = final_dataset_key(pd.read_parquet(UNFILTERED_PATH, columns=["datasetKey", "sourceDatabase"])).value_counts()
-    after = data["datasetKey"].value_counts()
+    after = final_dataset_key(pd.read_parquet(FILTERED_PATH, columns=["datasetKey", "sourceDatabase"])).value_counts()
     table["share_removed_by_taxon_filters"] = table["datasetKey"].map((1 - after / before.reindex(after.index)).round(3))
 
     low_res = pd.read_excel(LOW_RES_MANUAL_PATH, sheet_name="datasets", dtype={"datasetKey": "string"})
@@ -255,14 +247,14 @@ def main():
         "Medusa-dominated hydrozoan genera (WoRMS has no medusa stage for them, so the functional-group filter keeps "
         "them). Editable: rank genus or acceptedAphiaID; check = x until the curator has checked the reason.",
         "Yours: remove (plankton-type dataset: its records of these taxa are medusae from the water column and are "
-        "removed, except original names decided hydroid in Filters/hydroid_names_manual.xlsx) or keep. The filter step stops while a dataset in this sheet has no decision.",
+        "removed, except original names decided hydroid in Filters/hydroid_names_manual.xlsx) or keep. The gear step stops while a dataset in this sheet has no decision.",
         "Yours: why.",
         "Claude's suggestion from the evidence columns. Not a decision; 'check' means the evidence is not enough.",
-        "Records of these taxa in the dataset at the filter step (Filters/merged_all_filtered.parquet).",
+        "Records of these taxa in the dataset at the gear step (after the taxonomic filters, Date and Recovery).",
         "The same in the current BENTH-MARC final file (0: removed later anyway).",
         "The taxa's genera in the dataset, most common first.",
-        "Gear strings, gear categories and the share of records without gear for the whole dataset (previous run "
-        "after the gear step where available, else the filter stage).",
+        "Gear strings, gear categories and the share of records without gear for the whole dataset, in this run "
+        "(gear step, after Recovery; since 2026-12-18).",
         "Share of the dataset's records removed by the taxonomic filters (high = many pelagic or non-target taxa).",
         "The dataset's decision in Filters/low_resolution_manual.xlsx (reject = the curator judged that its "
         "phylum-level records may be pelagic).",
@@ -286,7 +278,7 @@ def medusa_trawl_removals(data, manual_path=OUTPUT_PATH, names_path=NAMES_PATH):
 
 
 def medusa_removals(data, manual_path=OUTPUT_PATH, names_path=NAMES_PATH):
-    """The filter step: records of medusa-dominated taxa in datasets decided `remove`, except hydroid (polyp) names.
+    """The gear step: records of medusa-dominated taxa in datasets decided `remove`, except hydroid (polyp) names.
 
     Returns a boolean Series (True = remove) and a log per dataset. Raises ValueError, listing the datasets, while any
     dataset with records of these taxa has no decision (remove / keep) in the manual file.

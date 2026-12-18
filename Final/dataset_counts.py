@@ -25,8 +25,7 @@ STEPS = [   # (column, file(s) written by the step)
     ("harvest, after its filters", ["GBIF/gbif_final.parquet", "OBIS/obis_final.parquet", "CB/cb_final.parquet", "OGSL/ogsl_final.parquet"]),
     ("9 merge (datasets, names removed)", ["All_data/merged_all.parquet"]),
     ("13 taxon filter", ["Filters/merged_all_filtered.parquet"]),
-    ("13 low resolution, medusae", ["Filters/merged_all_lowres.parquet"]),
-    ("17 gear", ["Gear/merged_all_gear.parquet"]),
+    ("17 gear, low resolution, medusae", ["Gear/merged_all_gear.parquet"]),   # low resolution, medusae: step 13 until 2026-12-18
     ("18 absences", ["Filters/merged_all_no_absences.parquet"]),
     ("19 duplicates", ["Deduplicate/merged_all_deduplicated.parquet"]),
     ("20 LME, land", ["LME_boundaries_2014/merged_all_lme.parquet"]),

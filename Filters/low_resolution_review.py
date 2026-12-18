@@ -12,8 +12,11 @@ Sheets:
 - readme: what the columns mean.
 
 Rerunning keeps `decision`, `exceptions` and `note` (by datasetKey) and the `names` sheet, adds new datasets with an
-empty decision and refreshes the evidence. The filter step (after the taxonomic filters) stops while any dataset with
-records of these names has no decision; records of a name are removed from datasets that do not accept it.
+empty decision and refreshes the evidence. The gear step (Gear/gear.ipynb, step 17, after the gear categories; since
+2026-12-18, before: the filter step) stops while any dataset with records of these names has no decision; records of a
+name are removed from datasets that do not accept it. The gear step runs this script itself and writes its input
+(Gear/gear_review_input.parquet: the records after the taxonomic filters, Date and Recovery, with this run's gear and
+gearCategory), so the evidence shows the gear of the current data.
 
 Run from the repo root:  python Filters/low_resolution_review.py
 """
@@ -23,16 +26,13 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-INPUT_PATH = ROOT / "Filters" / "merged_all_filtered.parquet"      # the stage at which the filter step will run
+INPUT_PATH = ROOT / "Gear" / "gear_review_input.parquet"            # written by Gear/gear.ipynb before the filter runs
+FILTERED_PATH = ROOT / "Filters" / "merged_all_filtered.parquet"    # after the taxonomic filters (share removed by them)
 FINAL_PATH = ROOT / "Final" / "merged_all_final.parquet"           # only for the column records_in_final
 UNFILTERED_PATH = ROOT / "All_data" / "merged_all.parquet"         # for the share removed by the taxon filters
-GEAR_MANUAL_PATH = ROOT / "Gear" / "gear_categories_manual.xlsx"     # gear categories (a-b-b owns the file since 2026-12-10)
 # optional evidence from the sibling repo arctic-benthic-hotspots (dataset labels); skipped when it is not there
 DATASET_LABELS_PATH = ROOT.parent / "arctic-benthic-hotspots" / "Datasets" / "unique_datasets_manual.xlsx"
 DATASETS_PATH = ROOT / "Datasets" / "datasets_GBIF_OBIS.xlsx"          # titles and abstracts (OBIS and GBIF)
-# gear after Recovery and the gear step of the PREVIOUS run (gear is mostly still missing at the filter stage);
-# optional evidence, skipped when the file is not there (first run of a fresh clone)
-RECOVERED_GEAR_PATH = ROOT / "Gear" / "merged_all_gear.parquet"
 OUTPUT_PATH = ROOT / "Filters" / "low_resolution_manual.xlsx"
 
 DEFAULT_NAMES = pd.DataFrame({
@@ -90,7 +90,7 @@ def main():
     names = old_names["name"].dropna().astype(str).str.strip().tolist()
 
     data = pd.read_parquet(INPUT_PATH, columns=["datasetKey", "datasetTitle", "sourceDatabase",
-                                               "acceptedScientificName", "gear"])
+                                               "acceptedScientificName", "gear", "gearCategory"])
     data["datasetKey"] = final_dataset_key(data)
     low = data[data["acceptedScientificName"].isin(names)]
 
@@ -118,30 +118,18 @@ def main():
     table["abstract_words"] = table["datasetKey"].map(meta["abstract"]).map(
         lambda text: "; ".join(sorted({w.lower() for w in PELAGIC_WORDS.findall(str(text))})) if pd.notna(text) else "")
 
-    # gear strings and categories of the whole dataset, after a-b-h's Recovery (a-b-h data; datasets not in a-b-h
-    # get the gear at the filter stage, with categories from the a-b-h manual gear file)
-    recovered = (pd.read_parquet(RECOVERED_GEAR_PATH, columns=["datasetKey", "gear", "gearCategory"])
-                 if RECOVERED_GEAR_PATH.exists() else
-                 pd.DataFrame({"datasetKey": pd.Series(dtype="string"), "gear": pd.Series(dtype="string"),
-                               "gearCategory": pd.Series(dtype="string")}))
-    recovered["datasetKey"] = recovered["datasetKey"].astype("string")
-    recovered["gear"] = recovered["gear"].astype("string").replace({"nan": pd.NA})
-    here = data[data["datasetKey"].isin(table["datasetKey"]) & ~data["datasetKey"].isin(recovered["datasetKey"])]
-    gear_manual = pd.read_excel(GEAR_MANUAL_PATH)
-    category = dict(zip(gear_manual["gear"].astype(str).str.strip().str.lower(), gear_manual["gearCategory"]))
-    here = here.assign(gearCategory=here["gear"].astype("string").str.strip().str.lower().map(category))
-    in_table = pd.concat([recovered[recovered["datasetKey"].isin(table["datasetKey"])].assign(gear_from="previous run, after the gear step"),
-                          here[["datasetKey", "gear", "gearCategory"]].assign(gear_from="a-b-b filter stage")])
-    gears = in_table.groupby("datasetKey").agg(
+    # gear strings and categories of the whole dataset, this run (the gear step wrote them, since 2026-12-18)
+    gear = data[data["datasetKey"].isin(table["datasetKey"])].copy()
+    gear["gear"] = gear["gear"].astype("string").str.strip().replace("", pd.NA)
+    gears = gear.groupby("datasetKey").agg(
         gears=("gear", top_values),
         gear_categories=("gearCategory", lambda s: "; ".join(sorted(s.dropna().astype(str).unique()))),
-        share_without_gear=("gear", lambda s: round(s.isna().mean(), 3)),
-        gear_from=("gear_from", "first"))
+        share_without_gear=("gear", lambda s: round(s.isna().mean(), 3)))
     table = table.merge(gears, on="datasetKey", how="left")
 
     # share of the dataset's records that the taxonomic filters removed (pelagic, non-target, ...)
     before = final_dataset_key(pd.read_parquet(UNFILTERED_PATH, columns=["datasetKey", "sourceDatabase"])).value_counts()
-    after = data["datasetKey"].value_counts()
+    after = final_dataset_key(pd.read_parquet(FILTERED_PATH, columns=["datasetKey", "sourceDatabase"])).value_counts()
     removed = (1 - after / before.reindex(after.index)).round(3)
     table["share_removed_by_taxon_filters"] = table["datasetKey"].map(removed)
 
@@ -183,20 +171,19 @@ def main():
         "n_low_resolution_in_final", "share_low_resolution", "gears / gear_categories / share_without_gear",
         "share_removed_by_taxon_filters", "a-b-h ...", "abstract_words",
     ], "meaning": [
-        "Yours: accept (keep the dataset's low-resolution records) or reject (remove them). The filter step stops "
+        "Yours: accept (keep the dataset's low-resolution records) or reject (remove them). The gear step stops "
         "while a dataset in this sheet has no decision.",
         "Yours, optional: names treated the opposite way to the decision, separated by '; ' (e.g. decision reject, "
         "exceptions 'Cnidaria' keeps only the Cnidaria records).",
         "Yours: why.",
         "Claude's suggestion from the evidence columns (title words, gear categories, share removed by the taxon "
         "filters). Not a decision; 'check' means the evidence is not enough.",
-        "Records of that name in the dataset, at the filter step (Filters/merged_all_filtered.parquet).",
-        "All low-resolution records of the dataset at the filter step.",
+        "Records of that name in the dataset, at the gear step (after the taxonomic filters, Date and Recovery).",
+        "All low-resolution records of the dataset at the gear step.",
         "The same in the current BENTH-MARC file (0: the dataset or these records are removed later anyway).",
         "n_low_resolution / n_records.",
-        "Most common gear strings, gear categories and the share of records without gear, for the whole dataset. "
-        "gear_from says where they come from: a-b-h's data after Recovery (most datasets), or a-b-b's filter stage "
-        "with categories from the a-b-h manual gear file (datasets that a-b-h no longer has).",
+        "Most common gear strings, gear categories and the share of records without gear, for the whole dataset, "
+        "in this run (gear step, after Recovery; since 2026-12-18).",
         "Share of the dataset's records removed by the taxonomic filters (high = the dataset caught many "
         "pelagic or non-target taxa).",
         "Labels from arctic-benthic-hotspots/Datasets/unique_datasets_manual.xlsx.",
@@ -215,11 +202,11 @@ def main():
 
 
 def low_resolution_removals(data, manual_path=OUTPUT_PATH):
-    """The filter step: which records of `data` to remove as low-resolution records.
+    """The gear step (a-b-b) or filter step (a-b-h): which records of `data` to remove as low-resolution records.
 
     Returns a boolean Series (True = remove) and a log with one row per dataset and name. Raises ValueError, listing
     the datasets, while any dataset with low-resolution records has no decision (accept / reject) in the manual file.
-    Meant to run right after the taxonomic filters, in a-b-b and in a-b-h (which reads a-b-b's manual file).
+    Runs in a-b-b's gear step (since 2026-12-18) and in a-b-h (which reads a-b-b's manual file).
     """
     names = pd.read_excel(manual_path, sheet_name="names")["name"].dropna().astype(str).str.strip().tolist()
     review = pd.read_excel(manual_path, sheet_name="datasets", dtype={"datasetKey": "string"})

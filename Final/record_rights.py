@@ -27,7 +27,8 @@ REPORT_PATH = Path("Final/record_rights_differences.csv")
 # sourceDatabase -> harvest file, its record ID (= sourceID)
 RECORD_FILES = {"GBIF": ("GBIF/merged_GBIF.parquet", "gbifID"), "OBIS": ("OBIS/merged_OBIS.parquet", "id")}
 # Licences outside Creative Commons found in the records: (pattern, code, conditions)
-OTHER_LICENSES = [(re.compile(r"open-government-licence/version/3", re.I), "OGL-UK-3.0", {"BY"})]
+OTHER_LICENSES = [(re.compile(r"open-government-licence/version/3", re.I), "OGL-UK-3.0", {"BY"}),
+                  (re.compile(r"open[ -]government[ -]licen[cs]e[ -]+(?:-[ -]*)?canada|ogl-canada", re.I), "OGL-Canada-2.0", {"BY"})]
 
 
 def record_license(text):

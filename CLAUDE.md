@@ -53,14 +53,15 @@ run by the runner around steps 10-13, appends the new rows itself and decides wh
 environment, isExtinct, parasitism; removes nothing; stops on undecided rows of `Filters/taxon_filter_manual.xlsx`; tables in
 `Filters/logs/taxon_filter_check.xlsx`; `Filters/taxon_removals_manual.xlsx` is also the list of the harvests: rules with `harvest` = x) →
 `Filters/filters.ipynb` (taxonomy from the accepted taxon's own row, specificEpithet; writes
-`Filters/merged_all_filtered.parquet`, then, last cell, low-resolution + medusa filters (`Filters/low_resolution_manual.xlsx`,
-`Filters/medusa_manual.xlsx`; since 2026-12-17 the original name goes first: `Filters/hydroid_names_manual.xlsx`, also used by the gear step for trawls) -> `Filters/merged_all_lowres.parquet`; plankton-type datasets: screen only,
+`Filters/merged_all_filtered.parquet`; the low-resolution + medusa filters moved to the gear step on 2026-12-18; plankton-type datasets: screen only,
 `Filters/plankton_review.py` -> `Filters/plankton_manual.xlsx`, removals done as Keep = remove, no step reads it) → `Date/date.ipynb` (since
 2026-12-10, ported from a-b-h: fills year/day/month, dateSource → `Date/merged_all_dated.parquet`) → `GEBCO/gebco_download.py` (since 2026-12-13: GEBCO grid of the study area, 49-90 N,
 via OPeNDAP from CEDA when missing or of another release (`GEBCO_YEAR` in the script); before Recovery, which reads it) →
 `Recovery/recovery.ipynb` (reads `Date/merged_all_dated.parquet` → `Recovery/merged_recovered.parquet`; replaced
 `MoF/mof.ipynb`, now marked retired) → `Gear/gear.ipynb` (since 2026-12-10 right after Recovery: gearCategory,
-uncertain-category flags, gear removals from `Gear/gear_categories_manual.xlsx` → `Gear/merged_all_gear.parquet`) →
+uncertain-category flags, gear removals from `Gear/gear_categories_manual.xlsx`; since 2026-12-18 also the low-resolution + medusa
+filters (`Filters/low_resolution_manual.xlsx`, `Filters/medusa_manual.xlsx`, original name first: `Filters/hydroid_names_manual.xlsx`;
+the reviews read `Gear/gear_review_input.parquet` with this run's gear) → `Gear/merged_all_gear.parquet`) →
 `Filters/absences.ipynb` (→ `Filters/merged_all_no_absences.parquet`) → `Deduplicate/deduplicate.ipynb` (since
 2026-12-12: copies of one dataset (since 2026-12-13 found by a shared dataset title OR record-level `datasetName`, a new
 column written by OBIS.ipynb/GBIF.ipynb; OBIS datasetTitle = the dataset list's title): matched per pair, joined into

@@ -41,7 +41,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 INPUT_PATH = ROOT / "Date" / "merged_all_dated.parquet"             # the stage at which Recovery runs (since 2026-12-10)
-FALLBACK_INPUT_PATH = ROOT / "Filters" / "merged_all_lowres.parquet"
+FALLBACK_INPUT_PATH = ROOT / "Filters" / "merged_all_filtered.parquet"  # filter step output (merged_all_lowres until 2026-12-18)
 CRITTERBASE = ROOT / "CB" / "original.xlsx"
 CANDIDATES_PATH = ROOT / "Recovery" / "count_density_candidates.csv"
 OUTPUT_PATH = ROOT / "Recovery" / "count_density_manual.xlsx"

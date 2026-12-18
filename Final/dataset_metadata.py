@@ -128,6 +128,9 @@ COUNTRY_NAMES = {
 LICENSE_URLS = {
     "CC0-1.0": "https://creativecommons.org/publicdomain/zero/1.0/",
     "PDM-1.0": "https://creativecommons.org/publicdomain/mark/1.0/",
+    # Open Government Licence - Canada (user 2026-12-18; DFO NL trawl surveys, OBIS f1a11336). The source links to
+    # data.gc.ca/eng/open-government-licence-canada, the current version, 2.0 (inferred, not confirmed by DFO)
+    "OGL-Canada-2.0": "https://open.canada.ca/en/open-government-licence-canada",
 }
 
 
@@ -489,7 +492,8 @@ def normalize_doi(v):
 
 
 def license_code(text):
-    """SPDX-style code for a Creative Commons statement (name, URL, code or rights text), else None."""
+    """SPDX-style code for a Creative Commons statement or the Open Government Licence - Canada (name, URL, code or rights
+    text), else None."""
     if is_empty(text):
         return None
     t = re.sub(r"\s+", " ", str(text)).strip().lower().replace("licences", "licenses")  # \s includes no-break spaces
@@ -497,6 +501,8 @@ def license_code(text):
         return "CC0-1.0"
     if "publicdomain/mark" in t:
         return "PDM-1.0"
+    if re.search(r"open[ -]government[ -]licen[cs]e[ -]+(?:-[ -]*)?canada|ogl-canada", t):
+        return "OGL-Canada-2.0"
     m = re.search(r"licenses/(by(?:-nc)?(?:-sa|-nd)?)/(\d\.\d)", t)
     if m:
         return f"CC-{m.group(1).upper()}-{m.group(2)}"
