@@ -804,6 +804,7 @@ OG-52. **GBIF "presumed negated" coordinates: GBIF's sign change is wrong for pa
   - GBIF is right (the publisher's sign is wrong, see OG-53) for IO PAN Polychaeta and Sipuncula, CAS Invertebrate Zoology, the RBINS 1907
     records, the Swedish Museum's 1898 station 76.6 N 12.17 E (1,750 m, *Diastylis stygia*) and NMNH 1887 *Crago septemspinosus* off
     Newfoundland.
+  - GBIF is also right for 82 records the check below had moved back in the run of 2026-12-18 17:15 (places on land, shallow depths): OG-59.
 - Evidence: the records' `issue` column, GEBCO 2026 (`GEBCO/gebco_merged.tif`), the taxa (Antarctic species), the deduplication review.
 - BENTH-MARC (since 2026-12-18, user: "fix this and flag"): Recovery (step 16, `GBIF/negated_coordinates.py`; after the dataset
   and taxon filters) checks every flagged GBIF record against GEBCO 2026 (run of 2026-12-18: 564 records in 39 datasets; at the
@@ -886,6 +887,38 @@ OG-58. **SCAR Biogeographic Atlas of the Southern Ocean - Tanaidacea (OBIS bc004
   kept record from its removed duplicate, so 1 record of "A revision of the genus Paraleptognathia ..." (83833785-9beb-4d2f-8448-5657c8400fca)
   carries the remark too (sample run).
 - Status: not reported.
+
+OG-59. **Museum coordinates without their west/east sign, corrected by GBIF ("presumed negated", see OG-52) (found 2026-12-18).** (partly to check)
+- Records: 82 GBIF records whose sign BENTH-MARC's check had wrongly changed back (run of 2026-12-18 17:15; 64 of them in that final file):
+  Invertebrates Collection of the Swedish Museum of Natural History (GBIF 56aa0680-0c60-11dd-84cd-b8a03c50a862, 32), NMNH Extant Specimen
+  Records (GBIF 821cc27a-e3bb-4bc5-ac34-89ada245069d, 47), Santa Barbara Museum of Natural History - Invertebrate Zoology (GBIF
+  a004778c-d113-479e-a77f-990041283a51, 1), Auburn University Museum of Natural History Invertebrates (GBIF
+  4655f1f3-60a5-4346-a343-84f5836a4585, 1), Crustacea collection (Cru) at UiO NHM, Oslo (GBIF 70bf8d53-be76-4390-920a-300eee146141, 1).
+- Error: the publisher's longitude lacks its sign; GBIF's position (sign changed to fit the record's country) is the place itself, often a
+  town, station or island centre, on land in GEBCO. Publisher -> GBIF position:
+  - Swedish Museum: 64.13333 N 21.91666 E (Gulf of Bothnia) -> 21.91666 W = Reykjavik (64°08' N 21°55' W), *Scoletoma fragilis*, waterBody
+    "North Atlantic Ocean"; 69.21666 N 51.0 and 51.08333 E (Pechora Sea) -> W = Ilulissat/Jakobshavn, 3 records, 1870; 69.75433 N 51.20233 E
+    -> W (Disko Bay), 22 records, 1870; 69.28333 N 52.83333 E -> W (south of Disko Island), 1871, *Pontoporeia femorata*; 79.36666 N 15.66666
+    W (NE Greenland coast) -> E (northern Spitsbergen), 3 records, 1861; 65.08383 N 23.28183 E (Bothnian Bay) -> W (west Iceland), *Spio*
+    1991, waterBody "North Atlantic Ocean". The years fit Swedish expeditions: Torell to Spitsbergen 1861, Nordenskiöld to Disko Bay 1870 and
+    the Disko expedition of 1871 (assumption from the dates, not checked in the collection's station lists).
+  - NMNH: 66.10 N 33.67 W (Denmark Strait) -> E (Karelian coast of the White Sea), 25 *Urasterias lincki*, 1999, waterBody "North Pacific
+    Ocean, White Sea" (the White Sea is not in the North Pacific: a second error); 55.00 N 166.25 W -> E = Bering Island (Commander Islands), 5
+    Nemertea; 52.0 N 158.0 W (4,741 m) -> E (Avacha Bay, Kamchatka), 9 *Asterias amurensis* (1906), a shallow-water sea star; 53.05 N 158.72 W
+    (4,731 m) -> E = Petropavlovsk-Kamchatsky, 7 *Atylus collingi* (1883).
+  - Santa Barbara: 54.707 N 167.736 W (930 m) -> E = Medny Island (Commander Islands), *Hiatella arctica*, 1968.
+  - Auburn: 66.5532 N 33.103 W (Denmark Strait) -> E = White Sea Biological Station of Moscow State University (66°33' N 33°06' E),
+    *Terebellides stroemii*, 2011.
+  - UiO: 69.75 N 53.5 E (Pechora Sea) -> W = Disko Island (GEBCO +1,113 m there, so a centre point), *Calliopius laeviusculus*, 1898.
+- Evidence: the places at GBIF's positions; the waterBody fields; the taxa (*A. amurensis* is not a deep-sea species); GEBCO 2026. For the
+  shallow records of the Swedish Museum (18-90 m) GEBCO happened to fit the depth at the wrong position, which is what misled the depth rule.
+  Not errors of the publisher's sign, probably: NMNH *Ophiura sarsii* 69.0064 N 168.886 W, 2004 (waterBody "Arctic Ocean, Chukchi Sea" fits
+  the publisher's position; the RUSALCA 2004 cruise worked there: assumption) and Swedish Museum Clitellata 74.67 N 18.47 E, 1899 (unclear).
+- BENTH-MARC: in the run of 2026-12-18 17:15 the check of OG-52 put these records at the publisher's position (land rule: 76; depth rule
+  on records shallower than 100 m: 6). Proposed 2026-12-18 (user to decide): GBIF's position on land is no longer a reason for the
+  publisher's; the 6 shallow records get GBIF's position by a per-record decision (the depth rule itself stays, see `troubleshoot.md`, test of
+  the depth rule). Then all 82 get GBIF's position (those on land leave at the land check of step 20).
+- Status: not reported (to the five publishers).
 
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 

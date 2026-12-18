@@ -212,6 +212,38 @@ the same parts in another order (the coordinate flag is now appended after the f
 24 removed copies, 11,810 unmatched records, 11,500 with a kept record within about 5 km in the same year (Tunicata SMF: 0, its year 1970 is the
 placeholder). The sample's final checks pass. **The real run: from step 16.**
 
+**Real run, 2026-12-18 (from step 16 at 16:32; step 20 stopped on 28 positions, all water in the user's GIS check; from step 20 at
+17:15, logs `logs/pipeline/2026-12-18_1632`, `_1715`):** 2,816,676 -> 2,816,682 records, 658 -> 653 datasets (ANDEEP, *Hemijassa*,
+*Oswaldella*, sea anemones: Southern Ocean, removed at the LME step; Tunicata SMF: copy). Compared with the final file of 11:53
+(`tests/compare_parquet.py`): 23 records gone, 29 new (NMNH 26, NTNU 2, UiO 1); every other difference is a change above: station fills
+(individualCount 69, density 196, biomass 20, depths 491/418, sex 400, waterBody 700, ...), 222 DENSITY_TRUNCATED densities emptied, positions
+(longitude 141, then gebcoDepth, LME, geomorphology), flags. The final checks pass.
+**Problem found in this run (OG-59):** the land rule ("GBIF's position on land -> the publisher's") was wrong for most of its 76 records:
+GBIF's position is the place itself (Reykjavik, Ilulissat, Disko Island, the White Sea Biological Station, Bering and Medny Islands,
+Petropavlovsk), on land because museum coordinates are often a town or island centre; GBIF's sign follows the record's own country, and the
+waterBody fields agree (NMNH "White Sea", Swedish Museum "North Atlantic Ocean"). The depth rule failed for 6 shallow records (18-90 m) where
+GEBCO happened to fit the wrong position. Deep records (NTNU, Swedish Museum 1902, ...) look right. First proposal: the publisher's position
+only by depth and only for records of at least 100 m (82 records back to GBIF's position; their GBIF positions are all in the land file
+already). Withdrawn after the test below: shallow records are not worse.
+
+**Test of the depth rule (user: is GEBCO good enough for it?), 2026-12-18, read-only** (script in the session scratchpad, not kept): 148,741
+stations of the final file with a depth and without the negated flag (one per position, depth and dataset), GEBCO 2026 at the true position
+and at the position with the longitude negated (what GBIF's change does).
+- GEBCO at the true position fits the record's depth (0.8-1.25 x or within 20 m) for 55 % of stations under 20 m, 72-74 % at 20-100 m, 69 %
+  at 100-200 m, 85-91 % below 200 m; median record/GEBCO ratio 1.00 from 20 m down (10-90 %: 0.70-1.49 at 50-100 m, 0.90-1.14 at 200-500 m).
+  A miss makes a record "unclear" -> GBIF's position, the default.
+- The rule picks the mirrored (wrong) position for 2.3 % of stations and the true one for 71 %; of its decisions 3.2 % are wrong: 4.9 %
+  under 20 m, 1.1-1.7 % at 20-100 m, 9.3 % at 100-200 m, 1.0-1.9 % below 200 m. On the 112 "publisher by depth" records about 4-6 wrong
+  are expected (from the rates and the 112/134 split); 6 were found. Without the rule about 100 records with a depth would keep GBIF's
+  wrong position (NTNU alone 83).
+- Stricter variants: ratio only (no 20 m): 3.1 % wrong; "GBIF's position must clearly not fit (land, or GEBCO twice or half the depth)":
+  2.0 % wrong, but 10 % fewer decisions, 19 of the 112 records lost (deep NTNU stations, fits within 1 %), and none of the 6 wrong ones fixed.
+- The land rule: GEBCO puts 4.6 % of the 234,503 positions the user checked as water on land (1,274 more than 100 m above sea level), and
+  museum positions are often a town or island centre. So land is weak evidence against GBIF's position.
+Proposed (user to decide): drop "publisher by land" (keep "gbif by land", which agrees with the default); keep the depth rule as it is; a
+sheet `records` in `GBIF/negated_coordinates_manual.xlsx` for per-record decisions: gbif for the 6 shallow Swedish Museum records, original
+for NMNH *Ophiura sarsii* 2004 (waterBody Chukchi Sea). Then 81 records go back to GBIF's position. Rerun from step 16.
+
 ## Next review: where to look (updated 2026-12-18, after the review of the deduplication)
 
 **Order, most important first.** None of these was read line by line yet.
