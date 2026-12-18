@@ -16,7 +16,10 @@ The publisher's position is GBIF's with the flagged sign(s) changed back. Rule, 
    in metres such as "930 m" or "146-150 m") fits GEBCO at a position when it is FIT_LOW to FIT_HIGH times the GEBCO depth
    there, or within FIT_METRES of it. A position outside the GEBCO grid of the study area (south of 49 N) is never
    checked. If the depth fits at exactly one of the two positions, that one is used.
-2. Land: otherwise, if GEBCO is above sea level at one position and below it at the other, the one at sea is used.
+2. Land: otherwise, if GEBCO is above sea level at one position and below it at the other, the one at sea is used,
+   unless the record's depth is less than LAND_MIN_RATIO of GEBCO's depth there (a sample from 45 m cannot come from a
+   seafloor at 1,042 m; the "land" position is then probably on a coast that GEBCO's ~450 m cells count as land, e.g.
+   Tromsø, the Svalbard coast; added 2026-12-18 after the run: 17 records).
 3. Otherwise the record is unclear: GBIF's position is kept, unless its dataset has a curator's decision in MANUAL (sheet
    datasets, column decision: gbif / original). When the publisher's latitude is south of the study area, the step
    stops until the dataset has a decision: these may be Southern Hemisphere records that GBIF moved into the Arctic.
@@ -32,6 +35,7 @@ import pandas as pd
 
 ISSUES = {'PRESUMED_NEGATED_LONGITUDE': 'longitude', 'PRESUMED_NEGATED_LATITUDE': 'latitude'}
 FIT_LOW, FIT_HIGH, FIT_METRES = 0.8, 1.25, 20.0
+LAND_MIN_RATIO = 0.25   # land rule: a record depth below a quarter of GEBCO's depth at the sea position contradicts it
 DECISIONS = {'gbif', 'original'}
 SOUTH = 49.0   # southern edge of the study area and of the GEBCO grid
 # the review file lists only the datasets that need a decision (unclear records south of the study area) or have one
@@ -101,6 +105,9 @@ def check(records, gebco_path):
     fit_g, fit_p = _fits(depth, t['gebco_gbif'].to_numpy()), _fits(depth, t['gebco_publisher'].to_numpy())
     land_g, land_p = t['gebco_gbif'].to_numpy() > 0, t['gebco_publisher'].to_numpy() > 0
     sea_g, sea_p = t['gebco_gbif'].to_numpy() <= 0, t['gebco_publisher'].to_numpy() <= 0
+    with np.errstate(invalid='ignore'):   # the record's depth (if any) must not contradict the position at sea
+        sea_p &= np.isnan(depth) | (depth >= LAND_MIN_RATIO * -t['gebco_publisher'].to_numpy())
+        sea_g &= np.isnan(depth) | (depth >= LAND_MIN_RATIO * -t['gebco_gbif'].to_numpy())
     t['rule'] = np.select([fit_p & ~fit_g, fit_g & ~fit_p, land_g & sea_p, land_p & sea_g],
                           ['original by depth', 'gbif by depth', 'original by land', 'gbif by land'], 'unclear')
     t['south'] = t['latitude_publisher'] < SOUTH

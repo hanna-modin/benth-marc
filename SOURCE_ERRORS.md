@@ -810,9 +810,10 @@ OG-52. **GBIF "presumed negated" coordinates: GBIF's sign change is wrong for pa
   harvest 784, the rest removed by the filters: parasites, fossils, terrestrial and plankton datasets). The publisher's position is
   GBIF's with the sign changed back. Rule: the record's depth (min./max. depth, else a `verbatimDepth` in metres) fits GEBCO (0.8-1.25 x,
   or within 20 m) at only one of the two positions -> that one (112 publisher, 134 GBIF); else one position is on land (GEBCO > 0) ->
-  the other (83 publisher, 42 GBIF); else unclear (193): GBIF's position, unless the dataset has a decision in
+  the other, unless the record's depth is less than a quarter of GEBCO's depth there (76 publisher, 32 GBIF); else unclear (210):
+  GBIF's position, unless the dataset has a decision in
   `GBIF/negated_coordinates_manual.xlsx` (lists only datasets that need one); the step stops on unclear records whose publisher's latitude
-  is south of 49 N. Decisions proposed by Claude, for the user to check: original (publisher's position in the Southern Ocean; the
+  is south of 49 N. Decisions proposed by Claude and agreed by the user: original (publisher's position in the Southern Ocean; the
   records then leave the data at the LME step like every record outside the Arctic LMEs) for ANDEEP 12, *Hemijassa* 1, sea anemones 2,
   *Oswaldella* 1, Queensland Museum 2, FBIP Iziko-UCT 1 = 19 records; gbif for NMNH 1887 *Crangon septemspinosa* (waterBody North
   Atlantic). Every flagged record that is kept is flagged (`flaggedComment` names the issue, the rule and the depths). NTNU: 83 of
