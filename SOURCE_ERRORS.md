@@ -170,6 +170,16 @@ CB-18. **MAREANO Grab and Beamtrawl: AphiaID of the neighbouring name in an alph
 - BENTH-MARC: not in the final file (both CRITTERBASE copies are removed as copies of the GBIF datasets).
 - Status: not reported.
 
+CB-19. **MAREANO Grab: stations that the IMR datasets in OBIS and GBIF do not have (found 2026-12-18).** (to check)
+- Records: 12 stations, 584 records, have no station with the same position, date and depth in the OBIS copy (d556b9d4-7625-4aa2-894d-441eabae47f7);
+  315 records have no counterpart in the GBIF copy either. Four checked stations have no similar station in OBIS or GBIF (taxon lists overlap
+  49-78 % at best, other depth, 65-150 km away).
+- Error (suspected): either CRITTERBASE has samples that IMR did not publish, or their positions or dates are wrong (like the 16 grab samples of
+  CB-17).
+- Evidence: deduplication review (step 19, run of 2026-12-18). Not checked with IMR.
+- BENTH-MARC: the whole CRITTERBASE copy is removed as a copy of the GBIF dataset, these records too.
+- Status: not reported.
+
 ## PANGAEA
 
 PG-1. **PANGAEA.890149 / 890150 (Vedenin et al. 2018, macrobenthos, three expeditions to the Central Arctic):
@@ -760,6 +770,83 @@ OG-50. **Atlantic Reference Centre Museum of Canadian Atlantic Organisms (GBIF 8
   knowledge, no source checked): probably a misidentification (e.g. *Bathypolypus*). The dataset also has *Spisula solidissima* off Labrador.
 - Evidence: the record.
 - BENTH-MARC: name new with the harvest of 2026-12-18; decision open in step 11.
+- Status: not reported.
+
+OG-51. **Mapping of vulnerable marine species and habitats, Moldefjorden in Molde (GBIF 9ec624fa-78b9-406b-8248-8f4e99b03b40, doi 10.15468/9zrf44) and Brønnøyfjorden in Nærøysund (GBIF 24682f5d-dacf-4a93-869c-d308b1127f1c, doi 10.15468/5raanc): year 2025 instead of 2024 (found 2026-12-18).**
+- Records: 1,413 (Moldefjorden) and 73 (Brønnøyfjorden), harvest of 2026-12-18.
+- Error: the records are dated 2025 (e.g. 2025-05-14, 2025-12-17). The same records (same occurrenceIDs) in the combined dataset of the same publisher,
+  "Mapping of vulnerable marine species and habitats in Brønnøyfjorden, ... Moldefjorden and Sklinna" (GBIF 8ff2fc9c-bd30-45ec-8b90-179b523cf6b0,
+  doi 10.15468/27cj72), are dated 2024, and so is the temporal coverage of both datasets' own metadata (2024-05-14/15 and 2024-12-11/12).
+  Brønnøyfjorden was published on 2025-12-18, one day after its supposed last sampling day.
+- Evidence: GBIF metadata of the three datasets (API, 2026-12-18); deduplication review (step 19), occurrenceID links.
+- BENTH-MARC: the combined dataset (2024) is the copy kept; the 2025 records are removed as its duplicates. Nothing wrong in the data.
+- Status: not reported.
+
+OG-52. **GBIF "presumed negated" coordinates: GBIF's sign change is wrong for part of the records (found 2026-12-18).** (partly to check)
+- Records: GBIF flags 532 records of the input of step 19 with `PRESUMED_NEGATED_LONGITUDE` and 50 with `PRESUMED_NEGATED_LATITUDE`; 461 and 47
+  are in the final file of 2026-12-18.
+- Error: GBIF changes the sign of a coordinate when the record's country does not fit the position and the changed position does. Checked
+  against GEBCO 2026 (record depth vs GEBCO depth at both positions; position on land):
+  - Antarctic records moved into the Arctic (latitude AND longitude negated; 16 records, all in the final file): "The Mysidae of the ANDEEP I-III
+    expeditions" (GBIF a75a07e9-c949-4f7b-8f54-ee05ab7d5ac5, 12; ANDEEP III 2005, original 71.16 S 13.98 W = eastern Weddell Sea, now 71.16 N
+    13.98 E off Lofoten, *Pseudomma antarcticum*), *Oswaldella tottoni* (1de8cca0-cd2f-4a31-aaf5-fac570f8cee5, 1), *Hemijassa goniamera*
+    (6f7c2191-a210-4685-98f6-7a90241131df, 1) and *Chitinactis marmara* (f0ab84e8-4ff4-46a8-a567-a9acd016305c, 2), all 1998, about 71 S
+    10-13 W. Probably the country Norway (Dronning Maud Land claim) made GBIF move them to Norway (assumption, not checked).
+  - Marine invertebrate collection NTNU University Museum (GBIF ead6339f-39f8-46be-b059-d1c48d88ab29, OBIS a5f015fd-b53f-43f6-a8b6-f725775e4845):
+    of 87 flagged records, 59 fit the publisher's (western) position by depth (median 930 m; GEBCO -946 m there, -66 m at GBIF's position) and
+    15 lie on land at GBIF's position; 1 fits GBIF's. E.g. 63.02 N 7.02 W (958 m, north of the Faroes) became 7.02 E (Norwegian coast).
+    The OBIS copy has the publisher's position, but the GBIF copy is the one kept, so 72 records in the final file are at the wrong position.
+  - Invertebrates Collection of the Swedish Museum of Natural History (GBIF 56aa0680-0c60-11dd-84cd-b8a03c50a862): mixed, 33 on land at GBIF's
+    position and 19 fit the original depth, against 8 + 16 the other way, 80 undecided. NMNH Extant Specimen Records (GBIF
+    821cc27a-e3bb-4bc5-ac34-89ada245069d): 48 on land at GBIF's position (5 of them in the final file).
+  - GBIF is right (the publisher's sign is wrong, see OG-53) for IO PAN Polychaeta and Sipuncula, CAS Invertebrate Zoology, the RBINS 1907
+    records, the Swedish Museum's 1898 station 76.6 N 12.17 E (1,750 m, *Diastylis stygia*) and NMNH 1887 *Crago septemspinosus* off
+    Newfoundland.
+- Evidence: the records' `issue` column, GEBCO 2026 (`GEBCO/gebco_merged.tif`), the taxa (Antarctic species), the deduplication review.
+- BENTH-MARC: nothing yet; the positions are used as GBIF gives them. Proposed: read the publisher's coordinates (verbatim) for flagged
+  records, and keep GBIF's change only where it fits the depth or the original position is on land; remove records whose original latitude
+  is southern. Decision open (user).
+- Status: not reported (GBIF data processing: the country/coordinate check; and the publishers' country fields).
+
+OG-53. **Longitude with the wrong sign in OBIS copies (corrected by GBIF) (found 2026-12-18).**
+- Records: IO PAN Polychaeta (OBIS 4fafd77c-5b33-489f-9657-c152ae890575, 73) and IO PAN Sipuncula (OBIS ecd6cc58-7b09-47d3-8283-a37638b933dd, 4),
+  2017, 163-166 E instead of W (the GBIF copies b33ca13f-fbd6-415e-9e29-72e227610a45, 657ee1c6-7f30-4569-a201-06fa51154941 have W: depth 45 m,
+  GEBCO -44 m at W, -18 m at E); CAS Invertebrate Zoology (OBIS aa16d305-d413-4c4a-90be-b1ec3298d58d, 2): 166.3 E (GEBCO -5,990 m) instead of
+  166.3 W (Unalaska, -90 m; depth 92 m); RBINS Cnidaria, Crustacea and Mollusc collections (OBIS 1503ae13-246a-4e1a-9255-30331c8f6a2c,
+  bc07ccb9-337e-44cb-8412-3c3ccb27db47, 7e2053af-4cbc-4dca-ab94-6733ca52e4ad; 8 records, 1907): 56.6 W (West Greenland) instead of 56.6 E
+  (Novaya Zemlya; the Belgica expedition of the Duke of Orléans, 1907, worked there: assumption from the date, not checked in the collection).
+- Error: the publishers' longitude sign. GBIF changed it (`PRESUMED_NEGATED_LONGITUDE`); OBIS publishes the original.
+- Evidence: occurrenceID-linked OBIS/GBIF copies, depth vs GEBCO 2026.
+- BENTH-MARC: the GBIF copies are kept by the deduplication, so the final file has the right positions.
+- Status: not reported.
+
+OG-54. **Collection Tunicata SMF (OBIS d251cb06-8be1-4463-a97e-574b5eca43b0) and Collection Porifera SMF (OBIS 602bfc11-b931-4cdd-92a4-983205839adb): date 1970-01-01 as a placeholder (found 2026-12-18).**
+- Records: 4 (Tunicata) and 2 (Porifera) with eventDate "1970-01-01/1970-01-01" (in the input of step 19).
+- Error: 1970-01-01 is the start of Unix time, a typical placeholder for "no date". The Tunicata records are the same specimens as GBIF records of
+  the Senckenberg collection (same taxa, names and positions, 74.6 N 18.23 E and 77.39 N 24.12 E) dated 1898.
+- Evidence: the records; deduplication review.
+- BENTH-MARC: kept with year 1970. The Tunicata pair was decided "not a copy" in `Deduplicate/copy_pairs_manual.xlsx`, so 5 records are
+  there twice, 4 of them with the false year (decision for the user).
+- Status: not reported.
+
+OG-55. **Comparative study of the meiobenthos in the Arctic region in 1991 (OBIS feb3d6a4-39b2-4d91-85eb-e7e98782c80a, GBIF 23a554c4-a5ba-4600-aa2c-fb44035b7f65): densities cut to whole animals per 10 cm2 (found 2026-12-18).** (to check)
+- Records: 222 records with both a count and a density (416 densities in all).
+- Error (suspected): the density is the count per 10 cm2 cut down to a whole number, x 1,000: 3 or 5 animals in the 28.27 cm2 core (the area
+  given in the same records) give 1,000 ind/m2, 6 or 8 animals 2,000 ind/m2, instead of 1,061-2,830 ind/m2 (density / count = 333, 250, 200,
+  286, ... instead of 353.7). Small counts are underestimated by up to about half.
+- Evidence: the values (input of step 19). The source publication was not checked.
+- BENTH-MARC: the OBIS copy is kept with these densities and its counts; the counts are exact.
+- Status: not reported.
+
+OG-56. **MAREANO grab, beam trawl and RP-sledge in OBIS (d556b9d4-7625-4aa2-894d-441eabae47f7, 14fa3c3e-259c-4af9-9314-eee1dc3a119b, 152259dc-9c20-4c1a-9644-8e4b509d4f73; IMR): eventDate without the day (found 2026-12-18).**
+- Records: 474 grab, 66 beam trawl, 213 sledge (OBIS harvest of 2026-12-18).
+- Error: the eventDate has year, month and time but no day, e.g. "2014-06T23:57:00+00:00/2014-06T00:03:00+00:00" (cruise 58GS-2014208, sample
+  273): not valid ISO 8601. The GBIF copies of the same records (same occurrenceIDs; d30a617e-cac3-470c-a070-601376f45d6b,
+  99006141-bf02-4821-8e6e-5818a1cbf70a, e7f1c38e-2a85-4c6e-80aa-d052766a916f) have the full dates, e.g. "2009-09-21T23:11Z/2009-09-22T00:00Z".
+  The OBIS API gives no day either.
+- Evidence: the OBIS and GBIF records (harvests of 2026-12-18).
+- BENTH-MARC: until 2026-12-18 OBIS's `date_start` gave these records the 1st of the month (step 5); now their day stays empty. The
+  deduplication keeps the GBIF copies, with the days (sample run of 2026-12-18: all 751).
 - Status: not reported.
 
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)

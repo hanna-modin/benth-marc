@@ -3,8 +3,8 @@
 Findings of a review of all 23 steps: what was wrong, how it was found, what is fixed and what is open. Numbers are from the
 harvest of 2026-12-17 and the final file of 2026-12-15 (2,792,551 records).
 
-**Not reviewed in detail:** `Deduplicate/dedup_fill.py`, `Deduplicate/dedup_stations.py`, `GBIF/gbif_aphiaid.py`, `Final/dataset_metadata.py`,
-`Filters/taxon_filter_check.py`. Recovery was reviewed on 2026-12-17 (section "Review of Recovery"). Review deduplication next.
+**Not reviewed in detail:** `GBIF/gbif_aphiaid.py`, `Final/dataset_metadata.py`, `Filters/taxon_filter_check.py`. Recovery was reviewed on
+2026-12-17 (section "Review of Recovery"), the deduplication on 2026-12-18 (section "Review of the deduplication"). Review `gbif_aphiaid.py` next.
 
 ## Fixed (tested on scratch copies; no real run yet)
 
@@ -134,11 +134,38 @@ the final file (2,796,034 records, 75 columns) are identical, and so are the dat
 | Harvest filters | `GBIF/` and `OBIS/harvest_filter_counts.csv`: records per dataset before and after each filter. OBIS now also stops when a harvest is much smaller than the last one. |
 | Land positions | The 138 rows without `x` at the 107 contradictory positions are deleted: these positions count as land (user). The result does not change, `x` won before too. |
 
-## Next review: where to look (updated 2026-12-17, after the review of Recovery)
+## Review of the deduplication (2026-12-18)
+
+Step 19 of the run of 2026-12-18: 4,278,489 records in, 2,826,803 kept; stage 1 (copies of a dataset) removed 1,431,640, stage 2 (stations)
+20,046. Checked against the data, not only the code. Findings, most serious first:
+
+| # | Finding | Records | Status |
+|---|---|---|---|
+| 1 | Jivaluk & Vinckx 2016 (CRITTERBASE) matches its OBIS/GBIF copy 0 %, decided "copy" in the hope the share would rise after OG-20; it did not. They ARE copies (same cores, layers, sieve fractions; CB density = OBIS count / 28.27 cm2); positions differ by 0.007-0.095 deg. Lost with the CB copy: `sieveFraction_um`, eventRemarks. | 1,140 | user decides (keep "copy"; sieve fraction from the OBIS eventID) |
+| 2 | Station stage fills nothing: values of removed stations not in the kept records (199 densities, 70 counts, 20 biomasses; 498 min. and 416 max. depths, 64 gears); 58 stations kept with less count/density/biomass coverage. `_contradictions` compares only like with like (count vs count). | 20,046 checked | proposed: fill at the station stage like stage 1 |
+| 3 | OBIS invents days for month- or year-only dates (`date_start` = 1st of the month): 821,159 kept records list startDayOfYear/endDayOfYear in `filledFromDuplicate`, 798,564 of them DNV (GBIF bed78790). Final `eventDate` was right (from verbatimDate). | 859,666 OBIS | **fixed 2026-12-18**: `OBIS/OBIS.ipynb` cell 2, `Date/date.ipynb` step 2 |
+| 4 | Full ties between stations (same records, same coverage) kept the dataset title that sorts first; undocumented. | 5,397 stations, 14,245 records | **documented 2026-12-18**: `KEEP_ORDER`, `kept_because` (stations.parquet, review file), README |
+| 5 | occurrenceID links whose content differs: year 1,486 (OG-51; kept copy right), position 168 (longitude sign, OG-52/53), taxon 19,955 (DNV 16,216: GBIF vs OBIS name). GBIF's "presumed negated" coordinates are wrong for NTNU (72 final records at a wrong position) and moved 16 Antarctic records into the Arctic (OG-52). | see left | user decides (GBIF.ipynb: check flagged positions) |
+| 6 | Donor records without a match are removed too: 14,192, of which 1,553 have no kept record within about 5 km in the same year (French fleet 1,158 decided, OG-24; MAREANO CB grab 315, CB-19). "Collection Tunicata SMF" is "not a copy" but its 5 OBIS records are GBIF's specimens with the placeholder date 1970-01-01 (OG-54). | 14,192 | user decides |
+| 7 | MAREANO CB grab: 9,113 unmatched (replicate grabs round to one depth; NA in the values key); GBIF has the same biomass, only sieve fraction and remarks are not filled. | 9,113 | low priority |
+| 8 | Station links: 224 removed records point to a kept record with another density although one with the same density exists (LINK_LEVELS lack density/biomass-only levels). | 224 | proposed |
+| 9 | Small: cell 6 (gear placeholders) matches 0 records; whitespace strip changes 859 gear values without a log; OGSL has no title (2,331 records as `<MISSING>`); a curator decision is overridden silently when a pair matches >= 90 %; `Deduplicate/dataset_copy_links.parquet` (2026-12-16) is no longer written or read. | - | proposed |
+
+Checked, no problem found: inputs (keys unique per copy, no -999, no missing positions or AphiaIDs), content-level links (taxon, position and date
+always agree), one-taxon dated stations at <= 1 decimal (all pairs related datasets).
+
+**Test of fixes 3 and 4** (`tests/sample_run.py`, old and new code, 2026-12-18): OBIS step 5,613 days left empty (all month- or year-only dates,
+751 of them MAREANO dates without a day, OG-56); Date step: 881 invented January months of year-only dates now empty, 4,666 months now with
+`dateSource` "verbatimDate", 751 more OBIS look-ups before the pattern was widened to dates with a time (then 0); deduplication: no day notes in
+`filledFromDuplicate` any more (141 before), 39 more duplicates removed (OBIS "Mysida and Lophogastrida ..." and Zariquiey vs their GBIF copies:
+same occurrenceIDs, hidden before by OBIS's 1 January); the same kept station for all 7,394 candidates of the full run with `KEEP_ORDER`.
+Final file: 474,963 -> 474,924 records, no other column changed (`eventDate` identical). Needs a rerun from step 5.
+
+## Next review: where to look (updated 2026-12-18, after the review of the deduplication)
 
 **Order, most important first.** None of these was read line by line yet.
-1. `Deduplicate/deduplicate.ipynb`, `dedup_fill.py`, `dedup_stations.py` (16 min): removes 1.45 million records. A mistake here loses data or keeps doubles.
-2. `GBIF/gbif_aphiaid.py`: gives GBIF records their taxon.
+1. `GBIF/gbif_aphiaid.py`: gives GBIF records their taxon (taxon differences between OBIS and GBIF copies: finding 5 above).
+2. `GBIF/GBIF.ipynb`: coordinates GBIF changed (`PRESUMED_NEGATED_*`, finding 5).
 3. `Filters/taxon_filter_check.py`, `Final/dataset_metadata.py`: less risk for the data.
 
 **The kinds of error found in the first review; look for the same ones:** numbers compared as text; a check and an action that round differently; a join key

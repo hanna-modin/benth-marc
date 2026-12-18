@@ -3,9 +3,23 @@
 Used by Deduplicate/deduplicate.ipynb after the copies of whole datasets are joined (Deduplicate/dedup_fill.py).
 
 Candidates (found in the notebook): stations with the same position (4 decimals), year, day of year and COMPLETE list of
-accepted taxa but another dataset title; the station with the MOST RECORDS is the one to keep (tie: best coverage; until
-2026-12-15 coverage came first, so a station with 1 specimen could replace one with 12). A missing year or day
-counts as equal to a missing year or day. User decisions 2026-12-15 on which candidates are removed:
+accepted taxa but another dataset title. A missing year or day counts as equal to a missing year or day.
+
+Which station of such a group is kept (mark_duplicates, KEEP_ORDER; column kept_because of stations.parquet and of the
+review file says why for every other station):
+1. the station with the MOST RECORDS (user decision 2026-12-15; until then coverage came first, so a station with
+   1 specimen could replace one with 12);
+2. on equal numbers, the station with the larger share of records with areaSampled, then volumeSampled_m3,
+   trawlingDistance_m, biomass, gear, depth, individualCount, density (the first of these that differs decides);
+3. on a FULL TIE (same number of records and the same shares), the station of the dataset whose title sorts first in
+   Python's string order: digits, then upper case, then lower case ("AOOS ..." before "Arctic Ocean Diversity", "ZIN
+   megabenthic ..." before "ZINRAS ..."; a missing title, "<MISSING>", before all). This rule is ARBITRARY: the two
+   stations have the same taxa and records with the same kinds of values, so the data hardly depends on it, but the
+   kept records carry their own dataset's datasetKey, citation, licence and rightsHolder, so it decides which dataset
+   is credited for them. It decided 5,397 of the 7,221 removed stations (14,245 of 20,046 records) in the run of
+   2026-12-18, mostly between compilations (AOOS, Arctic Ocean Diversity, ZINRAS, Russian expeditions, NMNH). Until
+   2026-12-18 the same order followed implicitly from the order of the station table; it is now an explicit last key.
+User decisions 2026-12-15 on which candidates are removed:
 
 - Contradicting stations are NOT removed until the curator decides: a taxon whose count, density, biomass or depth is
   given in both datasets and differs (see _contradictions). Review file Deduplicate/station_duplicates_manual.xlsx,
@@ -39,7 +53,12 @@ CONF_DATE = 'same station, date and taxa'
 CONF_YEAR = 'same station, year and taxa, no day'
 CONF_NO_DATE = 'same station and taxa, no date'
 STATION_COLUMNS = ['dataset_a', 'dataset_b', 'latitude', 'longitude', 'year', 'startDayOfYear', 'taxa',
-                   'records_removed', 'kept_if_duplicate', 'differences', 'decision', 'note']
+                   'records_removed', 'kept_if_duplicate', 'kept_because', 'differences', 'decision', 'note']
+# which station of a group of candidates is kept, most important first (columns of the notebook's station table; the
+# coverages are the % of the station's records with a value); on a full tie the dataset title that sorts first
+KEEP_ORDER = ['recordCount', 'areaSampled_coverage', 'volumeSampled_m3_coverage', 'trawlingDistance_m_coverage',
+              'biomass_coverage', 'gear_coverage', 'depth_coverage', 'individualCount_coverage', 'density_coverage']
+FULL_TIE = 'full tie (same number of records and shares): the dataset title that sorts first is kept'
 PAIR_COLUMNS = ['dataset_a', 'dataset_b', 'undated_one_taxon_stations', 'records', 'supported_stations',
                 'example_taxa', 'decision', 'note']
 STATION_DECISIONS = {'duplicate', 'not a duplicate'}
@@ -78,6 +97,33 @@ def _station_key(a, b, lat, lon, year, day):
     def whole(v):
         return MISSING if pd.isna(v) else int(v)
     return (*_pair(a, b), f'{float(lat):.4f}', f'{float(lon):.4f}', whole(year), whole(day))
+
+
+def mark_duplicates(stations, keys):
+    """stations (columns station_id, datasetTitle, KEEP_ORDER) + duplicate: False for the station kept among the stations
+    with the same keys, True for the others (the candidates); kept_because: on the candidates, why the kept station
+    was preferred (see the module docstring)"""
+    st = stations.copy()
+    title = st['datasetTitle'].astype('string').fillna('<MISSING>').astype(str)
+    order = st.assign(_title=title).sort_values(KEEP_ORDER + ['_title'], ascending=[False] * len(KEEP_ORDER) + [True])
+    kept_id = order.groupby(keys, sort=False, dropna=False)['station_id'].transform('first').reindex(st.index)
+    st['duplicate'] = kept_id.ne(st['station_id'])
+    dup = st[st['duplicate']]
+    kept = st.set_index('station_id').loc[kept_id[st['duplicate']].to_numpy()]
+    because = pd.Series(pd.NA, index=dup.index, dtype='object')
+    n = dup['recordCount'].to_numpy()
+    for c in KEEP_ORDER:
+        a, b = kept[c].to_numpy(dtype='float64'), dup[c].to_numpy(dtype='float64')
+        new = because.isna().to_numpy() & (a != b)
+        if c == 'recordCount':
+            text = [f'most records ({x:g} vs {y:g})' for x, y in zip(a[new], b[new])]
+        else:
+            name = c.removesuffix('_coverage')
+            text = [f'same number of records ({m:g}), more of them with {name} ({x:g} % vs {y:g} %)'
+                    for m, x, y in zip(n[new], a[new], b[new])]
+        because[new] = text
+    st['kept_because'] = because.fillna(FULL_TIE).reindex(st.index)
+    return st
 
 
 def _contradictions(R, K):
@@ -250,7 +296,8 @@ def remove_station_duplicates(df, stations, links, manual):
         'latitude': c['lat_round4'].to_numpy(), 'longitude': c['lon_round4'].to_numpy(), 'year': c['year'].to_numpy(),
         'startDayOfYear': c['startDayOfYear'].to_numpy(), 'taxa': c['taxa'].to_numpy(),
         'records_removed': c['recordCount'].to_numpy(), 'kept_if_duplicate': c['kept_title'].to_numpy(),
-        'differences': c['differences'].to_numpy(), '_key': c['_key'].to_numpy()})
+        'kept_because': c['kept_because'].to_numpy(), 'differences': c['differences'].to_numpy(),
+        '_key': c['_key'].to_numpy()})
     name = R.groupby('station_id')['acceptedScientificName'].first()
     w = cand[weak & ~contradicts]
     w = w.assign(_name=w['station_id'].map(name))
@@ -358,17 +405,20 @@ def update_manual(path, rows, manual):
     def text(t):
         return t.astype(object).map(lambda v: '' if pd.isna(v) else f'{v:.6g}'
                                     if isinstance(v, (int, float, np.number)) else str(v)).to_numpy()
-    if path.exists() and all(new[s].shape == manual[s].shape and (text(new[s]) == text(manual[s])).all() for s in new):
-        return False
-    earlier = pd.read_excel(path, sheet_name=None).get('not_current', pd.DataFrame()) if path.exists() else pd.DataFrame()
-    gone = [g for g in [earlier, *gone] if len(g)]
     readme = pd.DataFrame([
         ('file', '', 'Written by Deduplicate/deduplicate.ipynb (Deduplicate/dedup_stations.py). CURATOR columns: decision, '
                      'note; they are kept when the step runs again. Stations listed here stay in the data until you '
                      'decide.'),
         ('stations', '', 'Same position, date and complete taxon list in two datasets, but values that differ.'),
         ('stations', 'records_removed', 'Records of that station (those with a counterpart are removed when the decision is "duplicate").'),
-        ('stations', 'kept_if_duplicate', 'Dataset whose station is kept when the decision is "duplicate" (most records, then best coverage).'),
+        ('stations', 'kept_if_duplicate', 'Dataset whose station is kept when the decision is "duplicate". Which one: the '
+                                          'station with the most records; on equal numbers the one with the larger share '
+                                          'of records with areaSampled, then volumeSampled_m3, trawlingDistance_m, '
+                                          'biomass, gear, depth, individualCount, density; on a full tie the dataset '
+                                          'whose title sorts first (digits, then upper case, then lower case). The last '
+                                          'rule is arbitrary: it only decides which dataset is credited (datasetKey, '
+                                          'citation, licence) for the kept records.'),
+        ('stations', 'kept_because', 'Which of these rules chose the kept station, with the numbers of both stations.'),
         ('stations', 'differences', 'Value of the station that would be removed vs the kept one (up to 5). Counts, densities '
                                     f'and biomass differ by more than {REL_TOLERANCE:.0%}; depth ranges do not overlap '
                                     f'within {DEPTH_TOLERANCE_M:g} m or {DEPTH_TOLERANCE_REL:.0%}.'),
@@ -381,6 +431,13 @@ def update_manual(path, rows, manual):
                                       '= keep both.'),
         ('not_current', '', 'Rows with a decision or note that no longer occur in the data; not read.')],
         columns=['sheet', 'column', 'meaning'])
+    sheets = pd.read_excel(path, sheet_name=None) if path.exists() else {}
+    old_readme = sheets.get('readme', pd.DataFrame()).reindex(columns=readme.columns)
+    same_readme = old_readme.shape == readme.shape and (text(old_readme) == text(readme)).all()
+    if path.exists() and same_readme and all(new[s].shape == manual[s].shape and (text(new[s]) == text(manual[s])).all()
+                                             for s in new):
+        return False
+    gone = [g for g in [sheets.get('not_current', pd.DataFrame()), *gone] if len(g)]
     with pd.ExcelWriter(path) as xw:
         for s, t in new.items():
             t.to_excel(xw, sheet_name=s, index=False)
