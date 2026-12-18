@@ -32,9 +32,12 @@ User decisions 2026-12-15 on which candidates are removed:
 Both sheets are filled by this step (decisions and notes are kept). Candidates without a decision stay in the data; the
 step does not stop for them, it prints how many are open.
 
-Records are paired ONE TO ONE: a record is removed only when it has its own counterpart of the same taxon at the kept
-station; records left over stay in the data. The step stops when a kept record would get two duplicates from one
-dataset (user decision 2026-12-15). Column duplicateRecords of a kept
+Records are paired ONE TO ONE (LINK_LEVELS): a record is removed only when it has its own counterpart of the same taxon
+at the kept station; records left over stay in the data. The step stops when a kept record would get two duplicates from
+one dataset (user decision 2026-12-15). EMPTY values of a kept record are filled from its removed counterpart by the
+rules of the dataset stage (dedup_fill.fill_values: per column group, only where the filled values agree; noted in
+filledFromDuplicate as "<source> dataset <key> (same station): <columns>"; user decision 2026-12-18), except the
+publisher's own text (NOT_FILLED: verbatimDepth, verbatimDate), which must not come from another dataset. Column duplicateRecords of a kept
 record lists the records removed for it ("<sourceDatabase>:<datasetKey>:<sourceID>", separated by " | "), from both
 stages; the table Deduplicate/duplicates.parquet has one row per removed record.
 """
@@ -188,9 +191,12 @@ def _id(frame):
 
 
 # what a removed and a kept record of one taxon at one station must share, most specific first; the last level pairs the
-# records that are left in order
+# records that are left in order. Density and biomass levels added 2026-12-18 (review: 224 removed records were linked
+# to a kept record with another density although one with the same density was there).
 LINK_LEVELS = [['occurrenceID'], ['individualCount', 'density', 'biomass', 'minimumDepthInMeters'],
-               ['individualCount', 'minimumDepthInMeters'], ['minimumDepthInMeters'], ['individualCount'], []]
+               ['individualCount', 'minimumDepthInMeters'], ['density', 'minimumDepthInMeters'],
+               ['biomass', 'minimumDepthInMeters'], ['minimumDepthInMeters'], ['individualCount'], ['density'],
+               ['biomass'], []]
 
 
 def _link_records(R, K, confidence):
@@ -222,6 +228,32 @@ def _link_records(R, K, confidence):
         used = pd.MultiIndex.from_frame(m[['station_id', 'record_row_kept']])
         k = k[~pd.MultiIndex.from_frame(k[['station_id', 'record_row']]).isin(used)]
     return pd.concat(out, ignore_index=True)
+
+
+# never filled at the station stage: the publisher's own text, which must not come from another dataset (decision in
+# force: verbatimDepth holds only the publisher's own text). Sample run 2026-12-18: without this, 83 records with a depth
+# of 800-1,854 m got verbatimDepth "0" from the Alaska Ocean Observing System (SOURCE_ERRORS OG-57).
+NOT_FILLED = ['verbatimDepth', 'verbatimDate']
+
+
+def _fill_from_links(df, links):
+    """fills EMPTY values of the kept records from their linked removed records (links: removed_row -> kept_row, values of
+    df['record_row']), by the rules of the dataset stage (dedup_fill.fill_values). A kept record with several removed
+    records is filled from them one after the other. df is changed in place. Returns {column: cells filled}."""
+    import dedup_fill
+    groups = {g: [c for c in cols if c not in NOT_FILLED] for g, cols in dedup_fill.fill_groups(df.columns).items()}
+    groups = {g: cols for g, cols in groups.items() if cols}
+    at = pd.Series(df.index, index=df['record_row'].to_numpy())
+    pairs = links.dropna(subset=['kept_row']).copy()
+    pairs['round'] = pairs.groupby('kept_row').cumcount()
+    before = df[[c for cols in groups.values() for c in cols]].notna()
+    for _, r in pairs.groupby('round'):
+        donor = df.loc[at.loc[r['removed_row'].astype('int64')].to_numpy()].copy()
+        donor.index = at.loc[r['kept_row'].astype('int64')].to_numpy()
+        for (src, key), d in donor.groupby([donor['sourceDatabase'].astype(str), donor['datasetKey'].astype(str)]):
+            dedup_fill.fill_values(df, d, groups, f'{src} dataset {key} (same station)')
+    after = df[before.columns].notna()
+    return {c: int(n) for c, n in (after & ~before).sum().items() if n}
 
 
 def remove_station_duplicates(df, stations, links, manual):
@@ -324,6 +356,12 @@ def remove_station_duplicates(df, stations, links, manual):
         links.loc[through, 'kept_copy'] = step['kept_copy'].reindex(row).to_numpy()
         links.loc[through, 'kept_row'] = step['kept_row'].reindex(row).to_numpy()
     links = pd.concat([links, new.assign(via=pd.NA)], ignore_index=True)
+    # empty values of the kept records are filled from their removed duplicates, as in the dataset stage (user decision
+    # 2026-12-18; before, the station stage filled nothing: e.g. 199 densities, 70 counts, 498 depths were lost in the run
+    # of 2026-12-18). A density next to a count is a fill (two column groups), not a contradiction.
+    filled = _fill_from_links(df, new)
+    print('Station stage, values filled into kept records from their removed duplicates: '
+          + (', '.join(f'{c} {n:,}' for c, n in filled.items()) if filled else 'none'))
     removed = df['record_row'].isin(set(new['removed_row']))
     n_removed = df.loc[removed, 'station_id'].value_counts()
     kept = df[~removed].drop(columns=[*KEYS, 'station_id'])

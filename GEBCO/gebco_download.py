@@ -6,7 +6,8 @@ longitudes: the Arctic LMEs cross the antimeridian) via OPeNDAP from the NERC Ce
 written band by band (one degree of latitude per request) to an LZW-compressed GeoTIFF. 2026: 9,840 x 86,400 cells;
 the download took ~3 h on 2026-12-13 (CEDA OPeNDAP ~160 kB/s; once per release, skipped afterwards).
 
-Used by Recovery/recovery.ipynb (verbatimDepth "1,250": thousands or decimal comma, decided by the GEBCO bottom depth)
+Used by Recovery/recovery.ipynb (verbatimDepth "1,250": thousands or decimal comma, decided by the GEBCO bottom depth;
+since 2026-12-18 also records whose coordinates GBIF negated: which position fits the depth)
 and GEBCO/GEBCO.ipynb (gebcoDepth of every record). It runs before Recovery so that both use the same grid.
 
 - GEBCO_YEAR: the grid release (a new one every year). The OPeNDAP address follows CEDA's pattern

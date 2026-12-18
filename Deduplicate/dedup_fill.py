@@ -51,6 +51,11 @@ EXTRA_COLUMNS = ['copy_a', 'copy_b', 'why']   # sheet extra_pairs: copies whose 
 TITLE_COLUMNS = ['datasetTitle', 'copies', 'kept_by_rule', 'keep', 'keep_why', 'kept', 'kept_because',
                  'previous_choice', 'note']
 TITLE_KEPT = ['keep', 'keep_why', 'previous_choice', 'note']   # curator / one-off columns kept on rebuild
+# sheet unmatched (user decision 2026-12-18, review finding 6): records of a removed copy without a counterpart in the kept
+# copy are removed too, unless the curator types keep for that copy
+UNMATCHED_COLUMNS = ['group', 'donor', 'kept', 'donor_records', 'unmatched', 'unmatched_kept_nearby', 'decision', 'note']
+UNMATCHED_DECISIONS = {'remove', 'keep'}
+NEARBY_DEGREES = 0.05   # cell size for unmatched_kept_nearby: same year, neighbouring cells of about 5 km
 
 GROUPS = {
     'count': ['individualCount'],
@@ -267,10 +272,11 @@ class _Groups:
 
 
 def read_decisions(path):
-    """{'pairs': sheet pairs, 'titles': sheet titles, 'extra_pairs': sheet extra_pairs} of copy_pairs_manual.xlsx (empty tables if missing)"""
+    """{'pairs': sheet pairs, 'titles': sheet titles, 'extra_pairs': sheet extra_pairs, 'unmatched': sheet unmatched} of
+    copy_pairs_manual.xlsx (empty tables if missing)"""
     path = Path(path)
     out = {'pairs': pd.DataFrame(columns=MANUAL_COLUMNS), 'titles': pd.DataFrame(columns=TITLE_COLUMNS),
-           'extra_pairs': pd.DataFrame(columns=EXTRA_COLUMNS)}
+           'extra_pairs': pd.DataFrame(columns=EXTRA_COLUMNS), 'unmatched': pd.DataFrame(columns=UNMATCHED_COLUMNS)}
     if not path.exists():
         return out
     sheets = pd.read_excel(path, sheet_name=None)
@@ -290,8 +296,32 @@ def read_decisions(path):
     extra = sheets.get('extra_pairs', out['extra_pairs']).reindex(columns=EXTRA_COLUMNS).dropna(how='all')
     if extra[EXTRA_COLUMNS].isna().any(axis=None):
         raise ValueError(f"{path} (sheet extra_pairs): every row needs copy_a, copy_b and why:\n{extra.to_string()}")
-    out.update(pairs=manual, titles=titles, extra_pairs=extra.reset_index(drop=True))
+    unmatched = sheets.get('unmatched', out['unmatched']).reindex(columns=UNMATCHED_COLUMNS)
+    unmatched['decision'] = unmatched['decision'].astype('string').str.strip().str.lower()
+    bad = unmatched['decision'].notna() & ~unmatched['decision'].isin(UNMATCHED_DECISIONS)
+    if bad.any():
+        raise ValueError(f"{path} (sheet unmatched): decision must be one of {sorted(UNMATCHED_DECISIONS)} (or empty = "
+                         f"remove):\n{unmatched.loc[bad, ['group', 'donor', 'decision']].to_string()}")
+    out.update(pairs=manual, titles=titles, extra_pairs=extra.reset_index(drop=True), unmatched=unmatched)
     return out
+
+
+def _nearby(K, U):
+    """number of records of U that have a record of K in the same year within about 5 km (same or neighbouring cell
+    of NEARBY_DEGREES latitude x NEARBY_DEGREES / cos(latitude) longitude): probably the same samples, unmatched
+    because a value differs"""
+    def cells(f):
+        lat = pd.to_numeric(f['decimalLatitudeStart'], errors='coerce').to_numpy(dtype='float64')
+        lon = pd.to_numeric(f['decimalLongitudeStart'], errors='coerce').to_numpy(dtype='float64')
+        year = pd.to_numeric(f['year'], errors='coerce').fillna(-1).to_numpy(dtype='int64')
+        y = np.floor(lat / NEARBY_DEGREES)
+        x = np.floor(lon * np.cos(np.radians(np.clip(lat, -89, 89))) / NEARBY_DEGREES)
+        return year, y, x
+    ky, kyc, kxc = cells(K)
+    have = set(zip(ky, kyc, kxc))
+    uy, uyc, uxc = cells(U)
+    return int(sum(any((a, b + i, c + j) in have for i in (-1, 0, 1) for j in (-1, 0, 1))
+                   for a, b, c in zip(uy, uyc, uxc) if not (np.isnan(b) or np.isnan(c))))
 
 
 def _decided(pairs):
@@ -359,6 +389,54 @@ def choose_kept(sizes, titles):
     return pd.DataFrame(rows, columns=['datasetTitle', 'copies', 'kept_by_rule', 'kept', 'kept_because'])
 
 
+def fill_groups(columns):
+    """GROUPS with the sieve fraction column(s) found in columns"""
+    return {g: (c if c is not None else [x for x in columns if x.startswith('sieveFraction')]) for g, c in GROUPS.items()}
+
+
+def fill_values(df, donor, groups, label):
+    """Fills EMPTY values of the kept records df.loc[donor.index] from donor (one donor record per kept record, same
+    index), per column group, only where the kept record's filled members of the group agree with the donor; donor
+    flaggedComment parts about a filled group (TOPIC_WORDS) are appended and the record flagged; filledFromDuplicate gets
+    "<label>: <columns>". df is changed in place. Used by both stages (dedup_stations.py since 2026-12-18).
+    Returns (bool Series: kept record filled, cells filled, records with a carried comment)."""
+    filled_note = pd.Series('', index=donor.index)
+    n_cells = carried = 0
+    for grp, cols in groups.items():
+        kv, dv = df.loc[donor.index, cols], donor[cols]
+        fillable = kv.isna() & dv.notna()
+        if not fillable.any().any():
+            continue
+        agree = pd.DataFrame({c: _equal(kv[c], dv[c]) for c in cols})
+        contradict = (kv.notna() & dv.notna() & ~agree).any(axis=1)
+        rows_fill = fillable.any(axis=1) & ~contradict
+        for c in cols:
+            cells = fillable[c] & rows_fill
+            if cells.any():
+                ix = cells[cells].index
+                df.loc[ix, c] = dv.loc[ix, c].values
+                filled_note.loc[ix] = filled_note.loc[ix] + ', ' + c
+                n_cells += int(cells.sum())
+        words = TOPIC_WORDS.get(grp)
+        if words:
+            for i in rows_fill[rows_fill].index:
+                parts = [p for p in _comment_parts(donor.at[i, 'flaggedComment'])
+                         if any(w in p.lower() for w in words)]
+                if not parts:
+                    continue
+                have = _comment_parts(df.at[i, 'flaggedComment'])
+                new = [p for p in parts if p not in have]
+                if new:
+                    df.at[i, 'flaggedComment'] = '; '.join(have + new)
+                    df.at[i, 'flagged'] = True
+                    carried += 1
+    has = filled_note.ne('')
+    note = f'{label}: ' + filled_note[has].str.lstrip(', ')
+    old = df.loc[note.index, 'filledFromDuplicate']
+    df.loc[note.index, 'filledFromDuplicate'] = np.where(old.isna(), note, old.astype(str) + ' | ' + note)
+    return has, n_cells, carried
+
+
 def deduplicate_titles(df, decisions):
     """decisions: read_decisions() of copy_pairs_manual.xlsx. Returns (deduplicated df with filledFromDuplicate, pair table
     of every candidate pair and every filled donor, removed-records table, undecided pairs table, titles table (one row
@@ -368,17 +446,28 @@ def deduplicate_titles(df, decisions):
     titles_manual = decisions['titles']
     extra_pairs = decisions.get('extra_pairs')
     decided = _decided(decisions['pairs'])
-    groups = {g: (c if c is not None else [x for x in df.columns if x.startswith('sieveFraction')])
-              for g, c in GROUPS.items()}
+    unmatched_said = decisions.get('unmatched', pd.DataFrame(columns=UNMATCHED_COLUMNS))
+    keep_unmatched = set(unmatched_said.loc[unmatched_said['decision'].eq('keep'), 'donor'].astype(str))
+    groups = fill_groups(df.columns)
     fill_cols = [c for cols in groups.values() for c in cols]
     df = df.copy()
     if 'filledFromDuplicate' not in df.columns:
         df['filledFromDuplicate'] = pd.Series(pd.NA, index=df.index, dtype='string')
-    for c in fill_cols:  # empty text / -999 = missing (as the merge does)
+    cleaned = {}
+    for c in fill_cols:  # empty text / -999 = missing (as the merge does); spaces at the ends removed; counted per column
         if pd.api.types.is_numeric_dtype(df[c]):
-            df[c] = df[c].mask(df[c] == -999)
+            missing = df[c] == -999
+            n = int(missing.sum())
+            df[c] = df[c].mask(missing)
         else:
-            df[c] = df[c].astype('string').str.strip().replace('', pd.NA)
+            old = df[c].astype('string')
+            df[c] = old.str.strip().replace('', pd.NA)
+            n = int(old.fillna('<NA>').ne(df[c].fillna('<NA>')).sum())
+        if n:
+            cleaned[c] = n
+    if cleaned:
+        print('Values cleaned before matching (spaces at the ends removed; empty text and -999 = missing): '
+              + ', '.join(f'{c} {n:,}' for c, n in cleaned.items()))
     copy = (df['sourceDatabase'].astype('string') + '|' + df['datasetKey'].astype('string'))
     idx_of = copy.dropna().groupby(copy.dropna()).groups
     size = {c: len(i) for c, i in idx_of.items()}
@@ -407,6 +496,10 @@ def deduplicate_titles(df, decisions):
         decision = decided.get(pair_key(a, b))
         if share >= MIN_MATCH_SHARE:
             row['decision_used'] = 'copy (match share >= %.0f %%)' % (100 * MIN_MATCH_SHARE)
+            if decision and decision != 'copy':   # the share wins; say so (review 2026-12-18)
+                row['decision_used'] += f'; the curator\'s "{decision}" is overridden'
+                print(f'WARNING: {a} / {b}: decided "{decision}" in the manual file, but {share:.0%} of the records match: '
+                      'treated as a copy')
         elif decision:
             row['decision_used'] = decision
         elif not by_title and share < NAME_ONLY_MIN_SHARE:
@@ -486,7 +579,8 @@ def deduplicate_titles(df, decisions):
     kept_of = dict(zip(titles['datasetTitle'], titles['kept']))
     because_of = dict(zip(titles['datasetTitle'], titles['kept_because']))
 
-    # 3. fill each kept copy from the other copies of its group (largest first); remove every donor record
+    # 3. fill each kept copy from the other copies of its group (largest first); remove every donor record, except the
+    # unmatched ones of a copy the curator marked keep in sheet unmatched
     remove = pd.Series(False, index=df.index)
     remove_reason = pd.Series('', index=df.index)
     fills, links_out = [], []
@@ -502,55 +596,28 @@ def deduplicate_titles(df, decisions):
                 match, method = match_copies(K, D, fill_cols)
                 m = match.dropna()
                 method = method[m.index]
-            how = pd.Series(method.values, index=m.values).reindex(d_idx)
+            unmatched = d_idx[~d_idx.isin(set(m.values))]
+            keep_these = d_copy in keep_unmatched
+            gone_idx = d_idx[d_idx.isin(set(m.values))] if keep_these else d_idx
+            how = pd.Series(method.values, index=m.values).reindex(gone_idx)
             links_out.append(pd.DataFrame({
-                'removed_row': d_idx, 'kept_row': pd.Series(m.index, index=m.values).reindex(d_idx).values,
+                'removed_row': gone_idx, 'kept_row': pd.Series(m.index, index=m.values).reindex(gone_idx).values,
                 'kept_copy': kept_copy, 'stage': 'copy of a dataset', 'matchedOn': how.values,
                 'confidence': [link_confidence(h if isinstance(h, str) else '') for h in how]}))
             Dm = D.loc[m.values]; Dm.index = m.index
-            filled_note = pd.Series('', index=m.index)
-            n_cells = carried = 0
-            for grp, cols in groups.items():
-                kv, dv = df.loc[m.index, cols], Dm[cols]
-                fillable = kv.isna() & dv.notna()
-                if not fillable.any().any():
-                    continue
-                agree = pd.DataFrame({c: _equal(kv[c], dv[c]) for c in cols})
-                contradict = (kv.notna() & dv.notna() & ~agree).any(axis=1)
-                rows_fill = fillable.any(axis=1) & ~contradict
-                for c in cols:
-                    cells = fillable[c] & rows_fill
-                    if cells.any():
-                        ix = cells[cells].index
-                        df.loc[ix, c] = dv.loc[ix, c].values
-                        filled_note.loc[ix] = filled_note.loc[ix] + ', ' + c
-                        n_cells += int(cells.sum())
-                words = TOPIC_WORDS.get(grp)
-                if words:
-                    for i in rows_fill[rows_fill].index:
-                        parts = [p for p in _comment_parts(Dm.at[i, 'flaggedComment'])
-                                 if any(w in p.lower() for w in words)]
-                        if not parts:
-                            continue
-                        have = _comment_parts(df.at[i, 'flaggedComment'])
-                        new = [p for p in parts if p not in have]
-                        if new:
-                            df.at[i, 'flaggedComment'] = '; '.join(have + new)
-                            df.at[i, 'flagged'] = True
-                            carried += 1
             src, key = d_copy.split('|', 1)
-            has = filled_note.ne('')
-            note = f'{src} copy {key}: ' + filled_note[has].str.lstrip(', ')
-            old = df.loc[note.index, 'filledFromDuplicate']
-            df.loc[note.index, 'filledFromDuplicate'] = np.where(old.isna(), note, old.astype(str) + ' | ' + note)
-            remove.loc[d_idx] = True     # every donor record (user decision 2026-12-12: drop, as before)
-            remove_reason.loc[d_idx] = f'copy of {kept_copy}'
+            has, n_cells, carried = fill_values(df, Dm, groups, f'{src} copy {key}')
+            remove.loc[gone_idx] = True     # every donor record (user decision 2026-12-12: drop, as before), except below
+            remove_reason.loc[gone_idx] = f'copy of {kept_copy}'
             fills.append({'group': lab, 'kept': kept_copy, 'kept_because': because_of[lab], 'donor': d_copy,
                           'kept_records': len(K), 'donor_records': len(D), 'matched': len(m),
                           'match_share': round(len(set(m.values)) / len(D), 3),
                           'decision_used': 'filled into the kept copy of the group',
                           'records_filled': int(has.sum()), 'cells_filled': n_cells,
-                          'records_with_carried_comment': carried, 'donor_records_removed': len(D)})
+                          'records_with_carried_comment': carried, 'donor_records_removed': len(gone_idx),
+                          'unmatched': len(unmatched),
+                          'unmatched_kept_nearby': _nearby(K, D.loc[unmatched]) if len(unmatched) else 0,
+                          'unmatched_kept_by_decision': len(unmatched) if keep_these else 0})
     log = pd.concat([log.assign(table='pair'), pd.DataFrame(fills).assign(table='fill')], ignore_index=True)
     removed = df.loc[remove, ['sourceDatabase', 'datasetKey', 'datasetTitle', 'sourceID']].assign(reason=remove_reason[remove])
     undecided = log[log['decision_used'].eq('UNDECIDED')]
@@ -561,12 +628,13 @@ def deduplicate_titles(df, decisions):
 def update_manual(path, log, titles, suggestions=None, previous=None):
     """Write copy_pairs_manual.xlsx: sheet pairs = every pair below MIN_MATCH_SHARE (suggestion/decision/note of
     existing rows kept, matched order-free; numbers refreshed); sheet titles = every title with more than one copy
-    (keep/keep_why/previous_choice/note kept; copies, kept and kept_because refreshed). Rows no longer current go to
+    (keep/keep_why/previous_choice/note kept; copies, kept and kept_because refreshed); sheet unmatched = every removed
+    copy with records that have no counterpart in the kept copy (decision/note kept). Rows no longer current go to
     sheet not_current. Writes only when the content changes. suggestions: {pair_key: text} for new pair rows;
     previous: {datasetTitle: text} for previous_choice of new title rows. Returns True if the file was written."""
     path = Path(path)
     old_all = read_decisions(path)
-    old, old_t, extra = old_all['pairs'], old_all['titles'], old_all['extra_pairs']
+    old, old_t, extra, old_u = old_all['pairs'], old_all['titles'], old_all['extra_pairs'], old_all['unmatched']
     review = log['decision_used'].isin(['UNDECIDED', 'copy', 'not a copy']) if len(log) else []
     low = (log[(log['table'] == 'pair') & (log['match_share'] < MIN_MATCH_SHARE) & review].copy() if len(log)
            else pd.DataFrame(columns=MANUAL_COLUMNS))
@@ -616,18 +684,30 @@ def update_manual(path, log, titles, suggestions=None, previous=None):
         tt.loc[miss, 'previous_choice'] = tt.loc[miss, 'datasetTitle'].map(previous)
     tt = tt[TITLE_COLUMNS].sort_values('datasetTitle').reset_index(drop=True)
 
+    fill_rows = log[log['table'].eq('fill')] if len(log) and 'unmatched' in log else pd.DataFrame(columns=['unmatched'])
+    un = fill_rows[fill_rows['unmatched'].fillna(0).gt(0)]
+    un = un[['group', 'donor', 'kept', 'donor_records', 'unmatched', 'unmatched_kept_nearby']].copy()
+    said_u = old_u.dropna(subset=['donor']).drop_duplicates('donor', keep='last').set_index('donor')
+    for c in ['decision', 'note']:
+        un[c] = pd.Series([said_u[c].get(d) if d in said_u.index else pd.NA for d in un['donor']], index=un.index,
+                          dtype='object')
+    un = un[UNMATCHED_COLUMNS].sort_values(['group', 'donor']).reset_index(drop=True)
+    gone_u = old_u[~old_u['donor'].isin(set(un['donor'])) & (old_u['decision'].notna() | old_u['note'].notna())]
+
     def same(a, b):
         if a.shape != b.shape:
             return False
         return a.astype(str).replace('<NA>', 'nan').reset_index(drop=True).equals(
             b.astype(str).replace('<NA>', 'nan').reset_index(drop=True))
     if path.exists() and same(pairs, old.reindex(columns=MANUAL_COLUMNS)) \
-            and same(tt, old_t[TITLE_COLUMNS]) and not len(gone) and not len(gone_t):
+            and same(tt, old_t[TITLE_COLUMNS]) and same(un, old_u.reindex(columns=UNMATCHED_COLUMNS)) \
+            and not len(gone) and not len(gone_t) and not len(gone_u):
         return False
 
     readme = pd.DataFrame({'sheet': ['pairs'] * len(MANUAL_COLUMNS) + ['titles'] * len(TITLE_COLUMNS)
-                                    + ['extra_pairs'] * len(EXTRA_COLUMNS) + ['not_current'],
-                           'column': MANUAL_COLUMNS + TITLE_COLUMNS + EXTRA_COLUMNS + [''], 'meaning': [
+                                    + ['extra_pairs'] * len(EXTRA_COLUMNS) + ['unmatched'] * len(UNMATCHED_COLUMNS)
+                                    + ['not_current'],
+                           'column': MANUAL_COLUMNS + TITLE_COLUMNS + EXTRA_COLUMNS + UNMATCHED_COLUMNS + [''], 'meaning': [
         'Names the two copies share: the dataset title (from Datasets/datasets_GBIF_OBIS.xlsx) and/or the record-level '
         'datasetName (a sub-collection or project name some publishers give each record).',
         'Which name links the pair: dataset title, datasetName or both; curator = named in sheet extra_pairs. Pairs linked only by a datasetName and matching '
@@ -668,16 +748,30 @@ def update_manual(path, log, titles, suggestions=None, previous=None):
         'One copy (sourceDatabase|datasetKey). The pair is then matched and decided like the others (>= 90 % = copy).',
         'CURATOR: the other copy.',
         'CURATOR: why they are the same dataset (required).',
-        'Rows of either sheet that are no longer current (pair no longer below the cut-off, title no longer with '
-        'more than one copy); kept for reference, not read.']})
+        'Group of copies (as in sheet titles).',
+        'A copy that is removed (sourceDatabase|datasetKey): its matched records are removed and fill the kept copy.',
+        'The copy that is kept.',
+        'Records of the removed copy (input of Deduplicate).',
+        'Records of the removed copy without a counterpart in the kept copy (no occurrenceID or content match). They are '
+        'removed too unless decision = keep; listed in Final/duplicates.parquet with confidence "copy of the dataset, '
+        'no matching record".',
+        'Of them, records with a record of the kept copy in the same year within about 5 km: probably the same samples, '
+        'unmatched because a value differs (position, date without day, count, name) or replicate grabs share one depth. '
+        'Few or none: the kept copy may lack these samples.',
+        'CURATOR: empty or remove = remove the unmatched records (the default; the step does not stop); keep = keep them '
+        'as records of this copy (only its matched records are removed). Added 2026-12-18 (review finding 6).',
+        'CURATOR: free note.',
+        'Rows of the sheets that are no longer current (pair no longer below the cut-off, title no longer with '
+        'more than one copy, copy no longer with unmatched records); kept for reference, not read.']})
     earlier = (pd.read_excel(path, sheet_name=None).get('not_current', pd.DataFrame()) if path.exists()
                else pd.DataFrame())   # rows moved there by earlier runs
     with pd.ExcelWriter(path) as xw:
         pairs.to_excel(xw, sheet_name='pairs', index=False)
         tt.to_excel(xw, sheet_name='titles', index=False)
         extra.to_excel(xw, sheet_name='extra_pairs', index=False)
-        if len(gone) or len(gone_t) or len(earlier):
-            pd.concat([earlier, gone.assign(sheet='pairs'), gone_t.assign(sheet='titles')], ignore_index=True)\
-                .to_excel(xw, sheet_name='not_current', index=False)
+        un.to_excel(xw, sheet_name='unmatched', index=False)
+        if len(gone) or len(gone_t) or len(gone_u) or len(earlier):
+            pd.concat([earlier, gone.assign(sheet='pairs'), gone_t.assign(sheet='titles'), gone_u.assign(sheet='unmatched')],
+                      ignore_index=True).to_excel(xw, sheet_name='not_current', index=False)
         readme.to_excel(xw, sheet_name='readme', index=False)
     return True

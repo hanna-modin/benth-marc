@@ -793,8 +793,10 @@ OG-52. **GBIF "presumed negated" coordinates: GBIF's sign change is wrong for pa
     (6f7c2191-a210-4685-98f6-7a90241131df, 1) and *Chitinactis marmara* (f0ab84e8-4ff4-46a8-a567-a9acd016305c, 2), all 1998, about 71 S
     10-13 W. Probably the country Norway (Dronning Maud Land claim) made GBIF move them to Norway (assumption, not checked).
   - Marine invertebrate collection NTNU University Museum (GBIF ead6339f-39f8-46be-b059-d1c48d88ab29, OBIS a5f015fd-b53f-43f6-a8b6-f725775e4845):
-    of 87 flagged records, 59 fit the publisher's (western) position by depth (median 930 m; GEBCO -946 m there, -66 m at GBIF's position) and
-    15 lie on land at GBIF's position; 1 fits GBIF's. E.g. 63.02 N 7.02 W (958 m, north of the Faroes) became 7.02 E (Norwegian coast).
+    of 87 flagged records, 84 have a depth within 0.8-1.25 x GEBCO at the publisher's (western) position and none at GBIF's (correlation of
+    record depth with GEBCO 0.99 vs 0.65); in 60 the depth is deeper than the deepest GEBCO cell within 5 km of GBIF's position, so deep
+    fjords do not explain it. E.g. 63.02 N 7.02 W (958 m, north of the Faroes) became 7.02 E (Norwegian coast); 67.05 N 13.42 W: 930 m,
+    GEBCO -946 m there, -66 m at GBIF's 13.42 E (deepest within 5 km -223 m).
     The OBIS copy has the publisher's position, but the GBIF copy is the one kept, so 72 records in the final file are at the wrong position.
   - Invertebrates Collection of the Swedish Museum of Natural History (GBIF 56aa0680-0c60-11dd-84cd-b8a03c50a862): mixed, 33 on land at GBIF's
     position and 19 fit the original depth, against 8 + 16 the other way, 80 undecided. NMNH Extant Specimen Records (GBIF
@@ -803,9 +805,19 @@ OG-52. **GBIF "presumed negated" coordinates: GBIF's sign change is wrong for pa
     records, the Swedish Museum's 1898 station 76.6 N 12.17 E (1,750 m, *Diastylis stygia*) and NMNH 1887 *Crago septemspinosus* off
     Newfoundland.
 - Evidence: the records' `issue` column, GEBCO 2026 (`GEBCO/gebco_merged.tif`), the taxa (Antarctic species), the deduplication review.
-- BENTH-MARC: nothing yet; the positions are used as GBIF gives them. Proposed: read the publisher's coordinates (verbatim) for flagged
-  records, and keep GBIF's change only where it fits the depth or the original position is on land; remove records whose original latitude
-  is southern. Decision open (user).
+- BENTH-MARC (since 2026-12-18, user: "fix this and flag"): Recovery (step 16, `GBIF/negated_coordinates.py`; after the dataset
+  and taxon filters) checks every flagged GBIF record against GEBCO 2026 (run of 2026-12-18: 564 records in 39 datasets; at the
+  harvest 784, the rest removed by the filters: parasites, fossils, terrestrial and plankton datasets). The publisher's position is
+  GBIF's with the sign changed back. Rule: the record's depth (min./max. depth, else a `verbatimDepth` in metres) fits GEBCO (0.8-1.25 x,
+  or within 20 m) at only one of the two positions -> that one (112 publisher, 134 GBIF); else one position is on land (GEBCO > 0) ->
+  the other (83 publisher, 42 GBIF); else unclear (193): GBIF's position, unless the dataset has a decision in
+  `GBIF/negated_coordinates_manual.xlsx` (lists only datasets that need one); the step stops on unclear records whose publisher's latitude
+  is south of 49 N. Decisions proposed by Claude, for the user to check: original (publisher's position in the Southern Ocean; the
+  records then leave the data at the LME step like every record outside the Arctic LMEs) for ANDEEP 12, *Hemijassa* 1, sea anemones 2,
+  *Oswaldella* 1, Queensland Museum 2, FBIP Iziko-UCT 1 = 19 records; gbif for NMNH 1887 *Crangon septemspinosa* (waterBody North
+  Atlantic). Every flagged record that is kept is flagged (`flaggedComment` names the issue, the rule and the depths). NTNU: 83 of
+  87 at the publisher's position by depth, 4 unclear. Records GBIF moved OUT of the harvest area are not harvested and cannot be
+  recovered.
 - Status: not reported (GBIF data processing: the country/coordinate check; and the publishers' country fields).
 
 OG-53. **Longitude with the wrong sign in OBIS copies (corrected by GBIF) (found 2026-12-18).**
@@ -825,17 +837,21 @@ OG-54. **Collection Tunicata SMF (OBIS d251cb06-8be1-4463-a97e-574b5eca43b0) and
 - Error: 1970-01-01 is the start of Unix time, a typical placeholder for "no date". The Tunicata records are the same specimens as GBIF records of
   the Senckenberg collection (same taxa, names and positions, 74.6 N 18.23 E and 77.39 N 24.12 E) dated 1898.
 - Evidence: the records; deduplication review.
-- BENTH-MARC: kept with year 1970. The Tunicata pair was decided "not a copy" in `Deduplicate/copy_pairs_manual.xlsx`, so 5 records are
-  there twice, 4 of them with the false year (decision for the user).
+- BENTH-MARC: the Porifera records are removed with their OBIS copy, which is a copy of the GBIF dataset. The Tunicata pair was
+  decided "not a copy" in `Deduplicate/copy_pairs_manual.xlsx` until 2026-12-18, so 5 records were there twice, 4 of them with the
+  false year; now "copy" (user): the 5 OBIS records are removed as records without a counterpart in the GBIF copy (sheet unmatched).
 - Status: not reported.
 
 OG-55. **Comparative study of the meiobenthos in the Arctic region in 1991 (OBIS feb3d6a4-39b2-4d91-85eb-e7e98782c80a, GBIF 23a554c4-a5ba-4600-aa2c-fb44035b7f65): densities cut to whole animals per 10 cm2 (found 2026-12-18).** (to check)
-- Records: 222 records with both a count and a density (416 densities in all).
+- Records: 222 records with both a count and a density; 194 with a density but no count, at all 7 stations (416 densities in all, all
+  multiples of 1,000).
 - Error (suspected): the density is the count per 10 cm2 cut down to a whole number, x 1,000: 3 or 5 animals in the 28.27 cm2 core (the area
   given in the same records) give 1,000 ind/m2, 6 or 8 animals 2,000 ind/m2, instead of 1,061-2,830 ind/m2 (density / count = 333, 250, 200,
   286, ... instead of 353.7). Small counts are underestimated by up to about half.
 - Evidence: the values (input of step 19). The source publication was not checked.
-- BENTH-MARC: the OBIS copy is kept with these densities and its counts; the counts are exact.
+- BENTH-MARC (since 2026-12-18, user decision): Recovery (`DENSITY_TRUNCATED` in `Recovery/recovery.ipynb`, OBIS and GBIF key) empties the
+  density where the record has a count and `areaSampled` (222; the count and the area give the exact density); the other 194 densities are
+  kept and flagged "density doubtful". The counts are exact.
 - Status: not reported.
 
 OG-56. **MAREANO grab, beam trawl and RP-sledge in OBIS (d556b9d4-7625-4aa2-894d-441eabae47f7, 14fa3c3e-259c-4af9-9314-eee1dc3a119b, 152259dc-9c20-4c1a-9644-8e4b509d4f73; IMR): eventDate without the day (found 2026-12-18).**
@@ -847,6 +863,27 @@ OG-56. **MAREANO grab, beam trawl and RP-sledge in OBIS (d556b9d4-7625-4aa2-894d
 - Evidence: the OBIS and GBIF records (harvests of 2026-12-18).
 - BENTH-MARC: until 2026-12-18 OBIS's `date_start` gave these records the 1st of the month (step 5); now their day stays empty. The
   deduplication keeps the GBIF copies, with the days (sample run of 2026-12-18: all 751).
+- Status: not reported.
+
+OG-57. **Alaska Ocean Observing System (OBIS 708b76e0-8e52-4387-834c-4f0d863cce0e; records of IPOE_Schnack_Polychaeta): verbatimDepth "0" next to the real depth (found 2026-12-18).** (to check)
+- Records: 557 (input of step 19, harvest of 2026-12-18); also 3 in GBIF a8035a1d-e674-4d2a-bb59-b476af6a3d6d.
+- Error (suspected): `verbatimDepth` is "0" while minimum and maximum depth hold the real depth (e.g. 802 m at 75.00 N, 1,950 m at 79.56 N;
+  1994-1995). Probably an empty field exported as 0.
+- Evidence: the records. The GBIF copy IPOE_Schnack_Polychaeta (771ca2ae-f336-495f-8a11-b700c0118454) was not compared field by field.
+- BENTH-MARC: kept as published (`verbatimDepth` is the publisher's own text; the numeric depth is used). Found because the station stage
+  of the deduplication copied the "0" into records of another dataset; since 2026-12-18 that stage fills no verbatim columns.
+- Status: not reported.
+
+OG-58. **SCAR Biogeographic Atlas of the Southern Ocean - Tanaidacea (OBIS bc004aa7-fb6f-433f-a783-5c05b4e2cd15, GBIF 62df6800-27f8-4f7a-bd8f-5ff82893b841): Antarctic expedition names on Arctic records (found 2026-12-18).** (to check)
+- Records: 5 in each copy: "RV Ingolf | expedition= ANT XXII/3" (2, no date, 64.1-67.3 N), "expedition= ANT XXII/3" (1, 61.0 N 7.5 W), "RV
+  Polarstern | expedition= ANT XXII/2" (2, 1993-1994, 74.9 and 80.6 N).
+- Error (suspected): ANT XXII/2 (ISPOL, 2004-2005) and ANT XXII/3 (ANDEEP III, 2005) are Polarstern expeditions to the Antarctic; the
+  records lie in the North Atlantic and the Arctic, and the Danish Ingolf expedition sailed in 1895-1896. The expedition field seems to come
+  from other records (assumption; the source publications were not checked).
+- Evidence: the records (input of step 19).
+- BENTH-MARC: kept as published, in `eventRemarks`. Since 2026-12-18 the station stage of the deduplication fills empty `eventRemarks` of a
+  kept record from its removed duplicate, so 1 record of "A revision of the genus Paraleptognathia ..." (83833785-9beb-4d2f-8448-5657c8400fca)
+  carries the remark too (sample run).
 - Status: not reported.
 
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)

@@ -141,15 +141,15 @@ Step 19 of the run of 2026-12-18: 4,278,489 records in, 2,826,803 kept; stage 1 
 
 | # | Finding | Records | Status |
 |---|---|---|---|
-| 1 | Jivaluk & Vinckx 2016 (CRITTERBASE) matches its OBIS/GBIF copy 0 %, decided "copy" in the hope the share would rise after OG-20; it did not. They ARE copies (same cores, layers, sieve fractions; CB density = OBIS count / 28.27 cm2); positions differ by 0.007-0.095 deg. Lost with the CB copy: `sieveFraction_um`, eventRemarks. | 1,140 | user decides (keep "copy"; sieve fraction from the OBIS eventID) |
-| 2 | Station stage fills nothing: values of removed stations not in the kept records (199 densities, 70 counts, 20 biomasses; 498 min. and 416 max. depths, 64 gears); 58 stations kept with less count/density/biomass coverage. `_contradictions` compares only like with like (count vs count). | 20,046 checked | proposed: fill at the station stage like stage 1 |
+| 1 | Jivaluk & Vinckx 2016 (CRITTERBASE) matches its OBIS/GBIF copy 0 %, decided "copy" in the hope the share would rise after OG-20; it did not. They ARE copies (same cores, layers, sieve fractions; CB density = OBIS count / 28.27 cm2); positions differ by 0.007-0.095 deg. Lost with the CB copy: `sieveFraction_um`, eventRemarks. | 1,140 | user 2026-12-18: stays "copy"; the OBIS densities are cut (OG-55): **emptied** where a count and area exist (222), the other 194 flagged (Recovery, `DENSITY_TRUNCATED`) |
+| 2 | Station stage fills nothing: values of removed stations not in the kept records (199 densities, 70 counts, 20 biomasses; 498 min. and 416 max. depths, 64 gears); 58 stations kept with less count/density/biomass coverage. `_contradictions` compares only like with like (count vs count). | 20,046 checked | **fixed 2026-12-18**: the station stage fills by the rules of stage 1 (`dedup_fill.fill_values`) |
 | 3 | OBIS invents days for month- or year-only dates (`date_start` = 1st of the month): 821,159 kept records list startDayOfYear/endDayOfYear in `filledFromDuplicate`, 798,564 of them DNV (GBIF bed78790). Final `eventDate` was right (from verbatimDate). | 859,666 OBIS | **fixed 2026-12-18**: `OBIS/OBIS.ipynb` cell 2, `Date/date.ipynb` step 2 |
 | 4 | Full ties between stations (same records, same coverage) kept the dataset title that sorts first; undocumented. | 5,397 stations, 14,245 records | **documented 2026-12-18**: `KEEP_ORDER`, `kept_because` (stations.parquet, review file), README |
-| 5 | occurrenceID links whose content differs: year 1,486 (OG-51; kept copy right), position 168 (longitude sign, OG-52/53), taxon 19,955 (DNV 16,216: GBIF vs OBIS name). GBIF's "presumed negated" coordinates are wrong for NTNU (72 final records at a wrong position) and moved 16 Antarctic records into the Arctic (OG-52). | see left | user decides (GBIF.ipynb: check flagged positions) |
-| 6 | Donor records without a match are removed too: 14,192, of which 1,553 have no kept record within about 5 km in the same year (French fleet 1,158 decided, OG-24; MAREANO CB grab 315, CB-19). "Collection Tunicata SMF" is "not a copy" but its 5 OBIS records are GBIF's specimens with the placeholder date 1970-01-01 (OG-54). | 14,192 | user decides |
+| 5 | occurrenceID links whose content differs: year 1,486 (OG-51; kept copy right), position 168 (longitude sign, OG-52/53), taxon 19,955 (DNV 16,216: GBIF vs OBIS name). GBIF's "presumed negated" coordinates are wrong for NTNU (72 final records at a wrong position) and moved 16 Antarctic records into the Arctic (OG-52). | see left | **fixed 2026-12-18** for the coordinates: step 4 checks every flagged record (OG-52; below). Taxon differences: review of `gbif_aphiaid.py` |
+| 6 | Donor records without a match are removed too: 14,192, of which 1,553 have no kept record within about 5 km in the same year (French fleet 1,158 decided, OG-24; MAREANO CB grab 315, CB-19). "Collection Tunicata SMF" is "not a copy" but its 5 OBIS records are GBIF's specimens with the placeholder date 1970-01-01 (OG-54). | 14,192 | explained below; user decides (proposal: review sheet) |
 | 7 | MAREANO CB grab: 9,113 unmatched (replicate grabs round to one depth; NA in the values key); GBIF has the same biomass, only sieve fraction and remarks are not filled. | 9,113 | low priority |
-| 8 | Station links: 224 removed records point to a kept record with another density although one with the same density exists (LINK_LEVELS lack density/biomass-only levels). | 224 | proposed |
-| 9 | Small: cell 6 (gear placeholders) matches 0 records; whitespace strip changes 859 gear values without a log; OGSL has no title (2,331 records as `<MISSING>`); a curator decision is overridden silently when a pair matches >= 90 %; `Deduplicate/dataset_copy_links.parquet` (2026-12-16) is no longer written or read. | - | proposed |
+| 8 | Station links: 224 removed records point to a kept record with another density although one with the same density exists (LINK_LEVELS lack density/biomass-only levels). | 224 | **fixed 2026-12-18**: `LINK_LEVELS` + density, biomass |
+| 9 | Small: cell 6 (gear placeholders) matches 0 records; whitespace strip changes 859 gear values without a log; OGSL has no title (2,331 records as `<MISSING>`); a curator decision is overridden silently when a pair matches >= 90 %; `Deduplicate/dataset_copy_links.parquet` (2026-12-16) is no longer written or read. | - | **done 2026-12-18** (below) |
 
 Checked, no problem found: inputs (keys unique per copy, no -999, no missing positions or AphiaIDs), content-level links (taxon, position and date
 always agree), one-taxon dated stations at <= 1 decimal (all pairs related datasets).
@@ -161,11 +161,63 @@ always agree), one-taxon dated stations at <= 1 decimal (all pairs related datas
 same occurrenceIDs, hidden before by OBIS's 1 January); the same kept station for all 7,394 candidates of the full run with `KEEP_ORDER`.
 Final file: 474,963 -> 474,924 records, no other column changed (`eventDate` identical). Needs a rerun from step 5.
 
+### Changes after the review (2026-12-18, user decisions; NOT committed)
+
+| Finding | Change | Where |
+|---|---|---|
+| 5 (OG-52) | GBIF's "presumed negated" coordinates are checked record by record against GEBCO 2026, in Recovery (step 16) after the dataset and taxon filters (first built in step 4; moved the same day, user: the review file listed parasites and terrestrial datasets). Publisher's position = GBIF's with the sign changed back. The record's depth (min./max., else a `verbatimDepth` in metres) fits GEBCO (0.8-1.25 x, or within 20 m) at only one position -> that one; else one position on land -> the other; else unclear: GBIF's position, or the dataset's decision. Stops on unclear records whose publisher's latitude is south of 49 N; the review file lists only those datasets (7 rows; was 49 datasets + 784 records); every record goes to `GBIF/logs/negated_coordinates.csv`. Every kept record is flagged. Run of 2026-12-18 (input of Recovery): 564 records; 214 publisher (112 depth, 83 land, 19 decision), 350 GBIF (134, 42, 174 unclear). A publisher's position south of the study area needs no removal: the LME step drops such records like every record outside the Arctic LMEs (before its land check). | `GBIF/negated_coordinates.py` (new), `GBIF/negated_coordinates_manual.xlsx` (new; sheets datasets, readme), `Recovery/recovery.ipynb` (section "Coordinates GBIF changed", 3 labels in `RECOVERY_SOURCES`), README |
+| 5, decisions | Proposed by Claude, for the user to check (column `note` says so): original (= the record lies outside BENTH-MARC's area) for ANDEEP (12), *Hemijassa* (1), the two sea anemones (2), *Oswaldella* (1), Queensland Museum (2, medium confidence), FBIP Iziko-UCT (1, medium): publisher's position in the Southern Ocean / South Atlantic, Antarctic taxa or titles (first entered as "remove"; same result). GBIF's position: NMNH *Crangon septemspinosa* 1887 (waterBody North Atlantic). The MSB Parasite Collection no longer reaches the check. | `GBIF/negated_coordinates_manual.xlsx`, sheet datasets |
+| 1 (OG-55) | Densities of the meiobenthos study 1991 (cut to whole animals per 10 cm2): emptied where a count and `areaSampled` exist (222), the other 194 kept and flagged "density doubtful". All 7 stations have density-only records. | `Recovery/recovery.ipynb`: `DENSITY_TRUNCATED` (cell 8), action at the end of "Count or density, by decision" (after every fill: the area comes from the MoF; placed earlier, it found no area), labels in `RECOVERY_SOURCES` |
+| 2 | The station stage fills empty values of the kept record from its removed counterpart, by the rules of stage 1 (per column group, only where the filled values of the group agree; flag comments about a filled group come along). `filledFromDuplicate`: "<source> dataset <key> (same station): <columns>". A density next to a count is a fill (two groups), not a contradiction. Not filled here: `verbatimDepth`, `verbatimDate` (the publisher's own text, not from another dataset). The fill code of stage 1 is now one function for both stages. | `Deduplicate/dedup_fill.py` (`fill_groups`, `fill_values`), `Deduplicate/dedup_stations.py` (`_fill_from_links`), notebook text, README, `glossary.xlsx` |
+| 8 | `LINK_LEVELS` + density + depth, biomass + depth, density, biomass. | `Deduplicate/dedup_stations.py` |
+| 6 | Sheet `unmatched` in `Deduplicate/copy_pairs_manual.xlsx`: one row per removed copy with records that have no counterpart in the kept copy (`unmatched`; `unmatched_kept_nearby` = of them, with a record of the kept copy within about 5 km in the same year). Empty decision or `remove` = removed as before (no stop); `keep` = these records stay as records of their copy. "Collection Tunicata SMF" changed from "not a copy" to "copy" (user's agreement; note in the file): its 5 OBIS records are removed as unmatched. | `Deduplicate/dedup_fill.py` (`UNMATCHED_*`, `_nearby`, `read_decisions`, `update_manual`), notebook cell "Title duplicates", README |
+| 9 | Cells 5-6 (gear placeholders) deleted: Recovery's `NOT_GEAR` already empties 'unknown' / 'Ukjent metode' (5,552 records at the merge, 0 after Recovery). Stage 1 prints how many values per column it cleans (spaces, empty text, -999). A pair matching >= 90 % against a curator's "not a copy" prints a warning and says so in `decision_used` (none now). OGSL records get the OGSL title (from `OGSL/dataset_info.xlsx`) after stage 1, not before: with one title the yearly keys amd2007 ... would be compared as copies. `Deduplicate/dataset_copy_links.parquet` deleted (untracked output of 2026-12-16, read by no code; now `duplicates.parquet`). | `Deduplicate/deduplicate.ipynb`, `Deduplicate/dedup_fill.py` |
+
+**NTNU (user: "Norwegian fjords can be deep"):** the publisher is right, GBIF is wrong. Of 87 flagged records, 84 have a depth within 0.8-1.25 x
+GEBCO at the publisher's (western) position, none at GBIF's; correlation of record depth with GEBCO 0.99 vs 0.65. In 60 records the depth is
+deeper than the deepest GEBCO cell within 5 km of GBIF's position, so a deep fjord cannot explain it. E.g. 67.05 N 13.42 W: 930 m, GEBCO -946 m
+there; at GBIF's 13.42 E -66 m, deepest within 5 km -223 m. 1,530 m vs GEBCO -1,532 m at the publisher's position.
+
+**Finding 6 explained (user 2026-12-18: "yes" to the proposal below, done: sheet `unmatched`).** Stage 1 removes ALL records of a donor copy, also those without a matching record in the kept
+copy (14,192). They are not lost without trace: each is listed in `Final/duplicates.parquet` with `confidence` "copy of the dataset, no matching
+record". 12,639 of them have a record of the kept copy within about 5 km in the same year, 10,832 of the same taxon: probably the same samples,
+unmatched because a value differs (position rounded or shifted, a date without the day, another count, biomass or name), because a key column is
+empty, or because replicate grabs share one depth (MAREANO CB grab 9,113). 1,553 have nothing of the kept copy nearby in the same year: French
+fleet 1,158 (OBIS b0a7add2 vs GBIF 96309e26, decided "copy", OG-24), MAREANO CB grab 315 (CB-19: stations only in CRITTERBASE), 80 in museum
+collections, partly records whose copies GBIF moved by the negated-coordinate change (NTNU OBIS 240 unmatched; finding 5 now puts them back) and
+SMF placeholder dates (OG-54). Proposal: a sheet `unmatched` in `Deduplicate/copy_pairs_manual.xlsx`, one row per donor copy with unmatched
+records (count, how many have a kept record nearby), decision `remove` (default) or `keep`; `keep` would put the unmatched records back.
+"Collection Tunicata SMF" should be "copy" (its 5 OBIS records are GBIF's specimens with the placeholder date 1970-01-01).
+
+**Test of these changes** (`tests/sample_run.py`, then `run_pipeline.py --from 16` and `--from 19` in `logs/sample_run/`; compared with the
+sample final of the committed code f107561). Two errors found and fixed on the way: (a) Recovery first emptied 0 densities: the action stood
+in the observedindividualcount cell, before the MoF gives these records their area; moved after every fill: 222 emptied, 194 flagged. (b)
+the station stage copied `verbatimDepth` "0" from the Alaska Ocean Observing System (OG-57) into 83 records with a depth of 800-1,854 m;
+the station stage now fills no verbatim columns (`NOT_FILLED`: `verbatimDepth`, `verbatimDate`; the publisher's own text must not come from
+another dataset). Step 20 stopped on 4 new positions (records moved back to the publisher's position: off East Greenland, Chukchi Sea, Bering
+Sea); marked as water in the sample copy only. Result: stage 1 identical (fill log row for row, same 244,086 records removed); station stage
+the same 2,092 records removed, 242 kept records filled (depth 73, stop position 73, gear 52, waterBody 47, ...; 1 count, 1 density); GBIF step
+138 flagged records: 64 to the publisher's position, 20 removed (16 reach the final file: ANDEEP, *Hemijassa*, *Oswaldella*, sea anemones),
+26 NMNH records come back (on land at GBIF's position, so the land check had removed them); 2,331 OGSL records with their title; 20
+`duplicateRecords` now point to the kept record with the same density. Final file: 474,924 -> 474,934 records; no other column changed. The
+sample's final checks pass. (Before the check moved to step 16.) **The real run: from step 16**; step 20 will stop on at most 27 new positions (195 records moved
+to 43 positions north of the study area's edge; GEBCO has them all at sea) for the GIS check. New source errors: OG-57 (AOOS verbatimDepth "0"), OG-58 (SCAR Tanaidacea, Antarctic
+expedition names on Arctic records).
+
+**Test after moving the check to step 16 and adding sheet `unmatched`** (`tests/sample_run.py` from step 3; the same 4 positions marked as
+water in the sample copy; compared with the sample final above): Recovery checked 108 records (138 at step 4: the rest are removed by the
+filters), 70 to the publisher's position, 19 of them south of the study area, which the LME step removed with the records outside the LMEs.
+Final file: 474,934 -> 474,929 records: only the 5 records of "Collection Tunicata SMF" (now "copy") are gone; 11 `flaggedComment` values have
+the same parts in another order (the coordinate flag is now appended after the flags of steps 5-13). Nothing else changed. Sheet `unmatched`:
+24 removed copies, 11,810 unmatched records, 11,500 with a kept record within about 5 km in the same year (Tunicata SMF: 0, its year 1970 is the
+placeholder). The sample's final checks pass. **The real run: from step 16.**
+
 ## Next review: where to look (updated 2026-12-18, after the review of the deduplication)
 
 **Order, most important first.** None of these was read line by line yet.
 1. `GBIF/gbif_aphiaid.py`: gives GBIF records their taxon (taxon differences between OBIS and GBIF copies: finding 5 above).
-2. `GBIF/GBIF.ipynb`: coordinates GBIF changed (`PRESUMED_NEGATED_*`, finding 5).
+2. `GBIF/GBIF.ipynb`: the rest of the notebook (the negated coordinates are handled since 2026-12-18: `GBIF/negated_coordinates.py`; other GBIF
+   `issue` values that change a record were not checked).
 3. `Filters/taxon_filter_check.py`, `Final/dataset_metadata.py`: less risk for the data.
 
 **The kinds of error found in the first review; look for the same ones:** numbers compared as text; a check and an action that round differently; a join key
