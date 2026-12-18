@@ -12,7 +12,7 @@ How to harvest, what was decided, and what to do at the next harvest. Logs, evid
 - First harvest with the 28 marked rules, the 10 km coordinatePrecision limit and the exception *Stephanoscyphistoma* (its COL XR key 84MTR was
   looked up by the runner). Against 2026-12-17: OBIS +47,631 (precision), GBIF +9,393; the 16 OBIS and 33 GBIF datasets that vanished were all
   `remove` (lampreys, hagfish, chimaeras, sturgeons, salps). 11 new datasets, decided by the user 2026-12-17 (6 keep, 5 remove).
-- `PREVIOUS_FILTERED_RECORDS` in both scripts NOT updated yet (do it when this harvest is accepted: 3,103,567 and 1,780,249).
+- `PREVIOUS_FILTERED_RECORDS` set to this harvest (accepted by the user 2026-12-18).
 - Real run stopped at step 11 (38 new taxa). Trial run on a scratch copy with test values reached the end: open decisions in
   `Review_2026-12-18/open_decisions.xlsx`; state in `MIGRATION.md`.
 - Previous harvest (2026-12-17: GBIF 10.15468/dl.f9zzrp and dl.wcdfh9, 3,094,174; OBIS 1,732,618): copies in `GBIF/harvest_2026-12-17/` and

@@ -39,7 +39,7 @@ strip_emails <- function(x) {
 
 # Records of the previous harvest after the filters: the script stops when the new one has less than 80 % of them
 # (check_harvest_size() in Filters/harvest_exclusions.R). Update after each accepted harvest.
-PREVIOUS_FILTERED_RECORDS <- 1732618 # harvest of 2026-12-17
+PREVIOUS_FILTERED_RECORDS <- 1780249 # harvest of 2026-12-18 (2026-12-17: 1,732,618)
 
 
 # ---- Download + MoF helpers (2026-12-12) ----
