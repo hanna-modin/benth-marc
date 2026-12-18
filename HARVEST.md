@@ -3,21 +3,24 @@
 How to harvest, what was decided, and what to do at the next harvest. Logs, evidence and test results up to 2026-12-15:
 `HARVEST_ARCHIVE.md` (search it, don't read it whole; parts are outdated). Pipeline state and next steps: `MIGRATION.md`.
 
-## Current harvest (2026-12-17; compared with 2026-12-12; NOT yet in the final file)
+## Current harvest (2026-12-18; compared with 2026-12-17; NOT yet in the final file)
 
-- First harvest with the exclusion list linked to the taxon rules. Both sources on the same date (user).
-- GBIF: west 10.15468/dl.f9zzrp (678,510 records), east 10.15468/dl.wcdfh9 (2,557,824); 3,094,174 after the script's
-  filters, 1,021 datasets.
-- OBIS: west 3,837,577, east 4,045,711 records downloaded; 1,732,618 in `merged_OBIS.parquet`, 369 datasets.
-- Real run stopped at step 13 (641 new AphiaIDs, 300 records without one). A trial run on a scratch copy reached the end: all
-  open decisions are in `Review_2026-12-17/open_decisions.xlsx`. The 641 taxa and 689 functional-group rows are appended (2026-12-17). The 78 new datasets are in
-  `Datasets/datasets_GBIF_OBIS_manual.xlsx`, decided by the user 2026-12-17 (6 keep, 72 remove); step 3 passed. The rest is decided too, except the land positions; state of the run: `MIGRATION.md`.
+- Started 01:05 local = 00:05 UTC, so GBIF (UTC) and OBIS (local) both date it 18 December. The harvest of 2026-12-17 started at 00:05 local
+  and GBIF cites it as 16 December. Next time: start after 01:00 local in winter (00:00 UTC).
+- GBIF: west 10.15468/dl.8ruzrq (676,835 records), east 10.15468/dl.956jpu (2,556,680); 3,103,567 after the filters, 992 datasets (73.5 min).
+- OBIS: west 3,837,578, east 4,044,814 downloaded; 1,780,249 in `merged_OBIS.parquet`, 360 datasets (179 min).
+- First harvest with the 28 marked rules, the 10 km coordinatePrecision limit and the exception *Stephanoscyphistoma* (its COL XR key 84MTR was
+  looked up by the runner). Against 2026-12-17: OBIS +47,631 (precision), GBIF +9,393; the 16 OBIS and 33 GBIF datasets that vanished were all
+  `remove` (lampreys, hagfish, chimaeras, sturgeons, salps). 11 new datasets, decided by the user 2026-12-17 (6 keep, 5 remove).
+- `PREVIOUS_FILTERED_RECORDS` in both scripts NOT updated yet (do it when this harvest is accepted: 3,103,567 and 1,780,249).
+- Real run stopped at step 11 (38 new taxa). Trial run on a scratch copy with test values reached the end: open decisions in
+  `Review_2026-12-18/open_decisions.xlsx`; state in `MIGRATION.md`.
+- Previous harvest (2026-12-17: GBIF 10.15468/dl.f9zzrp and dl.wcdfh9, 3,094,174; OBIS 1,732,618): copies in `GBIF/harvest_2026-12-17/` and
+  `OBIS/harvest_2026-12-17/`.
 - Previous harvest (2026-12-12: GBIF 10.15468/dl.kkesqf and dl.sfad8q, 3,049,743; OBIS 1,700,662): copies in
   `GBIF/`, `OBIS/` and `Final/harvest_2026-12-12/`.
-- Fish, turtle and salp datasets came back in this harvest: the small vertebrate groups that the older exclusion lists had were not marked
-  `harvest` = x on 2026-12-16. Marked 2026-12-17 (user; now 28 rules): Holocephali, Petromyzonti, Myxini, Chondrostei, Holostei, Leptocardii,
-  Thaliacea, Testudines. Takes effect at the next harvest; step 13 removes their records from this one. Not covered: chordates without
-  a class (GBIF 14,716, OBIS 8,043, e.g. Actinopterygii; Tunicata holds sea squirts too, so it must not be left out).
+- Not left out at the harvest: chordates without a class (2026-12-17: GBIF 14,716, OBIS 8,043, e.g. Actinopterygii; Tunicata holds sea squirts
+  too, so it must not be left out); step 13 removes them.
 - 21 phyla: those of the May 2026 harvest plus Gastrotricha (WoRMS 2078).
 - May 2026 harvest (2026-05-05, for comparison): GBIF 2,746,900 and OBIS 1,533,558 records; processed files in
   `GBIF/harvest_2026-05/` and `OBIS/harvest_2026-05/`; raw files in the user's local backup. Its two GBIF DOIs are

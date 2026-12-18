@@ -745,6 +745,23 @@ OG-48. **RBINS collections (OBIS, e.g. 1503ae13-246a-4e1a-9255-30331c8f6a2c, Cni
 - BENTH-MARC: read as depth where there is none, and flagged, from the next run on (user 2026-12-17; `MOF_DEPTH_ASSUMED` in Recovery).
 - Status: not reported.
 
+OG-49. **Natural History Museum Rotterdam - Specimens (GBIF a307e4d7-1de2-4adc-95d5-a0a8d5f57236, doi 10.15468/kwqaay): warm-water snails at Arctic positions (found 2026-12-18).** (to check)
+- Records: NMR993000031804 *Haliotis rufescens* (red abalone), 64.15 N -21.92 E (off Reykjavik), 1999-07; NMR993000094014 *Tegula pulligo*,
+  77.17 N -95.39 E, "Table Island" (Canadian Arctic), no date.
+- Error (suspected): *H. rufescens* lives on the Pacific coast of North America and *Tegula pulligo* in the North Pacific (Claude's general
+  knowledge, no source checked). Probably the place where the shell was bought or found (a souvenir), or wrong positions or names.
+- Evidence: the records themselves (gbifID 2570105555, 2570167390).
+- BENTH-MARC: the names are new with the harvest of 2026-12-18 and wait for a decision in `Validate_nomenclature/validated_nomenclature_manual.xlsx` (step 11).
+- Status: not reported.
+
+OG-50. **Atlantic Reference Centre Museum of Canadian Atlantic Organisms (GBIF 83a517aa-f762-11e1-a439-00145eb45e9a, doi 10.15468/wsxvo6; OBIS ce1d93f3-8b0f-4ee7-9a4d-0393a6ec7fea): *Octopus vulgaris* in Ungava Bay (found 2026-12-18).** (to check)
+- Records: catalogue number 63010 (gbifID 1675607811), 59.5 N -67.5 E, "Ungava Bay", 549 m, 1969-09-06; the OBIS copy has the same record.
+- Error (suspected): *Octopus vulgaris* is a warm-water species that is not known from the Labrador Sea or Hudson Strait (Claude's general
+  knowledge, no source checked): probably a misidentification (e.g. *Bathypolypus*). The dataset also has *Spisula solidissima* off Labrador.
+- Evidence: the record.
+- BENTH-MARC: name new with the harvest of 2026-12-18; decision open in step 11.
+- Status: not reported.
+
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 
 OS-1. **`acceptedNameUsageID` is the genus's AphiaID for four accepted species (found 2026-12-11).**
