@@ -22,7 +22,7 @@ Steps that need a curator's decision add the new rows to the manual file, then S
 taxa: step 11, Validate_nomenclature/validated_nomenclature_manual.xlsx; taxon rules that do not fit WoRMS: Filters/taxon_filter_manual.xlsx; new gear strings, count/density candidates, low-resolution datasets,
 observedindividualcount datasets, table datasets in absences: the step's own message). New datasets are
 appended to Datasets/datasets_GBIF_OBIS_manual.xlsx and step 3 stops until each is marked keep or remove. Step 20 stops on
-positions not yet checked for land (LME_boundaries_2014/unique_stations_unreviewed.csv). The stop message is shown on screen.
+positions not yet checked for land (LME_boundaries_2014/unique_stations_unreviewed.xlsx). The stop message is shown on screen.
 Fill the file, then rerun with --from <that step> (see "Rerunning with new data" in README.md).
 
 Before the first step the runner checks that the inputs of the chosen steps are there (harvest files, CRITTERBASE export,

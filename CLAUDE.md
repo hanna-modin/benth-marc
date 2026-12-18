@@ -32,7 +32,7 @@ gear strings or count/density candidates need a curator's decision. API caches a
 - LME boundaries: not in git since 2026-12-17 (no license); `LME_boundaries_2014/lme_download.py` downloads and builds them, run by the runner before steps 6 and 20 when missing.
 - Geomorphology layers: not in git (license unclear); `Geo/geo_download.py` downloads ten layers (nine for the categories, `Abyss` for the manuscript map) and repairs `Shelf_Classification`, run by the runner before step 22 when missing.
 - **User rule 2026-12-17: as automatic as possible.** A step adds new cases to its manual file itself, goes on when nothing is undecided, else stops
-  with instructions (`review_stop.py`; the runner shows them). Exception: new land positions stay in `unique_stations_unreviewed.csv`.
+  with instructions (`review_stop.py`; the runner shows them). Exception: new land positions stay in `unique_stations_unreviewed.xlsx`.
 - Since 2026-12-17 every step reads the previous step's file and saves its own once, at the end; rerun whole steps, not single cells. Shared column list
   of the sources: `source_columns.py`. After changing code: `python tests/sample_run.py` (15 min, writes only to `logs/sample_run/`), and
   `tests/compare_parquet.py old new` for changes that should not change the data. `Final/dataset_counts.py` (after step 23) writes
