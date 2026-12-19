@@ -810,14 +810,15 @@ OG-52. **GBIF "presumed negated" coordinates: GBIF's sign change is wrong for pa
   and taxon filters) checks every flagged GBIF record against GEBCO 2026 (run of 2026-12-18: 564 records in 39 datasets; at the
   harvest 784, the rest removed by the filters: parasites, fossils, terrestrial and plankton datasets). The publisher's position is
   GBIF's with the sign changed back. Rule: the record's depth (min./max. depth, else a `verbatimDepth` in metres) fits GEBCO (0.8-1.25 x,
-  or within 20 m) at only one of the two positions -> that one (112 publisher, 134 GBIF); else one position is on land (GEBCO > 0) ->
-  the other, unless the record's depth is less than a quarter of GEBCO's depth there (76 publisher, 32 GBIF); else unclear (210):
-  GBIF's position, unless the dataset has a decision in
+  or within 20 m) at only one of the two positions -> that one (112 publisher, 134 GBIF; wrong in about 3 % of such decisions, test in
+  `troubleshoot.md`); else the publisher's position on land (GEBCO > 0) -> GBIF's (32); GBIF's position on land is no reason for the
+  publisher's (removed after the run of 17:15, OG-59); else unclear (286): GBIF's position, unless the dataset has a decision in
   `GBIF/negated_coordinates_manual.xlsx` (lists only datasets that need one); the step stops on unclear records whose publisher's latitude
   is south of 49 N. Decisions proposed by Claude and agreed by the user: original (publisher's position in the Southern Ocean; the
   records then leave the data at the LME step like every record outside the Arctic LMEs) for ANDEEP 12, *Hemijassa* 1, sea anemones 2,
   *Oswaldella* 1, Queensland Museum 2, FBIP Iziko-UCT 1 = 19 records; gbif for NMNH 1887 *Crangon septemspinosa* (waterBody North
-  Atlantic). Every flagged record that is kept is flagged (`flaggedComment` names the issue, the rule and the depths). NTNU: 83 of
+  Atlantic). A curator's decision for a single record (sheet `records`) wins over the rule: gbif for 6 shallow Swedish Museum records, original for
+  NMNH *Ophiura sarsii* 2004 (OG-59). Every flagged record that is kept is flagged (`flaggedComment` names the issue, the rule and the depths). NTNU: 83 of
   87 at the publisher's position by depth, 4 unclear. Records GBIF moved OUT of the harvest area are not harvested and cannot be
   recovered.
 - Status: not reported (GBIF data processing: the country/coordinate check; and the publishers' country fields).
@@ -915,9 +916,11 @@ OG-59. **Museum coordinates without their west/east sign, corrected by GBIF ("pr
   Not errors of the publisher's sign, probably: NMNH *Ophiura sarsii* 69.0064 N 168.886 W, 2004 (waterBody "Arctic Ocean, Chukchi Sea" fits
   the publisher's position; the RUSALCA 2004 cruise worked there: assumption) and Swedish Museum Clitellata 74.67 N 18.47 E, 1899 (unclear).
 - BENTH-MARC: in the run of 2026-12-18 17:15 the check of OG-52 put these records at the publisher's position (land rule: 76; depth rule
-  on records shallower than 100 m: 6). Proposed 2026-12-18 (user to decide): GBIF's position on land is no longer a reason for the
-  publisher's; the 6 shallow records get GBIF's position by a per-record decision (the depth rule itself stays, see `troubleshoot.md`, test of
-  the depth rule). Then all 82 get GBIF's position (those on land leave at the land check of step 20).
+  on records shallower than 100 m: 6). Since 2026-12-18 (user: "make the changes"): GBIF's position on land is no longer a reason for the
+  publisher's; the 6 shallow records get GBIF's position by a per-record decision (sheet `records`; the depth rule itself stays, see
+  `troubleshoot.md`, test of the depth rule); *Ophiura sarsii* keeps the publisher's position by a per-record decision. So 81 records get
+  GBIF's position (those on land leave at the land check of step 20). Run of 2026-12-18 18:48: 37 of them in the final file at GBIF's
+  position, 2 back in it (Reykjavik, west Iceland), 26 gone (positions on land: White Sea coast, Disko Island centre).
 - Status: not reported (to the five publishers).
 
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)

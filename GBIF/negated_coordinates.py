@@ -223,11 +223,12 @@ def _text(t):
 README = [
     ('file', '', 'Written by Recovery/recovery.ipynb (step 16; GBIF/negated_coordinates.py): GBIF records whose longitude or '
                  'latitude GBIF negated (issues PRESUMED_NEGATED_LONGITUDE / _LATITUDE), after the dataset and taxon '
-                 'filters. The rule (record depth against GEBCO, then land) settles most records; the others keep GBIF\'s '
-                 'position, flagged. Listed here: only the datasets that need a decision (unclear records whose '
-                 'publisher\'s position is south of the study area: the step stops until they have one) and those with '
-                 'a decision. Every record: GBIF/logs/negated_coordinates.csv. CURATOR columns decision and note are kept '
-                 'when the step runs again.'),
+                 'filters. The rule (record depth against GEBCO at both positions; GBIF\'s position when the '
+                 'publisher\'s is on land) settles part of the records; the others keep GBIF\'s position, flagged. '
+                 'Sheet datasets: only the datasets that need a decision (unclear records whose publisher\'s position '
+                 'is south of the study area: the step stops until they have one) and those with a decision. Sheet '
+                 'records: decisions for single records. Every record: GBIF/logs/negated_coordinates.csv. CURATOR '
+                 'columns decision and note are kept when the step runs again.'),
     ('datasets', 'records', 'Records of the dataset with one of the issues.'),
     ('datasets', 'unclear', 'Records the rule cannot settle (no depth, or both or neither position fit; a position '
                             'south of 49 N is outside the GEBCO grid and cannot be checked).'),
@@ -238,35 +239,59 @@ README = [
                              'publisher\'s position (south of the study area: the record leaves the data at the LME '
                              'step, like every record outside the Arctic LMEs). Another dataset can be added as a row '
                              '(datasetKey + decision) to decide its unclear records.'),
+    ('records', '', 'CURATOR: one row per record whose position the curator decides, whatever the rule says (for '
+                    'records the rule gets wrong, e.g. a depth that fits GEBCO at the wrong position by chance). Type '
+                    'sourceID (the gbifID), decision and note; the other columns are filled at every run (rule = what '
+                    'the rule says; "not checked in this run" = the record is no longer among the checked records).'),
+    ('records', 'decision', 'gbif = GBIF\'s position; original = the publisher\'s position. Wins over the rule and '
+                            'over the dataset\'s decision.'),
     ('not_current', '', 'Decided datasets that no longer have records with the issue; kept for reference, not read.'),
 ]
 
 
-def update_manual(path, t, titles, manual):
+def record_rows(t, records):
+    """sheet records: the curator's rows (sourceID, decision, note) with the other columns from this run's check"""
+    info = t.drop_duplicates('sourceID').set_index('sourceID')
+    rows = []
+    for _, r in records.iterrows():
+        row = {c: r.get(c) for c in RECORD_SHEET_COLUMNS}
+        if r['sourceID'] in info.index:
+            row.update({c: info.at[r['sourceID'], c] for c in RECORD_SHEET_COLUMNS[1:-2]})
+        else:
+            row['rule'] = 'not checked in this run'
+        rows.append(row)
+    return pd.DataFrame(rows, columns=RECORD_SHEET_COLUMNS)
+
+
+def update_manual(path, t, titles, manual, records=None):
     """write the review file when its content changes: one row per dataset that needs a decision (unclear records south
-    of the study area) or has one; decisions and notes are kept (of datasets without records any more: sheet
-    not_current). Returns True if written."""
+    of the study area without a record decision) or has one; decisions and notes are kept (of datasets without records
+    any more: sheet not_current); sheet records: the curator's rows, refreshed. Returns True if written."""
     path = Path(path)
+    records = pd.DataFrame(columns=RECORD_SHEET_COLUMNS) if records is None else records
     decided = manual.loc[manual['decision'].notna() | manual['note'].notna(), 'datasetKey']
-    needed = t.loc[t['rule'].eq('unclear') & t['south'], 'datasetKey']
+    by_record = t['decided_by'].eq('record') if 'decided_by' in t else pd.Series(False, index=t.index)
+    needed = t.loc[t['rule'].eq('unclear') & t['south'] & ~by_record, 'datasetKey']
     rows = dataset_rows(t, titles, set(needed) | set(decided))
     for c in ['decision', 'note']:
         values = {k: v for k, v in zip(manual['datasetKey'], manual[c]) if pd.notna(v)}
         rows[c] = pd.Series([values.get(k) for k in rows['datasetKey']], index=rows.index, dtype='object')
     gone = manual[~manual['datasetKey'].isin(set(rows['datasetKey'])) & (manual['decision'].notna() | manual['note'].notna())]
+    rec = record_rows(t, records)
     readme = pd.DataFrame(README, columns=['sheet', 'column', 'meaning'])
     if path.exists():
-        old = pd.read_excel(path, sheet_name=None)
-        same = set(old) - {'not_current'} == {'datasets', 'readme'} and all(
+        old = pd.read_excel(path, sheet_name=None, dtype={'sourceID': str})
+        same = set(old) - {'not_current'} == {'datasets', 'records', 'readme'} and all(
             old[name].reindex(columns=new.columns).shape == new.shape
             and (_text(old[name].reindex(columns=new.columns)) == _text(new)).all()
-            for name, new in [('datasets', rows), ('readme', readme)])
+            for name, new in [('datasets', rows), ('records', rec), ('readme', readme)])
         if same and gone.empty:
             return False
         parts = [g for g in [old.get('not_current', pd.DataFrame()), gone] if len(g)]
         gone = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
     with pd.ExcelWriter(path) as xw:
         rows.to_excel(xw, sheet_name='datasets', index=False)
+        rec.to_excel(xw, sheet_name='records', index=False)
         if len(gone):
             gone.drop_duplicates('datasetKey', keep='last').to_excel(xw, sheet_name='not_current', index=False)
         readme.to_excel(xw, sheet_name='readme', index=False)
@@ -291,6 +316,9 @@ def _flag_text(row):
     used = "the publisher's position is used" if row['result'] == 'original' else "GBIF's position is kept"
     if row['result'] == 'original' and row['south']:
         used += ' (south of the study area)'
+    if row['decided_by'] == 'record':
+        return (f"{head}; {used} by the curator's decision for this record (the rule says: {row['rule']}; {evidence}; "
+                f"GBIF/negated_coordinates_manual.xlsx, sheet records)")
     if row['rule'] != 'unclear':
         return f"{head}; {used} ({row['rule']}: {evidence}; GBIF/negated_coordinates.py)"
     if row['decided']:
