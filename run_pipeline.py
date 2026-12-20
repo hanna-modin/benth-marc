@@ -21,7 +21,8 @@ Usage (from the repository root):
 Steps that need a curator's decision add the new rows to the manual file, then STOP with a message that says what to do (new
 taxa: step 11, Validate_nomenclature/validated_nomenclature_manual.xlsx; taxon rules that do not fit WoRMS: Filters/taxon_filter_manual.xlsx; new gear strings, count/density candidates, low-resolution datasets,
 observedindividualcount datasets, table datasets in absences: the step's own message). New datasets are
-appended to Datasets/datasets_GBIF_OBIS_manual.xlsx and step 3 stops until each is marked keep or remove. Step 20 stops on
+appended to Datasets/datasets_GBIF_OBIS_manual.xlsx and step 3 stops until each is marked keep or remove. Step 8 stops on
+publisher's names that WoRMS does not settle (GBIF/publisher_names_manual.xlsx). Step 20 stops on
 positions not yet checked for land (LME_boundaries_2014/unique_stations_unreviewed.xlsx). Step 16 stops on GBIF records whose
 coordinates GBIF negated and whose position cannot be checked (GBIF/negated_coordinates_manual.xlsx). The stop message is shown on screen.
 Fill the file, then rerun with --from <that step> (see "Rerunning with new data" in README.md).
@@ -59,8 +60,8 @@ STEPS = [
     ("OBIS/OBIS.ipynb", "prepare OBIS"),
     ("CB/CB.ipynb", "prepare CRITTERBASE (CB/original.xlsx)"),
     ("OGSL/OGSL.ipynb", "prepare OGSL"),
-    ("GBIF/gbif_aphiaid.py", "AphiaIDs for GBIF records (scientificNameID, else name in WoRMS)"),
-    ("All_data/merge_all.ipynb", "merge, dataset removals, record corrections"),
+    ("GBIF/gbif_aphiaid.py", "AphiaIDs for GBIF records (publisher's id, publisher's name, GBIF's name; stops on undecided names)"),
+    ("All_data/merge_all.ipynb", "merge, removals of datasets and single records, record corrections"),
     ("Validate_nomenclature/validate_nomenclature.r", "WoRMS records of NEW AphiaIDs, appended to the manual file"),
     ("Functional_groups/functional_groups.r", "functional groups of NEW accepted taxa, appended to the manual file (stops on undecided taxa)"),
     ("Filters/taxon_filter_check.py", "check the taxon filter and harvest exclusions against WoRMS (stops on undecided rows)"),

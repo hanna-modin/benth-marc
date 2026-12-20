@@ -4,42 +4,57 @@ Why: gbifID_to_aphiaID.R looked up each acceptedTaxonKey with rgbif::name_usage(
 Backbone and is deprecated in rgbif 3.9 (GBIF moved to the Catalogue of Life eXtended Release, COL XR). Everything it
 needed from GBIF (the accepted name and the phylum) is already in every downloaded record, under either taxonomy.
 
-Two routes, per record:
+Routes, per record, in this order:
 1. LSID: the publisher's WoRMS identifier in scientificNameID (urn:lsid:marinespecies.org:taxname:<AphiaID>, or a
    marinespecies.org URL with the id), read from the harvest file (GBIF/merged_GBIF.parquet, joined on gbifID =
    sourceID). The id is replaced by its valid_AphiaID (WoRMS AphiaRecordsByAphiaIDs).
-2. Name: GBIF's accepted name (acceptedScientificName) without author (GBIF name parser; for varieties and forms also
+2. Publisher's name (since 2026-12-20): verbatimScientificName looked up in WoRMS, used only for a record in the same phylum.
+   GBIF often matches a name only to a higher group (Pista -> Terebellinae, Liljeborgia -> Arthropoda) or to a homonym
+   (Thyasira gouldi -> T. tokunagai). Exact name first, then a close spelling (species names only). Names that WoRMS does not
+   settle go to GBIF/publisher_names_manual.xlsx and this step stops until they are decided
+   (GBIF/publisher_name_decisions.py). Only for datasets that are kept: step 9 removes the others.
+3. Name: GBIF's accepted name (acceptedScientificName) without author (GBIF name parser; for varieties and forms also
    the spelling with the marker, as WoRMS writes them), matched exactly in WoRMS (AphiaRecordsByNames, like=false,
    marine_only=false). Homonym-safe choice (as in gbifID_to_aphiaID.R since 2026-12-12): 1) accepted record in the
    record's phylum, 2) any record in that phylum, 3) an accepted record, 4) the first record; its valid_AphiaID.
 
-Which route wins is set by LSID_FIRST (default True: the publisher's own identifier). Records where both routes give
+LSID_FIRST (default True) puts the publisher's own identifier before the names. Records where the identifier and the names give
 an AphiaID that differ are listed in GBIF/gbif_aphiaid_conflicts.csv. Records left without an AphiaID go on to the
 manual file as before (All_data/merge_all.ipynb, GBIF/gbif_missing_aphiaID_manual.xlsx).
 
 Caches (in git; they only speed up reruns): GBIF/name_parser_cache.csv (name -> canonical names),
 GBIF/worms_name_cache.csv (canonical name + phylum -> chosen record; names without a WoRMS record are not cached, so
-they are tried again), GBIF/worms_aphiaid_cache.csv (AphiaID -> status, valid_AphiaID, phylum). Delete them to look
+they are tried again), GBIF/worms_aphiaid_cache.csv (AphiaID -> status, valid_AphiaID, phylum),
+GBIF/worms_publisher_name_cache.csv (publisher's name without author -> all its WoRMS records). Delete them to look
 everything up again (e.g. after a WoRMS update).
 
 Usage (from the repo root):  python GBIF/gbif_aphiaid.py [--final GBIF/gbif_final.parquet]
     [--harvest GBIF/merged_GBIF.parquet] [--output <parquet>] [--log-dir GBIF] [--cache-dir GBIF]
+    [--publisher-names GBIF/publisher_names_manual.xlsx]
 --output defaults to --final (the column aphiaID is filled in place, as gbifID_to_aphiaID.R did).
 """
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import datetime as dt
 import json
 import re
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
 import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "GBIF"), str(ROOT / "Datasets")]
+import publisher_name_decisions as decisions  # noqa: E402
+from dataset_decisions import read_decisions as read_dataset_decisions  # noqa: E402
+from review_stop import stop  # noqa: E402
 
 LSID_FIRST = True
 WORMS = "https://www.marinespecies.org/rest"
@@ -145,7 +160,7 @@ def candidate_names(row) -> list[str]:
 # Some names make the WoRMS server answer HTTP 500 (or time out) for the whole batch (found 2026-12-13: the real run
 # stopped after 17 min, the rerun after 5 min). A batch that still fails after the retries is asked again name by name; names that fail on
 # their own count as "no record" and are listed in WORMS_ERRORS (they then go through taxamatch / the manual file).
-WORMS_ERRORS = Path(__file__).resolve().parent / "gbif_aphiaid_worms_errors.csv"
+WORMS_ERRORS = Path(__file__).resolve().parent / "gbif_aphiaid_worms_errors.csv"   # main() puts it in --log-dir
 _worms_failed: list[dict] = []
 MAX_WORMS_FAILED = 25      # more failures = WoRMS down: stop instead of caching hundreds of false misses
 
@@ -378,6 +393,269 @@ def lsid_from_text(text) -> int | None:
     return None
 
 
+# ----------------------------------------------------------------------------------------------- publisher's name
+# Route 2: the name as the publisher wrote it (verbatimScientificName), before GBIF's accepted name. GBIF often matches a name only
+# to a higher rank (Liljeborgia -> "Arthropoda", Pista -> "Terebellinae") or to a homonym (Thyasira gouldi -> T. tokunagai, Japan).
+# Used only for a WoRMS record in the record's phylum; otherwise GBIF's accepted name decides as before.
+SAME_PHYLUM = {"sipuncula": "annelida", "echiura": "annelida", "pogonophora": "annelida"}   # GBIF phylum -> phylum in WoRMS
+NOT_ONE_TAXON = re.compile(r"[/|+]|\b(or|and)\b|&(?=\s*[A-Z][a-z]+ [a-z])", re.I)
+COMPLEX = re.compile(r"\b(complex|agg|aggregate|cplx|group|clade|species flock)\b", re.I)
+RANK_PREFIX = re.compile(r"^(sub|infra|super)?(kingdom|phylum|class|order|family|genus|species)\s+(?=[A-Z])", re.I)
+PUBLISHER_WORKERS = 2      # parallel calls to WoRMS
+
+
+def clean_publisher_name(text) -> tuple[str | None, str]:
+    """Publisher's name -> (name to parse, reason when it is not used)."""
+    if not isinstance(text, str) or not text.strip():
+        return None, "no publisher name"
+    name = " ".join(urllib.parse.unquote(text).replace("\xa0", " ").replace("_", " ").split())
+    if COMPLEX.search(name):
+        return None, "species complex or group"
+    # authors are joined by "&", "and": look for a second taxon only before the author
+    before_author = re.split(r"[,(]|\b[A-Z][^ ]*\b", name[1:])[0]
+    if re.search(r"[/|+]| (sub)?section |\bor\b", name) or NOT_ONE_TAXON.search(before_author):
+        return None, "more than one taxon"
+    return RANK_PREFIX.sub("", name), ""
+
+
+def norm_phylum(value) -> str:
+    value = value.lower() if isinstance(value, str) else ""
+    return SAME_PHYLUM.get(value, value)
+
+
+def publisher_records(names: list[str], cache_path: Path) -> dict[str, dict]:
+    """canonical name -> {"exact": [records], "taxamatch": [records]}; cached after every call. Failed calls are not cached and
+    listed in WORMS_ERRORS; names without a WoRMS record are asked again after MISS_RETRY_DAYS."""
+    cache = read_cache(cache_path, ["canonical", "endpoint", "records", "retrieved"])
+    oldest = (dt.date.today() - dt.timedelta(days=MISS_RETRY_DAYS)).isoformat()
+    cache = cache[~(cache["records"].eq("[]") & (cache["retrieved"] < oldest)).fillna(False)]
+    out: dict[str, dict] = {}
+    for c, e, r in zip(cache["canonical"], cache["endpoint"], cache["records"]):
+        out.setdefault(c, {})[e] = json.loads(r)
+    keep = ("AphiaID", "scientificname", "authority", "status", "rank", "valid_AphiaID", "valid_name", "phylum", "match_type")
+
+    def ask(job):
+        endpoint, chunk = job
+        path, extra = (("AphiaRecordsByNames", [("like", "false"), ("marine_only", "false")]) if endpoint == "exact" else
+                       ("AphiaRecordsByMatchNames", [("marine_only", "false")]))
+        url = f"{WORMS}/{path}?" + urllib.parse.urlencode([("scientificnames[]", n) for n in chunk] + extra)
+        try:
+            result = http_json(url, tries=3) or [[] for _ in chunk]
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            if isinstance(e, urllib.error.HTTPError) and e.code < 500:
+                raise
+            if len(chunk) == 1:
+                print(f"  WoRMS {path}: {e!r} for {chunk[0]!r}: not answered, GBIF's name is used in this run", flush=True)
+                _worms_failed.append({"endpoint": path, "name": chunk[0], "error": repr(e), "date": TODAY})
+                pd.DataFrame(_worms_failed).to_csv(WORMS_ERRORS, index=False)
+                if len(_worms_failed) > MAX_WORMS_FAILED:
+                    raise RuntimeError(f"More than {MAX_WORMS_FAILED} names failed at WoRMS ({WORMS_ERRORS}): the server is probably "
+                                       "down or overloaded. Rerun later (nothing was cached for these names).")
+                return endpoint, []
+            half = len(chunk) // 2          # find the name the server fails on
+            return endpoint, ask((endpoint, chunk[:half]))[1] + ask((endpoint, chunk[half:]))[1]
+        if len(result) != len(chunk):
+            raise RuntimeError(f"WoRMS {path} returned a list of another length")
+        return endpoint, [(n, [{k: r.get(k) for k in keep} for r in (rs or []) if r]) for n, rs in zip(chunk, result)]
+
+    def run(endpoint, todo):
+        nonlocal cache
+        print(f"WoRMS, publisher's names ({endpoint}): {len(todo):,} to look up", flush=True)
+        jobs = [(endpoint, chunk) for chunk in batches(todo, BATCH_WORMS)]
+        with concurrent.futures.ThreadPoolExecutor(PUBLISHER_WORKERS) as pool:
+            for i, (e, answers) in enumerate(pool.map(ask, jobs), 1):
+                for n, records in answers:
+                    out.setdefault(n, {})[e] = records
+                if answers:
+                    cache = pd.concat([cache, pd.DataFrame([{"canonical": n, "endpoint": e, "records": json.dumps(r), "retrieved": TODAY}
+                                                            for n, r in answers], dtype="string")], ignore_index=True)
+                    cache.to_csv(cache_path, index=False)
+                if i % 20 == 0 or i == len(jobs):
+                    print(f"  {endpoint} batch {i}/{len(jobs)}", flush=True)
+
+    run("exact", sorted(n for n in set(names) if "exact" not in out.get(n, {})))
+    # close spellings only for species names: a genus that differs by one letter is usually another genus
+    run("taxamatch", sorted(n for n in set(names) if " " in n and out.get(n, {}).get("exact") == [] and "taxamatch" not in out[n]))
+    return out
+
+
+MISUSED = re.compile(r"\bsensu\b|\bauct\b|\bnon\b|\bnot\b|misspelling", re.I)   # WoRMS records of names used for another species
+UNCERTAIN = {"taxon inquirendum", "nomen dubium", "uncertain", "unassessed", "temporary name"}
+TO_DECIDE = "TO DECIDE: "
+
+
+def fold(text) -> str:
+    """Lower case, without accents: Krøyer, Kröyer, Kroyer -> kroyer; Ørsted, Oersted -> orsted."""
+    text = str(text or "").lower().replace("ø", "o").replace("æ", "ae").replace("ß", "ss")
+    text = "".join(ch for ch in unicodedata.normalize("NFKD", text) if not unicodedata.combining(ch))
+    return re.sub(r"(?<![a-z])oe", "o", text)
+
+
+def surname(authority) -> str:
+    names = re.findall(r"[^\W\d_]{4,}", str(authority or ""))
+    return fold(names[0]) if names else ""
+
+
+def year_of(text) -> str:
+    y = re.search(r"\b(1[789]\d\d|20\d\d)\b", str(text or ""))
+    return y.group() if y else ""
+
+
+def publisher_author(text: str) -> str:
+    """The text after the name (author, year), empty when the publisher gives none."""
+    rest = re.sub(r"^\S+(\s+\([^)]*\))?", "", text or "", count=1)         # genus, subgenus
+    m = re.search(r"\(?[A-ZÀ-Þ][^\W\d_]{2,}.*|\b1[789]\d\d\b.*|\b20\d\d\b.*", rest)
+    return m.group() if m else ""
+
+
+def same_spelling(a: str, b: str) -> bool:
+    """Only endings differ (ICZN art. 33.4: -i / -ii; gender endings), or hyphens, rank words, subgenus."""
+    def key(n):
+        n = re.sub(r"\([^)]*\)|\b(var|f|forma|subsp|ssp)\.", " ", n).lower().replace("-", "").split()
+        return [n[0]] + [re.sub(r"(ii|i|us|um|a|is|e|er|ra|rum)$", "", w) for w in n[1:]] if n else []
+    return key(a) == key(b)
+
+
+def choose_publisher(records: dict, canonical: str, phylum, text: str, gbif_id=None, gbif_name: str = "") -> tuple:
+    """-> (record or None, rule, candidates). None = GBIF's result stays. TO_DECIDE = WoRMS does not settle the name."""
+    def usable(r):
+        return norm_phylum(r.get("phylum")) == norm_phylum(phylum) != "" and r.get("status") not in LSID_SKIP_STATUS
+
+    def ids(rows):
+        return {valid_id(r) for r in rows}
+
+    def listed(pool):
+        return "; ".join(f"{r.get('AphiaID')} {r.get('scientificname')} {r.get('authority') or ''} [{r.get('status')}] -> "
+                         f"{valid_id(r)} {r.get('valid_name') or ''}" for r in pool)
+    if "exact" not in records:
+        return None, "WoRMS did not answer", ""
+    gbif_id = None if pd.isna(gbif_id) else int(gbif_id)
+    pool, kind = [r for r in records.get("exact", []) if usable(r)], "exact"
+    if not pool and not records.get("exact"):
+        pool = [r for r in records.get("taxamatch", []) if usable(r) and taxamatch_usable(r, canonical, r.get("phylum"))]
+        kind = "close spelling"
+    if not pool:
+        return None, "not in WoRMS in this phylum", ""
+    everything, all_ids = listed(pool), ids(pool) | {r.get("AphiaID") for r in pool}
+    pool = [r for r in pool if r.get("status") == "accepted" or not MISUSED.search(str(r.get("authority") or ""))]
+    # a name WoRMS calls unaccepted without saying what is valid says nothing
+    pool = [r for r in pool if r.get("status") == "accepted" or r.get("status") in UNCERTAIN or r.get("valid_AphiaID")]
+    if not pool:
+        if gbif_id in all_ids:
+            return None, "no valid name in WoRMS, GBIF's result is the same taxon", everything
+        a, b = canonical.split(), (gbif_name or "").split()
+        if len(a) == len(b) >= 2 and a[0] == b[0] and edit_distance(canonical, gbif_name) <= 2 and gbif_id:
+            return None, "no valid name in WoRMS, GBIF's is another spelling of it", everything
+        return None, TO_DECIDE + "no valid name in WoRMS", everything
+    given = publisher_author(text)
+    fits = [r for r in pool if given and surname(r.get("authority")) and surname(r.get("authority")) in fold(given)]
+    if len(ids(fits)) > 1:
+        fits = [r for r in fits if year_of(r.get("authority")) == year_of(given)] or fits
+    same_level = len((gbif_name or "").split()) >= len(canonical.split()) and gbif_id is not None     # GBIF's name is not a higher group
+    if len(ids(fits)) == 1:
+        best, why = fits[0], f"{kind}, author fits"
+    elif len(ids(pool)) == 1:
+        best, why = pool[0], kind
+        if given and surname(best.get("authority")) and valid_id(best) != gbif_id and same_level:
+            return None, TO_DECIDE + "the author in WoRMS is another one", everything
+    else:
+        accepted = [r for r in pool if r.get("status") == "accepted"]
+        if len(ids(accepted)) != 1 or gbif_id in ids(pool) or given:
+            return None, TO_DECIDE + "several WoRMS records of this name", everything
+        best, why = accepted[0], f"{kind}, the accepted one of several"
+    if valid_id(best) == gbif_id:
+        return best, why, everything if len(records.get("exact", [])) > 1 else ""
+    if best.get("status") in UNCERTAIN and same_level:
+        return None, TO_DECIDE + "uncertain name in WoRMS", everything
+    if kind == "close spelling" and not same_spelling(canonical, best.get("scientificname") or ""):
+        if same_level or edit_distance(canonical, best.get("scientificname") or "") > 1:
+            return None, TO_DECIDE + "spelling differs", everything
+    valid_words = re.sub(r"\([^)]*\)", "", best.get("valid_name") or "").split()
+    if len(canonical.split()) >= 2 > len(valid_words) and same_level:
+        return None, TO_DECIDE + "species name, WoRMS gives a higher group", everything
+    return best, why, everything if len(records.get("exact", [])) > 1 else ""
+
+
+def publisher_route(pairs: pd.DataFrame, parser: pd.DataFrame, cache_path: Path) -> pd.DataFrame:
+    """pairs: verbatimScientificName, phylum, scientificName (GBIF's match), acceptedScientificName, aphiaID_name, name_matched."""
+    cleaned = {n: clean_publisher_name(n) for n in pairs["verbatimScientificName"].dropna().unique()}
+
+    def canonical(name):
+        if not isinstance(name, str) or name not in parser.index:
+            return None
+        found = candidate_names(parser.loc[name].to_dict())
+        return found[0] if found else None
+    rows = []
+    for r in pairs.to_dict("records"):
+        name, why = cleaned.get(r["verbatimScientificName"], (None, "no publisher name"))
+        c = canonical(name) if name else None
+        g = canonical(r["scientificName"])
+        if name and not c:
+            why = "name not parsed"
+        elif name and re.fullmatch(r"[A-Z]\S+ \([A-Z][^ )]+\)( sp+\.?)?", name):
+            c, why = None, "subgenus name"
+        elif c and g and g != c and g.startswith(c + " "):
+            c, why = None, "GBIF name is finer (epithet in another field)"
+        elif (c and c == r["name_matched"] and c == canonical(r["acceptedScientificName"])
+              and str(r["name_rule"]).startswith("accepted, same phylum")):
+            c, why = None, "same name as GBIF's accepted name"
+        rows.append({**r, "pub_canonical": c, "pub_rule": why, "pub_text": name})
+    out = pd.DataFrame(rows)
+    found = publisher_records(sorted(out["pub_canonical"].dropna().unique()), cache_path)
+    chosen = [choose_publisher(found.get(c, {}), c, p, t, i, canonical(n) or "") if isinstance(c, str) else (None, w, "")
+              for c, p, t, w, i, n in zip(out["pub_canonical"], out["phylum"], out["pub_text"], out["pub_rule"], out["aphiaID_name"],
+                                          out["acceptedScientificName"])]
+    out["pub_rule"] = [x[1] for x in chosen]
+    out["pub_others"] = [x[2] for x in chosen]
+    out["aphiaID_pub"] = pd.array([valid_id(x[0]) if x[0] else None for x in chosen], dtype="Int64")
+    for col, key in (("pub_matched", "scientificname"), ("pub_authority", "authority"), ("pub_status", "status"), ("pub_rank", "rank"),
+                     ("pub_valid_name", "valid_name")):
+        out[col] = [x[0].get(key) if x[0] else None for x in chosen]
+    return out
+
+
+def apply_decisions(detail: pd.DataFrame, path: Path) -> pd.DataFrame:
+    """detail: one row per record that has no usable publisher id. The curator's decisions are put in (they win over the automatic
+    choice); names that still need one are appended to the manual file, and the step stops before it writes anything."""
+    key = decisions.row_key(detail["pub_text"], detail["phylum"]).set_axis(detail.index)
+    table = decisions.read_decisions(path)
+    decision = key.map(table.set_index("key")["decision"])
+    number = decision.notna() & decision.ne("gbif").fillna(False)
+    detail.loc[number, "aphiaID_pub"] = decision[number].astype("Int64")
+    detail.loc[decision.eq("gbif").fillna(False), "aphiaID_pub"] = pd.NA
+    detail.loc[decision.notna(), "pub_rule"] = "decided by the curator"
+    # a decision "gbif" was made for the taxon that GBIF gave then
+    then = table[table["decision"].eq("gbif").fillna(False)].set_index("key")["gbif_aphiaID"]
+    now = detail.assign(key=key)[decision.eq("gbif").fillna(False)].groupby("key")["aphiaID_name"].agg(id_list)
+    for k in now.index[now.ne(now.index.to_series().map(then).fillna(""))]:
+        print(f"  decided gbif, but GBIF's taxon is another one now: {k} (then {then.get(k)}, now {now[k]}): check {path}")
+
+    open_rows = detail[detail["pub_rule"].astype("string").str.startswith(TO_DECIDE).fillna(False)]
+    if open_rows.empty:
+        print(f"{path}: all names that WoRMS does not settle have a decision")
+        return detail
+    open_rows = open_rows.assign(key=key[open_rows.index])
+
+    def joined(values):
+        return "; ".join(dict.fromkeys(str(v) for v in values if pd.notna(v)))
+    rows = open_rows.groupby("key", sort=False).agg(
+        publisher_name=("pub_text", "first"), phylum=("phylum", "first"), reason=("pub_rule", joined), worms_candidates=("pub_others", "first"))
+    # a decision is used for all records of the name, also those where GBIF's name agreed with WoRMS
+    every = detail.assign(key=key)[key.isin(rows.index)].groupby("key").agg(
+        records=("key", "size"), datasets=("datasetKey", "nunique"), gbif_name=("acceptedScientificName", joined),
+        gbif_aphiaID=("aphiaID_name", id_list), gbif_taxon=("name_matched", joined))
+    rows = rows.join(every).sort_values("records", ascending=False)
+    rows["reason"] = rows["reason"].str.replace(TO_DECIDE, "", regex=False)
+    rows[["suggestion", "suggestion_why"]] = [decisions.suggest(r) for r in rows.to_dict("records")]
+    added = decisions.append_new(rows, path)
+    stop(f"{len(rows)} publisher's names ({rows['records'].sum():,} records) that WoRMS does not settle have no decision yet ({added} new).",
+         Path(path).as_posix(), "Filter column decision on empty cells; type an AphiaID, or gbif (GBIF's accepted name decides).", 8)
+
+
+def id_list(values) -> str:
+    return "; ".join(dict.fromkeys(str(int(v)) for v in values if pd.notna(v)))
+
+
 # ----------------------------------------------------------------------------------------------- main
 def main(argv=None):
     ap = argparse.ArgumentParser()
@@ -388,21 +666,26 @@ def main(argv=None):
     ap.add_argument("--cache-dir", default="GBIF")
     ap.add_argument("--manual", default="GBIF/gbif_missing_aphiaID_manual.xlsx",
                     help="its names are parsed too (All_data/merge_all.ipynb matches it by name without author)")
+    ap.add_argument("--publisher-names", default="GBIF/publisher_names_manual.xlsx",
+                    help="decisions on publisher's names that WoRMS does not settle (GBIF/publisher_name_decisions.py)")
     args = ap.parse_args(argv)
+    global WORMS_ERRORS
+    WORMS_ERRORS = Path(args.log_dir) / "gbif_aphiaid_worms_errors.csv"
     log_dir, cache_dir = Path(args.log_dir), Path(args.cache_dir)
     log_dir.mkdir(parents=True, exist_ok=True)
     cache_dir.mkdir(parents=True, exist_ok=True)
 
     df = pd.read_parquet(args.final)
     print(f"{args.final}: {len(df):,} records")
-    for col in ("sourceID", "acceptedScientificName", "phylum"):
+    for col in ("sourceID", "datasetKey", "acceptedScientificName", "verbatimScientificName", "phylum"):
         if col not in df.columns:
             sys.exit(f"Column {col} missing in {args.final}")
-    harvest = pd.read_parquet(args.harvest, columns=["gbifID", "scientificNameID"])
+    harvest = pd.read_parquet(args.harvest, columns=["gbifID", "scientificNameID", "scientificName"])
     harvest["gbifID"] = harvest["gbifID"].astype("string")
     harvest = harvest.drop_duplicates("gbifID")
     sid = df["sourceID"].astype("string")
     lsid_text = sid.map(harvest.set_index("gbifID")["scientificNameID"])
+    gbif_match = sid.map(harvest.set_index("gbifID")["scientificName"]).astype("string")
     not_found = int((~sid.isin(harvest["gbifID"])).sum())
     if not_found:
         sys.exit(f"{not_found:,} records of {args.final} are not in {args.harvest} (gbifID = sourceID)")
@@ -415,7 +698,12 @@ def main(argv=None):
     rec = pd.DataFrame({"lsid_id": lsid}).merge(lsid_map.astype({"lsid_id": "Int64"}), on="lsid_id", how="left")
     rec.index = df.index
 
-    # route 2: name
+    # the publisher's name is used for records without a usable publisher id, in datasets that are kept (step 9 removes the others)
+    datasets = read_dataset_decisions()
+    kept = df["datasetKey"].astype("string").str.lower().isin(set(datasets.loc[datasets["Keep"].eq("keep"), "datasetKey"]))
+    need = rec["aphiaID_lsid"].isna() & kept
+
+    # route 3: GBIF's accepted name
     names = df["acceptedScientificName"].astype("string")
     phylum = df["phylum"].astype("string")
     pairs = (pd.DataFrame({"acceptedScientificName": names, "phylum": phylum})
@@ -423,6 +711,9 @@ def main(argv=None):
     to_parse = set(pairs["acceptedScientificName"])
     if Path(args.manual).exists():
         to_parse |= set(pd.read_excel(args.manual)["acceptedScientificName"].dropna().astype(str).str.strip())
+    verbatim = df["verbatimScientificName"].astype("string")
+    to_parse |= set(gbif_match[need].dropna().unique())
+    to_parse |= {c for c in (clean_publisher_name(n)[0] for n in verbatim[need].dropna().unique()) if c}
     parser = canonical_names(sorted(to_parse), cache_dir / "name_parser_cache.csv")
     by_name = name_route(pairs, parser, cache_dir / "worms_name_cache.csv")
     key = pd.DataFrame({"acceptedScientificName": names, "phylum": phylum})
@@ -430,8 +721,21 @@ def main(argv=None):
     joined.index = df.index
     rec = pd.concat([rec, joined], axis=1)
 
+    # route 2: the publisher's own name
+    pub_key = ["verbatimScientificName", "scientificName", "acceptedScientificName", "phylum"]
+    detail = pd.DataFrame({"verbatimScientificName": verbatim, "scientificName": gbif_match, "acceptedScientificName": names,
+                           "phylum": phylum, "datasetKey": df["datasetKey"]})
+    detail = pd.concat([detail, rec[["aphiaID_name", "name_matched", "name_rule"]]], axis=1)[need]
+    by_pub = publisher_route(detail.drop_duplicates(pub_key).drop(columns="datasetKey").reset_index(drop=True), parser,
+                             cache_dir / "worms_publisher_name_cache.csv")
+    index = detail.index
+    detail = detail.merge(by_pub.drop(columns=["aphiaID_name", "name_matched", "name_rule"]), on=pub_key, how="left").set_axis(index)
+    detail = apply_decisions(detail, Path(args.publisher_names))
+
     a_lsid = rec["aphiaID_lsid"].astype("Int64")
     a_name = pd.to_numeric(rec["aphiaID_name"], errors="coerce").astype("Int64")
+    a_gbif, a_pub = a_name, detail["aphiaID_pub"].astype("Int64").reindex(df.index)
+    a_name = a_pub.fillna(a_gbif)              # publisher's name, else GBIF's accepted name
     first, second = (a_lsid, a_name) if LSID_FIRST else (a_name, a_lsid)
     aphia = first.fillna(second)
     label_first, label_second = ("scientificNameID", "name") if LSID_FIRST else ("name", "scientificNameID")
@@ -439,6 +743,13 @@ def main(argv=None):
     source[second.notna()] = label_second
     source[first.notna()] = label_first
 
+    changed = (a_pub.notna() & (a_pub != a_gbif).fillna(True)).astype(bool)
+    print(f"records whose AphiaID comes from the publisher's name and differs from GBIF's name: {int(changed.sum()):,}")
+    print("publisher's name:", detail["pub_rule"].value_counts().to_dict())
+    (detail[changed[need]].groupby(["verbatimScientificName", "acceptedScientificName", "phylum", "aphiaID_name", "name_matched", "aphiaID_pub",
+                                    "pub_valid_name", "pub_rule", "pub_matched", "pub_authority", "pub_status", "pub_others"], dropna=False)
+     .agg(records=("datasetKey", "size"), datasets=("datasetKey", "nunique")).reset_index().sort_values("records", ascending=False)
+     .to_csv(log_dir / "gbif_aphiaid_publisher_names.csv", index=False))
     df["aphiaID"] = aphia.astype("Int64")
     out = args.output or args.final
     df.to_parquet(out, index=False)

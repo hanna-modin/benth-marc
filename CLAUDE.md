@@ -43,8 +43,9 @@ gear strings or count/density candidates need a curator's decision. API caches a
 Harvest (`GBIF/GBIFharvest.R` (dataset metadata from the EML: `GBIF/gbif_dataset_metadata.R`, since 2026-12-14), `OBIS/OBISharvest.R`, AphiaID list + `east.wkt`/`west.wkt`, with MoF) →
 `Datasets/datasets.ipynb` (`Keep` = keep / remove per dataset, `uncertain` = x, in `Datasets/datasets_GBIF_OBIS_manual.xlsx`; since 2026-12-17 new datasets are appended by `Datasets/dataset_decisions.py` and steps 3 and 9 stop while one is undecided) →
 `GBIF.ipynb`, `OBIS.ipynb`, `CB.ipynb`, `OGSL.ipynb`, `GBIF/gbif_aphiaid.py` (AphiaIDs from the publisher's
-scientificNameID, else WoRMS name match; replaced `gbifID_to_aphiaID.R` 2026-12-12) → `All_data/merge_all.ipynb` (last cell:
-position/depth corrections from `Corrections/record_corrections_manual.xlsx`) →
+scientificNameID, else the publisher's name in WoRMS (since 2026-12-20; unsettled names: stops on `GBIF/publisher_names_manual.xlsx`,
+`GBIF/publisher_name_decisions.py`), else GBIF's accepted name; replaced `gbifID_to_aphiaID.R` 2026-12-12) → `All_data/merge_all.ipynb` (single records
+removed: `Corrections/record_removals_manual.xlsx`, since 2026-12-20; last cell: position/depth corrections from `Corrections/record_corrections_manual.xlsx`) →
 `Validate_nomenclature/validate_nomenclature.r` → `Functional_groups/functional_groups.r` (new ids -> `*_new.xlsx`, appended automatically; `--refresh` in both = all ids again + `Validate_nomenclature/worms_refresh_review.py`;
 functional groups also write a `parasitic` column from WoRMS, 2026-12-13; since 2026-12-17 `Validate_nomenclature/taxa_decisions.py`,
 run by the runner around steps 10-13, appends the new rows itself and decides what the rules settle: column `decision` = keep / remove replaced

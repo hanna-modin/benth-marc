@@ -110,6 +110,7 @@ screen. Only new positions for the land check stay in a separate file.
 |---|---|---|---|
 | 3 `Datasets/datasets.ipynb` | datasets | appended automatically to `Datasets/datasets_GBIF_OBIS_manual.xlsx` with `Keep` empty; stops until all are decided (step 9 checks it too) | fill `Keep` = `keep` (wholly or partly benthic) or `remove`; optional `uncertain` = x, 3 |
 | 4 `GBIF/GBIF.ipynb` | datasets that publish one observation as two records (`PAIRED_MEASUREMENTS`) | stops when the dataset is gone or its records no longer form pairs | update or delete the rule in the notebook, 4 |
+| 8 `GBIF/gbif_aphiaid.py` | names of GBIF publishers that WoRMS does not settle (several taxa, no valid name, uncertain name, another author, similar spelling) | adds the names to the file, stops | type an AphiaID, or `gbif` (GBIF's accepted name decides), in column `decision` of `GBIF/publisher_names_manual.xlsx`, 8 |
 | 9 `All_data/merge_all.ipynb` | GBIF taxa without AphiaID | appended to `GBIF/gbif_missing_aphiaID_manual.xlsx`; names that a taxon rule removes get `remove` = x by themselves (`decided_by` = auto); stops for the others | fill `aphiaID` or `remove` = x, 9 |
 | 10 `validate_nomenclature.r` | AphiaIDs | looked up in WoRMS and appended to `Validate_nomenclature/validated_nomenclature_manual.xlsx`; taxa that your rules settle are decided by themselves (`decided_by` = auto, worked out again on every run) | nothing here: step 11 stops for the others |
 | 11 `functional_groups.r` | accepted taxa | functional groups appended to `Functional_groups/functional_groups_manual.xlsx`; stops while a taxon has no decision | type `keep` or `remove` in column `decision` of `validated_nomenclature_manual.xlsx` (help: `worms_info`, `suggestion`), 11 |
@@ -143,7 +144,9 @@ Sheet `exceptions` lists taxa inside a rule's group that are kept (e.g. Arachnid
 Prefer rules for whole groups. Sheet `covered` is a record only: rules that a rule for a higher group made unnecessary.
 
 Record errors found in the source data in `SOURCE_ERRORS.md`. Position and depth corrections go in
-`Corrections/record_corrections_manual.xlsx` (applied in steps 9 and 17).
+`Corrections/record_corrections_manual.xlsx` (applied in steps 9 and 17). Single records that must be removed go in
+`Corrections/record_removals_manual.xlsx`, one row per record with `decision` = `remove` (applied in step 9). A record that is in both GBIF and OBIS
+needs a row for each, because otherwise the copy takes its place. Step 9 stops when a listed record has got another position in the source.
 
 # Data availability
 The data is primarily available as two separate files; one Parquet file with all occurrence records in a long format, and one CSV file with dataset-level metadata. The column datasetKey links these two files. Parquet is a column-oriented data storage format that facilitates efficient data processing and retrieval of big data. Unlike row-based formats like CSV, Parquet organizes data by columns, which allows for better compression and faster analytical queries of big datasets. Although there are no strict upper limits to how much data you can store in a CSV file, analyzing large CSV files requires significantly more processing power than Parquet files. To accommodate users who cannot access the data in Parquet format, the occurrence records are also available as one CSV file per LME. 

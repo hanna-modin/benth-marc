@@ -180,6 +180,16 @@ CB-19. **MAREANO Grab: stations that the IMR datasets in OBIS and GBIF do not ha
 - BENTH-MARC: the whole CRITTERBASE copy is removed as a copy of the GBIF dataset, these records too.
 - Status: not reported.
 
+CB-20. **AphiaIDs of a name that another author gave to another animal (homonyms) (found 2026-12-20).** (to check)
+- Records (final file of 2026-12-18): "Leucon" as *Progyrator* (155617, flatworm): 35 (Barents/Kara van Veen grabs 1992-2003 29, Laptev Sea
+  Transdrift I 5, Laptev Sea multicorer 2013-2014 1); "Nucula tenuis" as *Pronucula tenuis* Powell, 1927 (607414): 10 (Feder Chukchi 1976 4,
+  Kröncke central Arctic 1991 5, Piepenburg Fram Strait 1985 1).
+- Error (suspected): *Leucon* Krøyer, 1846 (110414) is a common Arctic cumacean; *Leucon* Uljanin, 1870 is a junior homonym of it.
+  *Nucula tenuis* (Montagu, 1808) is *Ennucula tenuis* (140584); Powell's species has its type locality in New Zealand.
+- Evidence: the WoRMS records and distributions (REST API, 2026-12-20). Not confirmed by the data holders.
+- BENTH-MARC: not changed yet.
+- Status: not reported.
+
 ## PANGAEA
 
 PG-1. **PANGAEA.890149 / 890150 (Vedenin et al. 2018, macrobenthos, three expeditions to the Central Arctic):
@@ -923,6 +933,116 @@ OG-59. **Museum coordinates without their west/east sign, corrected by GBIF ("pr
   position, 2 back in it (Reykjavik, west Iceland), 26 gone (positions on land: White Sea coast, Disko Island centre).
 - Status: not reported (to the five publishers).
 
+OG-60. **Benthos of the White Sea - A database (GBIF 7e4c7911-9c46-46cf-8904-566fc45c07d1, doi 10.15468/kf5kwr; OBIS 843d3c1f-d82a-4ebd-b5f9-299706f04789): wrong WoRMS id for *Portlandia arctica* and *Dacrydium vitreum* (found 2026-12-20).** (to check)
+- Records: all 105 *Portlandia arctica* and all 45 *Dacrydium vitreum* of the dataset (GBIF harvest of 2026-12-18); the OBIS copy has the same
+  id for its 105 *P. arctica*, and its 45 *D. vitreum* are not in our OBIS harvest (reason not checked). Also 1 *D. vitreum* with the same id
+  in "Bivalvia distribution data from: Deep-sea fauna of European seas ..." (GBIF 0044f3b8-8305-47c6-b96d-a351a94ace74, doi 10.14284/256).
+- Error (suspected): `scientificNameID` does not belong to the name in the same record.
+  - *Portlandia arctica* has 543108 = *Portlandia lenticula* var. *arctica* (unaccepted, valid name *Yoldiella lenticula*, 142001).
+    *Portlandia arctica* (J. E. Gray, 1824) is 141987 (accepted). GBIF and OBIS both show these records as *Yoldiella lenticula*.
+  - *Dacrydium vitreum* has 539405, a deleted WoRMS record that points to *Dacrydium viviparum* (140450). *Dacrydium vitreum* (Møller, 1842)
+    is 140449 (accepted).
+- Evidence: the records; WoRMS (REST API, 2026-12-12 and 2026-12-20). GBIF marks the first with SCIENTIFIC_NAME_AND_ID_INCONSISTENT, the
+  second with SCIENTIFIC_NAME_ID_NOT_FOUND. Not confirmed by the publishers: the variety *arctica* could be meant.
+- BENTH-MARC: the publisher's id wins over the name (`GBIF/gbif_aphiaid.py`), so the final file of 2026-12-18 has the 105 as *Yoldiella
+  lenticula* and the 46 as *Dacrydium viviparum*. Not changed yet (suggestion: a review list of ids whose WoRMS name differs from the
+  publisher's name).
+- Status: not reported.
+
+OG-61. **WoRMS ids or names of a homonym in OBIS and GBIF datasets (found 2026-12-20).** (to check)
+- Records (final file of 2026-12-18) and error (suspected):
+  - "Leucon" as *Progyrator* (155617, flatworm) instead of the cumacean *Leucon* Krøyer, 1846 (110414): OBIS Alaska Ocean Observing System
+    (708b76e0-8e52-4387-834c-4f0d863cce0e) 70, OBIS Kongsfjorden monitoring data - grid - 2006 (c7796179-94ff-4620-98a5-ce066e83f7ef) 9;
+    GBIF Arctic soft-sediment macrobenthos (fb6f8fd5-65a5-4eb4-b85a-985fb84991e1, doi 10.15468/zn9qqg) 4, written "Leucon [Platyhelminthes]".
+  - "Axinella rugosa" as *Ceratopsion rugosum* (Schmidt, 1870) (168164) instead of *Phakellia rugosa* (Bowerbank, 1866) (132510): OBIS
+    Vulnerable Marine Ecosystems (e5389590-6d7e-4752-b84b-faa2a411db87) 6; GBIF Lund University Biological Museum
+    (427a6290-0c65-11dd-84d2-b8a03c50a862, doi 10.15468/mw39rb) 1, where the name itself says Bowerbank, 1866.
+  - "Halecium robustum" from the Aleutians as *Halecium lankesterii* (117592, Pieper's name) instead of *H. harrimani* (284734, Nutting's
+    name): OBIS NMNH Invertebrate Zoology Collections 1. GBIF has *H. harrimani* for this name in the NMNH dataset.
+- Evidence: WoRMS (REST API, 2026-12-20); the GBIF dataset in the first point has 18 records of three *Leucon* species that are all Cumacea.
+- BENTH-MARC: not changed yet. The 4 GBIF records with "Leucon [Platyhelminthes]" are in `GBIF/publisher_names_manual.xlsx`.
+- Status: not reported.
+
+OG-62. **Museum records placed in the Arctic by a wrong sign or swapped coordinates (found 2026-12-20).**
+- Records and error:
+  - Collection Porifera SMF (965a9618-f762-11e1-a439-00145eb45e9a, doi 10.15468/kvr2go), gbifID 1675573089, "Cinachyra babarta Sollas 1886":
+    72.0, 172.0, but the locality is Ross Sea: the latitude lacks its minus sign.
+  - Yale Peabody Museum (854e35e6-f762-11e1-a439-00145eb45e9a, doi 10.15468/0lkr3w), gbifID 1571709583, *Clathria prolifera*: 75.9042, -41.2475,
+    but the locality is Long Island Sound, Connecticut: latitude and longitude are swapped.
+  - Santa Barbara Museum (a004778c-d113-479e-a77f-990041283a51, doi 10.15468/e8txdn), gbifID 4103857746, "Apoma gracilis": 77.85, -18.3833, but
+    the locality is Saint James Parish, Jamaica: latitude and longitude are swapped.
+  - Taxonomic Information System for the Belgian coastal area (2d880bf8-b3e1-4bc5-b46e-c961180ff869, doi 10.15468/zx9xxx), gbifID 5794571199,
+    *Holothuria minuta*: 78.75, -16.0, but the locality is Spitsbergen: the longitude should be east.
+  - To check: Collection Crustacea - ZMB (7b84c0a2-f762-11e1-a439-00145eb45e9a, doi 10.15468/fwghff), gbifID 251640648, "Orchestia chiliensis":
+    63.5, -64.833333 (Baffin Island), a species of Chile; perhaps 63.5 S. The record has no locality.
+- Evidence: the locality text of the records (GBIF harvest of 2026-12-18); WoRMS distributions.
+- BENTH-MARC: the *Cinachyra* record is removed from the next run on (user decision 2026-12-20: rule *Cinachyra barbata* in
+  `Filters/taxon_removals_manual.xlsx`). The *Orchestia* record is in the final file of 2026-12-18, not removed yet. The other three are not in it.
+- Status: not reported.
+
+OG-63. **Antarctic museum records placed in the Arctic: the minus sign of the latitude is missing (found 2026-12-20).**
+- Records: 64 in 8 GBIF datasets, all in the final file of 2026-12-18 (gbifID):
+  - Collection Porifera SMF (965a9618-f762-11e1-a439-00145eb45e9a, doi 10.15468/kvr2go), 33:
+    - locality Ross Sea, at 71-74 N 167-172 E, 10: 1675559250, 1675559251, 1675572502, 1675573089 (OG-62), 1675573093, 1675573096, 1675578228,
+      1675578229, 1675578702, 1675578710.
+    - locality "Weddell Meer" or "Wedell Meer", at 69.4-71.3 N 8.3 W-14 E, 20: 472909250, 684327164-684327171, 684327236-684327240,
+      684327242-684327244, 1233027915, 1270609332, 1270609333.
+    - no locality, but the same longitude (8.3167 W) and date (2008-01-12) as the Weddell Sea records, 3: 472908657, 472908999, 911928287.
+  - Santa Barbara Museum of Natural History - Invertebrate Zoology (a004778c-d113-479e-a77f-990041283a51, doi 10.15468/e8txdn), locality
+    Antarctica, 19: at 77.845, -166.642 (15; McMurdo Sound is at 77.8 S 166.6 E, so both signs are wrong) 4103795154, 4103806348, 4103862338,
+    4103907067, 4103913601, 4103918302, 4103937545, 4103941319, 4103943740, 4103958285, 4103967794, 4103979552, 4103982022, 4104018591,
+    4104029422; at 64.8, -64.1 (2) 4103809849, 4104027584; at 63.917, -82.333 (2) 4103896848, 4104007316.
+  - Type locality distributions from the World Register of Marine Species (2f7c33b3-ea7a-40ac-a3b7-bace96f978f7, doi 10.15468/nmcdsv), 4:
+    4055769875 (McMurdo Sound), 4055759368 (Ross Sea), 4055769097 (Weddell Sea), 4055763931 (Antarctic Peninsula).
+  - Museum of Comparative Zoology, Harvard (4bfac3ea-8763-4f4b-a71a-76a6f5f243d3, doi 10.15468/p5rupv), Larsen Ice Shelf, 3: 1827789612,
+    1827789615, 1827789710.
+  - Collection Cnidaria SMF (966092f2-f762-11e1-a439-00145eb45e9a, doi 10.15468/e2vb1g), Polarstern, Weddell Sea, 2: 362520972, 362520973.
+  - Auburn University Museum (4655f1f3-60a5-4346-a343-84f5836a4585, doi 10.15468/kpb05k), Bellingshausen I, 1: 3771933010.
+  - Natural History Museum, London (7e380070-f762-11e1-a439-00145eb45e9a, doi 10.5519/qd.91gz53ab), Terra Nova station 339, British
+    Antarctic Expedition, 1: 1056611878.
+  - Shirshov Brachiopoda collection (d62e2c55-68e7-41d1-9dc0-c7f1bb1d45b6, doi 10.15468/k9x9ph), Prydz Bay at 69.348, -76.395 (both signs
+    wrong), 1: 5186607938.
+- Error: the locality is Antarctic, the latitude is positive. For some records the sign of the longitude is wrong too.
+- Evidence: the locality text of the records (GBIF harvest of 2026-12-18); many taxa are Antarctic (*Rossella antarctica*, *Cinachyra antarctica*,
+  *Cornulum antarcticum*, *Nacella polaris*). None of the 64 has GBIF's issue PRESUMED_NEGATED_LATITUDE, so the check of OG-52 does not see them. The
+  original labels were not checked.
+- To check: Malacology Collection, Academy of Natural Sciences of Philadelphia (86b50d88-f762-11e1-a439-00145eb45e9a, doi 10.15468/xp1dhx),
+  4422551318, *Chlamys islandica* at 63.348, -52.666 (West Greenland) with locality Ross Sea: an Arctic species, so probably the locality is wrong.
+- Not an error: "Antarctic Hamn", "Antarctichamna" and "Antarctic Sund" are places in East Greenland.
+- Found with a search for Antarctic place names in `locality`. A later search in the other text fields, also in OBIS: OG-64.
+- Copies in OBIS: the four type localities are also in OBIS b74b429a-4052-4f5b-bff3-fe0b5a2e8669.
+- BENTH-MARC: 1675573089 is removed by a taxon rule (OG-62). The other 63 and the 4 OBIS copies are removed in step 9 from the next run on
+  (`Corrections/record_removals_manual.xlsx`, user decision 2026-12-20).
+- Status: not reported.
+
+OG-64. **More records from the Southern Ocean placed in the Arctic, found in other text fields than `locality` (found 2026-12-20).**
+- Records: 12, all in the final file of 2026-12-18, and 5 copies of them in the other database:
+  - Canadian Museum of Nature Crustacea Collection (GBIF 87f42a91-8dfd-44f1-aabb-8b6ef14aba82, doi 10.15468/thiry8), Pycnogonida, 2: 1947410729,
+    1947410901; `locationID` "Conlan 1998 McMurdo Outfall South A-20m", `county` "Ross I. (W. Antarctica)", at 77.8485, -166.655: both signs wrong.
+  - RBINS Crustacea collection (GBIF db2cd6fc-a7d5-43ad-b944-8a663d57ae73, doi 10.15468/xtppux), *Epimeria*, "Antarctica, East Weddell Sea", 3:
+    4161725091, 4161725104, 4161725296; copies in OBIS (bc07ccb9-337e-44cb-8412-3c3ccb27db47), 3: b33b329d-f763-408d-9da4-076459631434,
+    448f3a32-8e3a-4c18-b5de-cc46943f3e0a, 7f78ac40-1b5f-460e-923f-d27b459893a6. Latitude without minus sign.
+  - Auburn University Museum (GBIF 4655f1f3-60a5-4346-a343-84f5836a4585, doi 10.15468/kpb05k), *Sterechinus neumayeri*, Burdwood Bank, `continent`
+    ANTARCTICA, 1: 3771933022. Latitude without minus sign.
+  - San Diego Natural History Museum (GBIF 2a6e6cbf-3ac8-47b7-aba1-99a776fc5f18, doi 10.15468/zmtv9t), *Pallenopsis patagonica*, vessel Hero, cruise 691,
+    United States Antarctic Program, 1: 5889192311. Latitude without minus sign.
+  - Western Australian Museum (GBIF 7c93d290-6c8b-11de-8226-b8a03c50a862, doi 10.15468/5qt0dm), Polychaeta, "RV Investigator Kerguelen Plateau 2020", 1:
+    3901879984, at 82.8667, -55.2267: latitude and longitude swapped.
+  - NMNH Invertebrate Zoology (OBIS 89e23fc8-3f61-4480-9de3-358fe6eefe0b), `country` Antarctica, 2: 37fa3129-efd5-4327-b31b-84178a89f56f (Paradise
+    Harbor), a6cd5396-1bfb-401f-aeed-a0543a1acf95 (Victoria Land). Latitude without minus sign.
+  - Ant'Phipoda Database (OBIS fc1a0412-ed81-420b-a9f3-dd2121faec62), *Stilipes macquariensis*, "Region: Macquarie Island" (54.6 S 158.9 E), at
+    54.835, -54.686, 2: 2aecbda1-90ba-481f-92ba-03daf2967e59, dc71c06b-b877-464c-8874-a586e59dfc96; copies in GBIF
+    (891e34fa-f762-11e1-a439-00145eb45e9a), 2: 144775215, 144775216. Both coordinates wrong.
+- Evidence: the place names in the records themselves (harvests of 2026-12-18). The original labels were not checked.
+- To check: RBINS stations 6 and 11 of WED96 have the dates 1996-12-07 and 1996-02-13; one of them may be wrong.
+- To check: *Gondogeneia antarctica* (an Antarctic amphipod by its name), 5 records at 67.240, 14.712 (Norway) in ARMS-MBON data on long-term monitoring of hard-bottom communities: COI results from 2018-2020 (OBIS
+  066f002f-58d5-4687-bdb8-b39cdaef0c2b): the position is probably right, the identification may not be.
+- Found with a search for Antarctic place names in the text fields of the OBIS and GBIF harvests. Records without any place name are not found this
+  way. CRITTERBASE and OGSL were not searched.
+- BENTH-MARC: the 12 records and their 5 copies are removed in step 9 from the next run on (`Corrections/record_removals_manual.xlsx`, user
+  decision 2026-12-20).
+- Status: not reported.
+
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 
 OS-1. **`acceptedNameUsageID` is the genus's AphiaID for four accepted species (found 2026-12-11).**
@@ -964,6 +1084,16 @@ WO-1. **Environment flags of two marine species** (found 2026-12-16 by `Filters/
   Acanthobdella peledina (763070; marine 1, but a parasite of freshwater salmonids, 5 records).
 - BENTH-MARC: no effect on the records (the taxon lists decide, not the flags alone).
 - Status: to check.
+
+WO-2. ***Mancikellia divae* (706613) has isExtinct = 1** (found 2026-12-20). (to check)
+- Records: 17 of "Mancikellia pumila (S.V. Wood, 1850)" in the Swedish Museum of Natural History, collected 1980-2010 off Norway, Iceland and
+  Greenland. WoRMS gives M. divae as the valid name of "Mancikellia pumila (S. V. Wood, 1848) sensu auctorum" (156234).
+- Error (suspected): the species that these authors meant was collected in recent times, so it would not be extinct. Not checked whether the
+  specimens were alive.
+- Evidence: the WoRMS record (REST API, 2026-12-20) and the collection dates.
+- BENTH-MARC: M. divae is removed by the fossil rule (`Validate_nomenclature/validated_nomenclature_manual.xlsx`). The 17 records are in
+  `GBIF/publisher_names_manual.xlsx`, where the genus (156233) is suggested.
+- Status: not reported.
 
 ## LME boundaries (PAME / CAFF; abds@caff.is, pame@pame.is)
 

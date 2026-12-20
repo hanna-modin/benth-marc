@@ -45,8 +45,8 @@ How to harvest, what was decided, and what to do at the next harvest. Logs, evid
   before and after each filter (2026-12-17). Known loss: Issungnak 1981-1982 (SOURCE_ERRORS OG-40; no exception for now, user 2026-12-17).
 - E-mail addresses are removed from the dataset JSONs and the metadata cache when they are written (2026-12-17).
 - occurrenceStatus can be PRESENT or DETECTED: both are accepted.
-- AphiaIDs: `GBIF/gbif_aphiaid.py` takes the publisher's WoRMS id from scientificNameID, else matches the name in WoRMS, so the
-  GBIF taxonomy is not used. It replaced `gbifID_to_aphiaID.R` (wrong ids from homonyms).
+- AphiaIDs: `GBIF/gbif_aphiaid.py` takes the publisher's WoRMS id from scientificNameID, else looks up the publisher's own name in WoRMS
+  (since 2026-12-20; same phylum only), else GBIF's accepted name. It replaced `gbifID_to_aphiaID.R` (wrong ids from homonyms).
 - OBIS: `OBISharvest.R` uses its own `flatten_mof()`, because robis 2.11.3 fails on MoF without `level`, and keeps the raw
   download (`*_raw.rds`) until it finishes, so a failed run can continue.
 - Dataset metadata comes from the EML (`GBIF/gbif_dataset_metadata.R`).
@@ -66,7 +66,8 @@ They are independent and can run at the same time. Then `python run_pipeline.py 
    them stops).
 2. Before harvesting, copy the old processed files (also `mof_OBIS.parquet`, which was forgotten in 2026-12). Compare old and
    new: records per phylum and dataset, new and vanished datasets. Explain large changes.
-3. Expect stops or review files for: new datasets (appended to `Datasets/datasets_GBIF_OBIS_manual.xlsx`, step 3 stops), names without AphiaID
+3. Expect stops or review files for: new datasets (appended to `Datasets/datasets_GBIF_OBIS_manual.xlsx`, step 3 stops), publisher's names that WoRMS does not settle
+   (`GBIF/publisher_names_manual.xlsx`, step 8), names without AphiaID
    (`GBIF/gbif_missing_aphiaID_manual.xlsx`), new AphiaIDs (steps 10-13), taxon filter and harvest exclusions against WoRMS (step 12), low-resolution and medusa datasets, gear
    strings, count/density, observedindividualcount, individuals-per-area, absences, copy pairs (step 19), land check (step 20).
 4. Rerun `Filters/plankton_review.py` (screen only; removals are Keep = remove in the dataset file).
@@ -83,4 +84,4 @@ They are independent and can run at the same time. Then `python run_pipeline.py 
 - The step that writes accepted decisions of `worms_refresh_review.xlsx` into the manual files does not exist (check the
   archive). Where WoRMS gives no valid id, keep the old one (36 rows).
 - README (checked 2026-12-15, NOT done): document COL XR; line 21 still has the two May DOIs, replace with the new ones above.
-- Coarse names for some COL XR taxa (Eumida); 61 duplicate rows in `GBIF/gbif_missing_aphiaID_manual.xlsx`.
+- 61 duplicate rows in `GBIF/gbif_missing_aphiaID_manual.xlsx`.

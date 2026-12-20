@@ -3,8 +3,9 @@
 Findings of a review of all 23 steps: what was wrong, how it was found, what is fixed and what is open. Numbers are from the
 harvest of 2026-12-17 and the final file of 2026-12-15 (2,792,551 records).
 
-**Not reviewed in detail:** `GBIF/gbif_aphiaid.py`, `Final/dataset_metadata.py`, `Filters/taxon_filter_check.py`. Recovery was reviewed on
-2026-12-17 (section "Review of Recovery"), the deduplication on 2026-12-18 (section "Review of the deduplication"). Review `gbif_aphiaid.py` next.
+**Not reviewed in detail:** `Final/dataset_metadata.py`, `Filters/taxon_filter_check.py`. Recovery was reviewed on
+2026-12-17 (section "Review of Recovery"), the deduplication on 2026-12-18 (section "Review of the deduplication"),
+`GBIF/gbif_aphiaid.py` on 2026-12-20 (section "Review of gbif_aphiaid.py").
 
 ## Fixed (tested on scratch copies; no real run yet)
 
@@ -254,13 +255,38 @@ compared with the 17:23 file every difference is one of the 81 changed records: 
 and UiO *Calliopius*, Disko Island centre: both positions marked as land), 2 back (Swedish Museum *Scoletoma* at Reykjavik, *Spio* off
 west Iceland), 37 at GBIF's position again (Swedish Museum 30, NMNH 5, Santa Barbara 1, Auburn 1); nothing else changed.
 
-## Next review: where to look (updated 2026-12-18, after the review of the deduplication)
+## Review of gbif_aphiaid.py (2026-12-20)
+
+Numbers: final file of 2026-12-18. Fixed = changed in the code and tested on scratch copies; NOT in the data until a run from step 8.
+
+| # | Finding | Records | State |
+|---|---|---|---|
+| 1 | GBIF matched the publisher's name only to a higher group; as phylum-only records they were removed at step 17 | 2,427 lost | fixed |
+| 2 | The same, but kept with a too coarse name (*Pista*, *Eumida*, *Harmothoe*, *Scoloplos*) | 8,071 | fixed |
+| 3 | Wrong species: "Thyasira gouldi" -> *T. tokunagai* 1,463; "Nucula tenuis" -> *Pronucula tenuis* 84 | 1,547 | fixed / decision in the manual file |
+| 4 | Nine taxa under two accepted ids: the nomenclature file was not refreshed, the step that applies `worms_refresh_review.xlsx` does not exist | 24,706 | open |
+| 5 | Species complexes are reduced to the genus | 6,184 | open, user decides |
+| 6 | Rows of `gbif_missing_aphiaID_manual.xlsx` override better ids (*Latrunculia*, *Tetilla villosa*) | 640 | open |
+| 7 | GBIF matched a similar name of another group (Gammaridea, Lysianassoidea, Terebellida, *Paraonis*) | about 300 | mostly fixed, rest in the manual file |
+| 8 | Wrong WoRMS ids of the publisher (SOURCE_ERRORS OG-60) | 151 | open |
+| 9 | WoRMS ids in `taxonID` are not read | 1,799, of which 81 would change | open |
+| 10 | Two species in one name | 60 | open |
+| 11 | Route of GBIF's name: a failed WoRMS call is cached as "no match" for 30 days | none known | open (the new route does not do this) |
+
+**The fix:** the publisher's own name is looked up in WoRMS before GBIF's accepted name; only for records without a usable publisher id, in kept
+datasets, and only a WoRMS record in the same phylum. Names that WoRMS does not settle: 121 names, 2,031 records, in
+`GBIF/publisher_names_manual.xlsx`; step 8 stops until they are decided.
+
+**Expected in the next run from step 8:** about 16,500 GBIF records get another AphiaID, about 12,500 of them in the final file; up to 2,367 records
+removed at step 17 may come back (estimate from the rules). Among these look at *Isurus* (shark, 75), Diplostraca (88), *Temora* (15) and
+Balanomorpha / Harpacticoida of Arctic Ocean Diversity (651; maybe plankton samples). New taxa will stop step 11.
+
+## Next review: where to look (updated 2026-12-20, after the review of gbif_aphiaid.py)
 
 **Order, most important first.** None of these was read line by line yet.
-1. `GBIF/gbif_aphiaid.py`: gives GBIF records their taxon (taxon differences between OBIS and GBIF copies: finding 5 above).
-2. `GBIF/GBIF.ipynb`: the rest of the notebook (the negated coordinates are handled since 2026-12-18: `GBIF/negated_coordinates.py`; other GBIF
+1. `GBIF/GBIF.ipynb`: the rest of the notebook (the negated coordinates are handled since 2026-12-18: `GBIF/negated_coordinates.py`; other GBIF
    `issue` values that change a record were not checked).
-3. `Filters/taxon_filter_check.py`, `Final/dataset_metadata.py`: less risk for the data.
+2. `Filters/taxon_filter_check.py`, `Final/dataset_metadata.py`: less risk for the data.
 
 **The kinds of error found in the first review; look for the same ones:** numbers compared as text; a check and an action that round differently; a join key
 changed on one side only (longitude 180); a dataset key listed for OBIS but not for the GBIF copy; lists in the code that bypass the manual files; records that vanish without a log or count; a

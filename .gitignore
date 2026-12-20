@@ -117,6 +117,7 @@ Validate_nomenclature/*.rds
 !GBIF/name_parser_cache.csv
 !GBIF/worms_name_cache.csv
 !GBIF/worms_aphiaid_cache.csv
+!GBIF/worms_publisher_name_cache.csv
 # WoRMS caches of Filters/taxon_filter_check.py
 !Filters/taxon_filter_worms_*.csv
 
