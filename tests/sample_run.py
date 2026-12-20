@@ -7,7 +7,7 @@ Use it after changing code and before a real run. Everything happens in logs/sam
 are copied there, so nothing in the repository is changed. Needs the harvest files, as step 3 does.
 
 The sample: all records of the datasets that the code or the corrections name (their rules stop when they match nothing) and of the
-small datasets (SMALL records or fewer); from named datasets larger than LARGE, the records at SHARE of the positions, except copies of
+small datasets (SMALL records or fewer), and the single records named in Corrections/; from named datasets larger than LARGE, the records at SHARE of the positions, except copies of
 CRITTERBASE datasets, which are compared with the original. CRITTERBASE and OGSL are used whole. The sample is the same every time, so
 two runs can be compared.
 
@@ -73,6 +73,15 @@ def copies_of_critterbase():
     return set(UUID.findall("\n".join(copies[copies.str.contains("CRITTERBASE|", regex=False)])))
 
 
+def named_records(source, key, names, ids):
+    """Records that Corrections/ names: by dataset and name (the corrections stop when they match nothing) or by record ID."""
+    corrections = pd.read_excel(ROOT / "Corrections" / "record_corrections_manual.xlsx", dtype=str).dropna(subset=["verbatimScientificName"])
+    removals = pd.read_excel(ROOT / "Corrections" / "record_removals_manual.xlsx", sheet_name="removals", dtype=str)
+    wanted = set(zip(corrections["datasetKey"], corrections["verbatimScientificName"].str.strip()))
+    by_name = [pair in wanted for pair in zip(key, names.astype("string").str.strip().fillna(""))]
+    return pd.Series(by_name, index=key.index) | ids.isin(set(removals.loc[removals["sourceDatabase"].eq(source), "sourceID"]))
+
+
 def sample_harvest(source, dataset_column, id_column, named, whole):
     """Writes the sample of <source>/merged_<source>.parquet; returns its record IDs."""
     path = f"{source}/merged_{source}.parquet"
@@ -82,6 +91,8 @@ def sample_harvest(source, dataset_column, id_column, named, whole):
     # by position, so that the OBIS and the GBIF copy of a dataset keep the same stations
     position = pd.util.hash_array((data["decimalLatitude"].round(3).astype(str) + "|" + data["decimalLongitude"].round(3).astype(str)).to_numpy(object))
     take = size.le(SMALL) | key.isin(whole) | (key.isin(named) & (size.le(LARGE) | (position % 1000 < SHARE * 1000)))
+    name = "originalScientificName" if source == "OBIS" else "verbatimScientificName"
+    take |= named_records(source, key, data[name], data[id_column].astype(str))
     data = data[take.to_numpy(bool)]
     data.to_parquet(SAMPLE / path, index=False)
     listed = pd.read_parquet(ROOT / source / f"datasets_{source}.parquet")

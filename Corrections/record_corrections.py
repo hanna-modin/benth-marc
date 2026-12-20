@@ -18,7 +18,8 @@ Two steps use the file (column `step`; empty = merge):
 Records are matched on sourceDatabase + datasetKey, plus eventID and/or the position (`latitude`/`longitude`,
 compared with decimalLatitudeStart/decimalLongitudeStart within POSITION_TOLERANCE degrees) for records without an
 eventID. Optional column `occurrenceID` (since 2026-12-17): only that record, e.g. when other species share the position.
-A row needs an eventID, a position or an occurrenceID.
+Optional column `verbatimScientificName` (since 2026-12-20): only records with this name as the source wrote it, e.g. a wrong aphiaID for one
+name of a dataset. A row needs an eventID, a position, an occurrenceID or a verbatimScientificName. OBIS and GBIF copies need a row each.
 """
 from pathlib import Path
 
@@ -31,7 +32,7 @@ KEY_COLUMNS = ["sourceDatabase", "datasetKey", "eventID"]
 NUMERIC_TOLERANCE = 1e-6
 POSITION_TOLERANCE = 0.005
 STEPS = ("merge", "gear")
-MATCH_COLUMNS = KEY_COLUMNS + ["latitude", "longitude", "occurrenceID"]
+MATCH_COLUMNS = KEY_COLUMNS + ["latitude", "longitude", "occurrenceID", "verbatimScientificName"]
 # corrected columns that are also the match position: on a rerun the records are found at the new value
 POSITION_COLUMNS = {"decimalLatitudeStart": "latitude", "decimalLongitudeStart": "longitude"}
 
@@ -71,10 +72,10 @@ def read_corrections(path=MANUAL_PATH):
     missing = [c for c in required if c not in table.columns]
     if missing:
         raise ValueError(f"{path}: sheet 'corrections' lacks columns {missing}")
-    for column in ["step", "latitude", "longitude", "occurrenceID"]:
+    for column in ["step", "latitude", "longitude", "occurrenceID", "verbatimScientificName"]:
         if column not in table.columns:
             table[column] = pd.NA
-    for column in KEY_COLUMNS + ["column", "decision", "source", "step", "occurrenceID"]:
+    for column in KEY_COLUMNS + ["column", "decision", "source", "step", "occurrenceID", "verbatimScientificName"]:
         table[column] = table[column].map(_text)
     table["decision"] = table["decision"].str.lower()
     table["step"] = table["step"].str.lower().fillna("merge")
@@ -83,9 +84,10 @@ def read_corrections(path=MANUAL_PATH):
         raise ValueError(f"{path}: step must be one of {STEPS}, found {bad}")
     for column in ["latitude", "longitude"]:
         table[column] = pd.to_numeric(table[column], errors="raise")
-    no_key = table["eventID"].isna() & table["occurrenceID"].isna() & (table["latitude"].isna() | table["longitude"].isna())
+    no_key = (table["eventID"].isna() & table["occurrenceID"].isna() & table["verbatimScientificName"].isna()
+              & (table["latitude"].isna() | table["longitude"].isna()))
     if no_key.any():
-        raise ValueError(f"{path}: rows need an eventID, a position (latitude + longitude) or an occurrenceID:\n"
+        raise ValueError(f"{path}: rows need an eventID, a position (latitude + longitude), an occurrenceID or a verbatimScientificName:\n"
                          f"{table[no_key][KEY_COLUMNS + ['column']].to_string(index=False)}")
     return table
 
@@ -95,6 +97,8 @@ def where(row):
     parts = [f"event {row['eventID']}"] if pd.notna(row["eventID"]) else []
     if pd.notna(row["occurrenceID"]):
         parts.append(f"occurrence {row['occurrenceID']}")
+    if pd.notna(row["verbatimScientificName"]):
+        parts.append(f"name {row['verbatimScientificName']}")
     if pd.notna(row["latitude"]):
         parts.append(f"at {row['latitude']}, {row['longitude']}")
     return " ".join(parts)
@@ -133,6 +137,8 @@ def apply_record_corrections(data, path=MANUAL_PATH, log_path=LOG_PATH, step="me
             match &= keys[key].eq(row[key]).fillna(False)
         if pd.notna(row["occurrenceID"]):
             match &= data["occurrenceID"].astype("string").str.strip().eq(row["occurrenceID"]).fillna(False)
+        if pd.notna(row["verbatimScientificName"]):
+            match &= data["verbatimScientificName"].astype("string").str.strip().eq(row["verbatimScientificName"]).fillna(False)
         key_match = match
         if pd.notna(row["latitude"]):
             match = key_match & _near(data, row["latitude"], row["longitude"])

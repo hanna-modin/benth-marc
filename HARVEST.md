@@ -71,8 +71,9 @@ They are independent and can run at the same time. Then `python run_pipeline.py 
    (`GBIF/gbif_missing_aphiaID_manual.xlsx`), new AphiaIDs (steps 10-13), taxon filter and harvest exclusions against WoRMS (step 12), low-resolution and medusa datasets, gear
    strings, count/density, observedindividualcount, individuals-per-area, absences, copy pairs (step 19), land check (step 20).
 4. Rerun `Filters/plankton_review.py` (screen only; removals are Keep = remove in the dataset file).
-5. Optional WoRMS refresh of all ids: `--refresh` in `validate_nomenclature.r` and `functional_groups.r`, then
-   `Validate_nomenclature/worms_refresh_review.py`.
+5. WoRMS refresh of all ids (about 15 min; step 10 prints a note when it is needed): `--refresh` in `validate_nomenclature.r` (and `functional_groups.r`), then
+   `Validate_nomenclature/worms_refresh_review.py`, look at the xlsx, then `Validate_nomenclature/worms_refresh_apply.py` (since 2026-12-20; commands at its top).
+   Last done 2026-12-20.
 
 ## Open, for the next harvest
 
@@ -81,7 +82,6 @@ They are independent and can run at the same time. Then `python run_pipeline.py 
 - Review list for GBIF records with COUNTRY_COORDINATE_MISMATCH (user: remember this; not an automatic rule; SOURCE_ERRORS OG-23;
   design in the archive, "State and to-do" item 8).
 - OBIS MoF rows fell from 4.57 M (May) to 1.44 M: unexplained; needs the user's backup of the May `mof_OBIS.parquet`.
-- The step that writes accepted decisions of `worms_refresh_review.xlsx` into the manual files does not exist (check the
-  archive). Where WoRMS gives no valid id, keep the old one (36 rows).
+- `worms_refresh_apply.py` updates the nomenclature file only; changed functional groups of known taxa are still typed by hand.
 - README (checked 2026-12-15, NOT done): document COL XR; line 21 still has the two May DOIs, replace with the new ones above.
 - 61 duplicate rows in `GBIF/gbif_missing_aphiaID_manual.xlsx`.

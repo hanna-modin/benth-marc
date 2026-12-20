@@ -45,8 +45,8 @@ Harvest (`GBIF/GBIFharvest.R` (dataset metadata from the EML: `GBIF/gbif_dataset
 `GBIF.ipynb`, `OBIS.ipynb`, `CB.ipynb`, `OGSL.ipynb`, `GBIF/gbif_aphiaid.py` (AphiaIDs from the publisher's
 scientificNameID, else the publisher's name in WoRMS (since 2026-12-20; unsettled names: stops on `GBIF/publisher_names_manual.xlsx`,
 `GBIF/publisher_name_decisions.py`), else GBIF's accepted name; replaced `gbifID_to_aphiaID.R` 2026-12-12) → `All_data/merge_all.ipynb` (single records
-removed: `Corrections/record_removals_manual.xlsx`, since 2026-12-20; last cell: position/depth corrections from `Corrections/record_corrections_manual.xlsx`) →
-`Validate_nomenclature/validate_nomenclature.r` → `Functional_groups/functional_groups.r` (new ids -> `*_new.xlsx`, appended automatically; `--refresh` in both = all ids again + `Validate_nomenclature/worms_refresh_review.py`;
+removed or flagged: `Corrections/record_removals_manual.xlsx`, since 2026-12-20; end: position/depth/AphiaID corrections from `Corrections/record_corrections_manual.xlsx`) →
+`Validate_nomenclature/validate_nomenclature.r` → `Functional_groups/functional_groups.r` (new ids -> `*_new.xlsx`, appended automatically; `--refresh` in both = all ids again + `Validate_nomenclature/worms_refresh_review.py` + `worms_refresh_apply.py` (2026-12-20: writes WoRMS's new names into the nomenclature file);
 functional groups also write a `parasitic` column from WoRMS, 2026-12-13; since 2026-12-17 `Validate_nomenclature/taxa_decisions.py`,
 run by the runner around steps 10-13, appends the new rows itself and decides what the rules settle: column `decision` = keep / remove replaced
 `remove` in the nomenclature file; `decided_by` = auto rows are recomputed every run; step 11 stops on undecided taxa) →

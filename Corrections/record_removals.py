@@ -1,11 +1,13 @@
-"""Removal of single records that do not belong in the data, by curator's decision (since 2026-12-20).
+"""Removal (or flagging) of single records by curator's decision (since 2026-12-20).
 
 For records that no rule can find, e.g. Antarctic museum specimens placed in the Arctic because the minus sign of the latitude is
 missing (SOURCE_ERRORS.md OG-63, OG-64). Whole taxa, datasets and positions on land have their own files.
 
-The decisions are in Corrections/record_removals_manual.xlsx (sheet `removals`, one row per record; the user owns the file). Only rows
-with decision = `remove` are used; the other rows are printed and their records stay. A record that is in both GBIF and OBIS needs a row for
-each: otherwise the copy takes the place of the removed record at the deduplication.
+The decisions are in Corrections/record_removals_manual.xlsx (sheet `removals`, one row per record; the user owns the file):
+  remove   the record is removed
+  flag     the record stays, with flagged = True and the reason in flaggedComment
+  keep     the record stays; also without a decision (those rows are printed)
+A record that is in both GBIF and OBIS needs a row for each: otherwise the copy takes the place of the removed record at the deduplication.
 
 Used in All_data/merge_all.ipynb, before the AphiaIDs are looked up. A row finds its record by sourceDatabase + sourceID, or, when that ID is
 gone, by sourceDatabase + datasetKey + occurrenceID. Then the record must still be at the row's position:
@@ -21,7 +23,7 @@ MANUAL_PATH = Path("Corrections/record_removals_manual.xlsx")
 LOG_PATH = Path("Corrections/record_removals_log.csv")
 POSITION_TOLERANCE = 0.005   # degrees, as in record_corrections.py
 TEXT_COLUMNS = ["sourceDatabase", "sourceID", "datasetKey", "occurrenceID", "scientificName", "decision", "reason", "source"]
-DECISIONS = {"remove", "keep"}
+DECISIONS = {"remove", "flag", "keep"}
 
 
 def _text(series):
@@ -41,10 +43,10 @@ def read_removals(path=MANUAL_PATH):
     for column in ["latitude", "longitude"]:
         table[column] = pd.to_numeric(table[column], errors="raise").astype("float64")
     problems = {
-        "decision must be remove, keep or empty": table["decision"].notna() & ~table["decision"].isin(DECISIONS),
+        "decision must be remove, flag, keep or empty": table["decision"].notna() & ~table["decision"].isin(DECISIONS),
         "sourceDatabase, sourceID, datasetKey, latitude and longitude must be filled":
             table[["sourceDatabase", "sourceID", "datasetKey", "latitude", "longitude"]].isna().any(axis=1),
-        "a row with decision remove needs a reason": table["decision"].eq("remove").fillna(False) & table["reason"].isna(),
+        "a row with decision remove or flag needs a reason": table["decision"].isin(["remove", "flag"]) & table["reason"].isna(),
         "the same record is listed twice": table.duplicated(["sourceDatabase", "sourceID"], keep=False),
     }
     for problem, rows in problems.items():
@@ -55,7 +57,7 @@ def read_removals(path=MANUAL_PATH):
 
 
 def remove_records(data, path=MANUAL_PATH, log_path=LOG_PATH):
-    """data without the records of the `remove` rows (new index); writes the log."""
+    """data without the records of the `remove` rows (new index), those of the `flag` rows flagged; writes the log."""
     path = Path(path).as_posix()   # for the messages
     table = read_removals(path)
     show = ["sourceDatabase", "sourceID", "scientificName"]
@@ -63,7 +65,7 @@ def remove_records(data, path=MANUAL_PATH, log_path=LOG_PATH):
     if len(undecided):
         print(f"{len(undecided)} rows of {path} without a decision; their records stay:")
         print(undecided[show].to_string(index=False))
-    rows = table[table["decision"].eq("remove").fillna(False)]
+    rows = table[table["decision"].isin(["remove", "flag"])]
 
     database, dataset = _text(data["sourceDatabase"]), _text(data["datasetKey"])
     source_id, occurrence_id = _text(data["sourceID"]), _text(data["occurrenceID"])
@@ -91,21 +93,28 @@ def remove_records(data, path=MANUAL_PATH, log_path=LOG_PATH):
                          f"file, {latitude[hit]}, {longitude[hit]} in the data")
         found[hit] = number
     if moved:
-        raise ValueError(f"{len(moved)} records to remove have another position than in {path}: the publisher may have corrected them.\n"
+        raise ValueError(f"{len(moved)} listed records have another position than in {path}: the publisher may have corrected them.\n"
                          + "\n".join(moved) + "\nWHAT TO DO:\n  1. Look the record up at the source.\n  2. Is the new position right: "
                          "type keep in column decision. Still wrong: type the new latitude and longitude in the row.\n"
                          "  3. Save and close the file, then run: python run_pipeline.py --from 9")
     if not_found:
-        print(f"{len(not_found)} records to remove are not in the data (gone from the source, outside the area, or with a new ID):")
+        print(f"{len(not_found)} listed records are not in the data (gone from the source, outside the area, or with a new ID):")
         print(rows.loc[not_found, show].to_string(index=False))
 
-    removed = list(found)
-    log = data.loc[removed, ["sourceDatabase", "sourceID", "datasetKey", "occurrenceID", "verbatimScientificName",
+    flagged = [hit for hit, number in found.items() if rows.at[number, "decision"] == "flag"]
+    for hit in flagged:
+        row, old = rows.loc[found[hit]], data.at[hit, "flaggedComment"]
+        comment = f"{row['reason']} (curator's decision, {path})"
+        if pd.isna(old) or comment not in str(old):   # safe to rerun
+            data.at[hit, "flaggedComment"] = comment if pd.isna(old) or not str(old).strip() else f"{old}; {comment}"
+        data.at[hit, "flagged"] = True
+    log = data.loc[list(found), ["sourceDatabase", "sourceID", "datasetKey", "occurrenceID", "verbatimScientificName",
                              "decimalLatitudeStart", "decimalLongitudeStart"]].copy()
-    for column in ["reason", "source"]:
+    for column in ["decision", "reason", "source"]:
         log[column] = [rows.at[number, column] for number in found.values()]
     if log_path is not None:
         log.to_csv(log_path, index=False)
+    removed = [hit for hit in found if hit not in flagged]
     result = data.drop(index=removed).reset_index(drop=True)
-    print(f"Removed {len(removed)} single records ({path}); {len(result):,} records left")
+    print(f"Removed {len(removed)} and flagged {len(flagged)} single records ({path}); {len(result):,} records left")
     return result

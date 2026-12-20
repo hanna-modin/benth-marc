@@ -6,8 +6,8 @@ needed from GBIF (the accepted name and the phylum) is already in every download
 
 Routes, per record, in this order:
 1. LSID: the publisher's WoRMS identifier in scientificNameID (urn:lsid:marinespecies.org:taxname:<AphiaID>, or a
-   marinespecies.org URL with the id), read from the harvest file (GBIF/merged_GBIF.parquet, joined on gbifID =
-   sourceID). The id is replaced by its valid_AphiaID (WoRMS AphiaRecordsByAphiaIDs).
+   marinespecies.org URL with the id), else in taxonID (since 2026-12-20), read from the harvest file
+   (GBIF/merged_GBIF.parquet, joined on gbifID = sourceID). The id is replaced by its valid_AphiaID (WoRMS AphiaRecordsByAphiaIDs).
 2. Publisher's name (since 2026-12-20): verbatimScientificName looked up in WoRMS, used only for a record in the same phylum.
    GBIF often matches a name only to a higher group (Pista -> Terebellinae, Liljeborgia -> Arthropoda) or to a homonym
    (Thyasira gouldi -> T. tokunagai). Exact name first, then a close spelling (species names only). Names that WoRMS does not
@@ -23,8 +23,8 @@ an AphiaID that differ are listed in GBIF/gbif_aphiaid_conflicts.csv. Records le
 manual file as before (All_data/merge_all.ipynb, GBIF/gbif_missing_aphiaID_manual.xlsx).
 
 Caches (in git; they only speed up reruns): GBIF/name_parser_cache.csv (name -> canonical names),
-GBIF/worms_name_cache.csv (canonical name + phylum -> chosen record; names without a WoRMS record are not cached, so
-they are tried again), GBIF/worms_aphiaid_cache.csv (AphiaID -> status, valid_AphiaID, phylum),
+GBIF/worms_name_cache.csv (canonical name + phylum -> chosen record; names without a WoRMS record are tried again after
+MISS_RETRY_DAYS, names for which the WoRMS call failed at the next run), GBIF/worms_aphiaid_cache.csv (AphiaID -> status, valid_AphiaID, phylum),
 GBIF/worms_publisher_name_cache.csv (publisher's name without author -> all its WoRMS records). Delete them to look
 everything up again (e.g. after a WoRMS update).
 
@@ -159,7 +159,7 @@ def candidate_names(row) -> list[str]:
 # ----------------------------------------------------------------------------------------------- WoRMS
 # Some names make the WoRMS server answer HTTP 500 (or time out) for the whole batch (found 2026-12-13: the real run
 # stopped after 17 min, the rerun after 5 min). A batch that still fails after the retries is asked again name by name; names that fail on
-# their own count as "no record" and are listed in WORMS_ERRORS (they then go through taxamatch / the manual file).
+# their own count as "no record" in this run, are listed in WORMS_ERRORS and are not cached (since 2026-12-20).
 WORMS_ERRORS = Path(__file__).resolve().parent / "gbif_aphiaid_worms_errors.csv"   # main() puts it in --log-dir
 _worms_failed: list[dict] = []
 MAX_WORMS_FAILED = 25      # more failures = WoRMS down: stop instead of caching hundreds of false misses
@@ -321,7 +321,11 @@ def name_route(pairs: pd.DataFrame, parser: pd.DataFrame, cache_path: Path) -> p
     if new_rows:
         cache = pd.concat([cache, pd.DataFrame(new_rows, dtype="string")], ignore_index=True)
         cache = cache.drop_duplicates(["canonical", "phylum"], keep="last")
-        cache.to_csv(cache_path, index=False)
+        # a failed call is not an answer: these names are used as they are in this run, but asked again in the next one
+        failed = {f["name"] for f in _worms_failed}
+        unsure = {(c, ph) for cands, ph in todo if failed & set(cands) for c in cands}
+        answered = [(c, p) not in unsure for c, p in zip(cache["canonical"], cache["phylum"].fillna(""))]
+        cache[answered].to_csv(cache_path, index=False)
     lookup = {(c, p): r for c, p, r in zip(cache["canonical"], cache["phylum"].fillna(""), cache.to_dict("records"))}
     out = []
     for name, ph, cands in zip(pairs["acceptedScientificName"], pairs["phylum_key"], pairs["candidates"]):
@@ -342,6 +346,9 @@ def lsid_route(ids: list[int], cache_path: Path) -> pd.DataFrame:
     """AphiaID from scientificNameID -> its valid AphiaID."""
     cols = ["AphiaID", "scientificname", "status", "valid_AphiaID", "phylum", "retrieved"]
     cache = read_cache(cache_path, cols)
+    # ids that WoRMS did not know are asked again after MISS_RETRY_DAYS
+    retry_before = (dt.date.today() - dt.timedelta(days=MISS_RETRY_DAYS)).isoformat()
+    cache = cache[~(cache["status"].eq("not in WoRMS") & (cache["retrieved"] < retry_before)).fillna(False)]
     todo = sorted(set(map(str, ids)) - set(cache["AphiaID"].dropna()))
     print(f"WoRMS by AphiaID: {len(ids) - len(todo):,} ids from the cache, {len(todo):,} to look up")
     rows = fetch_ids(todo)
@@ -418,6 +425,15 @@ def clean_publisher_name(text) -> tuple[str | None, str]:
     return RANK_PREFIX.sub("", name), ""
 
 
+def taxon_parts(text) -> list[str]:
+    """The taxa of a name that holds more than one: "Cossura longocirrata/pygodactylata" -> both species of Cossura. A part that is
+    only an epithet gets the genus of the first part."""
+    name = " ".join(urllib.parse.unquote(text).replace("\xa0", " ").replace("_", " ").split())
+    parts = [p.strip() for p in re.split(r"[/|+]|\bor\b", name) if p.strip()]
+    genus = parts[0].split()[0] if parts else ""
+    return [f"{genus} {p}" if re.fullmatch(r"[a-zë-]{3,}", p) else p for p in parts]
+
+
 def norm_phylum(value) -> str:
     value = value.lower() if isinstance(value, str) else ""
     return SAME_PHYLUM.get(value, value)
@@ -482,6 +498,20 @@ def publisher_records(names: list[str], cache_path: Path) -> dict[str, dict]:
 MISUSED = re.compile(r"\bsensu\b|\bauct\b|\bnon\b|\bnot\b|misspelling", re.I)   # WoRMS records of names used for another species
 UNCERTAIN = {"taxon inquirendum", "nomen dubium", "uncertain", "unassessed", "temporary name"}
 TO_DECIDE = "TO DECIDE: "
+SEVERAL_TAXA = "more than one taxon in the name"
+
+
+def shared_group(ids: list[int]) -> tuple[int, str] | None:
+    """(AphiaID, "rank name") of the lowest group that holds all these taxa, from the WoRMS classification; None when there is none."""
+    lines = []
+    for i in ids:
+        line, node = [], http_json(f"{WORMS}/AphiaClassificationByAphiaID/{i}")
+        while node:
+            line.append((int(node["AphiaID"]), f"{node.get('rank')} {node.get('scientificname')}"))
+            node = node.get("child")
+        lines.append(line)
+    shared = [x for x in lines[0] if all(x in line for line in lines[1:])] if lines and all(lines) else []
+    return shared[-1] if shared else None
 
 
 def fold(text) -> str:
@@ -585,6 +615,22 @@ def publisher_route(pairs: pd.DataFrame, parser: pd.DataFrame, cache_path: Path)
             return None
         found = candidate_names(parser.loc[name].to_dict())
         return found[0] if found else None
+    # names with more than one taxon: GBIF takes one of them
+    several = {n: taxon_parts(n) for n, (_, why) in cleaned.items() if why == "more than one taxon"}
+    parts = {p: canonical(p) for ps in several.values() for p in ps}
+    part_records = publisher_records(sorted({c for c in parts.values() if c}), cache_path)
+
+    def taxa_of(name, phylum):
+        """Accepted AphiaIDs of the taxa in the name, in this phylum (parts that WoRMS does not know are left out)."""
+        ids = {}
+        for part in several[name]:
+            records = [x for x in part_records.get(parts[part], {}).get("exact", [])
+                       if norm_phylum(x.get("phylum")) == norm_phylum(phylum) != "" and x.get("status") not in LSID_SKIP_STATUS]
+            best, _ = pick_record(records, None)
+            if best is not None:
+                ids[valid_id(best)] = f"{best['AphiaID']} {best['scientificname']} {best.get('authority') or ''} [{best['status']}] -> " \
+                                      f"{valid_id(best)} {best.get('valid_name') or ''}"
+        return ids
     rows = []
     for r in pairs.to_dict("records"):
         name, why = cleaned.get(r["verbatimScientificName"], (None, "no publisher name"))
@@ -607,6 +653,10 @@ def publisher_route(pairs: pd.DataFrame, parser: pd.DataFrame, cache_path: Path)
                                           out["acceptedScientificName"])]
     out["pub_rule"] = [x[1] for x in chosen]
     out["pub_others"] = [x[2] for x in chosen]
+    for i, (name, ph) in enumerate(zip(out["verbatimScientificName"], out["phylum"])):
+        taxa = taxa_of(name, ph) if name in several else {}
+        if len(taxa) > 1:                       # the parts are not names of the same taxon
+            out.loc[i, ["pub_text", "pub_rule", "pub_others"]] = [" ".join(str(name).split()), TO_DECIDE + SEVERAL_TAXA, "; ".join(taxa.values())]
     out["aphiaID_pub"] = pd.array([valid_id(x[0]) if x[0] else None for x in chosen], dtype="Int64")
     for col, key in (("pub_matched", "scientificname"), ("pub_authority", "authority"), ("pub_status", "status"), ("pub_rank", "rank"),
                      ("pub_valid_name", "valid_name")):
@@ -646,7 +696,7 @@ def apply_decisions(detail: pd.DataFrame, path: Path) -> pd.DataFrame:
         gbif_aphiaID=("aphiaID_name", id_list), gbif_taxon=("name_matched", joined))
     rows = rows.join(every).sort_values("records", ascending=False)
     rows["reason"] = rows["reason"].str.replace(TO_DECIDE, "", regex=False)
-    rows[["suggestion", "suggestion_why"]] = [decisions.suggest(r) for r in rows.to_dict("records")]
+    rows[["suggestion", "suggestion_why"]] = [decisions.suggest(r, shared_group) for r in rows.to_dict("records")]
     added = decisions.append_new(rows, path)
     stop(f"{len(rows)} publisher's names ({rows['records'].sum():,} records) that WoRMS does not settle have no decision yet ({added} new).",
          Path(path).as_posix(), "Filter column decision on empty cells; type an AphiaID, or gbif (GBIF's accepted name decides).", 8)
@@ -680,17 +730,20 @@ def main(argv=None):
     for col in ("sourceID", "datasetKey", "acceptedScientificName", "verbatimScientificName", "phylum"):
         if col not in df.columns:
             sys.exit(f"Column {col} missing in {args.final}")
-    harvest = pd.read_parquet(args.harvest, columns=["gbifID", "scientificNameID", "scientificName"])
+    harvest = pd.read_parquet(args.harvest, columns=["gbifID", "scientificNameID", "taxonID", "scientificName"])
     harvest["gbifID"] = harvest["gbifID"].astype("string")
     harvest = harvest.drop_duplicates("gbifID")
     sid = df["sourceID"].astype("string")
-    lsid_text = sid.map(harvest.set_index("gbifID")["scientificNameID"])
+    lsid_text, taxon_text = (sid.map(harvest.set_index("gbifID")[c]) for c in ("scientificNameID", "taxonID"))
     gbif_match = sid.map(harvest.set_index("gbifID")["scientificName"]).astype("string")
     not_found = int((~sid.isin(harvest["gbifID"])).sum())
     if not_found:
         sys.exit(f"{not_found:,} records of {args.final} are not in {args.harvest} (gbifID = sourceID)")
     lsid = lsid_text.map(lsid_from_text).astype("Int64")
-    print(f"records with a WoRMS id in scientificNameID: {int(lsid.notna().sum()):,} "
+    from_taxon_id = lsid.isna() & taxon_text.map(lsid_from_text).notna()
+    lsid = lsid.fillna(taxon_text.map(lsid_from_text).astype("Int64"))
+    print(f"records with a WoRMS id only in taxonID: {int(from_taxon_id.sum()):,}")
+    print(f"records with a WoRMS id in scientificNameID or taxonID: {int(lsid.notna().sum()):,} "
           f"({lsid.notna().mean():.1%}; {lsid.nunique():,} ids)")
 
     # route 1: LSID
@@ -713,7 +766,9 @@ def main(argv=None):
         to_parse |= set(pd.read_excel(args.manual)["acceptedScientificName"].dropna().astype(str).str.strip())
     verbatim = df["verbatimScientificName"].astype("string")
     to_parse |= set(gbif_match[need].dropna().unique())
-    to_parse |= {c for c in (clean_publisher_name(n)[0] for n in verbatim[need].dropna().unique()) if c}
+    for n in verbatim[need].dropna().unique():
+        name, why = clean_publisher_name(n)
+        to_parse |= {name} if name else set(taxon_parts(n)) if why == "more than one taxon" else set()
     parser = canonical_names(sorted(to_parse), cache_dir / "name_parser_cache.csv")
     by_name = name_route(pairs, parser, cache_dir / "worms_name_cache.csv")
     key = pd.DataFrame({"acceptedScientificName": names, "phylum": phylum})

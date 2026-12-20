@@ -35,6 +35,7 @@ NOMENCLATURE = ROOT / "Validate_nomenclature" / "validated_nomenclature_manual.x
 NOMENCLATURE_NEW = ROOT / "Validate_nomenclature" / "validated_nomenclature_new.xlsx"
 GROUPS = ROOT / "Functional_groups" / "functional_groups_manual.xlsx"
 GROUPS_NEW = ROOT / "Functional_groups" / "functional_groups_new.xlsx"
+WORMS_IDS = ROOT / "GBIF" / "worms_aphiaid_cache.csv"     # AphiaID -> accepted AphiaID, as step 8 got it from WoRMS
 COLUMNS = ["decision", "decided_by", "worms_info", "suggestion"]
 NUMBERS = {"AphiaID", "aphiaID", "valid_AphiaID", "taxonRankID", "parentNameUsageID", "originalNameUsageID", "isMarine", "isBrackish",
            "isFreshwater", "isTerrestrial", "isExtinct"}
@@ -105,6 +106,24 @@ def add_taxa():
     if lost:
         raise SystemExit(f"Error: WoRMS gave no record for {len(lost)} AphiaIDs: {lost[:20]}\nWHAT TO DO: run python run_pipeline.py --from 10 again "
                          f"(often WoRMS just did not answer). If it stays, add a row by hand to {NOMENCLATURE.relative_to(ROOT).as_posix()}.")
+
+
+def outdated(table, cache=WORMS_IDS):
+    """Taxa that this file calls accepted, but for which WoRMS gave step 8 another accepted taxon: the GBIF records have the new name, the
+    other records the old one. Only a message: the refresh settles it (Validate_nomenclature/worms_refresh_apply.py)."""
+    if not cache.exists():
+        return pd.DataFrame()
+    worms = pd.read_csv(cache, dtype="string").drop_duplicates("AphiaID", keep="last")
+    worms = worms.assign(**{c: pd.to_numeric(worms[c], errors="coerce") for c in ("AphiaID", "valid_AphiaID")}).dropna(subset=["valid_AphiaID"])
+    table = table.assign(**{c: pd.to_numeric(table[c], errors="coerce") for c in ("AphiaID", "valid_AphiaID")})
+    both = table[["AphiaID", "scientificname", "valid_AphiaID"]].merge(worms[["AphiaID", "valid_AphiaID", "status"]], on="AphiaID", suffixes=("", "_worms"))
+    both = both[both["valid_AphiaID"].notna() & both["valid_AphiaID"].ne(both["valid_AphiaID_worms"])
+                & both["status"].ne("not in WoRMS")]
+    if len(both):
+        print(f"NOTE: WoRMS has another accepted taxon now for {len(both)} taxa of {NOMENCLATURE.name}, e.g. "
+              f"{', '.join(both['scientificname'].astype(str).head(8))}. The same species can be in the data under two names. "
+              "To update the file: see the top of Validate_nomenclature/worms_refresh_apply.py")
+    return both
 
 
 def add_groups():
@@ -223,6 +242,7 @@ if __name__ == "__main__":
     if command == "add-taxa":
         add_taxa()
         update()
+        outdated(read_nomenclature())
     elif command == "add-groups":
         add_groups()
         check()

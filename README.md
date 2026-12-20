@@ -143,9 +143,12 @@ with `harvest` = x (large groups such as birds, fish and insects) are also left 
 Sheet `exceptions` lists taxa inside a rule's group that are kept (e.g. Arachnida, except the marine mites Halacaridae).
 Prefer rules for whole groups. Sheet `covered` is a record only: rules that a rule for a higher group made unnecessary.
 
+**Names that WoRMS has changed:** step 10 prints a note. `Validate_nomenclature/worms_refresh_apply.py` then updates the nomenclature file (commands at its top).
+
 Record errors found in the source data in `SOURCE_ERRORS.md`. Position and depth corrections go in
-`Corrections/record_corrections_manual.xlsx` (applied in steps 9 and 17). Single records that must be removed go in
-`Corrections/record_removals_manual.xlsx`, one row per record with `decision` = `remove` (applied in step 9). A record that is in both GBIF and OBIS
+`Corrections/record_corrections_manual.xlsx` (applied in steps 9 and 17), and so do wrong AphiaIDs of one name in a dataset
+(column `verbatimScientificName`). Single records that must be removed go in
+`Corrections/record_removals_manual.xlsx`, one row per record with `decision` = `remove`, or `flag` to keep the record with a flag (applied in step 9). A record that is in both GBIF and OBIS
 needs a row for each, because otherwise the copy takes its place. Step 9 stops when a listed record has got another position in the source.
 
 # Data availability

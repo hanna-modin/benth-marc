@@ -187,7 +187,9 @@ CB-20. **AphiaIDs of a name that another author gave to another animal (homonyms
 - Error (suspected): *Leucon* Krøyer, 1846 (110414) is a common Arctic cumacean; *Leucon* Uljanin, 1870 is a junior homonym of it.
   *Nucula tenuis* (Montagu, 1808) is *Ennucula tenuis* (140584); Powell's species has its type locality in New Zealand.
 - Evidence: the WoRMS records and distributions (REST API, 2026-12-20). Not confirmed by the data holders.
-- BENTH-MARC: not changed yet.
+- Also "Musculus" as *Tellina* (138533) in Laptev Sea Transdrift II (Syomin), 3; see OG-61.
+- BENTH-MARC: from the next run on corrected to 110414 and 140584 (`Corrections/record_corrections_manual.xlsx`, 2026-12-20; 41 and 10 records at
+  the merge), *Musculus* to 138225 (user 2026-12-20: apply).
 - Status: not reported.
 
 ## PANGAEA
@@ -944,9 +946,8 @@ OG-60. **Benthos of the White Sea - A database (GBIF 7e4c7911-9c46-46cf-8904-566
     is 140449 (accepted).
 - Evidence: the records; WoRMS (REST API, 2026-12-12 and 2026-12-20). GBIF marks the first with SCIENTIFIC_NAME_AND_ID_INCONSISTENT, the
   second with SCIENTIFIC_NAME_ID_NOT_FOUND. Not confirmed by the publishers: the variety *arctica* could be meant.
-- BENTH-MARC: the publisher's id wins over the name (`GBIF/gbif_aphiaid.py`), so the final file of 2026-12-18 has the 105 as *Yoldiella
-  lenticula* and the 46 as *Dacrydium viviparum*. Not changed yet (suggestion: a review list of ids whose WoRMS name differs from the
-  publisher's name).
+- BENTH-MARC: the final file of 2026-12-18 has the 105 as *Yoldiella lenticula* and the 46 as *Dacrydium viviparum*. From the next run on corrected
+  to 141987 and 140449, also in the OBIS copy (`Corrections/record_corrections_manual.xlsx`, 2026-12-20).
 - Status: not reported.
 
 OG-61. **WoRMS ids or names of a homonym in OBIS and GBIF datasets (found 2026-12-20).** (to check)
@@ -960,7 +961,11 @@ OG-61. **WoRMS ids or names of a homonym in OBIS and GBIF datasets (found 2026-1
   - "Halecium robustum" from the Aleutians as *Halecium lankesterii* (117592, Pieper's name) instead of *H. harrimani* (284734, Nutting's
     name): OBIS NMNH Invertebrate Zoology Collections 1. GBIF has *H. harrimani* for this name in the NMNH dataset.
 - Evidence: WoRMS (REST API, 2026-12-20); the GBIF dataset in the first point has 18 records of three *Leucon* species that are all Cumacea.
-- BENTH-MARC: not changed yet. The 4 GBIF records with "Leucon [Platyhelminthes]" are in `GBIF/publisher_names_manual.xlsx`.
+  - To check: "Musculus" as *Tellina* (138533) instead of the mussel genus *Musculus* (138225): NaGISA Project (OBIS
+    0c59dc30-4b06-4572-addc-155042f81fd0, GBIF 6d28a527-bf84-4e58-b133-0e60987b5e7c) 93 each. The publisher's id 876764 is a homonym that WoRMS places in *Tellina*.
+    That the mussel is meant is an assumption (the usual meaning of the name): the least certain of the corrections of 2026-12-20.
+- BENTH-MARC: the first three are corrected from the next run on (`Corrections/record_corrections_manual.xlsx`, 2026-12-20; all copies at the merge, so more
+  records than above). The 4 GBIF records with "Leucon [Platyhelminthes]" are in `GBIF/publisher_names_manual.xlsx`. *Musculus*: corrected too (user 2026-12-20: apply).
 - Status: not reported.
 
 OG-62. **Museum records placed in the Arctic by a wrong sign or swapped coordinates (found 2026-12-20).**
@@ -977,7 +982,8 @@ OG-62. **Museum records placed in the Arctic by a wrong sign or swapped coordina
     63.5, -64.833333 (Baffin Island), a species of Chile; perhaps 63.5 S. The record has no locality.
 - Evidence: the locality text of the records (GBIF harvest of 2026-12-18); WoRMS distributions.
 - BENTH-MARC: the *Cinachyra* record is removed from the next run on (user decision 2026-12-20: rule *Cinachyra barbata* in
-  `Filters/taxon_removals_manual.xlsx`). The *Orchestia* record is in the final file of 2026-12-18, not removed yet. The other three are not in it.
+  `Filters/taxon_removals_manual.xlsx`). The *Orchestia* record is removed in step 9 from the next run on (user decision 2026-12-20). The other three are
+  not in the final file.
 - Status: not reported.
 
 OG-63. **Antarctic museum records placed in the Arctic: the minus sign of the latitude is missing (found 2026-12-20).**
@@ -1007,7 +1013,7 @@ OG-63. **Antarctic museum records placed in the Arctic: the minus sign of the la
   *Cornulum antarcticum*, *Nacella polaris*). None of the 64 has GBIF's issue PRESUMED_NEGATED_LATITUDE, so the check of OG-52 does not see them. The
   original labels were not checked.
 - To check: Malacology Collection, Academy of Natural Sciences of Philadelphia (86b50d88-f762-11e1-a439-00145eb45e9a, doi 10.15468/xp1dhx),
-  4422551318, *Chlamys islandica* at 63.348, -52.666 (West Greenland) with locality Ross Sea: an Arctic species, so probably the locality is wrong.
+  4422551318, *Chlamys islandica* at 63.348, -52.666 (West Greenland) with locality Ross Sea: an Arctic species, so probably the locality is wrong. Copy in OBIS: e5fac3c9-8aa4-4b3c-9f2f-648bd781a0d0. Kept and flagged from the next run on (user decision 2026-12-20).
 - Not an error: "Antarctic Hamn", "Antarctichamna" and "Antarctic Sund" are places in East Greenland.
 - Found with a search for Antarctic place names in `locality`. A later search in the other text fields, also in OBIS: OG-64.
 - Copies in OBIS: the four type localities are also in OBIS b74b429a-4052-4f5b-bff3-fe0b5a2e8669.
@@ -1041,6 +1047,40 @@ OG-64. **More records from the Southern Ocean placed in the Arctic, found in oth
   way. CRITTERBASE and OGSL were not searched.
 - BENTH-MARC: the 12 records and their 5 copies are removed in step 9 from the next run on (`Corrections/record_removals_manual.xlsx`, user
   decision 2026-12-20).
+- Status: not reported.
+
+OG-65. **WoRMS ids that belong to another animal than the name in the same record (found 2026-12-20).** (to check)
+The letters a-i are the numbers in column `source` of `Corrections/record_corrections_manual.xlsx` and in `flaggedComment` of the corrected records.
+- Where the ids come from: the publisher delivers name and WoRMS id (`scientificNameID`) as two fields; in the OBIS and GBIF records the wrong id is already in
+  the publisher's field. OBIS and GBIF mostly follow the id ("Cumacea" is shown as Monstrilloida); GBIF flags most of them
+  SCIENTIFIC_NAME_AND_ID_INCONSISTENT. For the CRITTERBASE records it is not known who entered the id.
+- Why the name is taken as right (assumption, except in b): a wrong number is easily overlooked, a wrong name is not. Evidence per dataset below.
+- Records at the merge, name: id in the source (its taxon) -> right id:
+  - **OG-65a** Macrofauna associated with submarine groundwater discharge ... (GBIF df5a517f-e1b6-4a3a-b2a6-c6c9da38e7f1, 25 records; OBIS
+    0f233b7c-9247-40a8-a35f-3ea375f0942c, 21). 11 names in one dataset, so probably something went wrong when the id column was filled in:
+    Ophiuroidea: 123081 (Crinoidea) -> 123084. Ophiuridae: 123257 (*Tethyaster*) -> 123200. Thyasiridae: 138549 (*Thracia*) -> 219.
+    Phyllodocidae sp.: 941 (Pholoinae) -> 931. Polynoidae: 948 (Syllidae) -> 939. Orbiniidae: 129419 (*Naineris*) -> 902.
+    *Aricidea quadrilobata*: 130141 (*Goniada norvegica*) -> 734529. *Axinopsida orbiculata*: 138551 (*Axinus*) -> 141652. Cumacea: 1106 (Monstrilloida) -> 1137.
+    *Leucon nasica*: 110232 (*Protoperidinium mediterraneum*, a dinoflagellate; only in the GBIF copy) -> 110618.
+    *Lumbrineris mixochaeta*: 130256 (*Cenogenus brevipes*, accepted id 333182) -> 130250.
+  - **OG-65b** Marine soft-bottom polychaete assemblages from the east coast ... (GBIF 99bf8c29-6963-43e9-91b3-e3dacf254e22, OBIS
+    ed2e3dcf-1aa0-445a-926e-2043a437c8d2), 9 each. "Pectinidae" (scallops, 213): 980 (Pectinariidae, polychaetes). Here the NAME is probably wrong and the id
+    right: all 497 records in the GBIF copy are annelids by their id, the title says polychaetes, and other family names are misspelled ("Eucinidae", "Nereidae").
+  - **OG-65c** IceAGE Isopoda (CRITTERBASE Brix et al 2019 Isopoda, GBIF d9d10838-a90f-4622-8ab0-9fdea67b9ba6, OBIS cd1f299a-929a-4a51-b59e-bd5417d65d9c), 5 each.
+    Paramunnidae: 387313 (*Paramunida*, a squat lobster) -> 118266. A dataset of isopods, and Paramunnidae are isopods.
+  - **OG-65d** NMNH Invertebrate Zoology (OBIS 89e23fc8-3f61-4480-9de3-358fe6eefe0b), 6. Terebellidae: 532214 (Seraphsidae, snails, accepted id 411720) -> 982.
+  - **OG-65e** AMBON epifauna 2023 (GBIF f2d6ce68-d708-43f4-b6d7-4bc5db7f335e, OBIS 2007796b-776d-4892-aaea-eebb21ab8b05), 3 each. *Distaplia alaskensis*: 181923
+    (*Diastylis alaskensis*, also in the dataset with this id) -> 250424. The publisher's class is Ascidiacea, which fits the name.
+  - **OG-65f** DFO Arctic epifauna trawl (GBIF c4d84327-4073-4b12-8657-a20673e6f05b, OBIS da68703a-f136-4f93-8f4d-435464ea94ed), 1 each. *Stephanasterias albula*:
+    103105 (*Stegocephalus inflatus*, an amphipod, also in the dataset with this id) -> 123808. The publisher's class is Asteroidea, which fits the name.
+  - **OG-65g** COMARGIS (OBIS f3d7798e-7bf2-4b85-8ed4-18f2c1849d7d), 2. *Owenia* sp.: 129247 (*Kirkegaardia*, accepted id 884676) -> 129427: two digits swapped.
+  - **OG-65h** UNIS AB-202 (GBIF 3e16489a-aec3-47bd-b296-93c6ee3e9985), 2. *Beroe cucumis*: 150457 (*Onchidoris bilamellata*, a sea slug, also in the dataset with
+    this id) -> 106358. In one of the two records the publisher's phylum is Ctenophora, which fits the name.
+  - **OG-65i** Natural history museum data on Canadian Arctic marine benthos (GBIF eaf9401e-a5e3-4a27-89ad-2d6ac6559167), 1. *Heterocyprideis sorbyana*: 141317
+    (*Onoba mighelsii*, a snail) -> 127991.
+- Evidence: the records (harvest of 2026-12-18); WoRMS (REST API, 2026-12-20). Not confirmed by the publishers.
+- BENTH-MARC: 32 of the 34 rows have decision `apply` (user 2026-12-20), so the ids are corrected in step 9 from the next run on. The two rows of OG-65b have decision
+  `keep`: the records stay Pectinariidae.
 - Status: not reported.
 
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
@@ -1093,6 +1133,13 @@ WO-2. ***Mancikellia divae* (706613) has isExtinct = 1** (found 2026-12-20). (to
 - Evidence: the WoRMS record (REST API, 2026-12-20) and the collection dates.
 - BENTH-MARC: M. divae is removed by the fossil rule (`Validate_nomenclature/validated_nomenclature_manual.xlsx`). The 17 records are in
   `GBIF/publisher_names_manual.xlsx`, where the genus (156233) is suggested.
+- Status: not reported.
+
+WO-3. ***Neptunea denselirata* (423556) has isExtinct = 1** (found 2026-12-20 by `Filters/taxon_filter_check.py` after the WoRMS refresh). (to check)
+- Records: 9 in the final file of 2026-12-18 (GBIF, imr_mareano_beamtrawl, 2013-2021); 23 before the deduplication.
+- Error (suspected): the species is recorded in Mareano's beam trawls in recent years. Not checked whether the specimens were alive.
+- Evidence: the WoRMS record (REST API, 2026-12-20; the flag was empty in 2026-12 before the refresh) and the dates.
+- BENTH-MARC: kept; step 12 asks for a decision.
 - Status: not reported.
 
 ## LME boundaries (PAME / CAFF; abds@caff.is, pame@pame.is)

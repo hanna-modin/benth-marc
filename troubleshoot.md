@@ -258,20 +258,21 @@ west Iceland), 37 at GBIF's position again (Swedish Museum 30, NMNH 5, Santa Bar
 ## Review of gbif_aphiaid.py (2026-12-20)
 
 Numbers: final file of 2026-12-18. Fixed = changed in the code and tested on scratch copies; NOT in the data until a run from step 8.
+The open findings were fixed later the same day, with 5 decided by the user.
 
 | # | Finding | Records | State |
 |---|---|---|---|
 | 1 | GBIF matched the publisher's name only to a higher group; as phylum-only records they were removed at step 17 | 2,427 lost | fixed |
 | 2 | The same, but kept with a too coarse name (*Pista*, *Eumida*, *Harmothoe*, *Scoloplos*) | 8,071 | fixed |
 | 3 | Wrong species: "Thyasira gouldi" -> *T. tokunagai* 1,463; "Nucula tenuis" -> *Pronucula tenuis* 84 | 1,547 | fixed / decision in the manual file |
-| 4 | Nine taxa under two accepted ids: the nomenclature file was not refreshed, the step that applies `worms_refresh_review.xlsx` does not exist | 24,706 | open |
-| 5 | Species complexes are reduced to the genus | 6,184 | open, user decides |
-| 6 | Rows of `gbif_missing_aphiaID_manual.xlsx` override better ids (*Latrunculia*, *Tetilla villosa*) | 640 | open |
+| 4 | Nine taxa under two accepted ids: the nomenclature file was not refreshed, the step that applies `worms_refresh_review.xlsx` does not exist | 24,706 | fixed: `Validate_nomenclature/worms_refresh_apply.py` (new); refresh of 2026-12-20 applied: 289 taxa updated, 68 with another accepted taxon, 46 without one in WoRMS left as they were. Step 10 prints a note when step 8 got newer names than the file |
+| 5 | Species complexes are reduced to the genus | 6,184 | stays so (user decision 2026-12-20) |
+| 6 | Rows of `gbif_missing_aphiaID_manual.xlsx` override better ids (*Latrunculia*, *Tetilla villosa*) | 640 | fixed: the two rows corrected; names decided in `publisher_names_manual.xlsx` are no longer overridden or removed (28 records stay) |
 | 7 | GBIF matched a similar name of another group (Gammaridea, Lysianassoidea, Terebellida, *Paraonis*) | about 300 | mostly fixed, rest in the manual file |
-| 8 | Wrong WoRMS ids of the publisher (SOURCE_ERRORS OG-60) | 151 | open |
-| 9 | WoRMS ids in `taxonID` are not read | 1,799, of which 81 would change | open |
-| 10 | Two species in one name | 60 | open |
-| 11 | Route of GBIF's name: a failed WoRMS call is cached as "no match" for 30 days | none known | open (the new route does not do this) |
+| 8 | Wrong WoRMS ids of the publisher (SOURCE_ERRORS OG-60) | 151 | fixed: `Corrections/record_corrections_manual.xlsx` can now match on the name; with the homonyms (CB-20, OG-61) 414 records. 37 rows found later (CB-20, OG-61, OG-65): 35 apply, 2 keep (user 2026-12-20) |
+| 9 | WoRMS ids in `taxonID` are not read | 1,799, of which 81 would change | fixed, but changes nothing in kept datasets: fix 1 had already settled them (68 records change, all in removed datasets) |
+| 10 | Two species in one name | 103 | fixed: they go to `publisher_names_manual.xlsx` with the lowest shared group as suggestion; the 8 names are decided as suggested |
+| 11 | Route of GBIF's name: a failed WoRMS call is cached as "no match" for 30 days | none known | fixed: failed calls are not cached, ids unknown to WoRMS are asked again after 30 days |
 
 **The fix:** the publisher's own name is looked up in WoRMS before GBIF's accepted name; only for records without a usable publisher id, in kept
 datasets, and only a WoRMS record in the same phylum. Names that WoRMS does not settle: 121 names, 2,031 records, in
@@ -280,6 +281,14 @@ datasets, and only a WoRMS record in the same phylum. Names that WoRMS does not 
 **Expected in the next run from step 8:** about 16,500 GBIF records get another AphiaID, about 12,500 of them in the final file; up to 2,367 records
 removed at step 17 may come back (estimate from the rules). Among these look at *Isurus* (shark, 75), Diplostraca (88), *Temora* (15) and
 Balanomorpha / Harpacticoida of Arctic Ocean Diversity (651; maybe plankton samples). New taxa will stop step 11.
+
+**Decisions the next run will ask for** (found with the sample run of 2026-12-20; the full data may give more). Claude's suggestions, not decided:
+- Step 11, `Validate_nomenclature/validated_nomenclature_manual.xlsx`: *Nymphon nipponense* var. *kamchaticum* (379208) keep, as the other 44 *Nymphon* taxa (the file
+  suggests remove, because WoRMS gives all sea spiders as parasitic); *Lebbeus vicinus vicinus* (515745) keep; *Dioctophyme renales* (1771826) remove, a parasite;
+  *Ligia* (146998) remove, a shore isopod, none in the final file of 2026-12-18. The file says "parasitic" for *Ligia*, but WoRMS says only "not applicable":
+  the text of the suggestion in `taxa_decisions.py` is wrong there (not fixed).
+- Step 12, `Filters/taxon_filter_manual.xlsx`: *Neptunea denselirata* keep (SOURCE_ERRORS WO-3).
+- To check by the user: the 8 names with two taxa at the end of `GBIF/publisher_names_manual.xlsx` (103 records), decided by Claude as the lowest shared group.
 
 ## Next review: where to look (updated 2026-12-20, after the review of gbif_aphiaid.py)
 

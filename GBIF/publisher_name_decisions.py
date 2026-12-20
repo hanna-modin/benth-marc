@@ -1,7 +1,8 @@
 """Publisher's names that WoRMS does not settle: GBIF/publisher_names_manual.xlsx (since 2026-12-20, user).
 
 Called by GBIF/gbif_aphiaid.py (step 8). It looks up the publisher's own name in WoRMS before GBIF's accepted name. Where WoRMS has
-several taxa for the name, no valid name, an uncertain name, another author or only a similar spelling, the name is appended to the
+several taxa for the name, no valid name, an uncertain name, another author or only a similar spelling, or where the name holds more than
+one taxon ("Cossura longocirrata/pygodactylata"), the name is appended to the
 file and step 8 stops until it has a decision:
 
 decision  = an AphiaID   these records get this AphiaID
@@ -58,9 +59,23 @@ def read_decisions(path):
     return table
 
 
-def suggest(row):
-    """(suggestion, why) for a new row, from WoRMS and GBIF only; (None, None) when they do not point to one answer."""
+def decided_names(names, phyla, path):
+    """True for records whose publisher's name (verbatimScientificName) has an AphiaID as decision."""
+    from gbif_aphiaid import clean_publisher_name
+    table = read_decisions(path)
+    keys = set(table.loc[table["decision"].ne("gbif").fillna(False), "key"])
+    names = pd.Series(list(names), dtype="string")
+    cleaned = names.map({n: clean_publisher_name(n)[0] or " ".join(n.split()) for n in names.dropna().unique()})
+    return row_key(cleaned, phyla).isin(keys).to_numpy(bool)
+
+
+def suggest(row, shared_group=None):
+    """(suggestion, why) for a new row, from WoRMS and GBIF only; (None, None) when they do not point to one answer.
+    shared_group: function that gives the lowest shared group of several AphiaIDs (only for names with more than one taxon)."""
     valid = {part.split("] -> ")[1].split()[0] for part in str(row["worms_candidates"]).split("; ") if "] -> " in part}
+    if row["reason"].startswith("more than one") and shared_group:
+        group = shared_group(sorted(int(v) for v in valid))
+        return (str(group[0]), f"lowest group that holds all taxa of the name: {group[1]}") if group else (None, None)
     if row["reason"].startswith("several") and row["gbif_aphiaID"] in valid:
         return "gbif", "GBIF's taxon is one of the WoRMS candidates"
     if row["reason"].startswith("uncertain") and " " in row["publisher_name"]:
