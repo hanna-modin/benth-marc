@@ -35,6 +35,10 @@ from the harvest metadata (Datasets/datasets_GBIF_OBIS.xlsx), the GBIF/OBIS reco
 
 API answers are cached in Final/dataset_metadata_cache.json (in git; entries older than MAX_CACHE_AGE_DAYS are
 fetched again, so a rerun at intervals gets current metadata).
+
+Fixed 2026-12-21 (review, troubleshoot.md): rows of datasets that left the data keep their last automatic values in sheet
+`automatic` (before, the next run took all their cells as the curator's); a curator DOI that is not a dataset DOI gets an issue
+text; rightsHolderBasis "stated by the source" for values from the CRITTERBASE or OGSL tables; cache age 90 days.
 """
 
 from __future__ import annotations
@@ -56,7 +60,7 @@ MANUAL_PATH = Path("Final/datasets_metadata_manual.xlsx")
 # Values found by hand (strong evidence, but not by an exact rule): shown in the manual file's column `suggestion`;
 # the curator accepts one by copying it into the curator column. Columns: datasetKey, column, value, evidence.
 SUGGESTIONS_PATH = Path("Final/datasets_metadata_suggestions.csv")
-MAX_CACHE_AGE_DAYS = 365
+MAX_CACHE_AGE_DAYS = 90  # 365 until 2026-12-21: a rerun within a year missed changed licences and new DOIs
 USER_AGENT = "BENTH-MARC dataset metadata (https://doi.org/10.5281/zenodo.20782806)"
 
 COLUMNS = [
@@ -99,6 +103,8 @@ RELATION_TYPES = ("IsSupplementTo", "IsDescribedBy", "IsDocumentedBy")
 # the basis is written to rightsHolderBasis (manual file) and the sources sheet.
 RIGHTS_HOLDER_BASIS = {1: "stated in the records", 2: "owner named in the dataset metadata",
                        3: "owner institution", 4: "dataset creators", 5: "publisher"}
+# level 1 for CRITTERBASE and OGSL: the value comes from their dataset tables, not from records (2026-12-21)
+STATED_BY_SOURCE = "stated by the source"
 # Publishers that host data for others (OBIS nodes, data services): never taken as rightsHolder.
 HOSTING_PUBLISHERS = (
     "vlaams instituut voor de zee", "flanders marine institute", "intergovernmental oceanographic commission",
@@ -675,6 +681,10 @@ def complete_datasets(datasets_df: pd.DataFrame, fetcher: Fetcher | None = None,
                 if not d or r["DOI"] == d:
                     continue
                 kind, info = classify_doi(f, d)
+                if s.startswith("curator") and kind != "dataset":
+                    # the curator's value is applied anyway (below); say that it breaks the rule (user decision 2026-12-11)
+                    note_issue(key, f"the curator's DOI {d} is not a dataset DOI ({info or 'known to neither DataCite nor Crossref'}): "
+                                    "DOI should be the dataset's own, a paper's DOI belongs in relatedPublicationDOI")
                 if kind == "dataset" and not r["DOI"]:
                     r["DOI"], origin["DOI"] = d, s
                 elif kind == "publication":
@@ -856,7 +866,7 @@ def complete_datasets(datasets_df: pd.DataFrame, fetcher: Fetcher | None = None,
         # --- rightsHolder: ranked sources (user decision 2026-12-14) -------------------------------------------
         r["rightsHolderBasis"] = None
         if r["rightsHolder"]:
-            r["rightsHolderBasis"] = RIGHTS_HOLDER_BASIS[1]
+            r["rightsHolderBasis"] = RIGHTS_HOLDER_BASIS[1] if src_db in ("GBIF", "OBIS") else STATED_BY_SOURCE
         else:
             for level, value, src in rights_holder_candidates(r, src_db, gbif, obis, datacite, eml, eml_label,
                                                              owner_codes, cb_datasets.get(str(key).strip())):
@@ -969,7 +979,10 @@ def complete_datasets(datasets_df: pd.DataFrame, fetcher: Fetcher | None = None,
         if c not in manual_df.columns:
             manual_df[c] = None
     manual_df = manual_df[MANUAL_COLUMNS]
-    manual_df.attrs["automatic"] = pd.DataFrame([{"datasetKey": k, **v} for k, v in auto_values.items()],
+    # rows of datasets that left the data keep their last automatic values: without them the next run would take every
+    # filled cell of the row as the curator's (bug found 2026-12-21)
+    carried = {k: prev_auto[k] for k in gone if k in prev_auto}
+    manual_df.attrs["automatic"] = pd.DataFrame([{"datasetKey": k, **v} for k, v in {**auto_values, **carried}.items()],
                                                 columns=["datasetKey", *EDITABLE_COLUMNS])
     manual_df.attrs["curator_cells"] = pd.DataFrame(
         [{"datasetKey": k, "column": c, "value": v} for (k, c), v in sorted(owned.items())],
@@ -1269,9 +1282,10 @@ DATASETS_README = [
                      "the owner institution (ownerInstitutionCode, CRITTERBASE Institution), the dataset creators, or "
                      "the publisher (hosting nodes excluded), in that order. Records that name their own rights holder keep it in the "
                      "occurrence file."),
-    ("rightsHolderBasis", "Where rightsHolder comes from: stated in the records, owner named in the dataset metadata, "
-                          "owner institution, dataset creators, publisher, or curator. All but the first and the last "
-                          "are assumptions of BENTH-MARC."),
+    ("rightsHolderBasis", "Where rightsHolder comes from: stated in the records (GBIF, OBIS), stated by the source (the "
+                          "CRITTERBASE export or the OGSL dataset table), owner named in the dataset metadata, owner "
+                          "institution, dataset creators, publisher, or curator. All but the first two and the last are "
+                          "assumptions of BENTH-MARC."),
     ("abstract", "The dataset's abstract; where it has none, the abstract of its parent dataset or source publication, "
                  "marked by a prefix."),
     ("duplicateDatasets", "Datasets whose records were removed as duplicates of this dataset: whole copies of the dataset, "

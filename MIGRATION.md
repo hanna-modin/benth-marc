@@ -11,7 +11,7 @@ this file), a-b-h = `C:\Users\hamod4691\Code\arctic-benthic-hotspots`. Paths wit
 ## Current state (2026-12-21)
 
 BENTH-MARC v2 (branch `v2`) carries the cleaning that a-b-h did after the fact; all migration steps are built. AU and GINR
-data must NOT be added to a-b-b. Committed up to 6755f21 (user, 2026-12-21: ArcOD rule at the merge, all code); NOT committed: the outputs of the 19:03 run.
+data must NOT be added to a-b-b. Committed up to 7b13a11 (user, 2026-12-21: outputs of the 19:03 run; 6755f21 = ArcOD rule at the merge, all code).
 
 - `Final/` = run of 2026-12-21 19:03 (from step 4, no stops; ArcOD rule at the merge) on the harvests of 2026-12-18 (`HARVEST.md`): 2,803,149
   records, 650 datasets, 75 columns (17:25 run: 2,818,451 and 651; 2026-12-18: 2,816,658 and 653; `Final/harvest_2026-12-12/` = 2026-12-15).
@@ -24,7 +24,7 @@ data must NOT be added to a-b-b. Committed up to 6755f21 (user, 2026-12-21: ArcO
 1. `GBIF/gbif_aphiaid.py` reviewed and fixed 2026-12-20 (`troubleshoot.md`): the publisher's name goes before GBIF's, names changed by WoRMS are
    updated (`worms_refresh_apply.py`), wrong ids and wrongly placed records are handled by the two files in `Corrections/`. Committed and run
    2026-12-21. The 37 rows with wrong ids (OG-61, OG-65) in
-   `Corrections/record_corrections_manual.xlsx` are decided (2026-12-20): apply, except the two "Pectinidae" rows (keep). Not done: `Geo/geo_download.py --force` (offered). The work of 2026-12-18 (low-resolution filters
+   `Corrections/record_corrections_manual.xlsx` are decided (2026-12-20): apply, except the two "Pectinidae" rows (keep). The work of 2026-12-18 (low-resolution filters
    in the gear step, deduplication review, GBIF negated coordinates): archive and `troubleshoot.md`.
 2. `workflow.xlsx`: make it the one full description from which a new person can run the pipeline (sheets Steps, Files,
    Assumptions, Setup). Agreed 2026-12-15, NOT started. Read the plan first: archive, "Workflow description (plan agreed".
@@ -37,8 +37,8 @@ data must NOT be added to a-b-b. Committed up to 6755f21 (user, 2026-12-21: ArcO
 4. `GBIF/GBIF.ipynb` reviewed and changed 2026-12-21 (`troubleshoot.md`, "Review of GBIF.ipynb"): publisher's counts/depths where GBIF dropped them, depth
    from negative elevation (not Kongsfjorden, PG-8), Jordal plant records removed (OG-66); SOURCE_ERRORS OG-45 corrected, OG-67. Tested (sample run passed).
    Committed and run 2026-12-21 (42ccfe4). Then ArcOD P/I collections removed at the merge (OG-68; two columns carried to the final step); run from step 4 done 19:03.
-5. Also to do (listed 2026-12-21, user: all to be done): `Geo/geo_download.py --force` (local Shelf_Classification = the script's);
-   review `Filters/taxon_filter_check.py`, `Final/dataset_metadata.py`; stronger check for multiplied counts (misses Tuktoyaktuk, RSMP); size/completeness
+5. Also to do (listed 2026-12-21, user: all to be done). Done 2026-12-21, NOT committed: review and fixes of `Filters/taxon_filter_check.py`,
+   `Final/dataset_metadata.py`, rules file and dataset metadata file (`troubleshoot.md`; sample run passed, data unchanged). Open: stronger check for multiplied counts (misses Tuktoyaktuk, RSMP); size/completeness
    check of the OGSL download; runner stops on open manual xlsx files; R scripts delete an old `*_new.xlsx`; a-b-h `Subspecies` flaggedComment bug;
    Methods paragraph on deduplication. User decides: RSMP Baseline depth 0 m (OG-41) flag or not; CB rows with a paper's DOI; 8 two-taxon names in
    `GBIF/publisher_names_manual.xlsx`; old files (archive, "Clean-up of old files").
@@ -133,8 +133,8 @@ user then.** Steps: archive, "Git history rewrite".
   changed), old versions of these notes (pushed in 256dbc1 and later), and `LME_boundaries_2014/LME_2013_*` (no license found)
   unless PAME gives permission; a-b-h's history was not checked for them.
 - Also old versions with e-mail addresses (seven json and xlsx files, listed in the archive; cleaned 2026-12-17).
-- Until then `MIGRATION.md` and `MIGRATION_ARCHIVE.md` stay OUT of all commits (`git update-index --skip-worktree` is set, so git
-  does not show their changes). After it: `--no-skip-worktree` on both, then commit them.
+- `MIGRATION.md` and `MIGRATION_ARCHIVE.md` are tracked in git like the other notes since 2026-12-21 (user; skip-worktree removed,
+  committed in c193fb5 and 8474c10). What the rewrite takes out of their old versions: the list above.
 - Same time: the Zenodo v1 file also holds the two datasets (user to decide).
 
 At release: README (numbers, OGSL source sentence, harvest DOIs, GEBCO 2026 citation), glossary coverage %, manuscript (OGSL now

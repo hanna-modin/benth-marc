@@ -21,6 +21,9 @@ Problems that need a decision (sheet `review` of Filters/taxon_filter_manual.xls
   3 removed by the filter, but WoRMS says benthic (taxa in the merged data)
   4 excluded at the harvest, but WoRMS says benthic (taxa in the raw OBIS download; vertebrates are not checked)
   5 rule contradicted by WoRMS (rules for a genus or species, not already listed above)
+  6 rule cannot match (since 2026-12-21): WoRMS has no taxon of that name at that rank, or (rules for acceptedScientificName)
+    WoRMS accepts the taxon under another name; such a rule removes nothing. Not asked for harvest rules that still leave records
+    out of the OBIS download (Hexapoda: OBIS writes it in `class`, WoRMS calls it a subphylum)
 New taxa that the curator decided in validated_nomenclature_manual.xlsx (decided_by = curator) are not asked again in 2 and 3.
 The review file says per taxon what happens NOW (KEPT or REMOVED). The curator types in `decision` what SHOULD happen: keep, remove,
 or later (not sure yet: leave it for now). Same as now = DONE. Different from now = CHANGE LIST: the column `how_to_change` says which
@@ -28,7 +31,8 @@ list to edit; this script never edits the lists. Once the list is changed the ro
 The step STOPS (exit code 1) while a row is TO DECIDE or CHANGE LIST.
 
 Full tables, rewritten every run: Filters/logs/taxon_filter_check.xlsx (sheets rules, harvest, taxa_in_data,
-taxa_excluded_obis, readme). WoRMS answers are cached in Filters/taxon_filter_worms_*.csv (in git); --refresh asks again.
+taxa_excluded_obis, readme). WoRMS answers are cached in Filters/taxon_filter_worms_*.csv (in git) and asked again when older than
+MAX_CACHE_AGE_DAYS (since 2026-12-21); --refresh asks for all again.
 
 Limits: GBIF leaves the excluded taxa out of the download, so only their record numbers north of 62 N are known (from
 gbif_taxon_keys_manual.xlsx), not their species. Check 4 is skipped when the raw OBIS files are not there.
@@ -72,7 +76,8 @@ GBIF_KEYS = ROOT / "GBIF" / "gbif_taxon_keys_manual.xlsx"
 
 WORMS = "https://www.marinespecies.org/rest/"
 RANKS = ["class", "order", "family", "genus"]
-LARVAL = re.compile(r"larva|planula|juvenile|zoea|ephyra|cerinula", re.IGNORECASE)
+LARVAL = re.compile(r"larva|planula|juvenile|zoea|ephyra|cerinula|nauplius", re.IGNORECASE)
+MAX_CACHE_AGE_DAYS = 180  # WoRMS answers older than this are asked again (2026-12-21; functional groups and flags change)
 PELAGIC = re.compile(r"plankton|nekton|neuston", re.IGNORECASE)
 # vertebrates and lancelets are outside BENTH-MARC whatever their habitat: not compared with the functional groups
 NOT_TARGET_CLASSES = {"Teleostei", "Elasmobranchii", "Holocephali", "Petromyzonti", "Myxini", "Holostei", "Chondrostei",
@@ -89,6 +94,8 @@ P_KEPT = "2 kept, WoRMS gives a reason to remove"
 P_REMOVED = "3 removed, WoRMS says benthic"
 P_EXCLUDED = "4 excluded at harvest, WoRMS says benthic"
 P_RULE = "5 rule contradicted by WoRMS"
+P_DEAD = "6 rule cannot match"
+NO_MATCH = "NO MATCH"  # `now` of problem 6: the rule removes nothing
 KEY = ["problem", "rank", "name"]
 CURATOR = ["decision", "note"]
 SUGGESTION = ["suggestion", "suggestion_reason", "suggestion_source", "suggestion_confidence"]  # written by hand, kept at reruns
@@ -146,9 +153,12 @@ class Worms:
     def __init__(self, folder, refresh):
         self.paths = {kind: folder / f"taxon_filter_worms_{kind}.csv" for kind in ("records", "groups", "names")}
         self.tables = {}
+        oldest = (pd.Timestamp.today().normalize() - pd.Timedelta(days=MAX_CACHE_AGE_DAYS)).strftime("%Y-%m-%d")
         for kind, path in self.paths.items():
             rows = pd.read_csv(path, dtype=object).to_dict("records") if path.exists() and not refresh else []
-            self.tables[kind] = {str(row["key"]): row for row in rows}
+            # answers without a date or older than MAX_CACHE_AGE_DAYS are asked again
+            self.tables[kind] = {str(row["key"]): row for row in rows
+                                 if isinstance(row.get("retrieved"), str) and row["retrieved"] >= oldest}
 
     def _fill(self, kind, keys, fetch):
         table = self.tables[kind]
@@ -368,6 +378,10 @@ def how_to_change(row):
     elif rank not in levels:
         rank = "acceptedAphiaID"
         name = int(row["AphiaID"]) if pd.notna(row["AphiaID"]) else name
+    if row["now"] == NO_MATCH:
+        return (f"The rule {row['where'].removeprefix('rule: ')} removes nothing ({row['problem_text']}). To REMOVE the taxon: in "
+                f"taxon_removals_manual.xlsx, sheet remove, correct its rank or name. To KEEP it: delete the row (put it in sheet "
+                f"not_removed with your reason). Type later to leave the rule as it is.")
     if row["now"] == "KEPT":
         return f"To REMOVE it: in taxon_removals_manual.xlsx, sheet remove, add a row: rank = {rank}, name = {name}, reason = why."
     where = "" if pd.isna(row["where"]) else str(row["where"])
@@ -406,6 +420,7 @@ def update_review(problems, path):
     if bad.any():
         raise SystemExit(f"{path.name}: unknown decision {sorted(set(clean[bad]))}; type keep, remove or later (empty = not decided)")
     new["now"] = new["problem"].eq(P_KEPT).map({True: "KEPT", False: "REMOVED"})
+    new.loc[new["problem"].eq(P_DEAD), "now"] = NO_MATCH  # keep or remove: the rule must be corrected or deleted first
     same = clean.eq(new["now"].map({"KEPT": "keep", "REMOVED": "remove"})).fillna(False).astype(bool)
     new["status"] = "CHANGE LIST"
     new.loc[same, "status"] = "DONE"
@@ -440,14 +455,16 @@ REVIEW_README = pd.DataFrame([
     ("THE COLUMNS", ""),
     ("status", "TO DECIDE = type a decision (pipeline stops); CHANGE LIST = your decision differs from `now`, the list must still be "
                "changed (pipeline stops); LATER = postponed; DONE = nothing more to do. Updated when the check runs"),
-    ("now", "KEPT = in the database as the lists are today; REMOVED = taken out by a list (or not downloaded at all)"),
+    ("now", "KEPT = in the database as the lists are today; REMOVED = taken out by a list (or not downloaded at all); NO MATCH = "
+            "a rule that removes nothing, because WoRMS has no taxon of that name at that rank or accepts it under another name "
+            "(problem 6): keep or remove both mean changing the rule as `how_to_change` says, later leaves it"),
     ("suggestion", "Claude's suggestion, in the same words as `decision`; not a decision. New rows have none"),
     ("suggestion_reason", "why, with what our own records show"),
     ("how_to_change", "only needed if you want the opposite of `now`"),
     ("note", "yours: why (optional)"),
     ("suggestion_confidence", "high / medium / low"),
     ("suggestion_source", "literature (DOI) and data behind the suggestion; says so when only a title, abstract or database page was read"),
-    ("records", "records of the taxon in All_data/merged_all.parquet (problem 4: in the raw OBIS download; 1 and 5: none)"),
+    ("records", "records of the taxon in All_data/merged_all.parquet (problem 4: in the raw OBIS download; 1, 5 and 6: none)"),
     ("worms", "WoRMS environment flags | functional groups per life stage"),
     ("where", "the list that removes the taxon now (empty = none)"),
     ("reason_on_file", "the reason given in taxon_removals_manual.xlsx"),
@@ -462,7 +479,7 @@ def format_review(path):
     widths = {"name": 30, "rank": 11, "now": 11, "decision": 12, "suggestion": 12, "suggestion_reason": 65, "how_to_change": 55, "note": 25,
               "suggestion_source": 50, "worms": 40, "where": 30, "reason_on_file": 30, "what": 24, "meaning": 110}
     fill = {name: PatternFill("solid", start_color=colour) for name, colour in
-            {"KEPT": "C6E0B4", "REMOVED": "F4B6B6", "decision": "FFF2CC", "head": "D9E1F2"}.items()}
+            {"KEPT": "C6E0B4", "REMOVED": "F4B6B6", NO_MATCH: "D9D9D9", "decision": "FFF2CC", "head": "D9E1F2"}.items()}
     for sheet in book:
         head = {cell.value: cell.column for cell in sheet[1]}
         for cell in sheet[1]:
@@ -627,6 +644,14 @@ def main():
     # --- the rules themselves (problem 5)
     listed = {p["AphiaID"] for p in problems}
     removed_records = in_data.groupby("removed_by")["records"].sum()
+    obis = harvest_table[harvest_table["harvest"].eq("OBIS")]
+    left_out = dict(zip(zip(obis["rank"], obis["name"]), pd.to_numeric(obis.get("records_left_out"), errors="coerce")))
+
+    def cannot_match(rule, records, text):
+        """problem 6, except for harvest rules that leave records out of the OBIS download (or when that is unknown)"""
+        if records == 0 and not ((rule.rank, rule.name) in marked and not left_out.get((rule.rank, rule.name)) == 0):
+            add(P_DEAD, None, {"rank": rule.rank, "valid_name": rule.name}, None, f"rule: {rule.rank} {rule.name}", rule.reason, "", text)
+
     rows = []
     for rule, aphia_id in zip(rules.itertuples(index=False), rule_ids):
         remark = worms.tables["names"].get(name_key(rule.rank, rule.name), {}).get("remark")
@@ -638,6 +663,8 @@ def main():
         taxon = worms.record(aphia_id)
         if not taxon:
             rows.append({**row, "result": "name not found in WoRMS (at this rank)", "remark": "; ".join(remark)})
+            level = rule.rank if rule.rank in RANKS else "taxon"
+            cannot_match(rule, row["records_in_data"], f"WoRMS has no {level} of this name" + (f" ({remark[0]})" if remark else ""))
             continue
         reasons, result, text = describe(aphia_id, taxon)
         if claims & {"parasitic" if r == NOT_APPLICABLE else r for r in reasons}:
@@ -657,8 +684,10 @@ def main():
         else:
             outcome = "WoRMS has no information on the reason"
         accepted_name = taxon.get("valid_name")
-        if rule.rank == "acceptedScientificName" and accepted_name != rule.name:
+        # an unassessed name has no accepted name in WoRMS, but keeps its own in the nomenclature file (e.g. Nucula minima): it can match
+        if rule.rank == "acceptedScientificName" and accepted_name and accepted_name != rule.name:
             remark.append(f"the accepted name is now {accepted_name}: this rule no longer matches it")
+            cannot_match(rule, row["records_in_data"], f"WoRMS accepts it as {accepted_name} (AphiaID {aphia_id})")
         rows.append({**row, "accepted_name": accepted_name, "result": outcome, "worms": text, "remark": "; ".join(remark)})
     rules_table = pd.DataFrame(rows)
 

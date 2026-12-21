@@ -1787,6 +1787,7 @@ Same time (2026-12-17): `LME_boundaries_2014/LME_2013_*` out of the history too 
 Same time: Zenodo v1 file, which also holds the two datasets (user to decide).
 Until the rewrite `MIGRATION.md` and `MIGRATION_ARCHIVE.md` stay OUT of all commits (user 2026-12-16; set with `git update-index
 --skip-worktree`, so git does not show their changes). After it: `--no-skip-worktree` on both, then commit them.
+(Superseded 2026-12-21: the user removed the flags; both files are tracked and committed like the other notes.)
 Commit 256dbc1, with `MIGRATION.md` and that text, was already pushed: the rewrite cleans the old versions of the notes too (archive).
 
 At release: README (numbers, OGSL source sentence, harvest DOIs, GEBCO 2026 citation), glossary coverage %, manuscript (OGSL
@@ -1949,3 +1950,17 @@ Older list item of `MIGRATION.md`, moved here 2026-12-20:
    before GBIF's (NOT committed, NOT run). The 121 names in `GBIF/publisher_names_manual.xlsx` are decided (2026-12-20). 84 Antarctic records (OG-63, OG-64; copies included)
    are removed in step 9 by `Corrections/record_removals_manual.xlsx`. All findings
    fixed 2026-12-20 (NOT committed; next: run from step 8; it stops at step 11 for new taxa). Undecided: 37 rows (wrong ids, OG-61, OG-65) in `Corrections/record_corrections_manual.xlsx`.
+
+## Geomorphology layers rebuilt (2026-12-21)
+
+`Geo/geo_download.py --force` run (user): all ten layers downloaded again (zip, 405 MB) and `Shelf_Classification` repaired (polygon 23441).
+Checksums: only `Shelf_Classification.shp`/`.dbf` changed. Old vs new: same 46,039 rows, attributes and CRS; 6 polygons differ (426, 20506,
+21583, 23441, 25824, 29010) by floating-point noise (symmetric difference <= 1.3e-9 deg2); 245 invalid geometries in both. Step 22 is not
+expected to change. Local layers now = the script's output.
+
+## Review of taxon_filter_check.py and dataset_metadata.py (2026-12-21)
+
+Reviewed and fixed the same day (user: all fixes); findings T1-T3, D1-D4 and the tests in `troubleshoot.md`. Main points: 14 rules that could not
+match corrected in `Filters/taxon_removals_manual.xlsx` (no data effect), and the check now asks about such rules (problem 6); rows of datasets that
+left the data no longer turn all their cells into curator cells (`Final/datasets_metadata_manual.xlsx` repaired: 411 -> 301 curator cells).
+Sample run passed, final file identical. Also 2026-12-21: `MIGRATION.md` and `MIGRATION_ARCHIVE.md` tracked in git again (user removed skip-worktree).

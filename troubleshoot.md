@@ -3,9 +3,9 @@
 Findings of a review of all 23 steps: what was wrong, how it was found, what is fixed and what is open. Numbers are from the
 harvest of 2026-12-17 and the final file of 2026-12-15 (2,792,551 records).
 
-**Not reviewed in detail:** `Final/dataset_metadata.py`, `Filters/taxon_filter_check.py`. Recovery was reviewed on
-2026-12-17 (section "Review of Recovery"), the deduplication on 2026-12-18 (section "Review of the deduplication"),
-`GBIF/gbif_aphiaid.py` on 2026-12-20 (section "Review of gbif_aphiaid.py").
+Recovery was reviewed on 2026-12-17 (section "Review of Recovery"), the deduplication on 2026-12-18 (section "Review of the
+deduplication"), `GBIF/gbif_aphiaid.py` on 2026-12-20 (section "Review of gbif_aphiaid.py"), `GBIF/GBIF.ipynb`, `Filters/taxon_filter_check.py`
+and `Final/dataset_metadata.py` on 2026-12-21 (sections "Review of GBIF.ipynb", "Review of taxon_filter_check.py and dataset_metadata.py").
 
 ## Fixed (tested on scratch copies; no real run yet)
 
@@ -346,6 +346,52 @@ Alaska Ocean Observing System 9,181 -> 8,097; no P or I record left. About -115 
 (f107561: no day of year from a month or year only), which reached the data only now (step 5 had last run 2026-12-18 04:04): with the invented days gone,
 GBIF copies match their OBIS twins at the station stage, e.g. RBINS DaRWIN -61, Mysida checklist d5e4bb53 -37, Zariquiey 791a7459 -6 (out of the final
 file; its OBIS copy 750650f1 stays). `Final/datasets_metadata_manual.xlsx`: rewritten with 665 rows (Zariquiey's row dropped), no curator cell lost.
+
+## Review of taxon_filter_check.py and dataset_metadata.py (2026-12-21)
+
+Read both scripts line by line, with `Filters/filters.ipynb`, `Filters/taxon_rules.py`, `Filters/taxonomy.py`, `Filters/harvest_exclusions.R`.
+`taxon_filter_check.py` run with `--report-only --out` on a scratch folder (copies of the caches and the review file): no error, 100 review rows,
+all DONE. Data: final file and manual files of the 19:03 run; the history of `Final/datasets_metadata_manual.xlsx` in git. All fixes built
+the same day (user), see "Built" below the tables.
+
+**taxon_filter_check.py.** It applies the same four lists in the same order as `filters.ipynb`, on the same accepted taxonomy, with the same
+exceptions; the OBIS harvest part matches the same columns as `harvest_exclusions.R`; `acceptedAphiaID` in the data = `valid_AphiaID` of the
+nomenclature file for every record.
+
+| # | Finding | Final records | Proposal |
+|---|---|---|---|
+| T1 | Rules that can never match, shown only in the log sheet `rules` (column `remark`), not in the review file. Wrong rank: family *Sinolapotamon patellifer* (a species), genus Inoceramidae (a family), order Paludicellidae (a family), order Diplura (a class). Misspelt: *Oikopleura vanhoffeni* (WoRMS: *Oikopleura (Vexillaria) vanhoeffeni*, 103417). Renamed in WoRMS: *Conchoecia borealis*, *elegans*, *maxima*, *obtusata*, *Henlea dicksoni*, *Asellus (Asellus) aquaticus*, *Nucula minima* (no WoRMS record). Not in WoRMS, harmless: Ceratitida, Prolecanitida, Agoniatitida (fossil ammonoid orders). Hexapoda is "not found at this rank" in WoRMS (subphylum) but works: OBIS writes it in `class` (706 records left out at the harvest). | 0 (their taxa are removed by other rules or decisions) | Correct the five rows in `Filters/taxon_removals_manual.xlsx`; renamed rules: delete, or move to `covered` where a rule for the new name exists (*Boroecia*, *Discoconchoecia*). The check adds a row "rule cannot match" to the review file (not for harvest rules that still leave records out). |
+| T2 | WoRMS answers (`Filters/taxon_filter_worms_*.csv`) never expire; only `--refresh` asks again (`dataset_metadata.py` 365 days, `gbif_aphiaid.py` 30 days). Concerns taxa without a row in `functional_groups_manual.xlsx`: the rules' taxa and the taxa excluded at the OBIS harvest. | none | Ask again after 180 days. |
+| T3 | Small: `LARVAL` lacks "nauplius" (1 row in the groups file; the adult stage decides anyway); two rows for one rule in `GBIF/gbif_taxon_keys_manual.xlsx` would crash `harvest_exclusions()` (none now); the problem texts are part of the key, so renaming one orphans the decisions (as with Recovery's labels). | none | Add "nauplius"; leave the rest. |
+
+**dataset_metadata.py.**
+
+| # | Finding | Final records | Proposal |
+|---|---|---|---|
+| D1 | Rows of datasets that left the data: their automatic values are not written to the hidden sheet `automatic`, so the next run counts every filled cell as the curator's. History: at b8ef666 (2026-12-14) the IO PAN datasets, World Ocean Database 2009, NaGISA etc. had 1 curator cell each (the licence); since 7d41fc2 (when they left the data) 8-12. Now 15 such rows with 142 curator cells: 12 real (licences), 19 of the two Vedenin rows (checked = x, so theirs), about 111 frozen automatic values (url = IPT link or OBIS page, abstract, published, rightsHolder ...). Nansen Legacy JC2-2: 10 frozen, none real. | none now | If such a dataset comes back (other deduplication decision, new harvest), the frozen values would win over the APIs without the "changed since the last run" note. Fix: carry the last automatic values of these rows forward; repair `curator_cells` to the 12 licence cells + the two checked Vedenin rows. |
+| D2 | Paper DOIs typed into `DOI` by the curator (5 CRITTERBASE rows: Charrier, Chikina, HLY1601 ROV and TRAWL, Vedenin 2020; open item): the script keeps them, puts the same DOI in `relatedPublicationDOI` and fetches the paper's citation as `bibliographicCitation`. No issue text says so. | none | Issue text "DOI is a publication (Crossref), not a dataset" for curator DOIs; the decision on the rows stays the user's. |
+| D3 | `rightsHolderBasis` = "stated in the records" also for a value from `OGSL/dataset_info.xlsx` (1 dataset; CRITTERBASE export values would get it too). | none | "stated by the source". |
+| D4 | Cache age 365 days: a rerun within a year reuses the GBIF, OBIS and DataCite answers, so a changed licence or new DOI is missed. | none | 90 days, or ask again for dataset entries older than the harvest. |
+
+**Built 2026-12-21 (user: all fixes).**
+- `taxon_filter_check.py`: problem 6 "rule cannot match" (`now` = NO MATCH; keep or remove = change the rule, later = leave it; not for harvest
+  rules that still leave OBIS records out, nor for names WoRMS has as unassessed, which keep their own name); WoRMS answers asked again after 180 days;
+  "nauplius" larval. Tested against the old rules file: exactly the 14 rules of T1, not Hexapoda or *Nucula minima*.
+- `Filters/taxon_removals_manual.xlsx`: rank corrected (*Sinolapotamon patellifer* -> acceptedScientificName, Inoceramidae and Paludicellidae ->
+  family, Diplura -> class); name updated (*Obtusoecia obtusata*, *Henlea tolli*, *Asellus (Asellus) aquaticus aquaticus*); moved to `covered`
+  (three *Conchoecia*, covered by their new names' rules; *Oikopleura (Vexillaria) vanhoeffeni*, spelling corrected, by order Copelata); the three
+  ammonoid orders moved to `not_removed` (why: cannot match). Sheet `remove` 250 -> 243 rules; no other cell changed (checked).
+- `dataset_metadata.py`: rows of datasets that left the data keep their last automatic values; issue text for a curator DOI that is not a dataset
+  DOI (the 5 CRITTERBASE rows get it); rightsHolderBasis "stated by the source" (CRITTERBASE, OGSL); cache age 90 days.
+- `Final/datasets_metadata_manual.xlsx` repaired once (scratchpad script, curator cells from b8ef666): the 13 unchecked rows of datasets no longer in the
+  data keep only their real curator cells (12 licences; Nansen Legacy JC2-2 none), curator cells 411 -> 301; the datasets sheet is unchanged.
+- Tests: four runs of the step on scratch copies, 20 datasets left out in runs 2-3: curator cells 301 throughout, run 4 = run 1. Old code on the same
+  test: 301 -> 447, run 4 differs from run 1. Sample run passed (13 min), final file IDENTICAL to the previous sample run; its metadata file (50
+  datasets not in the sample) kept 301 curator cells. The real final data do not change; the next real run rewrites the issue and rightsHolderBasis
+  texts of `Final/datasets.xlsx`.
+
+Checked, nothing to do: `duplicateDatasets` is added after this step; licence parsing (CC URLs, texts, CC_BY_4_0, OGL-Canada); DOI normalization;
+`auto` in a cell; checked rows; e-mail addresses stripped before caching; key check against the final file in `final.ipynb`.
 
 ## Next review: where to look (updated 2026-12-20, after the review of gbif_aphiaid.py)
 
