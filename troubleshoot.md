@@ -339,7 +339,13 @@ B 13,409, P 13,572 (2008P1 9,156), I 535 records. The dataset-level plankton scr
 `column_data_types.xlsx`; empty for CRITTERBASE and OGSL) and dropped in `Final/final.ipynb`; the deduplication does not use or fill them. Rule: `institutionCode` ArcOD/ArCOD and
 `collectionCode` = year + P or I + number, in every dataset. Removes 34,377 records of Arctic Ocean Diversity and 1,960 of the OBIS bundle Alaska Ocean
 Observing System (2007P5, 2008I1; 1,039 of these were in the final file as kept copies of Arctic Ocean Diversity records), the rest are in removed
-datasets anyway. Rerun from step 4.
+datasets anyway.
+
+**Run from step 4, 2026-12-21 18:11-19:03 (no stops):** 2,803,149 records, 650 datasets (17:25: 2,818,451, 651). Arctic Ocean Diversity 27,516 -> 13,409,
+Alaska Ocean Observing System 9,181 -> 8,097; no P or I record left. About -115 records in eight other datasets come from the OBIS date fix of 2026-12-18
+(f107561: no day of year from a month or year only), which reached the data only now (step 5 had last run 2026-12-18 04:04): with the invented days gone,
+GBIF copies match their OBIS twins at the station stage, e.g. RBINS DaRWIN -61, Mysida checklist d5e4bb53 -37, Zariquiey 791a7459 -6 (out of the final
+file; its OBIS copy 750650f1 stays). `Final/datasets_metadata_manual.xlsx`: rewritten with 665 rows (Zariquiey's row dropped), no curator cell lost.
 
 ## Next review: where to look (updated 2026-12-20, after the review of gbif_aphiaid.py)
 
