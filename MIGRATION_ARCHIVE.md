@@ -1496,3 +1496,456 @@ CC-BY-4.0 by the user 2026-12-15 (as on Zenodo), so no share-alike dataset is le
 - Station stage: 6,803 stations (19,626 records) removed; without year 3,908 stations (11,114 records, was 11,119), 1,862 one
   taxon, 2,826 one phylum, 498 kept (494 weakly supported + 4 contradicting). No removed record is still in the final.
 - As before: 2 positions not reviewed for land (kept), 2 JAMSTEC EML pages could not be fetched.
+
+## Git history rewrite (plan 2026-12-16, NOT done; user: last, after the manuscript changes)
+
+- Why: Vedenin et al 2015 and Vedenin et al 2022 (Subset Quantitative Samples) have no licence. Removed by hand 2026-12-16 from
+  `CB/original.xlsx` (1,646 Biota rows and all rows only they used; also 29 emails in sheet Person) and from
+  `LME_boundaries_2014/unique_stations_manual.csv` (56 rows). The old versions are still in the public history of `main` and `v2`.
+- Also (user 2026-12-17): old versions with e-mail addresses of dataset contacts: `OBIS/dataset_east.json`, `OBIS/dataset_west.json`,
+  `OBIS/harvest_2026-12-12/dataset_east.json`, `OBIS/harvest_2026-12-12/dataset_west.json`, `Final/dataset_metadata_cache.json`,
+  `Datasets/datasets_GBIF_OBIS_manual.xlsx`, `Final/datasets_metadata_manual.xlsx`. Cleaned in the
+  working copy 2026-12-17. Remove the old versions, add the clean ones back. Check other paths with `git log --all -S"@"` on json/xlsx.
+- Before: everything committed and pushed, including `Recovery/cache/critterbase_fields_v2.parquet` rebuilt by a run from step 16 (Recovery).
+- How: fresh separate clone (never the working folder); `git filter-repo` (not installed). Remove from all commits: old versions of
+  `CB/original.xlsx` and of the Recovery cache; the Vedenin rows in `LME_boundaries_2014/unique_stations_manual.csv` and
+  `unique_stations_filter.csv`; the old GBIF password. Check other old paths too (`git log --all -S`, old xlsx). Add
+  the cleaned files back as a new commit, check that nothing is left, user approves, then force-push `main` and `v2`.
+- Notes and code too (added 2026-12-16, user agreed): commit 256dbc1 "updated cb data" was pushed to `v2` with `MIGRATION.md`, which
+  says the two datasets were removed for lack of a licence and that old versions are in the history. All later commits hold the
+  same file (c978e8b, 9340473, ...). Clean this text from all commits; a revert or a new commit is not enough. Found in
+  `origin/v2` on 2026-12-16 (search on Vedenin + licence/permission/removed, and "GBIF password"; only .md, code and csv searched):
+  - `MIGRATION.md`: the Vedenin lines (256dbc1 and later) and the note on the old GBIF password (69aafbcd2 and later).
+  - `MIGRATION_ARCHIVE.md`, `HARVEST_ARCHIVE.md`, and before them `HARVEST.md`: the removal of the two datasets, the password note.
+  - `All_data/merge_all.ipynb`: a markdown line naming the two datasets as examples of datasets without a licence.
+  - `MANUAL_LOOKUPS_2026-12-14.md`: lists them among datasets to ask about; probably harmless.
+  Simplest for the notes: remove all old versions of the four notes files from the history and add the current ones, without this
+  text, as a new commit. User decides then about `merge_all.ipynb` and `MANUAL_LOOKUPS`. Repeat the search on all branches first.
+- After: new clone on every computer (a push from an old clone brings the data back); ask GitHub support to clear cached
+  commits. Commit IDs change; on 2026-12-16 there were no tags, pull requests or forks.
+- Zenodo v1: `Zenodo upload/occurrences.parquet` (local copy of the upload) has 1,266 + 349 records of the two datasets. A new
+  version does not remove v1; ask Zenodo to restrict or remove the file (user to decide).
+
+## Taxon filter check (2026-12-16)
+
+- New step 12, between functional_groups.r and filters.ipynb; later steps moved up by one (Recovery 16, Deduplicate 19, LME 20, Final 23).
+  Older notes and logs use the old numbers. First run 38 min (WoRMS lookups), about 1 min with the cache.
+- 531 rules: 377 confirmed by WoRMS, 61 without a WoRMS field, 39 contradicted, 30 not testable at their rank, 12 no information,
+  9 names not found, 3 with another reason. "Not found in WoRMS" of 2026-12-07: WoRMS hides extinct names unless extant_only=false.
+- Harvest exclusions: OBIS 465 of 471 and GBIF 456 of 463 are also removed by the filter. Not in the filter: Collembola,
+  Asellus aquaticus, Paracratis minuta, Protura, Polyarthra, Oligobrachia haakonmosbiensis, Potamidae; 4 OBIS ids have no usable
+  WoRMS record (0 records).
+- Paracratis minuta was put in `not_removed` because it "matches no record": the harvests exclude it (OBIS 3,530 records,
+  GBIF 3,493 north of 62 N; the two overlap).
+- Rule class Craniata "vertebrate": in WoRMS the brachiopod class (AphiaID 104019). Removes Novocrania anomala (26 records in the data;
+  241 records of the class excluded in OBIS).
+
+## Harvest exclusions linked to the taxon rules (2026-12-16)
+
+- Column `harvest` in `Filters/taxon_removals_manual.xlsx`: x on 20 large groups (class/order/family with >= 10,000 records in the raw OBIS
+  download or GBIF north of 62 N; not where a marked higher group covers them; plus Hexapoda). Replaces 471 AphiaIDs in OBISharvest.R and
+  463 GBIF keys; the old GBIF rows are in sheet `retired` of `GBIF/gbif_taxon_keys_manual.xlsx`.
+- Tested on the raw OBIS files of 2026-12-12: kept 1,859,824 -> 1,896,442, let in 36,618, newly left out 0. GBIF (search API,
+  north of 62 N): kept 3,136,673 -> 3,259,596, let in 150,483, newly left out 27,560. No download was made.
+
+## Exceptions to taxon rules (2026-12-16)
+
+- Sheet `exceptions` in `Filters/taxon_removals_manual.xlsx`, 9 rows: Arachnida except Halacaridae; Cyclopoida except Cyclopinidae,
+  Smirnovipinidae, Euryteidae, Cyclopettidae, Hemicyclopinidae, Cyclopicinidae, Pterinopsyllidae and the genus Giselina (WoRMS marks the
+  family Giselinidae as parasitic). WoRMS functional groups and flags checked 2026-12-16.
+- Scratch tests: a-b-b filter +650 records, none lost; raw OBIS files +1,248 records, none lost. a-b-h filter: same rules, see its notebook.
+- 276 of the 531 rules are covered by a rule for a higher group (118 by Calanoida); 32 names are no longer accepted in WoRMS.
+
+## Shorter rule list (2026-12-16, user decision)
+
+- 275 rules moved from sheet `remove` to `covered` (255 left). Removed records identical before and after: a-b-b filter (4,307,427 kept),
+  a-b-h filter (2,871,424 kept; low-resolution part skipped, 3 datasets undecided), raw OBIS files (6,028,369 removed).
+- Rule class Craniata moved to `not_removed` (brachiopods): Novocrania anomala +26 records in a-b-b, +4 in a-b-h. Exception Limnomedusae
+  except Monobrachium: +5 and +1.
+
+## Suggestions for the open taxon filter rows (2026-12-16)
+
+- `Filters/taxon_filter_manual.xlsx`: columns suggestion, suggestion_reason, suggestion_source, suggestion_confidence for the 56 OPEN rows
+  (53 ok, 1 later, 2 delete rule). `decision` left empty for the user. `taxon_filter_check.py` keeps the columns at reruns (tested on a
+  scratch copy: no differences). Literature mostly read as title, abstract or search extract; the source column says which.
+- delete rule: Bougainvillia superciliaris and Plotocnide borealis (genera decided per dataset in medusa_manual.xlsx; 0 records now).
+- later: Cyprididae (61 of 62 records from marine sampling, probably Cypridinidae). New SOURCE_ERRORS entries OG-32 to OG-34, WO-1 extended.
+
+## Parasites back in the rules (2026-12-16)
+
+- User: parasites are to be removed. Replaces the decision of 2026-12-07 for Piscicolidae, Benthimermithidae and Mermithidae: 3 family rules
+  back in `remove`, their 28 genus and species rules in `covered`. Tested: 680 more records removed in a-b-b (464 leeches, 194 + 22 nematodes),
+  nothing else. a-b-h reads the same file. Takes effect with a run from step 12.
+- Changed the same day: the user keeps Benthimermithidae and Mermithidae (4 rules back in `not_removed`). Only the leeches are removed: 464
+  records, 1 family rule in `remove`, 26 in `covered`.
+- Rules Bougainvillia superciliaris and Plotocnide borealis moved to `not_removed` (no records now).
+- Brackish taxa: the user asked to keep those in the ocean, then cancelled the check. Nothing changed.
+
+## Taxon filter review finished (2026-12-16)
+
+- `Filters/taxon_filter_manual.xlsx` redesigned: `decision` = keep / remove / later (what SHOULD happen), `now` = KEPT / REMOVED, `how_to_change` = which
+  list to edit; solved rows in their own sheet; sheet `readme` explains it. Replaces ok / later. Suggestions are written by hand, not by the script.
+- User decided all 82 rows; the check passes on a scratch copy (exit 0). Rules Paragotoea bathybia, Rhabdoon reesi and Rhabdoon singulare moved to
+  `not_removed` by the user; genera Paragotoea and Rhabdoon added to `Filters/medusa_manual.xlsx`, sheet `taxa` (check = x).
+- Committed by the user 2026-12-16; not run for real. Expected from step 12: +681 records kept (exceptions, Craniata), -464 fish leeches.
+- Offered, not decided: a command that applies keep / remove to the lists by itself.
+
+## Jellyfish with a benthic polyp (2026-12-17)
+
+- Question of the user: keep or remove jellyfish that have a benthic polyp, consistently. Rule chosen: the record must show an animal on
+  the seabed. Taxa recorded mainly as medusae are removed unless the name, gear or source shows the polyp; taxa recorded mainly as polyps stay.
+- Why not "any benthic stage = keep": the position and depth of a medusa record say where it drifted, not where its polyps live; WoRMS
+  gives the benthic polyp unevenly (often inherited; no medusa stage for many hydrozoan genera). Scyphozoa were removed and Cubozoa kept on the same WoRMS evidence.
+- Done: rule class Cubozoa back in sheet `remove` (112 records removed); exception genus Stephanoscyphistoma to rule class Scyphozoa and its
+  x deleted in functional_groups_manual.xlsx (AphiaID 888439; 13 CRITTERBASE box corer records kept). Scratch test: only these two taxa changed,
+  steps 11-12 checks pass. Pipeline not rerun. OBIS/GBIF records of Stephanoscyphistoma come only with a new harvest (raw OBIS files: 23 rows).
+- Source for Stephanoscyphistoma: Jarms 1990 (WoRMS authority), genus for coronate polyps with unknown medusa; paper not read, to check.
+- NOT done: removing the 143 trawl records of the medusa genera (user had agreed; stopped because the premise was wrong). Reason to remove:
+  an open trawl also catches medusae on its way down and up. Reason to stop: 38 have an original name that looks like a hydroid (Stegopoma plicatile 10, "Modeeria
+  plicatile" 28). Stegopoma plicatile is the polyp of Ptychogena crocea (DNA barcoding: Schuchert, Hosia & Leclere 2017, Revue suisse
+  de Zoologie 124: 167-182, doi 10.5281/zenodo.322675; search summary read, DOI to check). The other 105 carry medusa names.
+- Same problem in datasets decided `remove` in medusa_manual.xlsx: hydroid names there (Stegopoma, Perigonimus, Cuspidella, ...) are removed as medusae.
+- If the trawl rule is taken up: it belongs in Gear/gear.ipynb (gear is complete only after Recovery), after a list of hydroid names checked by the user.
+
+### Hydroid names built in (2026-12-17, later the same day; replaces "NOT done" above)
+
+- User decided all 34 names (19 hydroid, 15 both; other names = medusa) and BIOICE Iceland = keep (both copies in medusa_manual.xlsx).
+- Why trawl records with a medusa name go: an open trawl also catches medusae on its way down and up, so the record does not show an animal on
+  the seabed. Why hydroid names stay: the accepted name is now the medusa's, but the original name shows the polyp.
+- Code: Filters/medusa_review.py (clean_name, read_names, add_new_names, medusa_trawl_removals), last cell of filters.ipynb, new cell in gear.ipynb
+  (log Gear/medusa_trawl_removed_records.csv), optional occurrenceID key in Corrections/record_corrections.py (2 Gemellaria records -> Eucratea loricata).
+- Scratch test against the outputs of 2026-12-17: filter step +197 records (hydroid names +138, BIOICE other names +156, Stephanoscyphistoma +13,
+  Gemellaria +2, Cubozoa -112); gear step -34 (Staurophora mertensii 27, Mitrocomella polydiademata 3, Ptychogena lactea 3, Hybocodon 1).
+- Known rest: one Ptychogena lactea without gear (GBIF eaf9401e, 1965) is probably a copy of a removed trawl record and stays.
+- a-b-h: AU and GINR do not pass these two steps.
+
+## Complete copy of MIGRATION.md before it was shortened (2026-12-17, afternoon)
+
+Outdated where it says "not committed": everything up to ecadf2f was committed and pushed 2026-12-17. Headings are one level lower.
+
+### Shared notes: a-b-b and a-b-h
+
+Loaded in EVERY chat of both repos (`@MIGRATION.md`), so keep it below ~12 KB. It holds only the current state, decisions
+in force, conventions, open items and pitfalls. Repos: a-b-b = `C:\Users\hamod4691\Code\arctic-benthic-biodiversity`
+(builds BENTH-MARC, owns this file), a-b-h = `C:\Users\hamod4691\Code\arctic-benthic-hotspots`. Paths without a repo
+name are a-b-b paths.
+
+**Rules for these notes (2026-12-15):**
+- History, evidence and test results are in `MIGRATION_ARCHIVE.md` and `HARVEST_ARCHIVE.md` (complete copies of the
+  notes up to 2026-12-15). SEARCH them (Grep) for a dataset, DOI or setting; don't read them whole. They contain outdated and
+  superseded statements: the code and the newest entry win.
+- REPLACE the state below when it changes; don't add a new "START HERE" on top. Finished work: one line here at most,
+  details appended to the end of the archive file.
+
+#### Goal
+
+BENTH-MARC v2 (branch `v2`) carries the cleaning that a-b-h did after the fact. AU and GINR data must NOT be added to
+a-b-b. Harvests of 2026-12-12 (OBIS, GBIF with COL XR, Gastrotricha added): `HARVEST.md`.
+
+#### Current state (2026-12-15)
+
+- Last real run: `--from 4`, 2026-12-15 17:30: final 2,792,551 records, 658 datasets, 75 columns, `benthmarcID` first and
+  unique. Compared with the run of 12:05: every difference explained (archive, "Real run 2026-12-15 17:30").
+- New harvests 2026-12-17 (`HARVEST.md`): real run `--from 13` passed steps 13-18, then stopped on the user's request 2026-12-17 10:10 during
+  step 19 (deduplicate). The user wants to change some things first (new chat): ask which, then restart from the first step they affect, at the latest 18
+  (step 19 had already rewritten the output of 18).
+  `Final/` is still the run of 2026-12-15. All datasets, taxa and taxon filter rows are decided. The 62
+  land positions are checked by the user (3 on land) and in `unique_stations_manual.csv` since 2026-12-17.
+  Jellyfish decided 2026-12-17 (see Decisions): the next run must start at step 6 (`--from 6`: CB.ipynb no longer turns year-only dates into 1 January, 398 HLY1601 records; a name correction at the merge, step 9).
+  Also 2026-12-17: `geomorphologicalCategory` is missing instead of empty text outside all categories (step 22); the runner checks the inputs before it starts; README corrected; reports of steps 12, 13 and 18 go to `Filters/logs/` (not in git); step 19 writes six reports fewer.
+  This replaces the run `--from 16` below. Code since commit 3640fb7 (stops, `decision` columns, new scripts) is not committed.
+- Clean-up 2026-12-17 (afternoon chat), NOT committed: per-LME csv files go to `Final/LME/`; retired GBIF scripts, `MoF/` and `Recovery/dev/` deleted;
+  new `LME_boundaries_2014/lme_download.py` (in the runner before steps 6 and 20; tested on scratch, pipeline not run with it) and the LME
+  boundary files untracked: commit these two together. Keep the 2013 LME boundaries (the "2026" download is mostly NOAA's LME66 of 2013).
+  Offered, not decided: email to PAME (pame@pame.is: permission, citation, which version); deleting old files in `OBIS/` (`filtered_occurrences_*`,
+  `mof_OBIS_filtered.parquet`, `measurementType_unique.csv`) and old `logs/` (keep `2026-12-15_1629`, `2026-12-17_*`, the harvest logs of 2026-12-12).
+- NOT committed, but run for real: Equinor pairs (SOURCE_ERRORS OG-13), `sieveFraction_um`, record-level `datasetID`, `license`,
+  `rightsHolder`, `bibliographicCitation` (`Final/record_rights.py`), and the notebooks and review files of that run.
+- All migration steps are built: low-resolution filter, taxon rules, absences, Recovery (replaced MoF), gear, dates,
+  specificEpithet, record corrections, deduplication with filling, eventDate, dataset table.
+
+#### Next
+
+1. Commit and push the code and the results of the run of 2026-12-15 17:30 (when the user asks).
+   Then run `--from 16` (Recovery; was 15 until the taxon filter check became step 12 on 2026-12-16): Recovery flags Vannmiljø counts of 1 (`COUNT_ONE_DOUBTS`) and MAREANO
+   densities of 0.01 (`DENSITY_PLACEHOLDER_DOUBTS`); both tested on scratch 2026-12-16, not run.
+   `CB/original.xlsx`: Vedenin 2015 and 2022 removed by hand 2026-12-16 (no licence; not a pipeline step); a new
+   CRITTERBASE export would bring them back. Commit the Recovery cache after the run (the one in git still holds them).
+   New step 12 `Filters/taxon_filter_check.py` (2026-12-16): all rows decided by the user (check passes on a scratch copy) in `Filters/taxon_filter_manual.xlsx` (since 2026-12-16 `decision` = keep / remove / later, what SHOULD happen; `now` = what happens; `how_to_change` = which list to edit; suggestions with sources included);
+   Main cases: rule `class Craniata` = brachiopods, not vertebrates; details: archive,
+   "Taxon filter check". Sheet `exceptions` (new): Halacaridae, benthic Cyclopoida and Monobrachium are kept; rule Craniata deleted; +681 records
+   after a run from step 12. 275 rules moved to sheet `covered` (a higher rule removes the same). Rules Canuelloida and Misophrioida deleted 2026-12-16 (user). Harvest exclusions = rules with `harvest` = x in `Filters/taxon_removals_manual.xlsx`
+   (one list; not committed; takes effect at the next harvest, see `HARVEST.md`).
+2. `workflow.xlsx`: see "Workflow description".
+3. Manuscript revision (review process): text in `Manuscript/data_paper_manuscript.ipynb`, figures and numbers in
+   `Manuscript/manuscript_figures.ipynb` (split 2026-12-16; run it first, it writes `Figures/` and `manuscript_numbers.json`).
+   Submitted version = `BENTH-MARC_original_version.docx`: never edit; Word Compare against it for the editor. The user moves the
+   edits of `BENTH-MARC_edited.docx` by hand. To do: REMIND the user to tell readers in the usage notes to look at `flaggedComment`; Methods on deduplication describes the old rule; 56,102,941
+   downloaded records is the May harvest; submitted gear 89.8 % was wrong (empty text counted); `draft_counts_density_biomass.md`. Change log for the editor: `Manuscript/manuscript_change_log.xlsx`.
+4. The other open items below.
+
+#### Workflow description (plan agreed 2026-12-15, NOT started)
+
+Goal: a new person can run the whole pipeline from `workflow.xlsx` alone. It is the one full description; README "Running
+the pipeline" stays the short start guide and points to it. Keep the existing sheet and its layout, update its steps,
+and add the new sheets:
+- **Steps:** per step of `run_pipeline.py`: what it does, how to run it, input and output files, where it can stop and
+  what to do then.
+- **Files:** every input, manual, cache and output file: origin, who edits it, which steps use it.
+- **Assumptions:** step, assumption, datasets, source/DOI, confidence, whether records are flagged.
+- **Setup:** environment, accounts, downloads by hand.
+
+How: work from the CODE (runner, notebooks, scripts, settings cells, manual files), step by step in runner order, saving
+after each step. Use the archives only for the why and the DOIs. Extract code cells with a script; don't load notebook outputs.
+Last check: every file a step reads or writes, and every setting that holds an assumption, is in the workbook. Back
+up the xlsx first; it must be closed in Excel.
+
+#### Decisions in force (user)
+
+- Gear: `gearCategory` from `Gear/gear_categories_manual.xlsx`; the source's category only where the file has none;
+  uncertain categories flagged. `dredge/sledge` is one category.
+- Subspecies keep their identified rank; `specificEpithet` is filled at species rank and below, empty above.
+- Absences are removed with a log. Biomass 0 is never an absence (probably below weighing precision). Colonial taxa with a zero
+  in every record of a dataset are kept. Kept zeros are flagged.
+- Phylum/class-only records (Arthropoda, Mollusca, Annelida, Cnidaria, Chordata, Tardigrada, Copepoda) are kept only from
+  accepted datasets. Parasites are removed, since 2026-12-16 also fish leeches (Piscicolidae). Benthimermithidae, Mermithidae, Pasiphaeidae and Gennadas are not removed by rule
+  (functional groups still follow WoRMS).
+- Jellyfish with a benthic polyp (2026-12-17): taxa recorded mainly as medusae are removed (Scyphozoa, Cubozoa), because the record shows a
+  drifting animal, not one on the seabed; names used for the polyp are kept (exception *Stephanoscyphistoma*, 13 box corer records). The
+  medusa-dominated hydrozoan genera are decided by ORIGINAL name first (`Filters/hydroid_names_manual.xlsx`): hydroid = kept everywhere,
+  medusa = removed from plankton-type datasets and trawls (step 17), both = per dataset. New names are added by step 13, which stops.
+- Source biomass units are kept (conversion to a fixed list postponed). OBIS/GBIF copies win over CRITTERBASE for the unit.
+  The CRITTERBASE Gear-sheet area is never used.
+- OBIS MoF rows without `level`: occurrence level if they have an occurrenceID, else event level.
+- Deduplication: the copy with the most records is kept and filled from the others (`filledFromDuplicate`); pairs matching
+  < 90 % need a decision; a curator `keep` overrides. Stations: most records kept, paired one to one; contradicting and weakly
+  supported undated stations stay until decided. `duplicateRecords`, `duplicateDatasets`, `Final/duplicates.parquet`.
+- Dataset table: DOI = the dataset's own DOI, not a paper's; OBIS datasets never get the DOI GBIF mints; license as SPDX code.
+- Per record: `datasetID` = the dataset's DOI, else its url; `license` = the stricter of record and dataset; `rightsHolder` =
+  the record's, else the dataset's; `bibliographicCitation` = always the dataset's.
+- `verbatimDepth` holds only the publisher's own text. OGSL positions need no land check.
+- One shared conda env for both repos. GEBCO 2026, study area only, `gebcoDepth` overwritten.
+
+#### Shared data conventions
+
+- Counts and densities, BENTH-MARC v2: `individualCount` = whole animals in the sample only; densities in `density` +
+  `densityUnit` (`ind/m2`, `ind/m3`; empty for a few datasets without a known reference area, flagged);
+  `areaSampled`/`volumeSampled_m3` = what was actually sampled, never a density's reference. AU and GINR already follow
+  this. Old convention (v1, until a-b-h runs on v2): densities stored as `individualCount` + the reference area in
+  `areaSampled`/`areaSampledUnit`.
+- `biomass` + `biomassUnit` (a unit without area = per sample) + `biomassType` (wet / dry / AFDM, empty = not stated).
+- Depth: `minimumDepthInMeters`, `maximumDepthInMeters`, `verbatimDepth`.
+- `flagged` + `flaggedComment`: always append with "; ", never overwrite.
+- Final names: `occurrenceID`, `acceptedNameUsage` and `verbatimIdentification` (renamed only at the end of
+  `Final/final.ipynb`; earlier steps use acceptedScientificName / verbatimScientificName), `eventDate` (replaces the
+  day and month columns), `benthmarcID` first, the other columns alphabetical.
+
+#### Manual files a-b-b owns and a-b-h reads
+
+- `Filters/taxon_removals_manual.xlsx`: sheets `remove` (one rule per row; column `harvest` is for the a-b-b harvests only), `exceptions` (taxa a rule leaves alone; read by `Filters/taxon_rules.py`, also in a-b-h step 2), `keep_phyla`, `not_removed` (rules deleted
+  by decision, with why). a-b-h step 2 reads it (`REMOVALS_PATH` via `BIODIVERSITY_FILTERS`).
+- `Filters/low_resolution_manual.xlsx`: decision per dataset + `exceptions`; OGSL key `AmdBenthos`. Function
+  `low_resolution_removals()` in `Filters/low_resolution_review.py`, imported by a-b-h step 2. Both repos stop while a dataset
+  has no decision, or while the taxon file has a rule for one of these names.
+
+#### a-b-h aligned with the density convention (2026-12-09)
+
+- a-b-h `Recovery/recovery.ipynb`, switch `QUANTITIES_RECOVERED_UPSTREAM`: with a `density` column in the input (v2), the
+  count, biomass, sampled area and unit sections are skipped. A v1 input runs as before. a-b-h `Filters/absences.ipynb`
+  treats `density` = 0 as a zero count.
+
+#### Consequences for a-b-h
+
+- Moving to v2: column names must be updated (to-do in a-b-h's `CLAUDE.md`); derive startDayOfYear from `eventDate` for
+  `station_definition.py`; group to species with genus + `specificEpithet`. All results change.
+- Before a-b-h Recovery runs on v2: unpack `occurrence.txt` from the two zips in `GBIF/` into `GBIF/west_data/` and `GBIF/east_data/` (which zip:
+  `GBIF/harvest_*.txt`); deleted 2026-12-17 to save 4.2 GB. Keep the zips, and `OBIS/occurrences_*` and `mof_east`/`mof_west`, which it also reads.
+- a-b-h `Subspecies/subspecies.ipynb` overwrites `flaggedComment` instead of appending (bug to fix there).
+- a-b-h `Filters/absences.ipynb` changed 2026-12-07: step 5 and later must be rerun.
+- Suggested, not decided: a-b-h keeps its clean-up steps for AU/GINR and reads a-b-b's manual files (gear too).
+
+#### Open items
+
+User decides:
+- `Deduplicate/station_duplicates_manual.xlsx`: 88 stations, 39 dataset pairs (optional; undecided = kept). Then `--from 19`.
+- Dataset metadata look-ups (licences, DOIs): `MANUAL_LOOKUPS_2026-12-14.md`, `Final/datasets_metadata_manual.xlsx`. Some CB
+  rows have a paper's DOI in `DOI` (Charrier, Chikina, HLY1601 ROV/TRAWL, Vedenin 2020), against the rule above.
+- areaSampled without unit: Falk 1976, Megabenthos Greenland. `PANGAEA_LICENSE_FROM` gbif or datacite (SOURCE_ERRORS PG-4).
+- Flag categories (user: wait). Biomass unit conversion (postponed).
+- OGSL box cores vs CRITTERBASE Archambault Beaufort 2009-2011: checked 2026-12-15, no duplicates in OGSL v1 (archive). A later
+  OGSL export may add those stations: check again then (a stop in `OGSL.ipynb` is suggested).
+- Syomin multicorer tube area: ask Syomin / Dannheim / Piepenburg.
+- Report the entries of `SOURCE_ERRORS.md` to the data holders.
+
+Workflow improvements suggested: one new output file per step; records-per-dataset report against the previous release; runner
+checks for open Excel files; R scripts delete an old `*_new.xlsx` when nothing is new.
+
+**Git history rewrite (user decided 2026-12-16): do it LAST, when the manuscript changes and everything else are ready and
+committed, before the v2 release. Remind the user then.** Takes Vedenin 2015/2022 (no licence, permission will not be asked),
+the Person emails and the old GBIF password (already changed) out of the public history. Steps: archive, "Git history rewrite".
+Same time (2026-12-17): `LME_boundaries_2014/LME_2013_*` out of the history too (no license found; a-b-h now tracks only an index file and lock files, its history was not checked), unless PAME gives permission.
+Same time: Zenodo v1 file, which also holds the two datasets (user to decide).
+Until the rewrite `MIGRATION.md` and `MIGRATION_ARCHIVE.md` stay OUT of all commits (user 2026-12-16; set with `git update-index
+--skip-worktree`, so git does not show their changes). After it: `--no-skip-worktree` on both, then commit them.
+Commit 256dbc1, with `MIGRATION.md` and that text, was already pushed: the rewrite cleans the old versions of the notes too (archive).
+
+At release: README (numbers, OGSL source sentence, harvest DOIs, GEBCO 2026 citation), glossary coverage %, manuscript (OGSL
+now the public Darwin Core export, box cores, assumed 0.125 m2, doi 10.26071/805a32b6-347b-49e0; counts/density draft in
+`Manuscript/draft_counts_density_biomass.md`); answers of UiT, Bodil Bluhm and Jannik Schnier on license and citation;
+DataCite IsDerivedFrom links for all source datasets + GBIF derived dataset; software DOI; new Zenodo version.
+
+#### Pitfalls
+
+- Several notebooks overwrite their input (LME, GEBCO, Geo, final; deduplicate writes into the absences output): don't rerun
+  single cells. If deduplicate failed, restart from step 19; if a later step failed, from 20.
+- Don't run Recovery on its own output: flags and comments are appended twice.
+- Count/density decisions are keyed by dataset|source LABEL: changing a label or rule order in Recovery orphans them (it
+  stops, except for the `critterbase` sheet).
+- Hard-coded datasetKeys (Recovery, Date, absences, final) break when a dataset is republished; `dataset_keys.py` checks
+  them. List both the OBIS and the GBIF key.
+- OBIS and GBIF copies of a dataset can be treated differently: look at `copy_pair_quantities.csv`.
+- API caches reflect the day they were filled, not the harvest date.
+- Gear and dates are part of the station key: changing them changes stations.
+- Merge, don't swap: before replacing a step, list everything it does and explain every difference on a scratch copy.
+- New columns: also update `glossary.xlsx`, `column_data_types.xlsx`, `column_mapping.xlsx`, README.
+- Notebook edits by script: write JSON with json.dumps, check for backspace characters (`\b`) and clashing variable names. Test
+  with papermill on scratch paths, one papermill per background command.
+
+- 2026-12-17: `Geo/geo_download.py` (new; run before step 22 when layers are missing) downloads the geomorphology layers (Blue Habitats,
+  Dropbox zip) and repairs polygon 23441 of `Shelf_Classification` (SOURCE_ERRORS GM-1). The other eight layers are byte-identical to the
+  local ones. Tested on a scratch folder: same shelf class at all 185,746 positions. License contradiction: GM-2.
+
+## Clean-up of old files (2026-12-17, evening; NOT committed)
+
+- Deleted (user approved, 5.9 GB): `GEBCO/gebco_merged_2025.tif`, a-b-b's own `.conda/`, `OBIS/filtered_occurrences_*`, 14 `Geo/` layers that
+  geo.ipynb joined but did not use for the category, `Gear/gear_types.xlsx`, `Validate_nomenclature/unique_aphiaIDs.csv`,
+  `Functional_groups/not_applicable_parasitic.xlsx`, `Manuscript/data_paper_manuscript.ipynb.bak`, the `.qgs~` file, lock files, `__pycache__`.
+- `Geo/geo_download.py` also downloads `Abyss` (only for the map in manuscript_figures.ipynb). Tested with a real download on scratch: 9 of 10 layers
+  identical to `Geo/`; Shelf_Classification (.shp and .dbf) differs from the hand-repaired copy, not compared in detail.
+- VS Code settings point to the a-b-h environment.
+- Left for the user: `OBIS/harvest_2026-12-12/occurrences_*` (1.4 GB, this OBIS version may not be downloadable again), LME csv files in
+  `Zenodo upload_v1/` (1.5 GB, not compared with Zenodo), `harvest_2026-05/` in GBIF and OBIS (777 MB, check the backup first),
+  `CB/original_with_Vedenin.xlsx` (no licence), `Version1/Archambault_*.csv`, `Review_2026-12-17/` (HARVEST.md refers to it).
+- `.git` has 1.8 GB of loose objects: `git gc` together with the history rewrite.
+
+## Four accuracy fixes (2026-12-17, evening; NOT committed, no real run yet)
+
+Found in a review of the pipeline; tested with old and new code side by side on scratch copies.
+- `All_data/merge_all.ipynb`: the hard-coded list of 432 AphiaIDs (cell "Reapply taxonomic filter") deleted. It removed taxa before any check saw
+  them, also taxa in `not_removed` (that is why their notes say "matches no record"). Test: +18,142 records of 122 ids at the merge, nothing else
+  changed. Decided by the rules: 17,694 records removed later, 448 kept (Plotocnide borealis 241, Bougainvillia superciliaris 140, Oligobrachia
+  haakonmosbiensis 41, Rhabdoon reesi 10 and singulare 1, Paragotoea bathybia 9, Misophrioida 6; the medusa rules of step 13 were not tested).
+  To decide: Sinolapotamon patellifer (step 11), 10 rows at step 12 (Tomopteris, Lymnaeidae, Cyclocaris guilelmi, Typhloscolex, ...).
+  `Validate_nomenclature/worms_refresh_review.py` no longer has the sheet merge_removal_ids. Steps 13 and later not run.
+- `LME_boundaries_2014/lme.ipynb`: land positions compared rounded to 6 decimals in the removal too. Test on the deduplicated file of 2026-12-16:
+  1,046 more records removed (97 positions, all at GEBCO >= 0 m), nothing else changed. 107 positions have x rows and empty rows: x wins, as before.
+- `GEBCO/GEBCO.ipynb`: longitude 180 gets its depth (31 records, -187 to -4 m); no other value changed.
+- `GBIF/GBIFharvest.R`, `OBIS/OBISharvest.R`: `precise_enough()` (10 km = 0.0898 degrees) replaces coordinatePrecision < 0.01. ASSUMPTION
+  (Claude): the same distance as the uncertainty limit; the user said only that 0.01 was not intended. Test on the saved downloads: OBIS
+  +49,384, none lost, e.g. all 45,124 records of "DFO Newfoundland and Labrador Region Ecosystem Trawl Surveys" (f1a11336, new
+  dataset: needs Keep); GBIF +11,553, of which 8,156 Paleobiology Database (Keep = remove). Still dropped in OBIS: 0.16 (775), "200.0" (33).
+- User decision: no automatic warning for positions that GEBCO has above sea level.
+
+## Simpler code and checks (2026-12-17, night; committed in 7700b1d, no real run yet)
+
+- User decisions: wait with the harvest; Sinolapotamon patellifer and the 10 taxon filter rows = remove; contradictory land positions = land (138 rows
+  without x deleted from `unique_stations_manual.csv`, 107 positions); strip e-mail addresses.
+- `Validate_nomenclature/validated_nomenclature_manual.xlsx` (+122 rows), `Functional_groups/functional_groups_manual.xlsx` (+15) and
+  `Filters/taxon_filter_manual.xlsx` (10 decisions) were filled by a scratch run of steps 3-12 and copied in; no earlier decision or note lost. The automatic
+  row of Cubozoa changed from keep to remove (rule class Cubozoa, user 2026-12-17).
+- Simplified: `source_columns.py` (shared columns), GBIF, OBIS, CB, OGSL, merge_all, filters, deduplicate, lme, GEBCO, geo, final (load once, save once);
+  harvest filters in `Filters/harvest_exclusions.R`, polygons from the .wkt files. No longer written: cb_long, dataset_copy_links, unique_coordinates and
+  gebco_depth files, Geo/all_stations, filtered_occurrences. Geo: category worked out per position, with the points looked up per polygon.
+- Proof: old and new code side by side on the full data, steps 3-23 (test values for the open decisions of steps 13 and 20): every output of the
+  changed steps identical, final 2,796,034 records. Only difference: deduplicate no longer writes datasetTitle into `Filters/merged_all_no_absences.parquet`.
+  Harvest filters on the saved downloads: same records as before (OBIS 1,780,246, GBIF 3,103,545).
+- New: `tests/sample_run.py`, `tests/compare_parquet.py`, `Final/dataset_counts.py` + `Final/records_per_dataset_reference.csv` (v1 without the two
+  Vedenin datasets that have no licence, because the file is in git; run 2026-12-15).
+
+## Review of Recovery, fossils and PANGAEA depths (2026-12-17, evening; committed in f331189 and ccae654)
+
+- Review of all cells of `Recovery/recovery.ipynb` against the source files. Findings, open decisions and the explained changes per dataset:
+  `troubleshoot.md`, "Review of Recovery" and "Next review". New source errors: PG-5 to PG-7, OG-41 to OG-45; OG-4 extended with the GBIF copy.
+- Recovery changed: three new density/biomass types (Aurora, ACCES), "Biomass (g/m2)" in dynamicProperties and SampleSize in words
+  (`SAMPLE_SIZE_DENSITY`, Frobisher Bay), GBIF key b130cc5e in `BIOMASS_ZERO_NOT_WEIGHED`, unread types compared by type AND unit
+  (`Recovery/unread_types.csv`: 568 types, 43 look like a quantity, area or gear).
+- Test on a scratch copy, steps 16-19: same 4,302,758 records after Recovery, same columns. Only differences: density +2,992 (29d135e1), +2,992 (ec6a83ca),
+  +1,019 (31c8db7d, individualCount emptied), +1,260 (5a88f186), +302 (8f42ddbc); biomass +2,321 (31c8db7d, dry), +1,260 (5a88f186, wet), emptied
+  5,382 (b130cc5e). Every value equals the source value. After deduplication the kept ACCES macrofauna copy (8af48266) has 1,257 of them.
+- Six PANGAEA datasets set to remove (user): GBIF 56973e1f, 3c7acb16, cf9db3d8 and OBIS cdcddae2, c35394b6, b58d5ca0. 7,600 records at the merge,
+  3,757 in the final of 2026-12-15, of which 325 are not from cores.
+- PANGAEA depths (user: flag): last cells of `GEBCO/GEBCO.ipynb`, after deduplication, because the water depth is needed. Limits chosen from the data
+  (Claude): less than 20 % of GEBCO, GEBCO deeper than 20 m. Test on the step 20 file of 2026-12-17: 3,662 records in the datasets that stay (64f3e2d5
+  1,424, 1bcef367 1,144, b922024c 1,073, e830dc46 19, 33402693 2); only `flagged` and `flaggedComment` changed, types the same.
+  Not flagged: the Kongsfjorden depths (20-200 m; 30 % of GEBCO or more).
+- Second round, same evening (user decisions): Tuktoyaktuk Harbor = density (`observedindividualcount_manual.xlsx`); RSMP, Svalbard and isotope counts flagged
+  (`COUNT_DATASET_DOUBTS`); Okeanos EX2304 numbers without a type = counts, flagged (`QUANTITY_WITHOUT_TYPE`); RBINS `sampling_elevation` = depth, flagged
+  (`MOF_DEPTH_ASSUMED`); read: DepthShoot (ICES VME), gear of BIOICE Hydrozoa (`GEAR_MOF_TYPES_LAST`, only where samplingProtocol is empty, so that Aurora keeps
+  its gear), Pan-Atlantic density and trawl distance. A density of 0 next to a positive count is a rounded value and stays empty.
+- MAREANO RP-sledge biomassType: NOT set (user: first ask the publisher). Evidence for wet in SOURCE_ERRORS OG-46.
+- Test (scratch, steps 16-19, without the six fossil datasets): 2,802,229 records after deduplication before and after; changed only: density +4,914,
+  individualCount +7,361 and 4,580 emptied, depth +803, gear +1,123, trawlingDistance_m +336, flagged +13,061. The first run stopped: `DepthShoot` is all whole
+  numbers (Int64) and could not be combined with Float64 depths; fixed with astype("float64").
+
+## Review of gbif_aphiaid.py and the publisher's name (2026-12-20; NOT committed, no real run yet)
+
+- Findings with numbers: `troubleshoot.md`, "Review of gbif_aphiaid.py". New source error OG-60 (two wrong WoRMS ids, White Sea database).
+- User: "yes, but don't run the pipeline" (publisher's name before GBIF's name, manual file for unsettled names).
+- `GBIF/gbif_aphiaid.py`: route 2 (`clean_publisher_name`, `publisher_records`, `choose_publisher`, `publisher_route`, `apply_decisions`);
+  `GBIF/publisher_name_decisions.py` + `publisher_names_manual.xlsx`; cache `GBIF/worms_publisher_name_cache.csv` (failed calls are not cached, empty
+  answers are asked again after 30 days); log `GBIF/gbif_aphiaid_publisher_names.csv`.
+- First version wrong, kept here as a warning: WoRMS has separate records for misused names ("Melita dentata (Krøyer, 1842) sensu Pearse, 1912");
+  "the oldest record" picked those. Now they are skipped unless accepted, the author decides, and the rest goes to the manual file.
+- Assumptions: the publisher's name is better evidence than GBIF's match; WoRMS decides synonyms; endings (-i / -ii, gender) do not make another name.
+- Tests (scratch, read only on `GBIF/gbif_final.parquet`, 3,103,182 records): first run stops and writes nothing; with decisions filled in (Nucula tenuis
+  140584, the rest gbif) 16,625 records change, records of removed datasets and all other columns identical; offline tests of the choice, of
+  failed WoRMS calls and of the decisions file passed. `tests/sample_run.py` NOT run (it stops at step 8 until the names are decided).
+
+### Clue columns in `GBIF/publisher_names_manual.xlsx` (2026-12-20)
+
+Added on request: where_records, dataset_titles, where_candidates_live (WoRMS), candidates_in_same_seas and same_name_in_other_sources (OBIS,
+CRITTERBASE, OGSL in the final file of 2026-12-18), earlier_decisions, suggestion_taxon, confidence. All 121 names now have a suggestion (73 high,
+45 medium, 3 low); `decision` is still empty. Step 8 on scratch with every suggestion as decision: exit 0, all 2,031 records as suggested, 785 of
+them differ from the final GBIF file of today. The clues were filled by a one-time script, not by the pipeline. Errors found: CB-20, OG-61, OG-62, WO-2.
+
+Later the same day: all 121 suggestions copied into `decision`; the user looked through the file and changed none. Rule *Cinachyra barbata* (Antarctic
+species, OG-62) added to `Filters/taxon_removals_manual.xlsx`, with decision remove in `Filters/taxon_filter_manual.xlsx`, so that step 12 does not stop
+on it (tested on scratch: exit 1 without, 0 with the decision). 63 more Antarctic records with a missing minus sign: OG-63, not removed yet.
+
+### Removal of single records (2026-12-20)
+
+User: "yes, but don't run the pipeline". `Corrections/record_removals.py` + `record_removals_manual.xlsx` (84 rows: 67 remove, 17 undecided), called in
+`All_data/merge_all.ipynb` after the dataset removals. The 4 OBIS copies of the WoRMS type localities were added to the user's 63 records: they were
+removed as duplicates of the GBIF records and would have come back. Test on the source files in memory: 67 records gone, all others identical; also
+tested: rerun, new OBIS id, changed position (stops), wrong decision, double row, no reason. A search of all text fields found 12 more (OG-64).
+Later the same day: user decision remove for the 17 undecided rows (OG-64), so all 84 rows are remove.
+
+### The remaining findings of the gbif_aphiaid review (2026-12-20)
+
+User: species complexes to genus = yes; *Orchestia chiliensis* (OG-62) remove; *Chlamys islandica* with locality Ross Sea (OG-63) keep and flag;
+"fix the known errors". Table with the state of each finding: `troubleshoot.md`, "Review of gbif_aphiaid.py".
+- New: `Validate_nomenclature/worms_refresh_apply.py`; match column `verbatimScientificName` in the corrections file; decision `flag` in the removal list;
+  names with two taxa go to `publisher_names_manual.xlsx` (8 names, 103 records, decided as suggested: lowest shared group); WoRMS ids read from `taxonID`;
+  failed WoRMS calls not cached; `merge_all.ipynb` writes the unique AphiaIDs after the corrections.
+- Refresh of 15,244 ids on 2026-12-20: 335 taxa differ, 289 updated in `validated_nomenclature_manual.xlsx` (68 with another accepted taxon), 46 without an
+  accepted taxon in WoRMS left. Functional groups were not refreshed. No taxon rule is lost.
+- Tests (scratch): step 8: 170 ids change (102 in kept datasets, all two-taxa names; 68 in removed datasets). Step 9 old against new code and manual
+  files, same GBIF input: 4,423,310 -> 4,423,337 records (1 removed, 28 no longer lost), 1,071 ids changed, 416 records flagged (414 corrected by name
+  + 2), all other columns identical. Second run of the corrections, the removal list and the refresh: no further change.
+- Found with the check of all ids: OG-65 and *Musculus* (OG-61), 37 undecided rows in the corrections file.
+- `tests/sample_run.py` (now always keeps the records named in `Corrections/`): all steps 3-23 ran, final check without problems. It stopped twice for
+  decisions, which were typed in the sample copy only and will come back in the real run: step 11 *Ligia* 146998, *Nymphon nipponense* var. *kamchaticum*
+  379208, *Lebbeus vicinus vicinus* 515745, *Dioctophyme renales* 1771826; step 12 *Neptunea denselirata* (WO-3). The full data may give more.
+- Assumption: where name and id disagree, the name is right (it is what the publisher typed).
+
+Older list item of `MIGRATION.md`, moved here 2026-12-20:
+1. Done 2026-12-18 (in 9be8bff): low-resolution + medusa filters moved from step 13 into the gear step (17), reviews read
+   `Gear/gear_review_input.parquet` with this run's gear; scratch test `--from 13`: final file IDENTICAL. Station land files are
+   xlsx since 2026-12-18 (`unique_stations_manual.xlsx`, `_unreviewed.xlsx`; user: no automatic reading of the ArcGIS export;
+   NOT committed). Dedup reviewed 2026-12-18 (`troubleshoot.md`; days + `kept_because` committed f107561). Then, NOT committed: GBIF
+   negated coordinates (step 16, `GBIF/negated_coordinates.py` + `_manual.xlsx`, 7 dataset + 7 record decisions, agreed; OG-52, OG-59),
+   Jivaluk densities (OG-55), station stage fills, `LINK_LEVELS`, OGSL title, sheet `unmatched` (finding 6). Real run from step 16 done 2026-12-18 18:48.
+   Open: `Geo/geo_download.py --force` (offered). `gbif_aphiaid.py` reviewed 2026-12-20 (`troubleshoot.md`, 11 findings): the publisher's name now goes
+   before GBIF's (NOT committed, NOT run). The 121 names in `GBIF/publisher_names_manual.xlsx` are decided (2026-12-20). 84 Antarctic records (OG-63, OG-64; copies included)
+   are removed in step 9 by `Corrections/record_removals_manual.xlsx`. All findings
+   fixed 2026-12-20 (NOT committed; next: run from step 8; it stops at step 11 for new taxa). Undecided: 37 rows (wrong ids, OG-61, OG-65) in `Corrections/record_corrections_manual.xlsx`.
