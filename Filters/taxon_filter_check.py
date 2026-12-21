@@ -8,8 +8,9 @@ rules with harvest = x (large groups) are also left out at both harvests. This s
 WoRMS verdict per taxon (the same criteria as the `remove` = x decisions in the two manual files):
   reasons to remove: "not marine" (neither isMarine nor isBrackish is 1, and isMarine = 0 or freshwater / terrestrial = 1),
       "extinct" (isExtinct = 1), "pelagic" (functional groups of the adult stage, or of polyp / medusa / colony when no
-      adult stage is given, include plankton / nekton / neuston and no benthic group), "parasitic" (Ecological interactions = parasitic, or functional group only
-      "not applicable")
+      adult stage is given, include plankton / nekton / neuston and no benthic group), "parasitic" (Ecological interactions = parasitic),
+      NOT_APPLICABLE (no parasitism stated, but the only functional group is "not applicable", as for many parasites; counts as
+      "parasitic" when a rule's reason is checked)
   "benthic": none of these, marine or brackish, and a benthic (or benthopelagic) group for those stages
   "no information": neither
 WoRMS attributes are incomplete and often inherited from a higher taxon, so a verdict is a reason to look, not a proof.
@@ -80,6 +81,8 @@ NOT_TARGET_CLASSES = {"Teleostei", "Elasmobranchii", "Holocephali", "Petromyzont
 # habitats that WoRMS has no field for (fish, birds, sea-ice fauna)
 CLAIMS = [(r"fossil|extinct", "extinct"), (r"not marine|terrestrial|freshwater", "not marine"),
           (r"pelagic|plankton", "pelagic"), (r"parasit|commensal", "parasitic")]
+# reason when WoRMS states no parasitism but gives only "not applicable" as functional group (often parasites, but also e.g. Ligia)
+NOT_APPLICABLE = "only 'not applicable' as functional group (often parasites)"
 
 P_HARVEST_ONLY = "1 excluded at harvest, kept by decision"
 P_KEPT = "2 kept, WoRMS gives a reason to remove"
@@ -229,8 +232,10 @@ def verdict(taxon, groups, parasitic):
     benthic = any("bentho" in group for group in adult)
     if not benthic and any(PELAGIC.search(group) for group in adult):
         reasons.append("pelagic")
-    if parasitic or (adult and all(group == "not applicable" for group in adult)):
+    if parasitic:
         reasons.append("parasitic")
+    elif adult and all(group == "not applicable" for group in adult):
+        reasons.append(NOT_APPLICABLE)
     if reasons:
         return reasons, "remove"
     return reasons, "benthic" if benthic and (marine == 1 or brackish == 1) else "no information"
@@ -635,7 +640,7 @@ def main():
             rows.append({**row, "result": "name not found in WoRMS (at this rank)", "remark": "; ".join(remark)})
             continue
         reasons, result, text = describe(aphia_id, taxon)
-        if claims & set(reasons):
+        if claims & {"parasitic" if r == NOT_APPLICABLE else r for r in reasons}:
             outcome = "confirmed"
         elif not claims:
             outcome = "reason has no WoRMS field (taxon group, habitat)" + (f"; WoRMS: {', '.join(reasons)}" if reasons else "")

@@ -253,6 +253,12 @@ PG-7. **Isotope tracer experiment (Guilini et al. 2011): numbers that are probab
 - Evidence: the two tables. The paper (Guilini et al. 2010, doi 10.4319/lo.2010.55.5.1977) was not read.
 - BENTH-MARC: kept as counts, flagged from the next run on (user 2026-12-17; `COUNT_DATASET_DOUBTS` in Recovery).
 - Status: not reported.
+PG-8. **Meiobenthic assemblages colonizing artificial soft sediments at 20 m depth in Arctic glacial Kongsfjorden (doi 10.1594/PANGAEA.552218; GBIF 6f82b994-f762-11e1-a439-00145eb45e9a): event elevation -99 m, title 20 m (found 2026-12-21).** (to check)
+- Records: 114 (final file of 2026-12-18), one event at 78.9728 N, 11.4892 E, without any depth field; the event's elevation is -99 m.
+- Error (suspected): the title says the sediments were placed at 20 m depth; GEBCO 2026 gives 2 m at the position. Either the elevation or the position is wrong.
+- Evidence: the GBIF records (harvest of 2026-12-18); the PANGAEA page and the paper were not read.
+- BENTH-MARC: no depth (user 2026-12-21): `ELEVATION_NOT_DEPTH` in `GBIF/GBIF.ipynb` keeps the negative elevation of this dataset from being used as depth.
+- Status: not reported.
 
 ## OBIS / GBIF datasets (report to the publisher via the dataset contact; OBIS node / GBIF)
 
@@ -735,7 +741,9 @@ OG-44. **Svalbard Tidal Zone data (OBIS 857a8ddb-d144-416e-bc61-5f58280a0a01, GB
 OG-45. **DFO Zoobenthos data from upper Frobisher Bay, 1967 to 1973 (GBIF 31c8db7d-098d-4339-a77b-901865139f1c, doi 10.15468/svr5r8): density given as `individualCount`, and missing in half of the grab records (found 2026-12-17).**
 - Records: 2,333 from the grab; 1,019 have an `individualCount`, 2,321 a biomass (in `dynamicProperties`).
 - Error: `individualCount` is the number per m2 ("SampleSize=Numbers per square metre"), not the animals in the sample. 1,306 records have a biomass but no
-  number, although the description says that the grab samples have both.
+  number, although the description says that the grab samples have both. Corrected 2026-12-21: the publisher did deliver these numbers (in
+  `verbatim.txt` of the GBIF download, 1,314 records in the final file, values 2.5, 7.5, 12.5, ...); GBIF drops them as INDIVIDUAL_COUNT_INVALID
+  because a count must be a whole number (see OG-67). So only the first part (density as `individualCount`) is the publisher's error.
 - Evidence: the description of the dataset and the records. The data report (Wacasey, Atkinson & Glasspoole 1979, Can. Data Rep. Fish. Aquat. Sci. 164,
   https://waves-vagues.dfo-mpo.gc.ca/Library/24767.pdf, scanned) was not read: the missing numbers may be in it.
 - BENTH-MARC: read as density (ind/m2) and biomass (g dry weight per m2) from the next run on (`SAMPLE_SIZE_DENSITY` in Recovery).
@@ -1083,6 +1091,47 @@ The letters a-i are the numbers in column `source` of `Corrections/record_correc
   `keep`: the records stay Pectinariidae.
 - Status: not reported.
 
+OG-66. **GBIF matched plant names to animal genera of the same name (homonyms) (found 2026-12-21).**
+- Records (harvest of 2026-12-18): Jordal (GBIF 09c38deb-8674-446e-8be8-3347f6c094ef, doi 10.15468/wqsad9; a botanist's survey of streams and
+  woodland in Møre og Romsdal, Norway): "Metzgeria furcata" (a liverwort) as the snail genus *Metzgeria* A. M. Norman, 1879 (14 records, 9 in the final file of
+  2026-12-18), "Phyllodoce caerulea" (blue heath) as the polychaete genus *Phyllodoce* Lamarck, 1818 (22, 4 in the final file), "Porella platyphylla" (a
+  liverwort) as the bryozoan genus *Porella* Gray, 1848 (4, none in the final file).
+- Error: GBIF's taxonomy (COL XR) does not know the species, raises the name to the genus (TAXON_MATCH_HIGHERRANK) and picks the animal homonym.
+  The publisher's data are right.
+- Evidence: the GBIF Backbone matches the three names to Plantae (API species/match, 2026-12-21); `habitat` of the dataset is streams and woodland.
+  Search of all 365 names in the final file that GBIF raised to a genus of the same name: these are the only plant homonyms.
+- BENTH-MARC: all 40 records of the three names are removed in step 9 from the next run on (`Corrections/record_removals_manual.xlsx`, user 2026-12-21).
+  The dataset's two shore animals (*Patella vulgata*, *Semibalanus balanoides*) are real and stay.
+- Status: not reported (to GBIF: COL XR matching).
+
+OG-67. **Values that GBIF cannot read because of their format, so the interpreted field is empty (found 2026-12-21).**
+- `individualCount` written with decimals ("3.0") or as a density (2.5): GBIF drops it (INDIVIDUAL_COUNT_INVALID). Records in the final file of 2026-12-18:
+  Mapping of vulnerable marine species and habitats, Norway (GBIF 328eee7e-4ba7-48ed-b10c-819522541a53) 1,796 whole numbers written "1.0", "2.0", ...;
+  Offshore reference stations (Finnmark) (e456656a-43b1-4bdf-a6dc-64da6a6370ad) 9,654 and Norwegian/Barents Sea (b92ae968-1714-401e-aff5-f08a7ded369b)
+  8,228, Benthic fauna around Franz Josef Land (92ad30f5-171f-41d3-9436-99fe7d5d4b56) 1,708: the same (BENTH-MARC fills most from the OBIS copies);
+  DFO upper Frobisher Bay 1,314 densities (OG-45); Nematodes of the central Arctic Ocean (b448c33d-6374-471a-a8b6-cbf96c6ca89b) 494 densities.
+- `individualCount` = -999 for "unknown": NOAA Deep-Sea Coral Research and Technology Program, 35,748 records in the final file (GBIF drops it; right).
+- `minimumDepthInMeters` = "0E-10" (zero in scientific notation): CAS Invertebrate Zoology, 300 records in the final file. GBIF drops the minimum
+  (DEPTH_NON_NUMERIC), so BENTH-MARC gives these records the maximum as minimum too (e.g. 20-20 m instead of 0-20 m).
+- Evidence: `verbatim.txt` of the GBIF downloads of 2026-12-18 (doi 10.15468/dl.956jpu, 10.15468/dl.8ruzrq) against the interpreted `occurrence.txt`.
+- BENTH-MARC: from the next run on, `GBIF/GBIF.ipynb` takes the publisher's value from `verbatim.txt` where GBIF dropped it (counts: a number >= 0, so -999
+  stays empty; depths: a plain number, so "0E-10" = 0) (user 2026-12-21).
+- Status: not reported (minor; to the publishers when other errors are reported).
+
+OG-68. **Arctic Ocean Diversity (GBIF 84b72ee4-f762-11e1-a439-00145eb45e9a, doi 10.15468/xrzanm): plankton and sea-ice samples mixed with
+benthos, without gear or life stage (found 2026-12-21).** (to check)
+- Records: the dataset has 33 collections (`collectionCode` such as 2006B1, 2008P1, 2007I2). In the final file of 2026-12-21, B collections
+  13,409 records, P collections 13,572, I collections 535. No collection has `samplingProtocol`, `lifeStage` or gear, and the dataset's EML does not
+  explain the codes.
+- Evidence (content only, so a reading, not a fact): ArcOD studied three realms, sea ice, water column and seafloor. The P collections hold pelagic
+  taxa (*Oithona similis*, Calanoida, *Conchoecia*/*Boroecia*, *Dimophyes arctica*, hydromedusae such as *Eirene indicans*, *Aeginopsis laurentii*); 2008P1
+  (Bering and Chukchi Seas 1985-1989, 9,156 records in the final file) holds mainly Paguridae, *Chionoecetes*, *Hyas*, Pandalidae, Osteichthyes and 420
+  Balanomorpha, which looks like a meroplankton survey of larvae. The I collections hold ice amphipods (*Gammarus wilkitzkii*, *Apherusa glacialis*,
+  *Onisimus nanseni*/*glacialis*) and ice meiofauna. Probably P = pelagic, I = sea ice, B = benthic.
+- BENTH-MARC: nothing yet; the user decides (keep, flag, or remove the P and I collections). The dataset-level plankton screen
+  (`Filters/plankton_manual.xlsx`, kept 2026-12-14) did not see this because no record has a life stage.
+- Status: to check; ask the publisher (OBIS/ArcOD, Bodil Bluhm) what the B/P/I codes mean and which gear was used.
+
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 
 OS-1. **`acceptedNameUsageID` is the genus's AphiaID for four accepted species (found 2026-12-11).**
@@ -1135,12 +1184,15 @@ WO-2. ***Mancikellia divae* (706613) has isExtinct = 1** (found 2026-12-20). (to
   `GBIF/publisher_names_manual.xlsx`, where the genus (156233) is suggested.
 - Status: not reported.
 
-WO-3. ***Neptunea denselirata* (423556) has isExtinct = 1** (found 2026-12-20 by `Filters/taxon_filter_check.py` after the WoRMS refresh). (to check)
-- Records: 9 in the final file of 2026-12-18 (GBIF, imr_mareano_beamtrawl, 2013-2021); 23 before the deduplication.
-- Error (suspected): the species is recorded in Mareano's beam trawls in recent years. Not checked whether the specimens were alive.
-- Evidence: the WoRMS record (REST API, 2026-12-20; the flag was empty in 2026-12 before the refresh) and the dates.
-- BENTH-MARC: kept; step 12 asks for a decision.
-- Status: not reported.
+WO-3. ***Neptunea denselirata* (423556): a fossil species (WoRMS isExtinct = 1) in a recent MAREANO beam-trawl catch** (found 2026-12-20, revised 2026-12-21). (to check)
+- Records: 23 at the merge = one beam-trawl catch, 24 Sep 2013, 74.7-75.0 N, 26 E, in three copies (MAREANO epifauna OBIS, imr_mareano_beamtrawl GBIF, and a
+  third); 9 in the final file of 2026-12-18.
+- Error (suspected): either the catch was misidentified (a living *Neptunea* species), or the specimens were empty subfossil shells. Not known whether they were alive.
+- Evidence: WoRMS/MolluscaBase marks the species † (record modified 2026-12-04; the flag was empty before); original description Brøgger 1900-1901, Norges
+  Geologiske Undersøgelse 31 (the molluscs of the late-glacial and post-glacial deposits of the Oslo area); basis of record Fraussen & Terryn 2007 (A Conchological
+  Iconography, Neptunea). The earlier claim here that it is a living Pacific whelk had no source and was wrong (2026-12-21).
+- BENTH-MARC: removed (user 2026-12-21): rule in `Filters/taxon_removals_manual.xlsx`, sheet remove. To be asked: IMR, whether the specimens were alive.
+- Status: not reported (question to IMR / MAREANO).
 
 ## LME boundaries (PAME / CAFF; abds@caff.is, pame@pame.is)
 

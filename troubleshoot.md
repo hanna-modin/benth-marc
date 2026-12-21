@@ -285,17 +285,62 @@ Balanomorpha / Harpacticoida of Arctic Ocean Diversity (651; maybe plankton samp
 **Decisions the next run will ask for** (found with the sample run of 2026-12-20; the full data may give more). Claude's suggestions, not decided:
 - Step 11, `Validate_nomenclature/validated_nomenclature_manual.xlsx`: *Nymphon nipponense* var. *kamchaticum* (379208) keep, as the other 44 *Nymphon* taxa (the file
   suggests remove, because WoRMS gives all sea spiders as parasitic); *Lebbeus vicinus vicinus* (515745) keep; *Dioctophyme renales* (1771826) remove, a parasite;
-  *Ligia* (146998) remove, a shore isopod, none in the final file of 2026-12-18. The file says "parasitic" for *Ligia*, but WoRMS says only "not applicable":
-  the text of the suggestion in `taxa_decisions.py` is wrong there (not fixed).
-- Step 12, `Filters/taxon_filter_manual.xlsx`: *Neptunea denselirata* keep (SOURCE_ERRORS WO-3).
+  *Ligia* (146998) remove, a shore isopod, none in the final file of 2026-12-18. The file said "parasitic" for *Ligia*, but WoRMS says only "not applicable".
+  Fixed 2026-12-21 in `verdict()` of `Filters/taxon_filter_check.py` (used by steps 11 and 12): such taxa now get the reason "only 'not applicable' as
+  functional group (often parasites)"; "parasitic" only when WoRMS states it. Decisions unchanged, only the text (suggestion, `problem_text`, `worms_verdict`).
+- Decided 2026-12-21 (user): step 11 as suggested in the session (20 taxa: *Ligia*, *Succinea avara*, *Dioctophyme renale*, *Pollia* ("Lagena") remove; the other 16
+  keep, also *Nymphon* var. and Sepioloidea). Step 12: *Neptunea denselirata* removed by a rule. Earlier text: remove, or later and ask IMR (revised 2026-12-21: a fossil species in WoRMS/MolluscaBase, described
+  from late-glacial deposits; one MAREANO beam-trawl catch of 2013; SOURCE_ERRORS WO-3).
 - To check by the user: the 8 names with two taxa at the end of `GBIF/publisher_names_manual.xlsx` (103 records), decided by Claude as the lowest shared group.
+
+## Review of GBIF.ipynb (2026-12-21)
+
+Read: `GBIF/GBIF.ipynb`, `source_columns.py`. Checked on the data: every GBIF `issue` that empties or changes a value BENTH-MARC uses, the publisher's
+value in `verbatim.txt` (downloads of 2026-12-18) against GBIF's interpreted one, and what reaches the final file of 2026-12-18. Script:
+scratchpad `gbif_issues.py` (not in the repo). The code itself has no errors (paired measurements, depth from depth ± depthAccuracy, meridian copies: 46).
+
+| # | Finding | Final records | Proposal (all four decided by the user and built 2026-12-21, see below) |
+|---|---|---|---|
+| 1 | GBIF empties `individualCount` when it is not a whole number or written "3.0" (INDIVIDUAL_COUNT_INVALID; OG-67). Lost: Mapping of vulnerable marine species, Norway 1,796 counts; DFO Frobisher Bay 1,314 densities (so OG-45's "missing numbers" were never missing); Nematodes of the central Arctic Ocean (GBIF copy) 494 densities. Offshore reference stations and Franz Josef Land (19,600) are filled from their OBIS copies. | 3,604 | GBIF.ipynb: where GBIF flags INDIVIDUAL_COUNT_INVALID, take the publisher's value from `verbatim.txt` if it is a number ≥ 0 (not -999, not ">2", "colony"). Recovery sorts counts from densities as for every source: Frobisher goes to `density` by `SAMPLE_SIZE_DENSITY`; the Nematodes GBIF copy will stop step 16 for a count/density decision (its OBIS copy has `density`, 10 cm2). |
+| 2 | Depth given only as a negative elevation: GBIF puts it in `elevation`, not `depth`, so the records have no depth. Mostly PANGAEA tables (station elevation of the event) and NHMO Invertebrate collection (717). As a check only: the values fit GEBCO (median ratio 1.02). PANGAEA (16 datasets, 2,297): the station's elevation, one value per station; fits GEBCO in 9 datasets, not in AMK54 Novaya Zemlya (313 records, 3 stations, 1.44 times GEBCO) and the Kongsfjorden meiobenthos experiment (114: -99 m, title 20 m; PG-8). NHMO (717, 33 localities): label depth ranges written as negative elevation (min -2, max 0 = 0-2 m); fits GEBCO at 56 %, as usual for museum positions. | 3,014 | min/max depth = minus the publisher's elevation (GBIF `elevation` ± `elevationAccuracy`), flagged "depth from the publisher's negative elevation". Only the publisher's value: depths are never filled from GEBCO (user 2026-12-21). |
+| 3 | Minimum depth "0E-10" (zero in scientific notation, CAS): GBIF drops it, the record gets max-max (20-20 m instead of 0-20 m). | 300 | Read the publisher's minimum when it is a number in scientific notation. Small. |
+| 4 | Plants matched to animal homonyms by GBIF (OG-66): Jordal, "Metzgeria furcata" (liverwort) as a snail genus, "Phyllodoce caerulea" (heath) as a polychaete genus. The only plant homonyms among the 365 names GBIF raised to a genus of the same name. | 13 | Remove the 13 records in `Corrections/record_removals_manual.xlsx` (Jordal's *Patella* and *Semibalanus* stay). |
+
+**Built 2026-12-21 (user decisions: all four; depth from elevation also for AMK54, not for Kongsfjorden; depths never from GEBCO).** `GBIF/GBIF.ipynb`
+(new cells "Values GBIF could not read" with a sources table; one pass over `verbatim.txt`), 40 rows in `Corrections/record_removals_manual.xlsx`.
+Full harvest, scratch run: 40,559 counts and 459 depths from the publisher's value, 25,116 depths from a negative elevation (2,900 of them in the old final
+file, none of which had a depth), 114 Kongsfjorden records left without depth; compared with the old `gbif_final.parquet` only these columns change.
+Found while testing (sample run stopped at step 19, IPOE_Schnack_Polychaeta): a filled `individualCount` stops Recovery from applying the curator's
+decision on `observedindividualcount` (it fills only empty counts), so IPOE's densities became counts. Fixed: records with `observedindividualcount`
+in `dynamicProperties` are left to Recovery (3,452). Decimal values now reach Recovery for GBIF copies whose OBIS copy is decided, all with the same
+values (checked): Nematodes of the central Arctic Ocean (row in `Recovery/count_density_manual.xlsx` as the OBIS copy: density per 10 cm2, flag),
+Deep-sea Meiobenthos (GBIF key added to `NOT_COUNT_VALUES` in Recovery: percentages). New, decided by the user: PANGAEA "Global environmental change:
+the Northern North Atlantic" (d57e9bb1): `SampleSize=#/m**2` = density per m2 (the `%` values are emptied by Recovery). Sample run (test decisions in the
+copy for steps 11, 12) passed steps 3-23.
+
+Checked, nothing to do: PRESUMED_NEGATED_* (Recovery, `negated_coordinates.py`); PRESUMED_SWAPPED_COORDINATE (1 record in the final file; GBIF's position, 68.25 N 39.55 E, is
+the right one); RECORDED_DATE_INVALID (Date step reads the verbatim fields); DEPTH_UNLIKELY / DEPTH_NON_NUMERIC other than "0E-10" (all 695 final records have a depth);
+INDIVIDUAL_COUNT_CONFLICTS_WITH_OCCURRENCE_STATUS (17 zero counts, flagged "zero count kept"); no GBIF depth above 8,109 m; -999 counts of NOAA (35,748) rightly empty.
+Not checked: FOOTPRINT_WKT_INVALID (52,591, footprints are kept as text; read by merge and deduplicate).
+
+**Real run 2026-12-21** (step 4, then 8-23; finished 17:25): 2,818,451 records, 651 datasets (2026-12-18: 2,816,658, 653). Stops, all decided by the user:
+step 11 (20 taxa; *Neptunea denselirata* removed by a rule, WO-3), step 16 (three GBIF copies with `SampleSize #/m**2`: density per m2 as their OBIS
+copies), step 17 (*Perigonimus yoldia-arctica* = hydroid), step 20 (21 positions = water). The three PANGAEA collections at 0 records (various sources
+56973e1f, ArcOD 3c7acb16, ODP cf9db3d8) are the fossil-ostracod decision (Keep = remove, PG-6), not this run's changes.
+
+**Arctic Ocean Diversity: plankton and sea-ice collections (2026-12-21; user decides; SOURCE_ERRORS OG-68).** The Balanomorpha (420) and Harpacticoida of
+84b72ee4 come from collections coded P (`collectionCode` 2008P1 etc.); the dataset has B, P and I collections and gives no gear, `samplingProtocol` or
+life stage. Content suggests P = plankton, I = sea ice: P holds *Oithona similis*, Calanoida, pelagic ostracods, siphonophores and hydromedusae, and 2008P1
+(Bering/Chukchi 1985-1989) mainly decapod families, fish and barnacles, as in a larval survey; I holds ice amphipods and ice meiofauna. In the final file:
+B 13,409, P 13,572 (2008P1 9,156), I 535 records. The dataset-level plankton screen kept the dataset on 2026-12-14 because no record has a life stage.
+Options: (a) keep all; (b) keep and flag P and I records ("probably a plankton / sea-ice sample"); (c) remove P and I collections (about 14,100 records).
+(b) and (c) need a small rule by `collectionCode` (the record-removal file works per record). Claude's suggestion: (c), at least for the pelagic and ice
+collections whose taxa are not benthic; ask Bodil Bluhm (ArcOD) what the codes mean.
 
 ## Next review: where to look (updated 2026-12-20, after the review of gbif_aphiaid.py)
 
 **Order, most important first.** None of these was read line by line yet.
-1. `GBIF/GBIF.ipynb`: the rest of the notebook (the negated coordinates are handled since 2026-12-18: `GBIF/negated_coordinates.py`; other GBIF
-   `issue` values that change a record were not checked).
-2. `Filters/taxon_filter_check.py`, `Final/dataset_metadata.py`: less risk for the data.
+1. `Filters/taxon_filter_check.py`, `Final/dataset_metadata.py`: less risk for the data. (`GBIF/GBIF.ipynb`: reviewed 2026-12-21, above.)
 
 **The kinds of error found in the first review; look for the same ones:** numbers compared as text; a check and an action that round differently; a join key
 changed on one side only (longitude 180); a dataset key listed for OBIS but not for the GBIF copy; lists in the code that bypass the manual files; records that vanish without a log or count; a
@@ -323,8 +368,6 @@ about 15 minutes, but stops at step 13 until the open names are decided (in a sc
 ## Open
 
 - **OGSL download:** not checked with a checksum (the Geo and LME downloads are).
-- **Notes "matches no record"** in `Filters/taxon_removals_manual.xlsx`, sheet `not_removed`: wrong for 4 of the 5 taxa. Records at the merge now:
-  *Paracratis minuta* 7,095, *Oligobrachia haakonmosbiensis* 41, Canuelloida 25, Misophrioida 16, Platycopioida 0.
 - Not reviewed in detail: see the top of this file.
 
 ## Decided

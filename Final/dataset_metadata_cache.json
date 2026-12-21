@@ -6806,13 +6806,23 @@
 }
 },
 "datacite:10.15468/3gdwj2": {
-"fetched": "2026-12-11",
+"fetched": "2026-12-21",
 "value": {
 "abstract": "Records obtained during campaigns and field activities of NaGISA project in various parts of the world.",
+"creators": [
+{
+"affiliation": [
+"UNIVERSIDAD SIMÓN BOLÍVAR"
+],
+"name": "EDUARDO KLEIN",
+"type": null
+}
+],
 "issued": null,
 "publicationYear": 2025,
 "publisher": "Caribbean OBIS Node",
 "related": [],
+"related_all": [],
 "rights": [
 {
 "id": "cc0-1.0",
