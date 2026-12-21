@@ -1128,9 +1128,14 @@ benthos, without gear or life stage (found 2026-12-21).** (to check)
   (Bering and Chukchi Seas 1985-1989, 9,156 records in the final file) holds mainly Paguridae, *Chionoecetes*, *Hyas*, Pandalidae, Osteichthyes and 420
   Balanomorpha, which looks like a meroplankton survey of larvae. The I collections hold ice amphipods (*Gammarus wilkitzkii*, *Apherusa glacialis*,
   *Onisimus nanseni*/*glacialis*) and ice meiofauna. Probably P = pelagic, I = sea ice, B = benthic.
-- BENTH-MARC: nothing yet; the user decides (keep, flag, or remove the P and I collections). The dataset-level plankton screen
+- Confirmed by the titles: 30 P and I collections are also published as datasets of their own; 27 titles name zooplankton or sea-ice fauna
+  (e.g. 2006P2 "Zooplankton Bering Strait Tiglax 1991", 2007P5 "WhiteSeaPlankton", 2008I1 "Ice Amphipods Svalbard, 2000"), 3 are project
+  names, none benthos; all were already Keep = remove. The OBIS bundle "Alaska Ocean Observing System" (708b76e0-8e52-4387-834c-4f0d863cce0e)
+  carries 2007P5 and 2008I1 too (1,960 records; 1,039 of them were kept in the final file as copies of Arctic Ocean Diversity records).
+- BENTH-MARC: the P and I records of every ArcOD dataset are removed at the merge, step 9 (`Datasets/arcod_collections.py`, user decision
+  2026-12-21): 34,377 of Arctic Ocean Diversity and 1,960 of Alaska Ocean Observing System at harvest. The dataset-level plankton screen
   (`Filters/plankton_manual.xlsx`, kept 2026-12-14) did not see this because no record has a life stage.
-- Status: to check; ask the publisher (OBIS/ArcOD, Bodil Bluhm) what the B/P/I codes mean and which gear was used.
+- Status: to check; ask the publisher (OBIS/ArcOD, Bodil Bluhm) to document the B/P/I codes and the gear in the bundles.
 
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 

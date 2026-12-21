@@ -11,7 +11,8 @@ import pandas as pd
 TYPES_PATH = Path(__file__).resolve().parent / "column_data_types.xlsx"
 
 OUTPUT_COLUMNS = [
-    "ID", "sourceID", "occurrenceID", "sourceDatabase", "datasetKey", "datasetTitle", "datasetName", "issue",
+    # institutionCode, collectionCode (2026-12-21): GBIF and OBIS only; read by Datasets/arcod_collections.py at the merge, dropped in Final/final.ipynb
+    "ID", "sourceID", "occurrenceID", "sourceDatabase", "datasetKey", "datasetTitle", "datasetName", "institutionCode", "collectionCode", "issue",
     "decimalLatitudeStart", "decimalLongitudeStart", "decimalLatitudeStop", "decimalLongitudeStop", "footprintWKT",
     "coordinateUncertaintyInMeters", "hasGeospatialIssues", "minimumDepthInMeters", "maximumDepthInMeters", "verbatimDepth",
     "gebcoDepth", "eventID", "parentEventID", "waterBody", "largeMarineEcosystem", "locationID", "verbatimDate",

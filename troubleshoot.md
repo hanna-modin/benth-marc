@@ -333,9 +333,13 @@ copies), step 17 (*Perigonimus yoldia-arctica* = hydroid), step 20 (21 positions
 life stage. Content suggests P = plankton, I = sea ice: P holds *Oithona similis*, Calanoida, pelagic ostracods, siphonophores and hydromedusae, and 2008P1
 (Bering/Chukchi 1985-1989) mainly decapod families, fish and barnacles, as in a larval survey; I holds ice amphipods and ice meiofauna. In the final file:
 B 13,409, P 13,572 (2008P1 9,156), I 535 records. The dataset-level plankton screen kept the dataset on 2026-12-14 because no record has a life stage.
-Options: (a) keep all; (b) keep and flag P and I records ("probably a plankton / sea-ice sample"); (c) remove P and I collections (about 14,100 records).
-(b) and (c) need a small rule by `collectionCode` (the record-removal file works per record). Claude's suggestion: (c), at least for the pelagic and ice
-collections whose taxa are not benthic; ask Bodil Bluhm (ArcOD) what the codes mean.
+**Decided (user 2026-12-21): remove the P and I collections.** The titles of the 30 P and I collections published on their own confirm the reading
+(27 zooplankton or sea-ice fauna, 3 project names; all already Keep = remove). Built: `Datasets/arcod_collections.py`, called in `All_data/merge_all.ipynb`
+(step 9, after the dataset removals; user: at the merge). `institutionCode` and `collectionCode` are carried from GBIF and OBIS (`source_columns.py`,
+`column_data_types.xlsx`; empty for CRITTERBASE and OGSL) and dropped in `Final/final.ipynb`; the deduplication does not use or fill them. Rule: `institutionCode` ArcOD/ArCOD and
+`collectionCode` = year + P or I + number, in every dataset. Removes 34,377 records of Arctic Ocean Diversity and 1,960 of the OBIS bundle Alaska Ocean
+Observing System (2007P5, 2008I1; 1,039 of these were in the final file as kept copies of Arctic Ocean Diversity records), the rest are in removed
+datasets anyway. Rerun from step 4.
 
 ## Next review: where to look (updated 2026-12-20, after the review of gbif_aphiaid.py)
 
