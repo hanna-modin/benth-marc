@@ -29,6 +29,7 @@ Fill the file, then rerun with --from <that step> (see "Rerunning with new data"
 
 Before the first step the runner checks that the inputs of the chosen steps are there (harvest files, CRITTERBASE export,
 R, the Jupyter kernel) and lists what is missing. A fresh clone has no harvest files: start with --from 1.
+Before the run and before every step it also stops when one of the pipeline's xlsx files is open in Excel (open_workbooks).
 
 Every step reads the file of the step before it and saves its own file once, at the end (since 2026-12-17), so any step can be run again.
 Restart at the beginning of a step, never at a single cell.
@@ -147,6 +148,37 @@ def missing_inputs(first, last):
     return lines
 
 
+# Workbooks the steps read or write. Excel locks a workbook it has open: a step that writes it fails, a step that reads it
+# may miss unsaved edits. Checked before the run and before every step (2026-12-21). Not checked: folders the pipeline
+# does not use and the root files other than ROOT_WORKBOOKS (workflow.xlsx, glossary.xlsx, column_mapping.xlsx).
+NOT_PIPELINE_DIRS = {"Manuscript", "Version1", "Zenodo upload_v1", "logs"}
+ROOT_WORKBOOKS = ["column_data_types.xlsx"]
+
+
+def open_workbooks():
+    """The pipeline's xlsx files that another program (Excel) has open, as paths relative to the root."""
+    found = []
+    for folder, dirs, files in os.walk(ROOT):
+        here = Path(folder)
+        if here == ROOT:
+            dirs[:] = [d for d in dirs if d not in NOT_PIPELINE_DIRS and not d.startswith((".", "Review_"))]
+            files = [f for f in files if f in ROOT_WORKBOOKS]
+        for name in files:
+            if not name.lower().endswith(".xlsx") or name.startswith("~$"):
+                continue
+            path = here / name
+            # Windows: Excel holds the file so that nobody else may write; opening it for writing (nothing is written) fails.
+            # Elsewhere Excel only leaves its lock file ~$<name> (Office writes ~$ over the first two letters of long names).
+            try:
+                with open(path, "r+b"):
+                    locked = False
+            except PermissionError:
+                locked = True
+            if locked or (os.name != "nt" and any((here / lock).exists() for lock in ("~$" + name, "~$" + name[2:]))):
+                found.append(path.relative_to(ROOT).as_posix())
+    return sorted(found)
+
+
 def stop_message(log, most=25):
     """The error text at the end of a step's log (it says what to do when a decision is missing)."""
     text = re.sub(r"\x1b\[[0-9;]*m", "", Path(log).read_text(encoding="utf-8", errors="replace"))
@@ -177,6 +209,11 @@ def main():
     if missing:
         print(f"NOT STARTED: inputs of steps {args.start}-{args.stop} are missing:\n\n  " + "\n  ".join(missing))
         return 1
+    opened = open_workbooks()
+    if opened:
+        print("NOT STARTED: these files are open in Excel (or another program); save and close them, then start again:\n\n  "
+              + "\n  ".join(opened))
+        return 1
 
     log_dir = ROOT / "logs" / "pipeline" / datetime.now().strftime("%Y-%m-%d_%H%M")
     log_dir.mkdir(parents=True, exist_ok=True)
@@ -192,6 +229,12 @@ def main():
     for number in range(args.start, args.stop + 1):
         step = STEPS[number - 1][0]
         log = log_dir / f"{number:02d}_{Path(step).stem}.log"
+        opened = open_workbooks()
+        if opened:
+            note(f"STOPPED before {number:>2} {step}: these files are open in Excel (or another program); save and close them:\n  "
+                 + "\n  ".join(opened))
+            note(f"Then: python run_pipeline.py --from {number}")
+            return 1
         note(f"START {number:>2} {step}")
         started = time.time()
         with open(log, "w", encoding="utf-8") as handle:

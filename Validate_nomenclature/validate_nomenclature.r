@@ -41,6 +41,10 @@ if (!refresh) {
 		ids <- setdiff(ids, known)
 	}
 	message(length(ids), " AphiaIDs are not yet in ", manual_file)
+	# the files of an earlier run go first: taxa_decisions.py add-taxa reads validated_nomenclature_new.xlsx whenever it
+	# exists, so an old one would look like this run's result (2026-12-21)
+	old_new <- c("validated_nomenclature_new.xlsx", "validated_nomenclature_new.csv")
+	invisible(file.remove(old_new[file.exists(old_new)]))
 	if (length(ids) == 0) {
 		message("Nothing to look up; validated_nomenclature_new.xlsx not written")
 		quit(save = "no")

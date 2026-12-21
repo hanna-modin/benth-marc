@@ -1964,3 +1964,29 @@ Reviewed and fixed the same day (user: all fixes); findings T1-T3, D1-D4 and the
 match corrected in `Filters/taxon_removals_manual.xlsx` (no data effect), and the check now asks about such rules (problem 6); rows of datasets that
 left the data no longer turn all their cells into curator cells (`Final/datasets_metadata_manual.xlsx` repaired: 411 -> 301 curator cells).
 Sample run passed, final file identical. Also 2026-12-21: `MIGRATION.md` and `MIGRATION_ARCHIVE.md` tracked in git again (user removed skip-worktree).
+
+## Moved from MIGRATION.md "Next" (2026-12-21, done and committed)
+
+- `GBIF/gbif_aphiaid.py` reviewed and fixed 2026-12-20 (`troubleshoot.md`): the publisher's name goes before GBIF's, names changed by WoRMS are
+  updated (`worms_refresh_apply.py`), wrong ids and wrongly placed records are handled by the two files in `Corrections/`. Committed and run
+  2026-12-21. The 37 rows with wrong ids (OG-61, OG-65) in `Corrections/record_corrections_manual.xlsx` are decided (2026-12-20): apply, except the
+  two "Pectinidae" rows (keep). The work of 2026-12-18 (low-resolution filters in the gear step, deduplication review, GBIF negated coordinates):
+  archive and `troubleshoot.md`.
+- `GBIF/GBIF.ipynb` reviewed and changed 2026-12-21 (`troubleshoot.md`, "Review of GBIF.ipynb"): publisher's counts/depths where GBIF dropped them,
+  depth from negative elevation (not Kongsfjorden, PG-8), Jordal plant records removed (OG-66); SOURCE_ERRORS OG-45 corrected, OG-67. Tested
+  (sample run passed). Committed and run 2026-12-21 (42ccfe4). Then ArcOD P/I collections removed at the merge (OG-68; two columns carried to the
+  final step); run from step 4 done 19:03.
+
+## Night of 2026-12-21/22 (Claude, user asleep; NOT committed)
+
+Item 5 of "Next" and item 2 (workflow.xlsx), in the order suggested to the user. Details and test results: `troubleshoot.md`, "Stronger check for
+multiplied counts".
+- `Recovery/recovery.ipynb`: multiples screen with tests b (few ones) and c (one divisor per sample); `count_sample_divisors.csv`. Found: OGSL box
+  cores with counts x2 / x4 (SOURCE_ERRORS OS-3), four more W Fram Strait hauls (OG-8).
+- `OGSL/OGSL.ipynb`: download checked (Content-Length, zip CRC, files present, extracted via a temporary folder); files compared with `KNOWN_FILES`
+  (bytes, MD5, rows of 2026-12-11) on every run, fewer rows stop. Output identical (papermill on scratch paths). OGSL server 503 all night.
+- `run_pipeline.py`: `open_workbooks()`, checked before the run and before every step (Windows: open for writing fails; elsewhere Office lock files).
+- `validate_nomenclature.r`, `functional_groups.r`: delete the `*_new` files of an earlier run first (taxa_decisions.py appended stale files).
+- a-b-h `Subspecies/subspecies.ipynb`: flaggedComment appended, not overwritten, not twice.
+- `Manuscript/draft_methods_deduplication.md`: new Methods paragraph with the numbers of the run of 2026-12-21.
+- `workflow.xlsx`: Sheet1 updated; new sheets Setup, Steps, Files (89 rows), Assumptions (52 rows); README points to it.

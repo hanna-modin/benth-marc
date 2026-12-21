@@ -307,7 +307,10 @@ OG-8. **On the composition of the benthic fauna of the western Fram Strait (OBIS
 - SampleSize label "ind per 1000m2" is wrong: values are raw catches per 3 m Agassiz trawl haul (station sums match
   Piepenburg 1988, Ber. Polarforsch. 52, Table 4.1 "Indiv", not the per-1000 m2 "EFI").
 - Two stations (78.49 N 4.92 W 530 m; 78.72 N 4.81 W 780 m; 113 records) hold only multiples of 10 and match no haul.
-- BENTH-MARC: read as counts; the 2 stations flagged.
+- (to check, found 2026-12-21 by the per-sample divisor test in Recovery) Four more hauls have one common divisor: 80.00 N 5.78 W 370 m (all values
+  multiples of 5, mostly 25-100), and 79.34 N 11.00 W, 79.65 N 10.95 W, 79.71 N 13.65 W, 160-230 m (all even, 16-17 different values each). Probably
+  subsample counts multiplied up; if the station sums match Table 4.1, the paper has the same numbers. Not checked against the paper.
+- BENTH-MARC: read as counts; the 2 stations flagged (the four hauls not yet: user decides, `troubleshoot.md`).
 - Status: not reported.
 
 OG-9. **BenthosBarentsSeaPolarstern1991 (OBIS ddb391eb; GBIF 9af2981b).**
@@ -1164,6 +1167,17 @@ OS-2. **One event's occurrenceIDs differ between the occurrence and the measurem
   the export).
 - BENTH-MARC: `OGSL/OGSL.ipynb` matches measurements to occurrences on eventID + sequence number where the occurrenceID
   does not match (prints the events concerned; stops on anything still unmatched).
+- Status: not reported.
+
+OS-3. **Box-core densities from a smaller sorted area at 16 cores; the area is not stated (found 2026-12-21).** (to check)
+- Records: 794 of the 2,138 box-core densities, 16 of 43 cores: amd2011 leg1 310, 314, leg3b 312, 314; amd2014 leg1 305; amd2015 leg3 310, 314;
+  amd2016 leg2b 312, 314, QMG1, QMG4, QMGM; amd2017 leg2b QMG1, QMG2; amd2018 leg3 QMG1, QMG2.
+- Not an error as such, but missing information: the export gives densities per m2 and no sampled area. At these cores every density is a multiple of 16
+  (11 cores) or 32 (5 cores; stations 314 and 2017 QMG1), so one animal stands for 16 or 32 per m2: 0.0625 or 0.03125 m2 was sorted (or a subsample
+  scaled up). At the other 27 cores the smallest density is 8 per m2 (one animal in 0.125 m2).
+- Evidence: the values (`Recovery/count_sample_divisors.csv`, amd rows). No publication or method text checked.
+- BENTH-MARC: counts = density x 0.125 m2 for all cores (assumption, flagged), so these 16 cores have counts 2 or 4 times too high. User decides
+  (`troubleshoot.md`, "Stronger check for multiplied counts"). Ask the BIOME laboratory which area was sorted per core.
 - Status: not reported.
 
 ## WoRMS (info@marinespecies.org)

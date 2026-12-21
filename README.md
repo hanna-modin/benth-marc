@@ -34,6 +34,8 @@ Sources report quantities in different ways: as numbers of animals in a sample, 
 
 The pipeline is meant to be rerun at intervals with the newest data from the same sources. Everything runs from the
 repository root with `run_pipeline.py`; steps that need a curator's decision stop and name the file to fill in.
+This section is the short guide; `workflow.xlsx` is the full description: sheets Setup, Steps (what each step reads, writes,
+where it stops and what to do), Files (every input, decision, cache and output file) and Assumptions (with sources).
 
 ## Setup (once)
 

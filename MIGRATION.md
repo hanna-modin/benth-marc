@@ -11,7 +11,8 @@ this file), a-b-h = `C:\Users\hamod4691\Code\arctic-benthic-hotspots`. Paths wit
 ## Current state (2026-12-21)
 
 BENTH-MARC v2 (branch `v2`) carries the cleaning that a-b-h did after the fact; all migration steps are built. AU and GINR
-data must NOT be added to a-b-b. Committed up to 7b13a11 (user, 2026-12-21: outputs of the 19:03 run; 6755f21 = ArcOD rule at the merge, all code).
+data must NOT be added to a-b-b. Committed up to d31b4aa (user, 2026-12-21: review of taxon filter check and dataset metadata; 7b13a11 = outputs of the 19:03 run).
+Work of the night 2026-12-21/22 (Claude, user asleep): NOT committed, see items 2 and 4 and `troubleshoot.md`, "Stronger check for multiplied counts".
 
 - `Final/` = run of 2026-12-21 19:03 (from step 4, no stops; ArcOD rule at the merge) on the harvests of 2026-12-18 (`HARVEST.md`): 2,803,149
   records, 650 datasets, 75 columns (17:25 run: 2,818,451 and 651; 2026-12-18: 2,816,658 and 653; `Final/harvest_2026-12-12/` = 2026-12-15).
@@ -21,28 +22,26 @@ data must NOT be added to a-b-b. Committed up to 7b13a11 (user, 2026-12-21: outp
 
 ## Next
 
-1. `GBIF/gbif_aphiaid.py` reviewed and fixed 2026-12-20 (`troubleshoot.md`): the publisher's name goes before GBIF's, names changed by WoRMS are
-   updated (`worms_refresh_apply.py`), wrong ids and wrongly placed records are handled by the two files in `Corrections/`. Committed and run
-   2026-12-21. The 37 rows with wrong ids (OG-61, OG-65) in
-   `Corrections/record_corrections_manual.xlsx` are decided (2026-12-20): apply, except the two "Pectinidae" rows (keep). The work of 2026-12-18 (low-resolution filters
-   in the gear step, deduplication review, GBIF negated coordinates): archive and `troubleshoot.md`.
-2. `workflow.xlsx`: make it the one full description from which a new person can run the pipeline (sheets Steps, Files,
-   Assumptions, Setup). Agreed 2026-12-15, NOT started. Read the plan first: archive, "Workflow description (plan agreed".
+1. Done and committed 2026-12-21: reviews of `GBIF/gbif_aphiaid.py` and `GBIF/GBIF.ipynb`, ArcOD P/I rule (archive, end; `troubleshoot.md`).
+2. `workflow.xlsx`: the one full description from which a new person can run the pipeline. Built in the night of 2026-12-21 (NOT committed;
+   user to check): Sheet1 updated where it no longer matched the code, new sheets Setup, Steps, Files, Assumptions; README points to it.
+   Every file the code names is in the workbook (checked by script). Built by a one-off script (not kept); edit the workbook by hand from now on.
 3. Manuscript revision (review process): text in `Manuscript/data_paper_manuscript.ipynb`; figures and numbers in
    `Manuscript/manuscript_figures.ipynb` (run it first). Change log for the editor: `Manuscript/manuscript_change_log.xlsx`.
    `BENTH-MARC_original_version.docx` = submitted version: never edit. The user moves the edits of `BENTH-MARC_edited.docx` by hand.
    To do: REMIND the user to tell readers in the usage notes to look at `flaggedComment`; Methods on deduplication describes the
-   old rule; 56,102,941 downloaded records is the May harvest; submitted gear 89.8 % was wrong (empty text counted);
+   old rule (draft of the new paragraph: `Manuscript/draft_methods_deduplication.md`, 2026-12-21; the reviewer reply's numbers changed too);
+   56,102,941 downloaded records is the May harvest; submitted gear 89.8 % was wrong (empty text counted);
    `Manuscript/draft_counts_density_biomass.md`.
-4. `GBIF/GBIF.ipynb` reviewed and changed 2026-12-21 (`troubleshoot.md`, "Review of GBIF.ipynb"): publisher's counts/depths where GBIF dropped them, depth
-   from negative elevation (not Kongsfjorden, PG-8), Jordal plant records removed (OG-66); SOURCE_ERRORS OG-45 corrected, OG-67. Tested (sample run passed).
-   Committed and run 2026-12-21 (42ccfe4). Then ArcOD P/I collections removed at the merge (OG-68; two columns carried to the final step); run from step 4 done 19:03.
-5. Also to do (listed 2026-12-21, user: all to be done). Done 2026-12-21, NOT committed: review and fixes of `Filters/taxon_filter_check.py`,
-   `Final/dataset_metadata.py`, rules file and dataset metadata file (`troubleshoot.md`; sample run passed, data unchanged). Open: stronger check for multiplied counts (misses Tuktoyaktuk, RSMP); size/completeness
-   check of the OGSL download; runner stops on open manual xlsx files; R scripts delete an old `*_new.xlsx`; a-b-h `Subspecies` flaggedComment bug;
-   Methods paragraph on deduplication. User decides: RSMP Baseline depth 0 m (OG-41) flag or not; CB rows with a paper's DOI; 8 two-taxon names in
-   `GBIF/publisher_names_manual.xlsx`; old files (archive, "Clean-up of old files").
-6. The open items below.
+4. Also to do (listed 2026-12-21, user: all to be done). Review of taxon filter check and dataset metadata: committed (d31b4aa). Done in the
+   night of 2026-12-21, NOT committed (`troubleshoot.md`, "Stronger check for multiplied counts"): two new tests in the Recovery multiples screen
+   (few ones; one divisor per sample; new `Recovery/count_sample_divisors.csv`); checked OGSL download (zip, size, rows vs `KNOWN_FILES`); runner
+   stops when a pipeline xlsx is open in Excel (`open_workbooks`); the two R scripts delete an old `*_new.xlsx` first; a-b-h `Subspecies` appends to
+   flaggedComment (a-b-h, not committed); Methods draft on deduplication. User decides: the OGSL box cores the new test found (16 of 43 cores,
+   counts probably x2 / x4, SOURCE_ERRORS OS-3; recommendation in troubleshoot.md); four more W Fram Strait hauls (OG-8); RSMP Baseline depth 0 m
+   (OG-41) flag or not; CB rows with a paper's DOI; 8 two-taxon names in `GBIF/publisher_names_manual.xlsx`; old files (archive, "Clean-up of old files").
+   Sample run passed, final file identical. The OGSL server answered 503 all night: the new download was tested with local zips only.
+5. The open items below.
 
 ## Decisions in force (user)
 
@@ -104,7 +103,7 @@ data must NOT be added to a-b-b. Committed up to 7b13a11 (user, 2026-12-21: outp
   its `Filters/absences.ipynb` treats `density` = 0 as a zero count. That notebook changed 2026-12-07: rerun from step 5.
 - Before a-b-h Recovery runs on v2: unpack `occurrence.txt` from the two zips in `GBIF/` into `GBIF/west_data/` and `GBIF/east_data/`
   (which zip: `GBIF/harvest_*.txt`). Keep the zips, `OBIS/occurrences_*`, `OBIS/mof_east` and `mof_west`: it reads them.
-- Bug: a-b-h `Subspecies/subspecies.ipynb` overwrites `flaggedComment` instead of appending.
+- Fixed 2026-12-21 (a-b-h, NOT committed): `Subspecies/subspecies.ipynb` now appends to `flaggedComment` (cells for forma and variety).
 - Suggested, not decided: a-b-h keeps its clean-up steps for AU/GINR and reads a-b-b's manual files (gear too).
 
 ## Open items
@@ -119,8 +118,7 @@ User decides:
 - Email to PAME (pame@pame.is) on the LME boundaries: permission, citation, which version.
 - Deleting old files: list in the archive, "Clean-up of old files" (`Review_2026-12-17/` only after the run; old `logs/`: keep
   `2026-12-15_1629`, `2026-12-17_*` and the harvest logs of 2026-12-12).
-- Suggested: one new output file per step; runner checks for open Excel
-  files; R scripts delete an old `*_new.xlsx` when nothing is new.
+- Suggested: one new output file per step (open-Excel check and `*_new.xlsx` clean-up built 2026-12-21, not committed).
 
 To do or remember:
 - Syomin multicorer tube area: ask Syomin / Dannheim / Piepenburg. Report `SOURCE_ERRORS.md` to the data holders.

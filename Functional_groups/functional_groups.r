@@ -372,6 +372,9 @@ if (file.exists(manual_file)) {
 	new_ids <- setdiff(new_ids, read_aphia_ids_excel(manual_file))
 }
 message(length(new_ids), " accepted AphiaIDs are not yet in ", manual_file)
+# the file of an earlier run goes first: taxa_decisions.py add-groups reads functional_groups_new.xlsx whenever it exists,
+# so an old one would look like this run's result (2026-12-21)
+if (file.exists("functional_groups_new.xlsx")) invisible(file.remove("functional_groups_new.xlsx"))
 if (length(new_ids) == 0) {
 	message("Nothing to look up; functional_groups_new.xlsx not written")
 	quit(save = "no")

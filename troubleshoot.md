@@ -393,6 +393,59 @@ nomenclature file for every record.
 Checked, nothing to do: `duplicateDatasets` is added after this step; licence parsing (CC URLs, texts, CC_BY_4_0, OGL-Canada); DOI normalization;
 `auto` in a cell; checked rows; e-mail addresses stripped before caching; key check against the final file in `final.ipynb`.
 
+## Stronger check for multiplied counts (2026-12-21, overnight; NOT committed)
+
+The multiples screen of `Recovery/recovery.ipynb` (checks cell, part 3) missed Tuktoyaktuk (OG-42) and RSMP (OG-41). Two tests added; the old one stays.
+Still report only (`Recovery/count_multiples_screen.csv`, new column `tests`; the samples of test c in the new `Recovery/count_sample_divisors.csv`).
+
+| Test | Rule | Why |
+|---|---|---|
+| a multiples (old) | >= 95 % of >= 20 values are multiples of 2, 4, 5, 10, 20, 25, 50 or 100 | counts from a 1/k m2 sample given per m2 |
+| b few ones (new) | < 3 % of >= 20 whole values are 1 | real counts are full of single animals: median share of 1 per dataset 44 % (265 datasets with >= 20 counts) |
+| c divisor per sample (new) | in >= 25 % of >= 3 samples with >= 3 different values, all values share a divisor > 1 | the divisor can change between samples (RSMP: 6, 12, 15, 24), which test a cannot see |
+
+Sample = `eventID`, else position + date + depth. Thresholds set on the Recovery output of 19:03 (Tuktoyaktuk's densities tested as if they were counts):
+test b fires for exactly the 5 known cases (RSMP, Tuktoyaktuk, Macrobenthos Degen 1997, the two isotope tables; next lowest share of 1 is 4.6 %), test c
+for RSMP, Degen, W Fram Strait 1985 and five OGSL years; video transects that repeat one value per position do not fire it (different values only).
+`decided` now also counts the doubt and correction settings of the notebook (`COUNT_DATASET_DOUBTS`, `COUNT_VALUE_DOUBTS`, `COUNT_ONE_DOUBTS`,
+`CB_COUNT_PER_M2`, `CB_COUNT_TIMES_10`). Tested: part 3 run alone on the Recovery output (scratchpad): 11 pairs, 5 undecided (the OGSL years below).
+Sample run: see the end of this section.
+
+**Found by the new test (user decides; data unchanged):**
+
+| Dataset | Finding | Records | How sure |
+|---|---|---|---|
+| OGSL box cores (amd2011, 2014-2018) | At 16 of the 43 box cores every density is a multiple of 16 (11 cores) or 32 (5 cores): one animal = 16 or 32 per m2, i.e. 0.0625 or 0.03125 m2 sorted, not the 0.125 m2 that `OGSL/OGSL.ipynb` assumes for all cores. Their counts (density x 0.125) are then 2 or 4 times the animals found: no 1 among 25-72 records per core. Mostly the same stations: 314 (x4 in 2011, 2015, 2016), 310, 312 and 305 (x2), QMG1, QMG2, QMG4, QMGM (Queen Maud Gulf; QMG1 x4 in 2017). The other 27 cores have 1 as smallest count. Cores: `Recovery/count_sample_divisors.csv` (amd rows). | 794 of 2,138 | high that the counts are not animals; the true area is unknown (half / quarter of the core sorted, or a smaller corer) |
+| W Fram Strait 1985 (OBIS 1d7b68ff, GBIF 8e6636ad) | Besides the two flagged stations (x10), four more hauls have one divisor: 80.00 N 5.78 W 370 m (all multiples of 5, mostly 25-100), 79.34 N 11.00 W, 79.65 N 10.95 W and 79.71 N 13.65 W 160-230 m (all even, 16-17 different values). Probably catches counted in a subsample and multiplied up by the author; OG-8 says the station sums match Piepenburg 1988 Table 4.1, so the paper would have the same numbers. | about 150 per copy | medium |
+
+Options for the OGSL cores: (A) per core, the largest of 0.125 / 0.0625 / 0.03125 m2 at which all densities give whole animals and the smallest is 1 (i.e.
+divide the count by 2 or 4, `areaSampled` 0.0625 or 0.03125), flagged as an assumption; (B) keep the density, empty the count of these 16 cores, flagged;
+(C) keep as now and only flag them. Recommendation: B until the BIOME laboratory says which area was sorted (A is a guess on a guess; the density is in
+the source and stays right either way). SOURCE_ERRORS OS-3. For W Fram Strait: flag the four hauls like the two others, after a look at Piepenburg 1988.
+
+**Other fixes of the same night (item 5 of MIGRATION.md "Next"; NOT committed):**
+- `OGSL/OGSL.ipynb`: the download stops when it is incomplete (Content-Length), not a zip (e.g. an error page) or damaged (CRC), or lacks one of the
+  three csv files, and is extracted into a temporary folder first, so nothing half-written is left. On every run the csv files are compared with
+  `KNOWN_FILES` (bytes, MD5, rows of 2026-12-11): other files are used with a note, fewer rows stop the step. Tested on scratch folders with the real
+  files, a shortened occurrence file, a good zip, a damaged zip and an HTML page (local file:// URLs): all as intended. The notebook run with
+  papermill on scratch output paths: `ogsl_final.parquet` IDENTICAL. Not tested against the server: it answered 503 Service Unavailable all night.
+- `run_pipeline.py`: `open_workbooks()` lists the pipeline's xlsx files that another program has open (Windows: opening for writing fails, nothing
+  is written; elsewhere Office's lock file `~$<name>`). Checked before the run (NOT STARTED) and before every step (STOPPED before N, then
+  `--from N`). Not checked: `Manuscript/`, `Version1/`, `Zenodo upload_v1/`, `Review_*`, `logs/` and the root files except `column_data_types.xlsx`.
+  Tested: a file held open with Windows' share lock is found, and not after it is closed; 0.5 s for the whole repository.
+- `Validate_nomenclature/validate_nomenclature.r`, `Functional_groups/functional_groups.r`: the `*_new.xlsx` (and `_new.csv`) of an earlier run are
+  deleted before the look-up. Before, a run with nothing new left the old file, and `taxa_decisions.py` appended it again (harmless, as rows already
+  there are skipped, but misleading; the files of 15:03 were still there after the 19:03 run). Tested on a scratch copy: both files deleted, manual
+  files unchanged.
+- a-b-h `Subspecies/subspecies.ipynb` (cells forma and variety): `flaggedComment` appended with "; ", not overwritten, and not twice when the cell is
+  run again. Tested on a small table only (a-b-h's pipeline was not run).
+- `Manuscript/draft_methods_deduplication.md`: the Methods paragraph on deduplication rewritten for the current rules, with the numbers of the run of
+  2026-12-21.
+
+**Sample run with all these changes (2026-12-21 22:21, 13 min): PASSED, final file IDENTICAL to the previous sample run** (516,876 records, 75
+columns). Step 16 printed the new screen (11 pairs, 5 undecided, as in the test on the real Recovery output), step 7 "input files checked", steps
+10 and 11 nothing new.
+
 ## Next review: where to look (updated 2026-12-20, after the review of gbif_aphiaid.py)
 
 **Order, most important first.** None of these was read line by line yet.
@@ -423,7 +476,7 @@ about 15 minutes, but stops at step 13 until the open names are decided (in a sc
 
 ## Open
 
-- **OGSL download:** not checked with a checksum (the Geo and LME downloads are).
+- **OGSL download:** checked since 2026-12-21 (zip, size, rows; MD5 of the known version), not yet against the live server (503 that night).
 - Not reviewed in detail: see the top of this file.
 
 ## Decided
