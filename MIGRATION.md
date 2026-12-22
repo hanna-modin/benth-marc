@@ -11,24 +11,15 @@ this file), a-b-h = `C:\Users\hamod4691\Code\arctic-benthic-hotspots`. Paths wit
 ## Current state (2026-12-22)
 
 BENTH-MARC v2 (branch `v2`) carries the cleaning that a-b-h did after the fact; all migration steps are built. AU and GINR
-data must NOT be added to a-b-b. Committed up to 5072cbf (user, 2026-12-22: the decisions of 2026-12-21 late and the outputs of the 23:24 run).
-After 5072cbf, NOT committed: RSMP depth 0 m emptied, Falk 1976 biomass/gear/dates (item 4); the user's decisions in
-`Deduplicate/station_duplicates_manual.xlsx` (2026-12-22); one vocabulary for the decision words (item 1); the CRITTERBASE dataset table
-review of 2026-12-22 (two copies found, citations, titles; archive, "Dataset table review (CRITTERBASE)"); the outputs of the 19:34 run.
+data must NOT be added to a-b-b. Committed up to ed2ecc1 (user, 2026-12-22: decision words, RSMP depth 0 m, Falk 1976, CRITTERBASE dataset
+table review, outputs of the 19:34 run). After ed2ecc1, NOT committed: station duplicates all decided (open items), SOURCE_ERRORS OG-71.
 
-- `Final/` = run of 2026-12-22 (Claude, user's go-ahead; from step 9 at 18:53, stopped at 19 for the JC3 pair, from 19 at 19:34; logs
-  `logs/pipeline/2026-12-22_1853`, `_1934`) on the harvests of 2026-12-18 (`HARVEST.md`): 2,801,374 records, 648 datasets, 75 columns. Against
-  the 23:24 run of 2026-12-21 (2,803,149, 650): only step 19 differs (JC3 CB and Feder copies removed, 1,657; 118 station duplicates decided by
-  the user). Includes item 4 and the dataset table review. Earlier: 2026-12-18: 2,816,658 and 653; `Final/harvest_2026-12-12/` = 2026-12-15.
-- Code simplified and tested (7700b1d). Recovery reviewed and fixed, PANGAEA depth flag in `GEBCO/GEBCO.ipynb` (f331189, ccae654):
-  `troubleshoot.md`, "Review of Recovery" (also what is still open: questions to IMR, BIOICE, ICES, RBINS).
+- `Final/` = run of 2026-12-22 (from step 19 at 19:34; logs `logs/pipeline/2026-12-22_1853`, `_1934`) on the harvests of 2026-12-18
+  (`HARVEST.md`): 2,801,374 records, 648 datasets, 75 columns. Earlier runs and what changed: archive, end.
 
 ## Next
 
-1. Decision words (user 2026-12-22; convention below): `copy_pairs_manual.xlsx` -> `Deduplicate/duplicate_pairs_manual.xlsx`, copy / not a
-   copy -> duplicate / not a duplicate (also `undated_pairs`); low resolution accept / reject -> keep / remove; datasets file column `Keep`
-   -> `decision`; GBIF taxon keys drop -> skip; corrections keep -> skip. Old words stop the step with a message. Files converted, code,
-   README, CLAUDE.md, `workflow.xlsx`, glossary updated; archives and `troubleshoot.md` keep the old words. Sample run: final file identical. NOT committed (`troubleshoot.md`, "Decision words").
+1. Rerun from step 19 for the station duplicates decided on 2026-12-22 (about 137 records fewer).
 2. `workflow.xlsx` = the one full description for a new person (sheets Setup, Steps, Files, Assumptions; 73897e2; user to check). Edit it
    cell by cell (no build script).
 3. Manuscript revision (review process): text in `Manuscript/data_paper_manuscript.ipynb`; figures and numbers in
@@ -38,16 +29,7 @@ review of 2026-12-22 (two copies found, citations, titles; archive, "Dataset tab
    old rule (draft of the new paragraph: `Manuscript/draft_methods_deduplication.md`, 2026-12-21; the reviewer reply's numbers changed too);
    56,102,941 downloaded records is the May harvest; submitted gear 89.8 % was wrong (empty text counted);
    `Manuscript/draft_counts_density_biomass.md`.
-4. RSMP Baseline depth 0 m (OG-41), user 2026-12-22: emptied and flagged at the merge by 32 rows of `Corrections/record_corrections_manual.xlsx`;
-   `record_corrections.py` now empties a value when `new_value` is empty. In `Final/` since the run of 2026-12-22, NOT committed
-   (`troubleshoot.md`, "RSMP Baseline depth 0 m").
-   Falk 1976 (OG-69), user 2026-12-22: `samplesize` is wet biomass kg/km2 (publisher's occurrenceRemarks, Feder et al. 2005 in `Recovery/Evidence/`):
-   biomass g/1000 m2 wet (Recovery `SAMPLE_SIZE_BIOMASS`), gear from the paper (`DATASET_GEAR_CHECKED` + `DATASET_GEAR_CHECKED_FLAGGED`, row in
-   the gear file), dates 1976-09-05/16 (Date `MANUAL_DATASET_DATES`), all flagged. Tested on scratch copies (Date + Recovery: only the 3,228 Falk
-   records change); in `Final/` since the run of 2026-12-22, NOT committed (`troubleshoot.md`, "Falk 1976"). The kept GBIF copy also took
-   the station days (verbatimDate) and swept areas (areaSampled) of the CRITTERBASE copy (deduplication fill).
-   The OGSL server answered 503 on 2026-12-21: the new download was tested with local zips only.
-5. The open items below.
+4. The open items below.
 
 ## Decisions in force (user)
 
@@ -121,19 +103,19 @@ review of 2026-12-22 (two copies found, citations, titles; archive, "Dataset tab
 ## Open items
 
 User decides:
-- `Deduplicate/station_duplicates_manual.xlsx`: 28 of 88 stations undecided after the run of 2026-12-22 (optional; undecided = kept). Read by step 19.
 - Dataset metadata look-ups (licences, DOIs): `MANUAL_LOOKUPS_2026-12-14.md`, `Final/datasets_metadata_manual.xlsx`.
 - MAREANO RP-sledge: `biomassType` stays empty until the publisher confirms wet weight (user asks IMR; SOURCE_ERRORS OG-46).
-- areaSampled without unit (SOURCE_ERRORS OG-69): Megabenthos Greenland (one value per station; m2 of video?). Falk 1976: done (item 4);
-  areaSampled now from the CRITTERBASE copy (swept area per tow, 22,100-56,661 m2; run of 2026-12-22).
-  `PANGAEA_LICENSE_FROM` gbif or datacite (SOURCE_ERRORS PG-4).
+- areaSampled without unit (SOURCE_ERRORS OG-69): Megabenthos Greenland (one value per station; m2 of video?).
+- `PANGAEA_LICENSE_FROM` gbif or datacite (SOURCE_ERRORS PG-4).
 - Flag categories (user: wait). Biomass unit conversion (postponed).
 - Email to PAME (pame@pame.is) on the LME boundaries: permission, citation, which version.
 - Old files: user 2026-12-21: keep the harvests (`*/harvest_2026-05/`, `OBIS/harvest_2026-12-12/`) and `Zenodo upload_v1/` until the v2
-  release; then decide (archive, "Clean-up of old files"). Old logs deleted 2026-12-21.
+  release; then decide (archive, "Clean-up of old files").
 
 To do or remember:
 - Syomin multicorer tube area: ask Syomin / Dannheim / Piepenburg. Report `SOURCE_ERRORS.md` to the data holders.
+- Recovery questions to IMR, BIOICE, ICES, RBINS (`troubleshoot.md`, "Review of Recovery").
+- OGSL server answered 503 on 2026-12-21: the new download in `OGSL/OGSL.ipynb` was tested with local zips only; test it online.
 - A later OGSL export may add the box cores of CRITTERBASE Archambault Beaufort 2009-2011: check for duplicates then (none in v1).
 - A new CRITTERBASE export would bring back Vedenin 2015 and 2022 (no licence; removed by hand from `CB/original.xlsx`).
 
@@ -143,8 +125,6 @@ user then.** Steps: archive, "Git history rewrite".
   changed), old versions of these notes (pushed in 256dbc1 and later), and `LME_boundaries_2014/LME_2013_*` (no license found)
   unless PAME gives permission; a-b-h's history was not checked for them.
 - Also old versions with e-mail addresses (seven json and xlsx files, listed in the archive; cleaned 2026-12-17).
-- `MIGRATION.md` and `MIGRATION_ARCHIVE.md` are tracked in git like the other notes since 2026-12-21 (user; skip-worktree removed,
-  committed in c193fb5 and 8474c10). What the rewrite takes out of their old versions: the list above.
 - Same time: the Zenodo v1 file also holds the two datasets (user to decide).
 
 At release: README (numbers, OGSL source sentence, harvest DOIs, GEBCO 2026 citation), glossary coverage %, manuscript (OGSL now

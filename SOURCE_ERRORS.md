@@ -1193,6 +1193,16 @@ OG-70. **Nansen Legacy JC3 macrobenthos (GBIF 1a8e24f2-98dd-4028-9a6a-66539db4e2
 - BENTH-MARC: title kept as the source gives it.
 - Status: not reported.
 
+OG-71. **SponGES deep-sea sponges (OBIS 8e8fa6e1-42c5-4793-bb2d-1ec67b670787, doi 10.5281/zenodo.24779617) and Pachastrella nodulosa distribution (GBIF 70ffd6db-ec96-47d9-a580-1dde2b16be6f, doi 10.15468/nvtafw): different depths for the same Polarstern PS70 sample (found 2026-12-22).** (to check)
+- Records: *Pachastrella nodulosa*, event PS70-24-2 (66.968 N, 11.134 E, 2007-06-13): SponGES 386 m (occurrenceID `PS70- 24-2_596978`), the other
+  dataset 316 m (`PS70-24-2-596978`); GEBCO 2026 324 m. Also inside SponGES: event PS70-14-4 (67.498 N, 9.405 E) has 688 m and 228 m in its two
+  records (`PS70-14-4_1`, `_2`); GEBCO 281 m.
+- Error (suspected): 386 m and 688 m do not fit GEBCO; 316 m and 228 m do. Not checked against the cruise station list (PANGAEA events
+  PS70/024-2 and PS70/014-4 would settle it).
+- BENTH-MARC: depths kept as given. The PS70-24-2 pair is a station duplicate (`Deduplicate/station_duplicates_manual.xlsx`); on decision
+  "duplicate" the SponGES copy (386 m) is kept, because the titles tie and SponGES sorts first.
+- Status: not reported.
+
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 
 OS-1. **`acceptedNameUsageID` is the genus's AphiaID for four accepted species (found 2026-12-11).**

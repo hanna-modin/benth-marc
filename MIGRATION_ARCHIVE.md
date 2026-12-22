@@ -2030,3 +2030,47 @@ multiplied counts".
   step 19 removed 1,657 more records as copies (JC3 CB 153, Feder 1,504) and 118 more as station duplicates (the user's decisions in
   `Deduplicate/station_duplicates_manual.xlsx` of 2026-12-22 applied for the first time: 28 of 88 stations still undecided). First run with
   item 4 (RSMP depth 0 m emptied; Falk biomass g/1000 m2, gear, dates). Records' citations and titles equal the dataset table.
+
+## Moved from MIGRATION.md (2026-12-22, evening; all committed by the user in 11c4f3a, b4497dc, 7318dbf, ed2ecc1)
+
+Text as it stood in MIGRATION.md; the "NOT committed" marks were out of date (git status clean at ed2ecc1).
+
+- Current state, before: "Committed up to 5072cbf (user, 2026-12-22: the decisions of 2026-12-21 late and the outputs of the 23:24 run).
+  After 5072cbf, NOT committed: RSMP depth 0 m emptied, Falk 1976 biomass/gear/dates (item 4); the user's decisions in
+  `Deduplicate/station_duplicates_manual.xlsx` (2026-12-22); one vocabulary for the decision words (item 1); the CRITTERBASE dataset table
+  review of 2026-12-22 (two copies found, citations, titles; archive, "Dataset table review (CRITTERBASE)"); the outputs of the 19:34 run."
+- `Final/` comparison: against the 23:24 run of 2026-12-21 (2,803,149, 650): only step 19 differs (JC3 CB and Feder copies removed, 1,657;
+  118 station duplicates decided by the user). Includes item 4 and the dataset table review. Earlier: 2026-12-18: 2,816,658 and 653;
+  `Final/harvest_2026-12-12/` = 2026-12-15.
+- Code simplified and tested (7700b1d). Recovery reviewed and fixed, PANGAEA depth flag in `GEBCO/GEBCO.ipynb` (f331189, ccae654):
+  `troubleshoot.md`, "Review of Recovery" (the open questions to IMR, BIOICE, ICES, RBINS stay in MIGRATION.md "To do").
+- Next 1, decision words (user 2026-12-22; convention in MIGRATION.md): `copy_pairs_manual.xlsx` -> `Deduplicate/duplicate_pairs_manual.xlsx`,
+  copy / not a copy -> duplicate / not a duplicate (also `undated_pairs`); low resolution accept / reject -> keep / remove; datasets file
+  column `Keep` -> `decision`; GBIF taxon keys drop -> skip; corrections keep -> skip. Old words stop the step with a message. Files
+  converted, code, README, CLAUDE.md, `workflow.xlsx`, glossary updated; archives and `troubleshoot.md` keep the old words. Sample run: final
+  file identical (`troubleshoot.md`, "Decision words").
+- Next 4, RSMP Baseline depth 0 m (OG-41), user 2026-12-22: emptied and flagged at the merge by 32 rows of
+  `Corrections/record_corrections_manual.xlsx`; `record_corrections.py` now empties a value when `new_value` is empty. In `Final/` since the
+  run of 2026-12-22 (`troubleshoot.md`, "RSMP Baseline depth 0 m").
+  Falk 1976 (OG-69), user 2026-12-22: `samplesize` is wet biomass kg/km2 (publisher's occurrenceRemarks, Feder et al. 2005 in
+  `Recovery/Evidence/`): biomass g/1000 m2 wet (Recovery `SAMPLE_SIZE_BIOMASS`), gear from the paper (`DATASET_GEAR_CHECKED` +
+  `DATASET_GEAR_CHECKED_FLAGGED`, row in the gear file), dates 1976-09-05/16 (Date `MANUAL_DATASET_DATES`), all flagged. Tested on scratch
+  copies (Date + Recovery: only the 3,228 Falk records change); in `Final/` since the run of 2026-12-22 (`troubleshoot.md`, "Falk 1976"). The
+  kept GBIF copy also took the station days (verbatimDate) and swept areas (areaSampled, 22,100-56,661 m2 per tow) of the CRITTERBASE copy
+  (deduplication fill). Open item "areaSampled without unit" for Falk: done.
+- Git history rewrite notes: `MIGRATION.md` and `MIGRATION_ARCHIVE.md` are tracked in git like the other notes since 2026-12-21 (user;
+  skip-worktree removed, committed in c193fb5 and 8474c10). Old logs deleted 2026-12-21.
+
+### Station duplicates decided (2026-12-22, evening; NOT committed)
+
+- The 28 open stations and 38 open undated pairs of `Deduplicate/station_duplicates_manual.xlsx` checked record by record (occurrenceIDs,
+  institution and collection codes, depths, counts): all the same sample by two routes (same museum published twice, aggregator copying a
+  museum, WoRMS type locality or paper citing the type material, or one haul split between museums). Suggested "duplicate" with reason and
+  confidence in `note` ("Claude suggestion 2026-12-22 (confidence ...)": stations 15 high, 12 medium, 1 low; pairs 26 high, 12 medium);
+  written on a scratch copy, user's go-ahead to copy it over the real file. About 137 more records go at the next run from step 19 (48
+  station, 89 undated). Split lots: the kept record keeps its own count, the other copy's count is not added.
+- Weak kept copies (decision removes only the other): SponGES 386 m vs 316 m (GEBCO 324 m; SOURCE_ERRORS OG-71, to check); NMNH vs NOAA
+  *Stylaster* counts x10 apart (20 vs 2, 10 vs 1); NMNH Calcigorgia kept with individualCount 0 (not filled); DFO Quebec vs Canadian
+  compilation, Ungava Bay 1949: kept copy 4 m, the IML copy and "FRB ... Calanus Series" 12-13 m.
+- Canadian compilation (GBIF eaf9401e): 1,985 of 5,703 records have depth 0-0 m and no verbatimDepth; only 40 of them where GEBCO is deeper
+  than 20 m (none deeper than 100 m), the rest at coastal positions: plausible shore collections, not logged as an error.
