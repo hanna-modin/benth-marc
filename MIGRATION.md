@@ -13,13 +13,13 @@ this file), a-b-h = `C:\Users\hamod4691\Code\arctic-benthic-hotspots`. Paths wit
 BENTH-MARC v2 (branch `v2`) carries the cleaning that a-b-h did after the fact; all migration steps are built. AU and GINR
 data must NOT be added to a-b-b. Committed up to 5072cbf (user, 2026-12-22: the decisions of 2026-12-21 late and the outputs of the 23:24 run).
 After 5072cbf, NOT committed: RSMP depth 0 m emptied, Falk 1976 biomass/gear/dates (item 4); the user's decisions in
-`Deduplicate/station_duplicates_manual.xlsx` (2026-12-22); one vocabulary for the decision words (item 1).
+`Deduplicate/station_duplicates_manual.xlsx` (2026-12-22); one vocabulary for the decision words (item 1); the CRITTERBASE dataset table
+review of 2026-12-22 (two copies found, citations, titles; archive, "Dataset table review (CRITTERBASE)"); the outputs of the 19:34 run.
 
-- `Final/` = run of 2026-12-21 23:24 (Claude, user's go-ahead; from step 3, no stops, 42 min; logs `logs/pipeline/2026-12-21_2324`) on the
-  harvests of 2026-12-18 (`HARVEST.md`): 2,803,149 records, 650 datasets, 75 columns, as at 19:03; only new flags (794 OGSL, 151 W Fram Strait)
-  and the five CB DOIs changed. No manual decision lost (checked against 73897e2). Earlier: 17:25 run 2,818,451 and 651; 2026-12-18: 2,816,658 and
-  653; `Final/harvest_2026-12-12/` = 2026-12-15.
-  Decisions of the 17:25 run: `troubleshoot.md`, "Real run 2026-12-21". It also applied the OBIS date fix f107561 for the first time.
+- `Final/` = run of 2026-12-22 (Claude, user's go-ahead; from step 9 at 18:53, stopped at 19 for the JC3 pair, from 19 at 19:34; logs
+  `logs/pipeline/2026-12-22_1853`, `_1934`) on the harvests of 2026-12-18 (`HARVEST.md`): 2,801,374 records, 648 datasets, 75 columns. Against
+  the 23:24 run of 2026-12-21 (2,803,149, 650): only step 19 differs (JC3 CB and Feder copies removed, 1,657; 118 station duplicates decided by
+  the user). Includes item 4 and the dataset table review. Earlier: 2026-12-18: 2,816,658 and 653; `Final/harvest_2026-12-12/` = 2026-12-15.
 - Code simplified and tested (7700b1d). Recovery reviewed and fixed, PANGAEA depth flag in `GEBCO/GEBCO.ipynb` (f331189, ccae654):
   `troubleshoot.md`, "Review of Recovery" (also what is still open: questions to IMR, BIOICE, ICES, RBINS).
 
@@ -39,12 +39,13 @@ After 5072cbf, NOT committed: RSMP depth 0 m emptied, Falk 1976 biomass/gear/dat
    56,102,941 downloaded records is the May harvest; submitted gear 89.8 % was wrong (empty text counted);
    `Manuscript/draft_counts_density_biomass.md`.
 4. RSMP Baseline depth 0 m (OG-41), user 2026-12-22: emptied and flagged at the merge by 32 rows of `Corrections/record_corrections_manual.xlsx`;
-   `record_corrections.py` now empties a value when `new_value` is empty. Tested in memory, NOT committed, NOT yet in `Final/` (needs a run from
-   step 9; `troubleshoot.md`, "RSMP Baseline depth 0 m").
+   `record_corrections.py` now empties a value when `new_value` is empty. In `Final/` since the run of 2026-12-22, NOT committed
+   (`troubleshoot.md`, "RSMP Baseline depth 0 m").
    Falk 1976 (OG-69), user 2026-12-22: `samplesize` is wet biomass kg/km2 (publisher's occurrenceRemarks, Feder et al. 2005 in `Recovery/Evidence/`):
    biomass g/1000 m2 wet (Recovery `SAMPLE_SIZE_BIOMASS`), gear from the paper (`DATASET_GEAR_CHECKED` + `DATASET_GEAR_CHECKED_FLAGGED`, row in
    the gear file), dates 1976-09-05/16 (Date `MANUAL_DATASET_DATES`), all flagged. Tested on scratch copies (Date + Recovery: only the 3,228 Falk
-   records change); NOT committed, NOT in `Final/` (needs a run from step 9; `troubleshoot.md`, "Falk 1976").
+   records change); in `Final/` since the run of 2026-12-22, NOT committed (`troubleshoot.md`, "Falk 1976"). The kept GBIF copy also took
+   the station days (verbatimDate) and swept areas (areaSampled) of the CRITTERBASE copy (deduplication fill).
    The OGSL server answered 503 on 2026-12-21: the new download was tested with local zips only.
 5. The open items below.
 
@@ -120,22 +121,11 @@ After 5072cbf, NOT committed: RSMP depth 0 m emptied, Falk 1976 biomass/gear/dat
 ## Open items
 
 User decides:
-- Dataset table review 2026-12-22 (CRITTERBASE), done with the user's go-ahead, NOT committed, NOT yet in `Final/` (next run from step 9):
-  two undetected copies added to sheet `extra_pairs` of `Deduplicate/duplicate_pairs_manual.xlsx`: CB "Nansen Legacy (AeN) - JC3" = GBIF
-  1a8e24f2 (same DOI 10.15468/dq2gus; GBIF title ends with "."), CB "Benthos Chukchi Sea ArcOD Feder" = Falk 1976 GBIF 40ee219d (same 70
-  stations, Feder et al. 2005; GBIF undated: step 19 may stop for a decision). Feder/Falk: the rule's copy (GBIF) is kept (user 2026-12-22).
-  CB datasets without a dataset DOI cited by their paper (5): output citation + 'Data: CRITTERBASE dataset "Name", version V, ...' (user,
-  option B; `add_data_note`, output only, manual file keeps the curator's text; tested twice on scratch copies, stable).
-  HLY1601_macro = "Macrofaunal Invertebrate Abundance from box cores" of Hidden Ocean 2016 (NCEI 16arctic landing page): author Hardy, S.
-  (Research Workspace "Responsible Parties: Sarah Hardy", user 2026-12-22) via `CB_PERSON_NAMES` in `Final/dataset_metadata.py`; its
-  citation cell in the manual file set to `auto` (row was checked). Tested twice on scratch copies.
-  `Final/dataset_metadata.py`: PANGAEA DOIs get PANGAEA's own citation (all 28 PANABIO rows "In: PANABIO"; tested on CB rows, scratch cache).
-  Curator cells: Kröncke 1994 relatedPublication name, Kröncke notes (one PANGAEA dataset for both), BLE-LTER author. SOURCE_ERRORS PG-9, OG-70, PU-3.
-- `Deduplicate/station_duplicates_manual.xlsx`: 88 stations, 38 of 39 undated dataset pairs (optional; undecided = kept). Read by step 19.
+- `Deduplicate/station_duplicates_manual.xlsx`: 28 of 88 stations undecided after the run of 2026-12-22 (optional; undecided = kept). Read by step 19.
 - Dataset metadata look-ups (licences, DOIs): `MANUAL_LOOKUPS_2026-12-14.md`, `Final/datasets_metadata_manual.xlsx`.
 - MAREANO RP-sledge: `biomassType` stays empty until the publisher confirms wet weight (user asks IMR; SOURCE_ERRORS OG-46).
 - areaSampled without unit (SOURCE_ERRORS OG-69): Megabenthos Greenland (one value per station; m2 of video?). Falk 1976: done (item 4);
-  optional: areaSampled about 54,000 m2 per tow (17 m x mean 3.176 km).
+  areaSampled now from the CRITTERBASE copy (swept area per tow, 22,100-56,661 m2; run of 2026-12-22).
   `PANGAEA_LICENSE_FROM` gbif or datacite (SOURCE_ERRORS PG-4).
 - Flag categories (user: wait). Biomass unit conversion (postponed).
 - Email to PAME (pame@pame.is) on the LME boundaries: permission, citation, which version.

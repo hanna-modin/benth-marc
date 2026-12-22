@@ -27,7 +27,8 @@ from the harvest metadata (Datasets/datasets_GBIF_OBIS.xlsx), the GBIF/OBIS reco
    harvest list joins project/collection names onto GBIF titles); OBIS publishingCountry, where empty, from the IPT
    EML (country of the creator's address, else the contact's); candidate related publications (GBIF
    bibliographicCitations, EML bibliography, DOIs in the abstract, DataCite References/IsReferencedBy) are only
-   SUGGESTED in the manual file, never filled.
+   SUGGESTED in the manual file, never filled. Since 2026-12-22 (user decision): CRITTERBASE datasetTitle = the DataCite
+   title of the dataset DOI; without one the export's title without a final "." or " [dataset]".
 4. applies the curator's values from Final/datasets_metadata_manual.xlsx (they win over everything) and rebuilds that
    file: since 2026-12-14 ONE ROW PER DATASET (user: every dataset is curated), the editable columns pre-filled with
    the automatic values. A cell whose value differs from the automatic value of the previous run is the curator's
@@ -758,6 +759,19 @@ def complete_datasets(datasets_df: pd.DataFrame, fetcher: Fetcher | None = None,
         datacite = classify_doi(f, r["DOI"])[1] if r["DOI"] else None
         dday = f.fetched_on(f"datacite:{r['DOI']}") if r["DOI"] else ""
 
+        # CRITTERBASE titles (user decision 2026-12-22, like the registry title for GBIF/OBIS): the title registered with
+        # the dataset DOI (DataCite); without a dataset DOI the export's title, without a final "." or " [dataset]". The
+        # export's titles have typos and wrong years (SOURCE_ERRORS CB-15) and differ from the citations.
+        if src_db == "CRITTERBASE":
+            dc_title = clean_text(datacite.get("title")) if isinstance(datacite, dict) else None
+            if dc_title:
+                new_title, title_src = dc_title, f"DataCite title of the dataset DOI ({dday})"
+            else:
+                new_title = re.sub(r"\s*\[dataset\]\s*$", "", clean_text(r["datasetTitle"]) or "", flags=re.I).rstrip(" .")
+                title_src = "CRITTERBASE export (CB/original.xlsx, sheet Dataset: Title), final '.' / '[dataset]' removed"
+            if new_title and new_title != clean_text(r["datasetTitle"]):
+                r["datasetTitle"], origin["datasetTitle"] = new_title, title_src
+
         # --- other columns from the APIs ---------------------------------------------------------------------
         if gbif:
             label = f"GBIF API ({gday})" if src_db == "GBIF" else f"GBIF API, same dataset registered in GBIF " \
@@ -1302,7 +1316,8 @@ MANUAL_README = [
             "2026-12-11)."),
     ("published", "Publication date of the dataset (version): YYYY-MM-DD, or YYYY where only the year is known."),
     ("datasetTitle", "Title of the whole dataset as registered in GBIF/OBIS (user decision 2026-12-14); record-level "
-                     "names (datasetName) are not used."),
+                     "names (datasetName) are not used. CRITTERBASE: the title registered with the dataset DOI "
+                     "(DataCite), else the export's title (user decision 2026-12-22). The records take this title."),
     ("information columns", "numberOfRecords, sourceDatabase, issue, suggestion: rebuilt each run. issue = what is "
                             "missing or conflicts, and where a source now gives another value for one of your cells. "
                             "suggestion = candidates found by Claude or the step, e.g. related publications (GBIF "

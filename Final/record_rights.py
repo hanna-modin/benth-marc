@@ -11,6 +11,8 @@ Called after Final/datasets.xlsx is complete (Final/dataset_metadata.py). User d
 - rightsHolder: the record's own, else the dataset's (often inferred: rightsHolderBasis in Final/datasets.xlsx). A
   value the curator gave the dataset wins over the records.
 - bibliographicCitation: always the dataset's citation, never the record's own.
+- datasetTitle (user decision 2026-12-22): the dataset table's title, so that records and table agree after
+  Final/dataset_metadata.py changes a title (CRITTERBASE: the DOI's title).
 
 Every dataset whose records differ from the dataset table is listed in Final/record_rights_differences.csv.
 """
@@ -87,6 +89,8 @@ def add_record_rights(final_df, datasets, record_files=RECORD_FILES):
     out = final_df.drop(columns=[c for c in COLUMNS if c in final_df.columns])
     out["datasetID"] = keys.map(dataset_id).astype("string")
     out["bibliographicCitation"] = keys.map(table["bibliographicCitation"]).astype("string")
+    if "datasetTitle" in out.columns:  # in place: the column keeps its position
+        out["datasetTitle"] = keys.map(table["datasetTitle"]).astype("string")
 
     own = pd.DataFrame(pd.NA, index=final_df.index, columns=["license", "rightsHolder"], dtype="string")
     source_id = final_df["sourceID"].astype("string").str.strip()

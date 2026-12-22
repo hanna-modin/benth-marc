@@ -2005,3 +2005,28 @@ multiplied counts".
   New flags in the final file: 535 + 259 OGSL (AmdBenthos), 151 W Fram Strait "count extrapolated" (GBIF copy; the OBIS copy is removed as a duplicate).
   The count screen lists 11 pairs, all decided. Manual files rewritten by the run: no decision or note lost; `Final/datasets_metadata_manual.xlsx`
   dropped the row of "Nansen Legacy (AeN) - JC2-2" (CRITTERBASE copy removed by deduplication, no curator values).
+
+## Dataset table review (CRITTERBASE) and real run 2026-12-22 19:34
+
+- Review of the 48 CRITTERBASE rows of `Final/datasets.xlsx` (user request). Two undetected copies, both in `Final/` until now: CB "Nansen
+  Legacy (AeN) - JC3" = GBIF 1a8e24f2 (same DOI 10.15468/dq2gus; titles differ by a final "."), CB "Benthos Chukchi Sea ArcOD Feder" = Falk
+  1976 GBIF 40ee219d (all 70 stations shared, Feder et al. 2005). Added to sheet `extra_pairs` of `Deduplicate/duplicate_pairs_manual.xlsx`.
+  JC3 matched 65 % (GBIF: a position and depth per box core, finer names): user decided duplicate, keep GBIF (sheet `titles`). Falk: 1,386 of
+  1,504 matched, GBIF kept by rule (user); the kept copy took verbatimDate (so the station days), areaSampled (swept area 22,100-56,661 m2 per
+  tow, CRITTERBASE record values; fits 17 m x about 3.2 km), stop positions and waterBody from the CRITTERBASE copy.
+- Citations (`Final/dataset_metadata.py`): PANGAEA DOIs get PANGAEA's own citation (format=citation_text), so the 27 PANABIO rows say
+  "In: ... PANABIO ..." (was APA for 18 of them); CB datasets without a dataset DOI cited by their paper get ' Data: CRITTERBASE dataset
+  "Name", version V, https://critterbase.awi.de (exported DATE).' (option B; output only, the manual file keeps the curator's text);
+  `CB_PERSON_NAMES` (shardy = Hardy, S., Research Workspace "Responsible Parties: Sarah Hardy", looked up by the user) for HLY1601_macro, its
+  citation cell set to `auto`. Titles: CB datasetTitle = the DataCite title of the dataset DOI, else the export's title without a final "." or
+  "[dataset]" (13 changed, e.g. 1958 -> 1977, Occurence); records take the table's title (`Final/record_rights.py`). Institution names stay as
+  the sources write them (user); only Charrier "Fisheris" corrected. Curator cells: Kröncke 1994 relatedPublication (Crossref gives
+  "Kr\ufffdncke", PU-3), notes on the two Kröncke rows (one PANGAEA dataset, 963872, holds both), BLE-LTER author "Core Program".
+- SOURCE_ERRORS: PG-9 (PANGAEA.964254 "Beaufort Sea" = Chirikov Basin), OG-70 (JC3 title 2023, samples 2022), PU-3, small slips in CB-15.
+- Tests: scratch copies of the cache and the manual file, CB rows, two runs each (stable); `tests/sample_run.py` passed steps 3-18 and stopped
+  at step 19 on the JC3 pair (as the real run).
+- Real run 2026-12-22 (from step 9 at 18:53, stopped at 19 on the JC3 pair; decision written; from step 19 at 19:34, done 19:56; logs
+  `logs/pipeline/2026-12-22_1853`, `_1934`): 2,801,374 records, 648 datasets, 75 columns. Steps 9-18 identical in counts to the 23:24 run;
+  step 19 removed 1,657 more records as copies (JC3 CB 153, Feder 1,504) and 118 more as station duplicates (the user's decisions in
+  `Deduplicate/station_duplicates_manual.xlsx` of 2026-12-22 applied for the first time: 28 of 88 stations still undecided). First run with
+  item 4 (RSMP depth 0 m emptied; Falk biomass g/1000 m2, gear, dates). Records' citations and titles equal the dataset table.
