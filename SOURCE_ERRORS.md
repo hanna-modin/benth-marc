@@ -125,6 +125,9 @@ CB-15. **Dataset metadata in CRITTERBASE (sheet Dataset of the export), found 20
   1953-1977 (2,314 in the final file) and CRITTERBASE's own PANGAEA export (10.1594/PANGAEA.964258) says "between 1953
   and 1977". Macrobenthos Canadian Arctic Archipelago Archambault Cusson: title spelling "Occurence" (PANGAEA.964260:
   "Occurrence").
+- Found 2026-12-22: Charrier et al. 2023 Institution "College of Fisheris and Ocean Science" (Fisheries); Macrobenthos Degen keyword
+  "Beaufort Sea" (Fram Strait data); Epibenthos North Greenland Piepenburg OwnerCountry "Canada" (Institute for Polar Ecology, Kiel);
+  Chirikov Basin Bluhm keyword "Beaufort Sea" (see PG-9).
 - The DOI column holds the DOI of a journal article for 27 of 51 datasets (8 times Piepenburg et al. 2011, doi
   10.1007/s12526-010-0059-7), GBIF DOIs for 3, a URL for HLY1601_macro, nothing for 2, while 23 of these datasets have
   a CRITTERBASE export on PANGAEA (PANABIO, 10.1594/PANGAEA.963640) or Zenodo with its own DOI.
@@ -258,6 +261,15 @@ PG-8. **Meiobenthic assemblages colonizing artificial soft sediments at 20 m dep
 - Error (suspected): the title says the sediments were placed at 20 m depth; GEBCO 2026 gives 2 m at the position. Either the elevation or the position is wrong.
 - Evidence: the GBIF records (harvest of 2026-12-18); the PANGAEA page and the paper were not read.
 - BENTH-MARC: no depth (user 2026-12-21): `ELEVATION_NOT_DEPTH` in `GBIF/GBIF.ipynb` keeps the negative elevation of this dataset from being used as depth.
+- Status: not reported.
+
+PG-9. **PANGAEA.964254 (Bluhm, CRITTERBASE export "Benthos Chirikov Basin ArcOD Bluhm"): title and abstract say "Beaufort Sea" (found 2026-12-22).**
+- Records: all 1,321 (final file of 2026-12-21), 29 stations at 64.08-64.97 N, 168.0-169.87 W: the Chirikov Basin, northern Bering Sea
+  (as the CRITTERBASE dataset name says), not the Beaufort Sea.
+- Error: title "... van Veen grab samples taken in the Beaufort Sea in 1986 and 2002" and abstract "29 stations located in the Beaufort Sea at
+  water depths of 32-49 m" (DataCite record of 10.1594/PANGAEA.964254, read 2026-12-22). The CRITTERBASE export (`CB/original.xlsx`, sheet
+  Dataset) has the same title and the keyword "Beaufort Sea".
+- BENTH-MARC: datasetTitle and citation keep the source's wording (Final/datasets.xlsx).
 - Status: not reported.
 
 ## OBIS / GBIF datasets (report to the publisher via the dataset contact; OBIS node / GBIF)
@@ -1174,6 +1186,13 @@ OG-69. **Megabenthos-Epibenthos Greenland (OBIS 17493494-2170-4e2d-bc37-d1c7334c
   `areaSampled` without unit (user to decide).
 - Status: not reported.
 
+OG-70. **Nansen Legacy JC3 macrobenthos (GBIF 1a8e24f2-98dd-4028-9a6a-66539db4e2ef, doi 10.15468/dq2gus; also CRITTERBASE "Nansen Legacy (AeN) - JC3"): title says 2023, the samples are from 2022 (found 2026-12-22).**
+- Records: GBIF copy 152, CRITTERBASE copy 153 (final file of 2026-12-21), all dated 2022-03-01 or 2022-03-05.
+- Error: title "Macrobenthos of the continental slope north of Svalbard from the Nansen Legacy joint cruise JC3 in Feb/Mar 2023"; the JC3
+  (Winter Gaps) cruise was 19 February - 11 March 2022 (see OG-26). The CRITTERBASE export repeats the title.
+- BENTH-MARC: title kept as the source gives it.
+- Status: not reported.
+
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 
 OS-1. **`acceptedNameUsageID` is the genus's AphiaID for four accepted species (found 2026-12-11).**
@@ -1283,3 +1302,10 @@ PU-1. **Vedenin et al. 2018 (PLoS ONE 13:e0200121, doi 10.1371/journal.pone.0200
 
 PU-2. **Bluhm et al. 1998 (Polar Biology 20:325-334) Table 1:** biomass values 0.63 and 7.76 g AFDM/m2 contradict the
 text (see OG-9). Status: not reported.
+
+PU-3. **Crossref metadata of Kröncke 1994 (Polar Biology 14, doi 10.1007/BF00238221): author name with a broken character (found 2026-12-22).**
+- Crossref gives the family name as "Kr\ufffdncke" (replacement character for ö; api.crossref.org/works/10.1007/bf00238221, read 2026-12-22),
+  so the doi.org citation reads "Kr�ncke, I. (1994)".
+- BENTH-MARC: relatedPublication of "Benthos European Arctic ArcOD Kröncke (1994)" in Final/datasets.xlsx has the broken name (to correct in
+  Final/datasets_metadata_manual.xlsx).
+- Status: not reported (to Springer, via Crossref metadata).

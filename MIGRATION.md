@@ -120,6 +120,17 @@ After 5072cbf, NOT committed: RSMP depth 0 m emptied, Falk 1976 biomass/gear/dat
 ## Open items
 
 User decides:
+- Dataset table review 2026-12-22 (CRITTERBASE), done with the user's go-ahead, NOT committed, NOT yet in `Final/` (next run from step 9):
+  two undetected copies added to sheet `extra_pairs` of `Deduplicate/duplicate_pairs_manual.xlsx`: CB "Nansen Legacy (AeN) - JC3" = GBIF
+  1a8e24f2 (same DOI 10.15468/dq2gus; GBIF title ends with "."), CB "Benthos Chukchi Sea ArcOD Feder" = Falk 1976 GBIF 40ee219d (same 70
+  stations, Feder et al. 2005; GBIF undated: step 19 may stop for a decision). Feder/Falk: the rule's copy (GBIF) is kept (user 2026-12-22).
+  CB datasets without a dataset DOI cited by their paper (5): output citation + 'Data: CRITTERBASE dataset "Name", version V, ...' (user,
+  option B; `add_data_note`, output only, manual file keeps the curator's text; tested twice on scratch copies, stable).
+  HLY1601_macro = "Macrofaunal Invertebrate Abundance from box cores" of Hidden Ocean 2016 (NCEI 16arctic landing page): author Hardy, S.
+  (Research Workspace "Responsible Parties: Sarah Hardy", user 2026-12-22) via `CB_PERSON_NAMES` in `Final/dataset_metadata.py`; its
+  citation cell in the manual file set to `auto` (row was checked). Tested twice on scratch copies.
+  `Final/dataset_metadata.py`: PANGAEA DOIs get PANGAEA's own citation (all 28 PANABIO rows "In: PANABIO"; tested on CB rows, scratch cache).
+  Curator cells: Kröncke 1994 relatedPublication name, Kröncke notes (one PANGAEA dataset for both), BLE-LTER author. SOURCE_ERRORS PG-9, OG-70, PU-3.
 - `Deduplicate/station_duplicates_manual.xlsx`: 88 stations, 38 of 39 undated dataset pairs (optional; undecided = kept). Read by step 19.
 - Dataset metadata look-ups (licences, DOIs): `MANUAL_LOOKUPS_2026-12-14.md`, `Final/datasets_metadata_manual.xlsx`.
 - MAREANO RP-sledge: `biomassType` stays empty until the publisher confirms wet weight (user asks IMR; SOURCE_ERRORS OG-46).

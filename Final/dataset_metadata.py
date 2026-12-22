@@ -13,7 +13,10 @@ from the harvest metadata (Datasets/datasets_GBIF_OBIS.xlsx), the GBIF/OBIS reco
      else from OBIS institutes;
    - every dataset DOI (all sources): DataCite (license from rightsList, publication date, landing page, related
      publications: IsSupplementTo / IsDescribedBy / IsDocumentedBy);
-   - citations of dataset DOIs without one, and of related publications: doi.org content negotiation (APA).
+   - citations of dataset DOIs without one, and of related publications: doi.org content negotiation (APA);
+     PANGAEA dataset DOIs: PANGAEA's own citation (format=citation_text; since 2026-12-22, user decision).
+   CRITTERBASE datasets without a dataset DOI cited by their paper: the output citation is followed by
+   'Data: CRITTERBASE dataset "Name", version V, https://critterbase.awi.de (exported DATE).' (user decision 2026-12-22).
 2. CRITTERBASE: DOIs of journal articles (Crossref) are moved from DOI to relatedPublicationDOI (user decision
    2026-12-11); DOI keeps only dataset DOIs (DataCite). A URL in the DOI column goes to url.
 3. standardizes: license = SPDX code (CC-BY-4.0, CC0-1.0, CC-BY-NC-4.0, ...) + licenseURL (user decision
@@ -285,10 +288,21 @@ def constructed_citation(obis, publisher):
 # CRITTERBASE datasets without a dataset DOI (e.g. digitized from a paper) have no citation anywhere: one is
 # constructed from the export's sheet Dataset (user request 2026-12-13: every dataset needs a citation). Update
 # CB_EXPORT_DATE with every new export (README: "downloaded ... on 2026-02-06").
+PANGAEA_DOI_PREFIX = "10.1594/pangaea."  # DOIs are stored bare and lowercase
 CB_EXPORT_PATH = Path("CB/original.xlsx")
 CB_EXPORT_DATE = "2026-02-06"
 CRITTERBASE_REFERENCE = ("Teschke, K., et al. (2022). CRITTERBASE, a science-driven data warehouse for marine biota. "
                          "Scientific Data, 9, 483. https://doi.org/10.1038/s41597-022-01590-1")
+
+
+# CRITTERBASE PrincipalInvestigator given only as a user name (not in the export's sheet Person): the author for the
+# constructed citation, APA form, with where the name was found.
+CB_PERSON_NAMES = {
+    # HLY1601_macro: Research Workspace metadata of the dataset (link in the export's DOI column; = "Macrofaunal
+    # Invertebrate Abundance from box cores", Hidden Ocean 2016, NCEI 16arctic landing page): "Responsible Parties:
+    # Sarah Hardy" (looked up by the user 2026-12-22)
+    "shardy": "Hardy, S.",
+}
 
 
 def read_critterbase_datasets(path: Path = CB_EXPORT_PATH) -> dict:
@@ -311,7 +325,9 @@ def critterbase_citation(cb_row, publisher=None):
         return None, None
     pi = clean_text(cb_row.get("PrincipalInvestigator"))
     issue = None
-    if pi and " " not in pi:
+    if pi in CB_PERSON_NAMES:
+        pi = CB_PERSON_NAMES[pi]
+    elif pi and " " not in pi:
         issue = f"CRITTERBASE PrincipalInvestigator is a user name ('{pi}'): constructed citation has no author"
         pi = None
     version = clean_text(cb_row.get("Version"))
@@ -322,6 +338,31 @@ def critterbase_citation(cb_row, publisher=None):
         parts.append(f"{publisher}.")
     parts.append(f"Dataset. https://critterbase.awi.de (exported {CB_EXPORT_DATE}). In: {CRITTERBASE_REFERENCE}")
     return " ".join(parts), issue
+
+
+# CRITTERBASE datasets without a dataset DOI whose citation is their paper (curator): the citation in Final/datasets.xlsx
+# (and so in every record) is followed by where BENTH-MARC took the records from (user decision 2026-12-22, option B:
+# the paper keeps the credit, the CRITTERBASE dataset is named, and datasets from one paper become distinguishable, e.g.
+# HLY1601 ROV-images / HLY1601 TRAWL). Added to the output only: the manual file keeps the curator's own text.
+DATA_NOTE_RE = re.compile(r"\s*Data: CRITTERBASE dataset \".*$")
+
+
+def critterbase_data_note(cb_row):
+    """'Data: CRITTERBASE dataset "Name", version V, https://critterbase.awi.de (exported DATE).' or None"""
+    name = clean_text((cb_row or {}).get("Name"))
+    if not name:
+        return None
+    version = clean_text(cb_row.get("Version"))
+    return (f'Data: CRITTERBASE dataset "{name}"' + (f", version {version}" if version else "")
+            + f", https://critterbase.awi.de (exported {CB_EXPORT_DATE}).")
+
+
+def add_data_note(citation, note):
+    """citation + ' ' + note (a full stop is added to the citation where it has none); unchanged if already there"""
+    if is_empty(citation) or not note:
+        return citation
+    base = DATA_NOTE_RE.sub("", str(citation)).rstrip()
+    return f"{base}{'' if base.endswith('.') else '.'} {note}"
 
 
 def _trim_datacite(d):
@@ -829,6 +870,14 @@ def complete_datasets(datasets_df: pd.DataFrame, fetcher: Fetcher | None = None,
         origin["licenseURL"] = "from license" if r["licenseURL"] else None
 
         # --- citations (doi.org content negotiation, APA) ------------------------------------------------------
+        # PANGAEA datasets: PANGAEA's own recommended citation, which names the collection a dataset belongs to
+        # ("In: ... PANABIO ..."); user decision 2026-12-22, one form for all CRITTERBASE exports on PANGAEA (was
+        # APA from doi.org for 18 of the 24 PANABIO datasets). APA stays the fallback when PANGAEA cannot be reached.
+        if r["DOI"] and is_empty(r["bibliographicCitation"]) and r["DOI"].startswith(PANGAEA_DOI_PREFIX):
+            cit = f.get(f"pangaea_citation:{r['DOI']}", f"https://doi.pangaea.de/{r['DOI']}?format=citation_text",
+                        text=True, optional=True)
+            fill("bibliographicCitation", clean_text(cit),
+                 f"PANGAEA citation (format=citation_text) ({f.fetched_on('pangaea_citation:' + r['DOI'])})")
         if r["DOI"] and is_empty(r["bibliographicCitation"]):
             cit = f.get(f"apa:{r['DOI']}", f"https://doi.org/{r['DOI']}",
                         accept="text/x-bibliography; style=apa; locale=en-US", text=True)
@@ -845,7 +894,10 @@ def complete_datasets(datasets_df: pd.DataFrame, fetcher: Fetcher | None = None,
             cit, cit_issue = critterbase_citation(cb_datasets.get(str(key).strip()), r["publisher"])
             fill("bibliographicCitation", cit, f"constructed from the CRITTERBASE export ({CB_EXPORT_PATH.as_posix()}, "
                  f"sheet Dataset: PrincipalInvestigator, Title, Name, Version; exported {CB_EXPORT_DATE}) + publisher: "
-                 "no dataset DOI with a citation")
+                 "no dataset DOI with a citation"
+                 + ("; author from CB_PERSON_NAMES (user name in the export)"
+                    if clean_text((cb_datasets.get(str(key).strip()) or {}).get("PrincipalInvestigator")) in CB_PERSON_NAMES
+                    else ""))
             if cit_issue:
                 note_issue(key, cit_issue)
 
@@ -915,6 +967,8 @@ def complete_datasets(datasets_df: pd.DataFrame, fetcher: Fetcher | None = None,
             r[col] = normalize_country(v)
         elif col == "published":
             r[col] = normalize_date(v)
+        elif col == "bibliographicCitation":
+            r[col] = clean_text(DATA_NOTE_RE.sub("", str(v)))  # the note is added below, never kept in the manual file
         else:
             r[col] = clean_text(v)
         src = clean_text(notes.get(key, {}).get("curatorSource"))
@@ -926,6 +980,19 @@ def complete_datasets(datasets_df: pd.DataFrame, fetcher: Fetcher | None = None,
     for key, r in by_key.items():
         for c in NOTE_COLUMNS[:2]:
             r[c] = clean_text(notes.get(key, {}).get(c))
+    # CRITTERBASE datasets without a dataset DOI cited by their paper: + where the records come from (DATA_NOTE_RE);
+    # the constructed CRITTERBASE citation ("[CRITTERBASE dataset ...") names it already
+    data_notes = {}
+    for key, r in by_key.items():
+        cit = r["bibliographicCitation"]
+        if r["sourceDatabase"] == "CRITTERBASE" and is_empty(r["DOI"]) and not is_empty(cit) \
+                and "[CRITTERBASE dataset" not in cit:
+            note = critterbase_data_note(cb_datasets.get(str(key).strip()))
+            if note:
+                data_notes[key] = note
+                r["_origin"]["bibliographicCitation"] = (
+                    f"{r['_origin'].get('bibliographicCitation') or 'citation'} + 'Data: ...' from the CRITTERBASE export "
+                    f"({CB_EXPORT_PATH.as_posix()}, sheet Dataset: Name, Version; exported {CB_EXPORT_DATE}); user decision 2026-12-22")
 
     # --- outputs ------------------------------------------------------------------------------------------------
     for r in out_rows:
@@ -933,6 +1000,9 @@ def complete_datasets(datasets_df: pd.DataFrame, fetcher: Fetcher | None = None,
             if s and not is_empty(r.get(col)):
                 sources.append((r["datasetKey"], col, s))
     result = pd.DataFrame(out_rows)[OUTPUT_COLUMNS]
+    for key, note in data_notes.items():  # output only: manual_rows below keep the citation without the note
+        m = result["datasetKey"] == key
+        result.loc[m, "bibliographicCitation"] = result.loc[m, "bibliographicCitation"].map(lambda c: add_data_note(c, note))
     sources_df = pd.DataFrame(sources, columns=["datasetKey", "column", "source"])
 
     suggested = {}
