@@ -28,7 +28,8 @@ table review, outputs of the 19:34 run). After ed2ecc1, NOT committed: station d
    To do: REMIND the user to tell readers in the usage notes to look at `flaggedComment`; Methods on deduplication describes the
    old rule (draft of the new paragraph: `Manuscript/draft_methods_deduplication.md`, 2026-12-21; the reviewer reply's numbers changed too);
    56,102,941 downloaded records is the May harvest; submitted gear 89.8 % was wrong (empty text counted);
-   `Manuscript/draft_counts_density_biomass.md`.
+   `Manuscript/draft_counts_density_biomass.md`. Pipeline flowchart (2026-12-22, not yet in the text; user decides manuscript or
+   supplement): `Manuscript/pipeline_flowchart.py` -> `Figures/pipeline_flowchart.png/.pdf/.svg`; update its boxes when steps change.
 4. The open items below.
 
 ## Decisions in force (user)
