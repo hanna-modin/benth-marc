@@ -11,11 +11,13 @@ this file), a-b-h = `C:\Users\hamod4691\Code\arctic-benthic-hotspots`. Paths wit
 ## Current state (2026-12-21)
 
 BENTH-MARC v2 (branch `v2`) carries the cleaning that a-b-h did after the fact; all migration steps are built. AU and GINR
-data must NOT be added to a-b-b. Committed up to d31b4aa (user, 2026-12-21: review of taxon filter check and dataset metadata; 7b13a11 = outputs of the 19:03 run).
-Work of the night 2026-12-21/22 (Claude, user asleep): NOT committed, see items 2 and 4 and `troubleshoot.md`, "Stronger check for multiplied counts".
+data must NOT be added to a-b-b. Committed and pushed up to 73897e2 (user, 2026-12-21 late: the night's fixes, workflow.xlsx).
+After 73897e2, NOT committed: the user's decisions of 2026-12-21 late (item 4) and the outputs of the 23:24 run.
 
-- `Final/` = run of 2026-12-21 19:03 (from step 4, no stops; ArcOD rule at the merge) on the harvests of 2026-12-18 (`HARVEST.md`): 2,803,149
-  records, 650 datasets, 75 columns (17:25 run: 2,818,451 and 651; 2026-12-18: 2,816,658 and 653; `Final/harvest_2026-12-12/` = 2026-12-15).
+- `Final/` = run of 2026-12-21 23:24 (Claude, user's go-ahead; from step 3, no stops, 42 min; logs `logs/pipeline/2026-12-21_2324`) on the
+  harvests of 2026-12-18 (`HARVEST.md`): 2,803,149 records, 650 datasets, 75 columns, as at 19:03; only new flags (794 OGSL, 151 W Fram Strait)
+  and the five CB DOIs changed. No manual decision lost (checked against 73897e2). Earlier: 17:25 run 2,818,451 and 651; 2026-12-18: 2,816,658 and
+  653; `Final/harvest_2026-12-12/` = 2026-12-15.
   Decisions of the 17:25 run: `troubleshoot.md`, "Real run 2026-12-21". It also applied the OBIS date fix f107561 for the first time.
 - Code simplified and tested (7700b1d). Recovery reviewed and fixed, PANGAEA depth flag in `GEBCO/GEBCO.ipynb` (f331189, ccae654):
   `troubleshoot.md`, "Review of Recovery" (also what is still open: questions to IMR, BIOICE, ICES, RBINS).
@@ -23,7 +25,7 @@ Work of the night 2026-12-21/22 (Claude, user asleep): NOT committed, see items 
 ## Next
 
 1. Done and committed 2026-12-21: reviews of `GBIF/gbif_aphiaid.py` and `GBIF/GBIF.ipynb`, ArcOD P/I rule (archive, end; `troubleshoot.md`).
-2. `workflow.xlsx`: the one full description from which a new person can run the pipeline. Built in the night of 2026-12-21 (NOT committed;
+2. `workflow.xlsx`: the one full description from which a new person can run the pipeline. Built in the night of 2026-12-21 (committed 73897e2;
    user to check): Sheet1 updated where it no longer matched the code, new sheets Setup, Steps, Files, Assumptions; README points to it.
    Every file the code names is in the workbook (checked by script). Built by a one-off script (not kept); edit the workbook by hand from now on.
 3. Manuscript revision (review process): text in `Manuscript/data_paper_manuscript.ipynb`; figures and numbers in
@@ -33,14 +35,11 @@ Work of the night 2026-12-21/22 (Claude, user asleep): NOT committed, see items 
    old rule (draft of the new paragraph: `Manuscript/draft_methods_deduplication.md`, 2026-12-21; the reviewer reply's numbers changed too);
    56,102,941 downloaded records is the May harvest; submitted gear 89.8 % was wrong (empty text counted);
    `Manuscript/draft_counts_density_biomass.md`.
-4. Also to do (listed 2026-12-21, user: all to be done). Review of taxon filter check and dataset metadata: committed (d31b4aa). Done in the
-   night of 2026-12-21, NOT committed (`troubleshoot.md`, "Stronger check for multiplied counts"): two new tests in the Recovery multiples screen
-   (few ones; one divisor per sample; new `Recovery/count_sample_divisors.csv`); checked OGSL download (zip, size, rows vs `KNOWN_FILES`); runner
-   stops when a pipeline xlsx is open in Excel (`open_workbooks`); the two R scripts delete an old `*_new.xlsx` first; a-b-h `Subspecies` appends to
-   flaggedComment (a-b-h, not committed); Methods draft on deduplication. User decides: the OGSL box cores the new test found (16 of 43 cores,
-   counts probably x2 / x4, SOURCE_ERRORS OS-3; recommendation in troubleshoot.md); four more W Fram Strait hauls (OG-8); RSMP Baseline depth 0 m
-   (OG-41) flag or not; CB rows with a paper's DOI; 8 two-taxon names in `GBIF/publisher_names_manual.xlsx`; old files (archive, "Clean-up of old files").
-   Sample run passed, final file identical. The OGSL server answered 503 all night: the new download was tested with local zips only.
+4. The night's fixes of 2026-12-21 are committed (73897e2; archive, "Night of 2026-12-21/22"). User decisions of 2026-12-21 late, built, NOT
+   committed (`troubleshoot.md`, end of "Stronger check for multiplied counts"): 16 OGSL box cores (OS-3) and four more W Fram Strait hauls (OG-8)
+   flagged in `COUNT_VALUE_DOUBTS`; five CB paper DOIs handed back to `auto` (no dataset DOI exists); 8 two-taxon names accepted; old logs and
+   `Version1/Archambault_*.csv` deleted. Still open: RSMP Baseline depth 0 m (OG-41; not surface samples; recommendation: empty and flag).
+   The OGSL server answered 503 on 2026-12-21: the new download was tested with local zips only.
 5. The open items below.
 
 ## Decisions in force (user)
@@ -110,14 +109,13 @@ Work of the night 2026-12-21/22 (Claude, user asleep): NOT committed, see items 
 
 User decides:
 - `Deduplicate/station_duplicates_manual.xlsx`: 88 stations, 38 of 39 undated dataset pairs (optional; undecided = kept). Read by step 19.
-- Dataset metadata look-ups (licences, DOIs): `MANUAL_LOOKUPS_2026-12-14.md`, `Final/datasets_metadata_manual.xlsx`. Some CB
-  rows have a paper's DOI in `DOI` (Charrier, Chikina, HLY1601 ROV/TRAWL, Vedenin 2020), against the rule above.
+- Dataset metadata look-ups (licences, DOIs): `MANUAL_LOOKUPS_2026-12-14.md`, `Final/datasets_metadata_manual.xlsx`.
 - MAREANO RP-sledge: `biomassType` stays empty until the publisher confirms wet weight (user asks IMR; SOURCE_ERRORS OG-46).
 - areaSampled without unit: Falk 1976, Megabenthos Greenland. `PANGAEA_LICENSE_FROM` gbif or datacite (SOURCE_ERRORS PG-4).
 - Flag categories (user: wait). Biomass unit conversion (postponed).
 - Email to PAME (pame@pame.is) on the LME boundaries: permission, citation, which version.
-- Deleting old files: list in the archive, "Clean-up of old files" (`Review_2026-12-17/` only after the run; old `logs/`: keep
-  `2026-12-15_1629`, `2026-12-17_*` and the harvest logs of 2026-12-12).
+- Old files: user 2026-12-21: keep the harvests (`*/harvest_2026-05/`, `OBIS/harvest_2026-12-12/`) and `Zenodo upload_v1/` until the v2
+  release; then decide (archive, "Clean-up of old files"). Old logs deleted 2026-12-21.
 - Suggested: one new output file per step (open-Excel check and `*_new.xlsx` clean-up built 2026-12-21, not committed).
 
 To do or remember:

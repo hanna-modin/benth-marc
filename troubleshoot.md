@@ -423,6 +423,21 @@ divide the count by 2 or 4, `areaSampled` 0.0625 or 0.03125), flagged as an assu
 (C) keep as now and only flag them. Recommendation: B until the BIOME laboratory says which area was sorted (A is a guess on a guess; the density is in
 the source and stays right either way). SOURCE_ERRORS OS-3. For W Fram Strait: flag the four hauls like the two others, after a look at Piepenburg 1988.
 
+**User decisions 2026-12-21 (late evening), built the same night:**
+- OGSL cores: C, keep counts and densities, flag the counts of the 16 cores (two comments, x2 and x4). W Fram Strait: the four hauls flagged too.
+  Piepenburg 1988 (doi 10.2312/BzP_0052_1988), p. 21 and 24, confirms the reason: 20-50 % (or 5-10 %) of soft-sediment catches sieved, numbers scaled
+  up to the whole catch. Both in `COUNT_VALUE_DOUBTS` (cell 8 of `Recovery/recovery.ipynb`), which now also takes eventIDs; tested on the Recovery
+  output: 794 OGSL records (535 x2, 259 x4), 301 Fram Strait records (both copies). Those datasets now count as `decided` in the screen.
+- RSMP depth 0 m (OG-41): the user asked whether these could be surface samples. No: box cores, infauna, the three other stations have real depths
+  (AMB9801-9803), the eight with 0 are AMM9801-9808 with minimum and maximum 0 and no verbatimDepth. Still to decide (recommendation: empty and flag).
+- CRITTERBASE paper DOIs: no dataset DOI found (PANGAEA search, DataCite by title and author, 2026-12-21; nearest: DataverseNO 10.18710/ogoawn,
+  Zhulay 2021, CC0, trait and station tables of a later paper on HLY1601, not the same dataset). So A: `auto` in the DOI cell of the five rows of
+  `Final/datasets_metadata_manual.xlsx` (the script moves Crossref DOIs to relatedPublicationDOI), curatorNote added. `url` stays the paper's link
+  (datasetID needs DOI or url), so the records' datasetID is unchanged.
+- 8 two-taxon names in `GBIF/publisher_names_manual.xlsx`: accepted (note "checked by user 2026-12-21: accepted").
+- Old files: `Version1/Archambault_*.csv` deleted; `logs/pipeline/` cut to 2026-12-15_1629, 2026-12-17_* and the runs of 2026-12-21 (the logs of the
+  current Final). The harvests and `Zenodo upload_v1/` stay until the v2 release.
+
 **Other fixes of the same night (item 5 of MIGRATION.md "Next"; NOT committed):**
 - `OGSL/OGSL.ipynb`: the download stops when it is incomplete (Content-Length), not a zip (e.g. an error page) or damaged (CRC), or lacks one of the
   three csv files, and is extracted into a temporary folder first, so nothing half-written is left. On every run the csv files are compared with

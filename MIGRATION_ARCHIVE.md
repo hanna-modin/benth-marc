@@ -1990,3 +1990,18 @@ multiplied counts".
 - a-b-h `Subspecies/subspecies.ipynb`: flaggedComment appended, not overwritten, not twice.
 - `Manuscript/draft_methods_deduplication.md`: new Methods paragraph with the numbers of the run of 2026-12-21.
 - `workflow.xlsx`: Sheet1 updated; new sheets Setup, Steps, Files (89 rows), Assumptions (52 rows); README points to it.
+
+## User decisions 2026-12-21, late evening (built the same night; NOT committed)
+
+- OGSL box cores (SOURCE_ERRORS OS-3): keep counts and densities; the counts of the 16 cores flagged (x2: 11 cores, x4: 5), `COUNT_VALUE_DOUBTS` by eventID.
+- W Fram Strait 1985 (OG-8): four more hauls flagged "count extrapolated" (Piepenburg 1988, doi 10.2312/BzP_0052_1988, p. 21 and 24: subsamples
+  of 20-50 % or 5-10 % of the catch scaled up to the whole catch).
+- CRITTERBASE paper DOIs (Charrier 2023, Chikina 2023, HLY1601 ROV-images and TRAWL, Vedenin 2020): no dataset DOI in PANGAEA or DataCite; DOI cell set
+  to `auto` (empty; paper in relatedPublicationDOI and url). Nearest find: DataverseNO 10.18710/ogoawn (Zhulay 2021, trait tables of a later paper).
+- 8 two-taxon names in `GBIF/publisher_names_manual.xlsx`: accepted as decided on 2026-12-20.
+- Deleted: `Version1/Archambault_biodiversity_data_long_2026_03_11_CP.csv`; `logs/pipeline/` except 2026-12-15_1629, 2026-12-17_*, 2026-12-21_*.
+- RSMP depth 0 m (OG-41): open; not surface samples (box cores, infauna; AMM stations 0 m, AMB stations real depths).
+- Real run 2026-12-21 23:24 (from step 3, 42 min, no stops; after the user's commit 73897e2): 2,803,149 records, 650 datasets, 75 columns, as at 19:03.
+  New flags in the final file: 535 + 259 OGSL (AmdBenthos), 151 W Fram Strait "count extrapolated" (GBIF copy; the OBIS copy is removed as a duplicate).
+  The count screen lists 11 pairs, all decided. Manual files rewritten by the run: no decision or note lost; `Final/datasets_metadata_manual.xlsx`
+  dropped the row of "Nansen Legacy (AeN) - JC2-2" (CRITTERBASE copy removed by deduplication, no curator values).

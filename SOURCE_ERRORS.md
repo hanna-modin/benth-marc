@@ -307,10 +307,13 @@ OG-8. **On the composition of the benthic fauna of the western Fram Strait (OBIS
 - SampleSize label "ind per 1000m2" is wrong: values are raw catches per 3 m Agassiz trawl haul (station sums match
   Piepenburg 1988, Ber. Polarforsch. 52, Table 4.1 "Indiv", not the per-1000 m2 "EFI").
 - Two stations (78.49 N 4.92 W 530 m; 78.72 N 4.81 W 780 m; 113 records) hold only multiples of 10 and match no haul.
-- (to check, found 2026-12-21 by the per-sample divisor test in Recovery) Four more hauls have one common divisor: 80.00 N 5.78 W 370 m (all values
-  multiples of 5, mostly 25-100), and 79.34 N 11.00 W, 79.65 N 10.95 W, 79.71 N 13.65 W, 160-230 m (all even, 16-17 different values each). Probably
-  subsample counts multiplied up; if the station sums match Table 4.1, the paper has the same numbers. Not checked against the paper.
-- BENTH-MARC: read as counts; the 2 stations flagged (the four hauls not yet: user decides, `troubleshoot.md`).
+- Found 2026-12-21 by the per-sample divisor test in Recovery: four more hauls have one common divisor: 80.00 N 5.78 W 370 m (all values
+  multiples of 5, mostly 25-100), and 79.34 N 11.00 W, 79.65 N 10.95 W, 79.71 N 13.65 W, 160-230 m (all even, 16-17 different values each).
+  Explained by the paper (doi 10.2312/BzP_0052_1988; https://epic.awi.de/26229), p. 21: from catches of mostly soft sediment a subsample of 20-50 %
+  was sieved (5-10 % where there were many small animals); p. 24: numbers and weights of subsamples were scaled up to the whole catch. Multiples of
+  5 = a 20 % subsample, even = 50 %. So not an error of the publisher, but the values are not the animals counted, and the dataset does not say so.
+- BENTH-MARC: read as counts; the 2 stations flagged, and since 2026-12-21 (user) the four hauls too ("count extrapolated: ..."; `COUNT_VALUE_DOUBTS`).
+  301 records over both copies (OBIS and GBIF).
 - Status: not reported.
 
 OG-9. **BenthosBarentsSeaPolarstern1991 (OBIS ddb391eb; GBIF 9af2981b).**
@@ -706,7 +709,10 @@ OG-41. **RSMP Baseline Dataset (OBIS a9a3bdc6-209f-4c66-aafd-ce5271cb63b3, GBIF 
 - Records: 684 in OBIS, 694 in GBIF (11 positions, 62 N).
 - Error (suspected): the counts are not the animals found. 99 % are multiples of 3 and 91 % of 6; each sample has its own common divisor (6, 12, 15 or 24), and
   the smallest value is 6. They may be numbers per m2 or a multiplied subsample. The gear is "Box Core, unknown dimensions" and the area 0 m2.
-- Second error: depth 0 m in 490 records (GBIF copy), where GEBCO gives a median of 917 m.
+- Second error: depth 0 m in 490 records (GBIF copy), where GEBCO gives a median of 917 m. Both copies are the same: the three stations AMB9801-9803
+  have 500, 440 and 377 m (GEBCO 521, 455, 392 m), the eight stations AMM9801-9808 have minimum and maximum depth 0 and no verbatimDepth, where GEBCO
+  gives 641-1,735 m. Not surface samples: the gear is a box core and the animals are infauna (polychaetes, Ampelisca, Harpinia, Thyasira, scaphopods,
+  cumaceans); 0 stands for a missing depth.
 - Evidence: the values themselves. The report (Cooper & Barry 2017) was not checked.
 - BENTH-MARC: kept as counts, flagged from the next run on (user 2026-12-17; `COUNT_DATASET_DOUBTS` in Recovery). The depth of 0 m is not flagged.
 - Status: not reported.
@@ -1176,8 +1182,10 @@ OS-3. **Box-core densities from a smaller sorted area at 16 cores; the area is n
   (11 cores) or 32 (5 cores; stations 314 and 2017 QMG1), so one animal stands for 16 or 32 per m2: 0.0625 or 0.03125 m2 was sorted (or a subsample
   scaled up). At the other 27 cores the smallest density is 8 per m2 (one animal in 0.125 m2).
 - Evidence: the values (`Recovery/count_sample_divisors.csv`, amd rows). No publication or method text checked.
-- BENTH-MARC: counts = density x 0.125 m2 for all cores (assumption, flagged), so these 16 cores have counts 2 or 4 times too high. User decides
-  (`troubleshoot.md`, "Stronger check for multiplied counts"). Ask the BIOME laboratory which area was sorted per core.
+- BENTH-MARC: counts = density x 0.125 m2 for all cores (assumption, flagged), so these 16 cores probably have counts 2 or 4 times too high. User
+  decision 2026-12-21: keep counts and densities, flag the counts of the 16 cores ("count doubtful: every density of this box core is a multiple of
+  16 / 32 ind/m2 ..."; `COUNT_VALUE_DOUBTS` in `Recovery/recovery.ipynb`, by eventID). To ask the BIOME laboratory (P. Archambault): which area was
+  sorted per core, or was a subsample scaled up?
 - Status: not reported.
 
 ## WoRMS (info@marinespecies.org)
