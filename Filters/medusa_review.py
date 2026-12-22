@@ -170,8 +170,8 @@ def suggest(row):
         return "keep", "benthic gear only"
     if pd.Series([title]).str.contains(COLLECTION_WORDS, case=False).iloc[0]:
         return "check", "collection or observation dataset: medusae may come from plankton tows or the shore"
-    if row["low_resolution_decision"] == "reject" and row["share_without_gear"] >= 0.9:
-        return "remove", "low-resolution review rejected the dataset (pelagic material) and no gear is known"
+    if row["low_resolution_decision"] == "remove" and row["share_without_gear"] >= 0.9:
+        return "remove", "low-resolution review removed the dataset's phylum-level records (pelagic material) and no gear is known"
     if categories - BENTHIC_GEAR:
         return "check", "non-benthic or unclear gear category: " + ", ".join(sorted(categories - BENTHIC_GEAR))
     return "check", "no gear known"
@@ -256,7 +256,7 @@ def main():
         "Gear strings, gear categories and the share of records without gear for the whole dataset, in this run "
         "(gear step, after Recovery; since 2026-12-18).",
         "Share of the dataset's records removed by the taxonomic filters (high = many pelagic or non-target taxa).",
-        "The dataset's decision in Filters/low_resolution_manual.xlsx (reject = the curator judged that its "
+        "The dataset's decision in Filters/low_resolution_manual.xlsx (remove = the curator judged that its "
         "phylum-level records may be pelagic).",
         "Pelagic or ice words in the dataset's abstract (evidence only).",
     ]})

@@ -753,7 +753,7 @@ def main(argv=None):
 
     # the publisher's name is used for records without a usable publisher id, in datasets that are kept (step 9 removes the others)
     datasets = read_dataset_decisions()
-    kept = df["datasetKey"].astype("string").str.lower().isin(set(datasets.loc[datasets["Keep"].eq("keep"), "datasetKey"]))
+    kept = df["datasetKey"].astype("string").str.lower().isin(set(datasets.loc[datasets["decision"].eq("keep"), "datasetKey"]))
     need = rec["aphiaID_lsid"].isna() & kept
 
     # route 3: GBIF's accepted name

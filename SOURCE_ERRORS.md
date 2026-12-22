@@ -240,7 +240,7 @@ PG-6. **Fossil ostracods from sediment cores published as occurrences without a 
   ostracoda" (PANGAEA.726550-726552), "Pleistocene to Miocene ostracodes from ODP Hole 104-642B" (PANGAEA.742572).
 - Possible doubles: core PS51/154-11 is in two tables, PANGAEA.735537 (697 records) and PANGAEA.745832 (478); 94 combinations of name and depth are the same.
 - BENTH-MARC: the three datasets and their OBIS copies (cdcddae2-a8e0-4c86-9e8d-f85134876937, c35394b6-edde-4c01-8341-db735bac11c7,
-  b58d5ca0-1af8-48b3-993d-6c89742bb0d2) are removed from the next run on (user 2026-12-17; Keep = remove in `Datasets/datasets_GBIF_OBIS_manual.xlsx`).
+  b58d5ca0-1af8-48b3-993d-6c89742bb0d2) are removed from the next run on (user 2026-12-17; decision = remove in `Datasets/datasets_GBIF_OBIS_manual.xlsx`).
   With them go 325 records that are not from cores: 237 ostracods from surface sediments of the Laptev Sea (PANGAEA.745670, .745729, .745768, .745769),
   82 of meiofauna in Kongsfjorden (PANGAEA.552218) and 6 of macrozoobenthos in the Lena River mouth (PANGAEA.422570).
 - Status: not reported.
@@ -550,10 +550,10 @@ truncated to whole degrees (found 2026-12-13).**
   ~250 records of a 2006 cruise (64 N 4-5 E, 72 N 14 E, days 142-159) that are not in the GBIF copy, and depths for all
   records (GBIF 4 %). The OBIS map and the GBIF map look alike at small scale (user, 2026-12-13).
 - Evidence: Filters/merged_all_no_absences.parquet of the 2026-12-13 run (decimalLatitudeStart/LongitudeStart, eventID,
-  acceptedAphiaID, year, startDayOfYear); Deduplicate/copy_pairs_manual.xlsx pair GBIF 96309e26 / OBIS b0a7add2
+  acceptedAphiaID, year, startDayOfYear); Deduplicate/duplicate_pairs_manual.xlsx pair GBIF 96309e26 / OBIS b0a7add2
   (0 % matched: the matching uses positions to 0.01 deg).
-- BENTH-MARC: curator's decision in Deduplicate/copy_pairs_manual.xlsx ("copy" keeps the GBIF copy and drops all OBIS
-  records, also the 2006 ones; "not a copy" keeps both, i.e. duplicates with truncated positions).
+- BENTH-MARC: curator's decision in Deduplicate/duplicate_pairs_manual.xlsx ("duplicate" keeps the GBIF copy and drops all OBIS
+  records, also the 2006 ones; "not a duplicate" keeps both, i.e. duplicates with truncated positions).
 - Status: not reported (report to the OBIS node / Ifremer BIGOOD: positions truncated in the OBIS export).
 
 OG-25. **Reversed date interval: Lophelia pertusa reefs in Norwegian seawaters (found 2026-12-14, while building
@@ -714,7 +714,9 @@ OG-41. **RSMP Baseline Dataset (OBIS a9a3bdc6-209f-4c66-aafd-ce5271cb63b3, GBIF 
   gives 641-1,735 m. Not surface samples: the gear is a box core and the animals are infauna (polychaetes, Ampelisca, Harpinia, Thyasira, scaphopods,
   cumaceans); 0 stands for a missing depth.
 - Evidence: the values themselves. The report (Cooper & Barry 2017) was not checked.
-- BENTH-MARC: kept as counts, flagged from the next run on (user 2026-12-17; `COUNT_DATASET_DOUBTS` in Recovery). The depth of 0 m is not flagged.
+- BENTH-MARC: kept as counts, flagged from the next run on (user 2026-12-17; `COUNT_DATASET_DOUBTS` in Recovery). Depth 0 m of AMM9801-9808:
+  emptied and flagged at the merge (user 2026-12-22; 32 rows in `Corrections/record_corrections_manual.xlsx`, 490 records per copy); not filled from
+  GEBCO (no depth in the OBIS MoF either).
 - Status: not reported.
 
 OG-42. **Macrobenthos and Meiobenthos Tuktoyaktuk Harbor and Mason Bay 1985-1988 NOGAP (OBIS acb3f792-0f33-42e1-a2a8-28eb681e8cdb): densities published as `observedindividualcount` (found 2026-12-17).**
@@ -870,8 +872,8 @@ OG-54. **Collection Tunicata SMF (OBIS d251cb06-8be1-4463-a97e-574b5eca43b0) and
   the Senckenberg collection (same taxa, names and positions, 74.6 N 18.23 E and 77.39 N 24.12 E) dated 1898.
 - Evidence: the records; deduplication review.
 - BENTH-MARC: the Porifera records are removed with their OBIS copy, which is a copy of the GBIF dataset. The Tunicata pair was
-  decided "not a copy" in `Deduplicate/copy_pairs_manual.xlsx` until 2026-12-18, so 5 records were there twice, 4 of them with the
-  false year; now "copy" (user): the 5 OBIS records are removed as records without a counterpart in the GBIF copy (sheet unmatched).
+  decided "not a duplicate" in `Deduplicate/duplicate_pairs_manual.xlsx` until 2026-12-18, so 5 records were there twice, 4 of them with the
+  false year; now "duplicate" (user): the 5 OBIS records are removed as records without a counterpart in the GBIF copy (sheet unmatched).
 - Status: not reported.
 
 OG-55. **Comparative study of the meiobenthos in the Arctic region in 1991 (OBIS feb3d6a4-39b2-4d91-85eb-e7e98782c80a, GBIF 23a554c4-a5ba-4600-aa2c-fb44035b7f65): densities cut to whole animals per 10 cm2 (found 2026-12-18).** (to check)
@@ -1139,12 +1141,38 @@ benthos, without gear or life stage (found 2026-12-21).** (to check)
   *Onisimus nanseni*/*glacialis*) and ice meiofauna. Probably P = pelagic, I = sea ice, B = benthic.
 - Confirmed by the titles: 30 P and I collections are also published as datasets of their own; 27 titles name zooplankton or sea-ice fauna
   (e.g. 2006P2 "Zooplankton Bering Strait Tiglax 1991", 2007P5 "WhiteSeaPlankton", 2008I1 "Ice Amphipods Svalbard, 2000"), 3 are project
-  names, none benthos; all were already Keep = remove. The OBIS bundle "Alaska Ocean Observing System" (708b76e0-8e52-4387-834c-4f0d863cce0e)
+  names, none benthos; all were already decision = remove. The OBIS bundle "Alaska Ocean Observing System" (708b76e0-8e52-4387-834c-4f0d863cce0e)
   carries 2007P5 and 2008I1 too (1,960 records; 1,039 of them were kept in the final file as copies of Arctic Ocean Diversity records).
 - BENTH-MARC: the P and I records of every ArcOD dataset are removed at the merge, step 9 (`Datasets/arcod_collections.py`, user decision
   2026-12-21): 34,377 of Arctic Ocean Diversity and 1,960 of Alaska Ocean Observing System at harvest. The dataset-level plankton screen
   (`Filters/plankton_manual.xlsx`, kept 2026-12-14) did not see this because no record has a life stage.
 - Status: to check; ask the publisher (OBIS/ArcOD, Bodil Bluhm) to document the B/P/I codes and the gear in the bundles.
+
+OG-69. **Megabenthos-Epibenthos Greenland (OBIS 17493494-2170-4e2d-bc37-d1c7334c6521) and Southeastern Chukchi Sea epibenthos 1976, Falk (GBIF
+40ee219d-ab5f-4917-9c7a-6137dba77b05, doi 10.15468/pdbroz): `samplesize` without a unit (found 2026-12-11, checked again 2026-12-22).** (to check)
+- Records: 532 and 1,621 in the final file of 2026-12-21. Both datasets give `samplesize=` in `dynamicProperties` (ArcOD style), no unit.
+- Megabenthos Greenland (underwater video, Hopcroft 2019): one value per station (82-1,153, 25 stations), so probably the seabed area seen per
+  transect, unit unknown (m2?). Its `observedindividualcount` is fractional in 89 % of records, so a density with an unknown reference
+  (already stored as `density` without unit, `Recovery/observedindividualcount_manual.xlsx`).
+- Falk 1976 (Feder et al. 2005, Polar Biology 28:402-421, doi 10.1007/s00300-004-0683-4): 6-37 different values per station (0.01-8,178), one
+  per taxon, so NOT a sampled area. SOLVED 2026-12-22: every record (OBIS copy 392bc81f-4a51-429e-93d2-be78799fdd82, 1,626; GBIF copy, 1,637) has
+  `occurrenceRemarks` "Sample size: wet wt kg km2": the OBIS-schema field SampleSize holds the taxon's wet-weight biomass in kg/km2 (= g/1000 m2).
+  Plausible: per station (70 stations, cruise FN762, `locality` "FN762, A22") the sum is 0.06-17.3 g/m2, median 1.7, mainly sea stars
+  (*Asterias amurensis*), *Neptunea*, *Chionoecetes opilio*. No other OBIS/GBIF dataset of the harvests has a "Sample size:" remark. Our harvest
+  tables drop `occurrenceRemarks` for these records, so Recovery never saw the remark.
+  CONFIRMED by the paper (`Recovery/Evidence/s00300-004-0683-4.pdf`, read 2026-12-22): p. 404, "Abundance and biomass were converted to
+  individuals km-2 and kg km-2"; Table 2 "wet weight (kg km-2)". Table 3 equals the dataset: A54 *Strongylocentrotus droebachiensis* 4,111,
+  *Psolus japonicus* 412, *Hyas coarctatus alutaceus* 216; A55 total 61 (data 61.2), *Asterias amurensis* 58 (data 57.7). The dataset's A54 total
+  is 1,071 higher than the paper's 5,004 because it includes Porifera (1,085): the paper left "epifauna that could not be quantified" out of
+  abundance and biomass. Also from p. 404: NOAA ship Miller Freeman, 5-16 September 1976; modified Eastern otter trawl, 17 m horizontal opening
+  (Feder & Jewett 1978 had used 12.2 m for the same data); tows of 30 min at 6.5 km/h (Table 4, p. 411: mean distance 3.176 km, total 222.34 km for 70 tows, so about 54,000 m2 swept per tow), usually one tow per
+  station; 70 stations, 15-64 m. The dataset has no gear, only the year 1976 and no abundance (the paper's ind/km2 is not published).
+- Megabenthos Greenland: no remark, no unit in the records or the EML.
+- BENTH-MARC (Falk, user 2026-12-22, built, from the next run): `samplesize` -> `biomass` g/1000 m2, `biomassType` wet, no `areaSampled`
+  (Recovery `SAMPLE_SIZE_BIOMASS`); gear "modified Eastern otter trawl, 17 m horizontal opening" (`DATASET_GEAR_CHECKED`, category trawl);
+  dates 1976-09-05/1976-09-16, the whole survey (Date `MANUAL_DATASET_DATES`); each flagged with the paper. Megabenthos: `samplesize` stays
+  `areaSampled` without unit (user to decide).
+- Status: not reported.
 
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 

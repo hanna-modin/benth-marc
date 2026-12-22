@@ -4,7 +4,7 @@ ArcOD (Census of Marine Life, Arctic Ocean Diversity) gave each of its collectio
 number, e.g. 2006B1, 2008P1, 2007I2 (`institutionCode` ArcOD or ArCOD). Most collections are also published as datasets of their own,
 and their titles show what the letter means: every P dataset is zooplankton (e.g. "Zooplankton Bering Strait Tiglax 1991",
 "WhiteSeaPlankton"), every I dataset sea-ice fauna (e.g. "Ice Amphipods Svalbard, 2000", "Sea Ice Nematodes"), every B dataset benthos.
-The curator removed all P and I datasets (Keep = remove in Datasets/datasets_GBIF_OBIS_manual.xlsx). Two bundles carry the same
+The curator removed all P and I datasets (decision = remove in Datasets/datasets_GBIF_OBIS_manual.xlsx). Two bundles carry the same
 collections inside one dataset, without gear or life stage, so the dataset decision cannot reach them: GBIF "Arctic Ocean Diversity"
 (84b72ee4-f762-11e1-a439-00145eb45e9a, 23 P and I collections) and OBIS "Alaska Ocean Observing System" (708b76e0-8e52-4387-834c-4f0d863cce0e,
 2007P5 and 2008I1). This module removes the P and I records of every dataset, so that a bundle published later is covered too.

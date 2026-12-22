@@ -27,7 +27,8 @@ User decisions 2026-12-15 on which candidates are removed:
   the same records, whatever their values.
 - Stations with ONE taxon and NO year are weak evidence: they are removed only when the two datasets share at least
   MIN_SUPPORTED_STATIONS better-supported stations (3 or more taxa, or 2 or more taxa and a full date), or when the
-  curator decides "copy" for the two datasets (sheet `undated_pairs`, "copy" / "not a copy").
+  curator decides "duplicate" for the two datasets (sheet `undated_pairs`, "duplicate" / "not a duplicate"; until 2026-12-22
+  "copy" / "not a copy").
 - All other candidates are removed.
 Both sheets are filled by this step (decisions and notes are kept). Candidates without a decision stay in the data; the
 step does not stop for them, it prints how many are open.
@@ -65,7 +66,8 @@ FULL_TIE = 'full tie (same number of records and shares): the dataset title that
 PAIR_COLUMNS = ['dataset_a', 'dataset_b', 'undated_one_taxon_stations', 'records', 'supported_stations',
                 'example_taxa', 'decision', 'note']
 STATION_DECISIONS = {'duplicate', 'not a duplicate'}
-PAIR_DECISIONS = {'copy', 'not a copy'}
+PAIR_DECISIONS = {'duplicate', 'not a duplicate'}   # one word for the same decision everywhere (user 2026-12-22)
+OLD_PAIR_DECISIONS = {'copy': 'duplicate', 'not a copy': 'not a duplicate'}
 KEYS = ['lat_round4', 'lon_round4', 'year_key', 'day_key', 'title_key']
 MISSING = -999999
 
@@ -89,6 +91,11 @@ def read_manual(path):
         out = {k: sheets[k].reindex(columns=v.columns) if k in sheets else v for k, v in out.items()}
     for sheet, allowed in [('stations', STATION_DECISIONS), ('undated_pairs', PAIR_DECISIONS)]:
         d = out[sheet]['decision']
+        old = d.astype('string').str.strip().isin(list(OLD_PAIR_DECISIONS)).fillna(False)
+        if sheet == 'undated_pairs' and old.any():
+            raise ValueError(f"{path} (sheet undated_pairs): the decision words changed on 2026-12-22: write "
+                             + ", ".join(f'"{n}" instead of "{o}"' for o, n in OLD_PAIR_DECISIONS.items())
+                             + f" ({int(old.sum())} rows)")
         bad = d.notna() & ~d.astype(str).str.strip().isin(allowed)
         if bad.any():
             raise ValueError(f"{path} (sheet {sheet}): decision must be one of {sorted(allowed)} (or empty):\n"
@@ -311,7 +318,7 @@ def remove_station_duplicates(df, stations, links, manual):
     cand['supported_stations'] = [n_supported.get(p, 0) for p in cand['_pair']]
     pair_said = {_pair(r['dataset_a'], r['dataset_b']): str(r['decision']).strip()
                  for _, r in manual['undated_pairs'].iterrows() if pd.notna(r['decision'])}
-    pair_copy = pd.Series([pair_said.get(p) == 'copy' for p in cand['_pair']], index=cand.index)
+    pair_copy = pd.Series([pair_said.get(p) == 'duplicate' for p in cand['_pair']], index=cand.index)
     weak = undated & cand['supported_stations'].lt(MIN_SUPPORTED_STATIONS)
 
     cand['result'] = 'removed'
@@ -465,7 +472,7 @@ def update_manual(path, rows, manual):
         ('undated_pairs', '', 'Pairs of datasets that share stations with one taxon and no year, but fewer than '
                               f'{MIN_SUPPORTED_STATIONS} better-supported stations (3 or more taxa, or 2 or more taxa and '
                               'a full date).'),
-        ('undated_pairs', 'decision', 'CURATOR: "copy" = remove these stations from one of the two datasets; "not a copy" '
+        ('undated_pairs', 'decision', 'CURATOR: "duplicate" = remove these stations from one of the two datasets; "not a duplicate" '
                                       '= keep both.'),
         ('not_current', '', 'Rows with a decision or note that no longer occur in the data; not read.')],
         columns=['sheet', 'column', 'meaning'])

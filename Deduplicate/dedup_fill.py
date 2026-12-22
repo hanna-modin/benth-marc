@@ -10,15 +10,15 @@ title (Deduplicate/dataset_deduplication_manual.xlsx, no longer read). User deci
   title finds copies whose record names differ (MAREANO grab CRITTERBASE/OBIS). Before 2026-12-13 OBIS records carried
   their datasetName as datasetTitle, and pairs were formed only by that one column.
   Copies whose dataset titles AND record names differ (e.g. the OBIS and GBIF versions of the MAREANO grab, beam trawl
-  and RP-sledge data) are named by the curator in sheet `extra_pairs` of Deduplicate/copy_pairs_manual.xlsx (user
+  and RP-sledge data) are named by the curator in sheet `extra_pairs` of Deduplicate/duplicate_pairs_manual.xlsx (user
   decision 2026-12-15; before, Final/final.ipynb removed them by hand). They are matched and decided like the others.
 - Each pair is matched record by record, the smaller copy (donor) against the larger (occurrenceID, then
   content keys, see LEVELS). Matched share (matched donor records / donor records) >= MIN_MATCH_SHARE (0.9): a copy.
-  Below it the curator decides per pair in Deduplicate/copy_pairs_manual.xlsx (decision "copy" / "not a copy", keyed
+  Below it the curator decides per pair in Deduplicate/duplicate_pairs_manual.xlsx (decision "duplicate" / "not a duplicate", keyed
   by the two copies); the step stops while a pair has no decision (the file is updated, decisions kept). Exception:
-  pairs linked ONLY by a datasetName and matching < NAME_ONLY_MIN_SHARE (0.05) are "not a copy" without a decision
+  pairs linked ONLY by a datasetName and matching < NAME_ONLY_MIN_SHARE (0.05) are "not a duplicate" without a decision
   (unrelated datasets of one project; 253 pairs in the 2026-12 harvest, all <= 3.3 %), listed in the log only.
-- Copies joined by "copy" pairs form a group (a pair inside a group needs no decision; a pair decided "not a copy"
+- Copies joined by "duplicate" pairs form a group (a pair inside a group needs no decision; a pair decided "not a duplicate"
   inside a group stops the step). Per group the copy with the MOST records is kept (tie: OBIS, GBIF, CRITTERBASE,
   OGSL), unless the curator names the copy to keep in sheet `titles` (column keep, with the reason in keep_why; user
   decision 2026-12-12). Column kept_because (sheet titles and the log) says why. Every other copy of the group (donor,
@@ -41,9 +41,12 @@ import numpy as np
 import pandas as pd
 
 MIN_MATCH_SHARE = 0.9
-NAME_ONLY_MIN_SHARE = 0.05   # pairs linked only by a record datasetName and matching less: not a copy, no decision
+NAME_ONLY_MIN_SHARE = 0.05   # pairs linked only by a record datasetName and matching less: not a duplicate, no decision
 SOURCE_ORDER = {'OBIS': 0, 'GBIF': 1, 'CRITTERBASE': 2, 'OGSL': 3}
-DECISIONS = {'copy', 'not a copy'}
+# Vocabulary (user 2026-12-22): "duplicate" / "not a duplicate" is the decision; "copy" only names one source's version of a
+# dataset (sourceDatabase|datasetKey). Until 2026-12-22 the decision was "copy" / "not a copy" in copy_pairs_manual.xlsx.
+DECISIONS = {'duplicate', 'not a duplicate'}
+OLD_DECISIONS = {'copy': 'duplicate', 'not a copy': 'not a duplicate'}
 MANUAL_COLUMNS = ['datasetTitle', 'linked_by', 'copy_a', 'copy_b', 'larger', 'larger_records', 'smaller', 'smaller_records',
                   'also_copies', 'matched',
                   'match_share', 'donor_unmatched_no_counterpart', 'suggestion', 'decision', 'note']
@@ -249,7 +252,7 @@ def candidate_pairs(df, copy, extra=None):
         names = {n for c in (a, b) for n in title[copy.eq(c).fillna(False)].dropna().unique()} if title is not None else set()
         links.setdefault((a, b), {})['curator'] = names or {f'{a} / {b}'}
     if missing:
-        raise ValueError('copy_pairs_manual.xlsx (sheet extra_pairs): correct or delete these rows (a copy = '
+        raise ValueError('duplicate_pairs_manual.xlsx (sheet extra_pairs): correct or delete these rows (a copy = '
                          'sourceDatabase|datasetKey; a dataset may have been republished under a new key):\n  '
                          + '\n  '.join(missing))
     return links
@@ -273,7 +276,7 @@ class _Groups:
 
 def read_decisions(path):
     """{'pairs': sheet pairs, 'titles': sheet titles, 'extra_pairs': sheet extra_pairs, 'unmatched': sheet unmatched} of
-    copy_pairs_manual.xlsx (empty tables if missing)"""
+    duplicate_pairs_manual.xlsx (empty tables if missing)"""
     path = Path(path)
     out = {'pairs': pd.DataFrame(columns=MANUAL_COLUMNS), 'titles': pd.DataFrame(columns=TITLE_COLUMNS),
            'extra_pairs': pd.DataFrame(columns=EXTRA_COLUMNS), 'unmatched': pd.DataFrame(columns=UNMATCHED_COLUMNS)}
@@ -281,6 +284,11 @@ def read_decisions(path):
         return out
     sheets = pd.read_excel(path, sheet_name=None)
     manual = sheets.get('pairs', out['pairs'])
+    old = manual['decision'].astype('string').str.strip().isin(list(OLD_DECISIONS)).fillna(False)
+    if old.any():
+        raise ValueError(f"{path} (sheet pairs): the decision words changed on 2026-12-22: write "
+                         + ", ".join(f'"{n}" instead of "{o}"' for o, n in OLD_DECISIONS.items())
+                         + f" ({int(old.sum())} rows)")
     bad = manual['decision'].notna() & ~manual['decision'].astype(str).str.strip().isin(DECISIONS)
     if bad.any():
         raise ValueError(f"{path}: decision must be one of {sorted(DECISIONS)} (or empty):\n"
@@ -336,7 +344,7 @@ def _decided(pairs):
             clash.append(k)
         decided[k] = v
     if clash:
-        raise ValueError('copy_pairs_manual.xlsx (sheet pairs): different decisions for the same two copies:\n  '
+        raise ValueError('duplicate_pairs_manual.xlsx (sheet pairs): different decisions for the same two copies:\n  '
                          + '\n  '.join(sorted(set(clash))))
     return decided
 
@@ -438,7 +446,7 @@ def fill_values(df, donor, groups, label):
 
 
 def deduplicate_titles(df, decisions):
-    """decisions: read_decisions() of copy_pairs_manual.xlsx. Returns (deduplicated df with filledFromDuplicate, pair table
+    """decisions: read_decisions() of duplicate_pairs_manual.xlsx. Returns (deduplicated df with filledFromDuplicate, pair table
     of every candidate pair and every filled donor, removed-records table, undecided pairs table, titles table (one row
     per group of copies: kept copy and why))."""
     if isinstance(decisions, pd.DataFrame):
@@ -495,40 +503,40 @@ def deduplicate_titles(df, decisions):
                'donor_unmatched_no_counterpart': int((~in_kept).sum())}
         decision = decided.get(pair_key(a, b))
         if share >= MIN_MATCH_SHARE:
-            row['decision_used'] = 'copy (match share >= %.0f %%)' % (100 * MIN_MATCH_SHARE)
-            if decision and decision != 'copy':   # the share wins; say so (review 2026-12-18)
+            row['decision_used'] = 'duplicate (match share >= %.0f %%)' % (100 * MIN_MATCH_SHARE)
+            if decision and decision != 'duplicate':   # the share wins; say so (review 2026-12-18)
                 row['decision_used'] += f'; the curator\'s "{decision}" is overridden'
                 print(f'WARNING: {a} / {b}: decided "{decision}" in the manual file, but {share:.0%} of the records match: '
-                      'treated as a copy')
+                      'treated as a duplicate')
         elif decision:
             row['decision_used'] = decision
         elif not by_title and share < NAME_ONLY_MIN_SHARE:
-            row['decision_used'] = ('not a copy (only a record datasetName shared, match share < %.0f %%)'
+            row['decision_used'] = ('not a duplicate (only a record datasetName shared, match share < %.0f %%)'
                                     % (100 * NAME_ONLY_MIN_SHARE))
         else:
             row['decision_used'] = 'UNDECIDED'
         rows.append(row)
     log = pd.DataFrame(rows)
 
-    # 2. groups of copies joined by "copy" pairs; an undecided pair inside one group needs no decision
+    # 2. groups of copies joined by "duplicate" pairs; an undecided pair inside one group needs no decision
     g = _Groups()
     for r in rows:
-        if r['decision_used'].startswith('copy'):
+        if r['decision_used'].startswith('duplicate'):
             g.union(r['copy_a'], r['copy_b'])
     for r in rows:
         same = g.find(r['copy_a']) == g.find(r['copy_b'])
         if r['decision_used'] == 'UNDECIDED' and same:
-            r['decision_used'] = 'copy (same group through other copies)'
-        elif r['decision_used'] == 'not a copy' and same:
+            r['decision_used'] = 'duplicate (same group through other copies)'
+        elif r['decision_used'] == 'not a duplicate' and same:
             r['decision_used'] = 'CONFLICT'
     log = pd.DataFrame(rows)
     conflict = log[log['decision_used'].eq('CONFLICT')] if len(log) else log
     if len(conflict):
-        raise ValueError('pairs decided "not a copy" whose copies are joined as copies through other copies (decide '
-                         'the other pairs of the group "not a copy" too, or this pair "copy"):\n'
+        raise ValueError('pairs decided "not a duplicate" whose copies are joined as duplicates through other copies (decide '
+                         'the other pairs of the group "not a duplicate" too, or this pair "duplicate"):\n'
                          + conflict[['datasetTitle', 'copy_a', 'copy_b', 'match_share']].to_string(index=False))
     # 2b. a question is asked per PAIR OF GROUPS (user 2026-12-13: a dataset published in OBIS and GBIF is one group, so
-    # its two copies against another dataset are one question): a curator's "not a copy" for any pair between two
+    # its two copies against another dataset are one question): a curator's "not a duplicate" for any pair between two
     # groups holds for all pairs between them; of the open pairs between two groups only one (the pair of the groups'
     # largest copies, else the best-matching pair) is listed, the others wait for its decision
     gm = {}
@@ -547,11 +555,11 @@ def deduplicate_titles(df, decisions):
         if ga != gb:
             by_gpair.setdefault(tuple(sorted([ga, gb])), []).append(r)
     for (ga, gb), rs in by_gpair.items():
-        said = [r for r in rs if r['decision_used'] == 'not a copy']
+        said = [r for r in rs if r['decision_used'] == 'not a duplicate']
         open_ = [r for r in rs if r['decision_used'] == 'UNDECIDED']
         if said:
             for r in open_:
-                r['decision_used'] = f"not a copy (as decided for {said[0]['copy_a']} / {said[0]['copy_b']})"
+                r['decision_used'] = f"not a duplicate (as decided for {said[0]['copy_a']} / {said[0]['copy_b']})"
         elif len(open_) > 1:
             heads = {gm[ga][0], gm[gb][0]}
             rep = next((r for r in open_ if {r['copy_a'], r['copy_b']} == heads),
@@ -626,7 +634,7 @@ def deduplicate_titles(df, decisions):
 
 
 def update_manual(path, log, titles, suggestions=None, previous=None):
-    """Write copy_pairs_manual.xlsx: sheet pairs = every pair below MIN_MATCH_SHARE (suggestion/decision/note of
+    """Write duplicate_pairs_manual.xlsx: sheet pairs = every pair below MIN_MATCH_SHARE (suggestion/decision/note of
     existing rows kept, matched order-free; numbers refreshed); sheet titles = every title with more than one copy
     (keep/keep_why/previous_choice/note kept; copies, kept and kept_because refreshed); sheet unmatched = every removed
     copy with records that have no counterpart in the kept copy (decision/note kept). Rows no longer current go to
@@ -635,7 +643,7 @@ def update_manual(path, log, titles, suggestions=None, previous=None):
     path = Path(path)
     old_all = read_decisions(path)
     old, old_t, extra, old_u = old_all['pairs'], old_all['titles'], old_all['extra_pairs'], old_all['unmatched']
-    review = log['decision_used'].isin(['UNDECIDED', 'copy', 'not a copy']) if len(log) else []
+    review = log['decision_used'].isin(['UNDECIDED', 'duplicate', 'not a duplicate']) if len(log) else []
     low = (log[(log['table'] == 'pair') & (log['match_share'] < MIN_MATCH_SHARE) & review].copy() if len(log)
            else pd.DataFrame(columns=MANUAL_COLUMNS))
     low['_k'] = [pair_key(a, b) for a, b in zip(low['copy_a'], low['copy_b'])]
@@ -711,7 +719,7 @@ def update_manual(path, log, titles, suggestions=None, previous=None):
         'Names the two copies share: the dataset title (from Datasets/datasets_GBIF_OBIS.xlsx) and/or the record-level '
         'datasetName (a sub-collection or project name some publishers give each record).',
         'Which name links the pair: dataset title, datasetName or both; curator = named in sheet extra_pairs. Pairs linked only by a datasetName and matching '
-        f'less than {NAME_ONLY_MIN_SHARE:.0%} are "not a copy" without a decision and are not listed (see '
+        f'less than {NAME_ONLY_MIN_SHARE:.0%} are "not a duplicate" without a decision and are not listed (see '
         'Deduplicate/dedup_fill_log.csv).',
         'Copy = sourceDatabase|datasetKey (the pair is matched order-free: copy_a/copy_b sorted).',
         'Second copy of the pair.',
@@ -720,19 +728,19 @@ def update_manual(path, log, titles, suggestions=None, previous=None):
         'Records of the larger copy (input of Deduplicate).',
         'Smaller copy of the pair.',
         'Records of the smaller copy.',
-        'Other copies of the same dataset (OBIS/GBIF/CRITTERBASE copies already matched >= 90 % or decided "copy"): '
+        'Other copies of the same dataset (OBIS/GBIF/CRITTERBASE copies already matched >= 90 % or decided "duplicate"): '
         'the decision holds for the two datasets, i.e. for every pair between these copies. Only one row is listed per '
         'pair of datasets.',
         'Donor records matched to a kept record (occurrenceID, then taxon/date/position/depth/values keys).',
-        f'matched / donor_records. Pairs with a share >= {MIN_MATCH_SHARE} are copies without a decision; only pairs '
+        f'matched / donor_records. Pairs with a share >= {MIN_MATCH_SHARE} are duplicates without a decision; only pairs '
         'below it are listed here.',
         'Donor records whose occurrenceID and taxon+date+position are not in the kept copy (may still be the same '
         'records, e.g. other positions per grab).',
         "Claude's suggestion with evidence (not a decision).",
-        'CURATOR: "copy" = fill the kept copy from the donor and remove ALL donor records; "not a copy" = keep the donor '
+        'CURATOR: "duplicate" = fill the kept copy from the donor and remove ALL donor records; "not a duplicate" = keep the donor '
         'unchanged. The step stops while a pair has no decision.',
         'CURATOR: free note.',
-        'Group of copies (pairs that match >= 90 % or are decided "copy", joined): labelled with the dataset title of '
+        'Group of copies (pairs that match >= 90 % or are decided "duplicate", joined): labelled with the dataset title of '
         'its largest copy.',
         'Its copies (sourceDatabase|datasetKey) with their records in the input of Deduplicate.',
         'Copy the rule keeps: most records (tie: OBIS, GBIF, CRITTERBASE, OGSL).',
@@ -745,7 +753,7 @@ def update_manual(path, log, titles, suggestions=None, previous=None):
         '2026-12-12; information only).',
         'CURATOR: free note.',
         'CURATOR: copies of one dataset whose dataset titles and datasetNames differ, so the step cannot find them itself. '
-        'One copy (sourceDatabase|datasetKey). The pair is then matched and decided like the others (>= 90 % = copy).',
+        'One copy (sourceDatabase|datasetKey). The pair is then matched and decided like the others (>= 90 % = duplicate).',
         'CURATOR: the other copy.',
         'CURATOR: why they are the same dataset (required).',
         'Group of copies (as in sheet titles).',

@@ -13,8 +13,8 @@ left out. An exception without a COL XR key is lost at GBIF when its group has a
 
 Review file GBIF/gbif_taxon_keys_manual.xlsx, sheet `keys`, column `status` of the taxa to leave out:
   ok = exact match, accepted, same rank, same phylum: used;  needs decision = something differs (see `review`): the
-  script STOPS until `decision` is filled (ok = use suggested_colxr_key; key = use colxr_key_curator; drop = do not leave
-  it out at the harvest);  no key = COL XR does not have the taxon: not left out at GBIF, Filters/filters.ipynb removes it.
+  script STOPS until `decision` is filled (ok = use suggested_colxr_key; key = use colxr_key_curator; skip = do not leave
+  it out at the harvest; called drop until 2026-12-22);  no key = COL XR does not have the taxon: not left out at GBIF, Filters/filters.ipynb removes it.
 Sheet `retired`: the keys used until 2026-12-16 that are no longer needed, and rules whose mark was removed (record only;
 a decision there comes back when the rule is marked again).
 
@@ -41,7 +41,7 @@ RULES = Path("Filters/taxon_removals_manual.xlsx")
 OUT = Path("GBIF/gbif_taxon_keys_manual.xlsx")
 CURATOR = ["decision", "colxr_key_curator", "note"]
 LISTS = ["exclude", "except"]       # taxa left out, and the exceptions inside them
-DECISIONS = {"", "ok", "key", "drop"}
+DECISIONS = {"", "ok", "key", "skip"}   # skip was drop until 2026-12-22 (one word per meaning in all manual files, user)
 USER_AGENT = "benth-marc-pipeline (https://github.com/hanna-modin/benth-marc)"
 # Groups that COL XR has under another name or rank, checked by hand: Calanoida = superorder Gymnoplea (its only order;
 # 332,880 vs 341,980 PRESENT records N of 62, 2026-12-12); Hexapoda = subphylum (8,684,705 records = Insecta 8,532,079 +
@@ -143,7 +143,7 @@ README = pd.DataFrame([
     ("backbone_key", "phyla only: legacy Backbone key, as in GBIF/GBIFharvest.R"),
     ("suggested_colxr_key", "COL XR key found for the name"),
     ("status", "ok = used; needs decision = fill `decision`; no key = not left out at GBIF, removed later by the filter"),
-    ("decision", "CURATOR: ok = use suggested_colxr_key; key = use colxr_key_curator; drop = do not leave it out at the harvest"),
+    ("decision", "CURATOR: ok = use suggested_colxr_key; key = use colxr_key_curator; skip = do not leave it out at the harvest"),
     ("colxr_key_curator", "CURATOR: COL XR key to use instead (decision = key)"), ("note", "CURATOR: free text"),
     ("review", "what differs"), ("colxr_* / match_type / confidence", "GBIF species match against COL XR"),
     ("records_*_N62", "PRESENT records north of 62 N (GBIF search API)"),
@@ -190,8 +190,10 @@ def main() -> int:
     first = ["list", "rank", "name", "status", "suggested_colxr_key", *CURATOR, "review", "records_colxr_N62"]
     keys = keys.reindex(columns=[*first, *[c for c in keys if c not in first]])
     decision = keys["decision"].astype("string").str.strip().str.lower().fillna("")
+    if decision.eq("drop").any():
+        raise SystemExit(f"{OUT}: the decision drop was renamed skip on 2026-12-22: replace drop with skip in sheet keys")
     if (~decision.isin(DECISIONS)).any():
-        raise SystemExit(f"{OUT}: decision must be ok, key, drop or empty")
+        raise SystemExit(f"{OUT}: decision must be ok, key, skip or empty")
     with pd.ExcelWriter(OUT) as writer:
         keys.to_excel(writer, sheet_name="keys", index=False)
         README.to_excel(writer, sheet_name="readme", index=False)

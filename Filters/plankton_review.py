@@ -1,7 +1,7 @@
 """Build or update Filters/plankton_manual.xlsx: datasets that may be plankton surveys rather than benthic samples.
 
 User request 2026-12-14 (after World Ocean Database 2009, OBIS 80479e14, was found to be plankton tows: 67 % larval
-stages, tow intervals 0-65 m, no gear; the user set Keep = remove for it in Datasets/datasets_GBIF_OBIS_manual.xlsx):
+stages, tow intervals 0-65 m, no gear; the user set decision = remove for it in Datasets/datasets_GBIF_OBIS_manual.xlsx):
 screen every dataset for signs of plankton sampling, so the curator can decide per dataset.
 
 A plankton sample catches benthic taxa mostly as larvae (meroplankton) or as pelagic stages (medusae). Such a record
@@ -20,12 +20,13 @@ Evidence per dataset (sheet `datasets`), from Gear/merged_all_gear.parquet (all 
   holoplankton such as copepods, euphausiids, siphonophores), All_data/merged_all.parquet vs
   Filters/merged_all_filtered.parquet.
 - title_words / abstract_words: plankton words (PLANKTON_WORDS) in the title and abstract.
-- medusa_decision, low_resolution_decision, Keep: the curator's earlier decisions on the dataset.
+- medusa_decision, low_resolution_decision, dataset_decision: the curator's earlier decisions on the dataset (dataset_decision =
+  the column decision of Datasets/datasets_GBIF_OBIS_manual.xlsx; called Keep until 2026-12-22).
 A dataset is listed when one of the TRIGGERS holds. Claude's `suggestion` is not a decision.
 
 Curator columns (kept by datasetKey on a rerun): decision = remove dataset / remove pelagic stages / keep, note.
 NOT YET WIRED INTO THE PIPELINE (2026-12-14): the decisions take effect only once a filter step reads them (to build
-after the curator has looked at the file; 'remove dataset' can also be done with Keep = remove in
+after the curator has looked at the file; 'remove dataset' can also be done with decision = remove in
 Datasets/datasets_GBIF_OBIS_manual.xlsx).
 
 Run from the repo root:  python Filters/plankton_review.py [--output <path>]
@@ -169,8 +170,8 @@ def main(output_path=OUTPUT_PATH):
     table["title_words"] = table["datasetTitle"].map(words)
     table["abstract_words"] = table["datasetKey"].map(meta["abstract"]).map(words).fillna("")
 
-    keep = pd.read_excel(DATASETS_MANUAL_PATH, usecols=["datasetKey", "Keep"], dtype={"datasetKey": "string"})
-    table["Keep"] = table["datasetKey"].map(keep.drop_duplicates("datasetKey").set_index("datasetKey")["Keep"])
+    keep = pd.read_excel(DATASETS_MANUAL_PATH, usecols=["datasetKey", "decision"], dtype={"datasetKey": "string"})
+    table["dataset_decision"] = table["datasetKey"].map(keep.drop_duplicates("datasetKey").set_index("datasetKey")["decision"])
     for name, path in [("medusa_decision", MEDUSA_MANUAL_PATH), ("low_resolution_decision", LOW_RES_MANUAL_PATH)]:
         sheet = pd.read_excel(path, sheet_name="datasets", dtype={"datasetKey": "string"})
         table[name] = table["datasetKey"].map(sheet.drop_duplicates("datasetKey").set_index("datasetKey")["decision"])
@@ -198,7 +199,7 @@ def main(output_path=OUTPUT_PATH):
         for column in KEPT_COLUMNS:
             table[column] = pd.NA
 
-    first = ["datasetKey", "datasetTitle", "sourceDatabase", "Keep", "decision", "note", "suggestion",
+    first = ["datasetKey", "datasetTitle", "sourceDatabase", "dataset_decision", "decision", "note", "suggestion",
              "suggestion_reason", "triggers", "n_records", "n_in_final", "share_pelagic_stage", "n_pelagic_stage",
              "pelagic_stages", "share_above_bottom", "n_depth_vs_bottom", "share_min_depth_0", "gear_categories",
              "share_net", "share_without_gear", "gears", "share_removed_by_taxon_filters",
@@ -209,7 +210,7 @@ def main(output_path=OUTPUT_PATH):
     table = table.sort_values(["suggestion", "n_records"], key=lambda s: s.map(order) if s.name == "suggestion" else -s)
 
     readme = pd.DataFrame({"column": [
-        "purpose", "decision", "note", "Keep", "suggestion / suggestion_reason", "triggers", "n_records / n_in_final",
+        "purpose", "decision", "note", "dataset_decision", "suggestion / suggestion_reason", "triggers", "n_records / n_in_final",
         "share_pelagic_stage / n_pelagic_stage / pelagic_stages", "share_above_bottom / n_depth_vs_bottom",
         "share_min_depth_0", "gear_categories / share_net / share_without_gear / gears",
         "share_removed_by_taxon_filters", "title_words / abstract_words", "medusa_decision / low_resolution_decision",
@@ -219,7 +220,7 @@ def main(output_path=OUTPUT_PATH):
         "rather than benthic samples. One row per dataset copy (OBIS and GBIF copies separately).",
         "Yours: remove dataset / remove pelagic stages (records with a larval or pelagic lifeStage) / keep.",
         "Yours: why.",
-        "The dataset's Keep code in Datasets/datasets_GBIF_OBIS_manual.xlsx (remove = already removed in the merge).",
+        "The dataset's decision in Datasets/datasets_GBIF_OBIS_manual.xlsx (remove = already removed in the merge).",
         "Claude's suggestion from the evidence columns. Not a decision; 'check' = evidence not enough.",
         "Why the dataset is listed.",
         "Records after the gear step (all copies, before deduplication) / in the current final file.",

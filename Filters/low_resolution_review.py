@@ -8,13 +8,14 @@ Whether it is depends on how the dataset was sampled, so the decision is made pe
 Sheets:
 - names: the low-resolution names (editable; one per row, with the reason).
 - datasets: one row per dataset that has records of these names, with evidence and a suggestion. The user fills
-  `decision` (accept / reject) and optionally `exceptions` (names treated the opposite way, separated by "; ").
+  `decision` (keep / remove; until 2026-12-22 accept / reject) and optionally `exceptions` (names treated the opposite way,
+  separated by "; ").
 - readme: what the columns mean.
 
 Rerunning keeps `decision`, `exceptions` and `note` (by datasetKey) and the `names` sheet, adds new datasets with an
 empty decision and refreshes the evidence. The gear step (Gear/gear.ipynb, step 17, after the gear categories; since
 2026-12-18, before: the filter step) stops while any dataset with records of these names has no decision; records of a
-name are removed from datasets that do not accept it. The gear step runs this script itself and writes its input
+name are removed from datasets decided remove. The gear step runs this script itself and writes its input
 (Gear/gear_review_input.parquet: the records after the taxonomic filters, Date and Recovery, with this run's gear and
 gearCategory), so the evidence shows the gear of the current data.
 
@@ -22,6 +23,11 @@ Run from the repo root:  python Filters/low_resolution_review.py
 """
 import re
 from pathlib import Path
+
+# the curator's decision per dataset: keep or remove its low-resolution records (one vocabulary for stays-or-goes decisions,
+# user 2026-12-22; before: accept / reject)
+DECISIONS = ("keep", "remove")
+OLD_DECISIONS = {"accept": "keep", "reject": "remove"}
 
 import pandas as pd
 
@@ -74,12 +80,12 @@ def top_values(series, n=3):
 def suggest(row):
     title = str(row["datasetTitle"])
     if PELAGIC_WORDS.search(title):
-        return "reject", "title points to pelagic or ice sampling"
+        return "remove", "title points to pelagic or ice sampling"
     categories = {c for c in str(row["gear_categories"]).split("; ") if c}
     if not categories:
         return "check", "no gear known"
     if categories <= BENTHIC_GEAR and row["share_removed_by_taxon_filters"] < 0.10:
-        return "accept", "benthic gear only and few non-target taxa removed"
+        return "keep", "benthic gear only and few non-target taxa removed"
     if not categories <= BENTHIC_GEAR:
         return "check", "non-benthic or unclear gear category: " + ", ".join(sorted(categories - BENTHIC_GEAR))
     return "check", "benthic gear, but many records removed by the taxon filters"
@@ -171,9 +177,9 @@ def main():
         "n_low_resolution_in_final", "share_low_resolution", "gears / gear_categories / share_without_gear",
         "share_removed_by_taxon_filters", "a-b-h ...", "abstract_words",
     ], "meaning": [
-        "Yours: accept (keep the dataset's low-resolution records) or reject (remove them). The gear step stops "
+        "Yours: keep (keep the dataset's low-resolution records) or remove (remove them). The gear step stops "
         "while a dataset in this sheet has no decision.",
-        "Yours, optional: names treated the opposite way to the decision, separated by '; ' (e.g. decision reject, "
+        "Yours, optional: names treated the opposite way to the decision, separated by '; ' (e.g. decision remove, "
         "exceptions 'Cnidaria' keeps only the Cnidaria records).",
         "Yours: why.",
         "Claude's suggestion from the evidence columns (title words, gear categories, share removed by the taxon "
@@ -205,15 +211,19 @@ def low_resolution_removals(data, manual_path=OUTPUT_PATH):
     """The gear step (a-b-b) or filter step (a-b-h): which records of `data` to remove as low-resolution records.
 
     Returns a boolean Series (True = remove) and a log with one row per dataset and name. Raises ValueError, listing
-    the datasets, while any dataset with low-resolution records has no decision (accept / reject) in the manual file.
+    the datasets, while any dataset with low-resolution records has no decision (keep / remove) in the manual file.
     Runs in a-b-b's gear step (since 2026-12-18) and in a-b-h (which reads a-b-b's manual file).
     """
     names = pd.read_excel(manual_path, sheet_name="names")["name"].dropna().astype(str).str.strip().tolist()
     review = pd.read_excel(manual_path, sheet_name="datasets", dtype={"datasetKey": "string"})
     review["decision"] = review["decision"].astype("string").str.strip().str.lower()
-    bad = review["decision"].notna() & ~review["decision"].isin(["accept", "reject"])
+    old = review["decision"].isin(list(OLD_DECISIONS)).fillna(False)
+    if old.any():
+        raise ValueError(f"{manual_path} (sheet datasets): the decision words changed on 2026-12-22: write "
+                         + ", ".join(f"{n} instead of {o}" for o, n in OLD_DECISIONS.items()) + f" ({int(old.sum())} rows)")
+    bad = review["decision"].notna() & ~review["decision"].isin(DECISIONS)
     if bad.any():
-        raise ValueError(f"decision must be accept or reject: {review.loc[bad, ['datasetKey', 'decision']].values.tolist()}")
+        raise ValueError(f"decision must be keep or remove: {review.loc[bad, ['datasetKey', 'decision']].values.tolist()}")
 
     key = final_dataset_key(data)
     name = data["acceptedScientificName"].astype("string").str.strip()
@@ -232,9 +242,9 @@ def low_resolution_removals(data, manual_path=OUTPUT_PATH):
     unknown = {e for values in exceptions.values() for e in values} - set(names)
     if unknown:
         raise ValueError(f"exceptions that are not in the names sheet: {sorted(unknown)}")
-    reject = key.map(decided["decision"]).eq("reject")
+    decided_remove = key.map(decided["decision"]).eq("remove")
     flipped = pd.Series([n in exceptions.get(k, ()) for k, n in zip(key, name)], index=data.index)
-    remove = low & (reject ^ flipped)
+    remove = low & (decided_remove ^ flipped)
 
     log = (pd.DataFrame({"datasetKey": key[low], "name": name[low], "removed": remove[low]})
            .groupby(["datasetKey", "name"])["removed"].agg(records="size", removed="sum").reset_index())

@@ -70,7 +70,7 @@ They are independent and can run at the same time. Then `python run_pipeline.py 
    (`GBIF/publisher_names_manual.xlsx`, step 8), names without AphiaID
    (`GBIF/gbif_missing_aphiaID_manual.xlsx`), new AphiaIDs (steps 10-13), taxon filter and harvest exclusions against WoRMS (step 12), low-resolution and medusa datasets, gear
    strings, count/density, observedindividualcount, individuals-per-area, absences, copy pairs (step 19), land check (step 20).
-4. Rerun `Filters/plankton_review.py` (screen only; removals are Keep = remove in the dataset file).
+4. Rerun `Filters/plankton_review.py` (screen only; removals are decision = remove in the dataset file).
 5. WoRMS refresh of all ids (about 15 min; step 10 prints a note when it is needed): `--refresh` in `validate_nomenclature.r` (and `functional_groups.r`), then
    `Validate_nomenclature/worms_refresh_review.py`, look at the xlsx, then `Validate_nomenclature/worms_refresh_apply.py` (since 2026-12-20; commands at its top).
    Last done 2026-12-20.

@@ -56,7 +56,7 @@ def copy_repository():
 def named_datasets():
     """GBIF/OBIS keys written in the code (notebooks, scripts), in the corrections file and in the curator's own copy pairs."""
     corrections = pd.read_excel(ROOT / "Corrections" / "record_corrections_manual.xlsx", dtype=str)
-    pairs = pd.read_excel(ROOT / "Deduplicate" / "copy_pairs_manual.xlsx", sheet_name="extra_pairs", dtype=str)
+    pairs = pd.read_excel(ROOT / "Deduplicate" / "duplicate_pairs_manual.xlsx", sheet_name="extra_pairs", dtype=str)
     keys = set(UUID.findall(corrections.to_csv() + pairs.to_csv()))
     for path in [*SAMPLE.rglob("*.py"), *SAMPLE.rglob("*.ipynb")]:
         text = path.read_text(encoding="utf-8")
@@ -68,7 +68,7 @@ def named_datasets():
 
 def copies_of_critterbase():
     """OBIS/GBIF copies of CRITTERBASE datasets: whole, as CRITTERBASE is, because Recovery and the deduplication compare the two."""
-    titles = pd.read_excel(ROOT / "Deduplicate" / "copy_pairs_manual.xlsx", sheet_name="titles", dtype=str)
+    titles = pd.read_excel(ROOT / "Deduplicate" / "duplicate_pairs_manual.xlsx", sheet_name="titles", dtype=str)
     copies = titles["copies"].dropna()
     return set(UUID.findall("\n".join(copies[copies.str.contains("CRITTERBASE|", regex=False)])))
 

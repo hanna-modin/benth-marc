@@ -90,7 +90,7 @@ check_status <- function(status, where) {
 }
 
 # COL XR keys of a list, from the reviewed translation file. Per row: decision empty = suggested_colxr_key,
-# "drop" = taxon left out, "key" = colxr_key_curator. Stops if a Backbone key of the list has no row (rerun
+# "skip" = the key is not used (taxon not left out at GBIF; "drop" until 2026-12-22), "key" = colxr_key_curator. Stops if a Backbone key of the list has no row (rerun
 # GBIF/gbif_taxon_keys.py and review the new rows) or a kept row has no COL XR key.
 KEYS_FILE <- "gbif_taxon_keys_manual.xlsx"
 read_colxr_keys <- function(list_name, backbone_keys) {
@@ -101,15 +101,16 @@ read_colxr_keys <- function(list_name, backbone_keys) {
                                 paste(missing, collapse = ", "), ". Run GBIF/gbif_taxon_keys.py and review them.")
   keys <- keys[keys$backbone_key %in% as.character(backbone_keys), ]
   decision <- tolower(trimws(ifelse(is.na(keys$decision), "", keys$decision)))
-  bad <- setdiff(unique(decision), c("", "ok", "drop", "key"))
+  if (any(decision == "drop")) stop(KEYS_FILE, ": the decision drop was renamed skip on 2026-12-22: replace it")
+  bad <- setdiff(unique(decision), c("", "ok", "skip", "key"))
   if (length(bad) > 0) stop(KEYS_FILE, ": unknown decision value(s) ", paste(bad, collapse = ", "))
   colxr <- ifelse(decision == "key", keys$colxr_key_curator, keys$suggested_colxr_key)
-  colxr[decision == "drop"] <- NA
-  empty <- decision != "drop" & (is.na(colxr) | trimws(colxr) == "")
+  colxr[decision == "skip"] <- NA
+  empty <- decision != "skip" & (is.na(colxr) | trimws(colxr) == "")
   if (any(empty)) stop(list_name, ": no COL XR key for ", paste(keys$name[empty], collapse = ", "),
-                       " in ", KEYS_FILE, " (decide drop or a key)")
-  cat(list_name, ":", sum(decision != "drop"), "COL XR keys,", sum(decision == "drop"), "dropped\n")
-  unique(trimws(colxr[decision != "drop"]))
+                       " in ", KEYS_FILE, " (decide skip or a key)")
+  cat(list_name, ":", sum(decision != "skip"), "COL XR keys,", sum(decision == "skip"), "skipped\n")
+  unique(trimws(colxr[decision != "skip"]))
 }
 
 check_download <- function(download, side) {
@@ -151,11 +152,12 @@ read_exclusion_keys <- function(rules, list_name = "exclude") {
   if (any(is.na(keys$list))) stop("Taxa of the rules with harvest = x without a row in ", KEYS_FILE, ": ",
                                   paste(wanted[is.na(keys$list)], collapse = ", "), ". Run python GBIF/gbif_taxon_keys.py first.")
   decision <- tolower(trimws(ifelse(is.na(keys$decision), "", keys$decision)))
-  if (any(!decision %in% c("", "ok", "drop", "key"))) stop(KEYS_FILE, ": decision must be ok, drop, key or empty")
+  if (any(decision == "drop")) stop(KEYS_FILE, ": the decision drop was renamed skip on 2026-12-22: replace it")
+  if (any(!decision %in% c("", "ok", "skip", "key"))) stop(KEYS_FILE, ": decision must be ok, skip, key or empty")
   open <- decision == "" & keys$status %in% "needs decision"
   if (any(open)) stop(KEYS_FILE, ": no decision for ", paste(keys$name[open], collapse = ", "))
   colxr <- trimws(ifelse(decision == "key", keys$colxr_key_curator, keys$suggested_colxr_key))
-  colxr[decision == "drop" | colxr %in% ""] <- NA
+  colxr[decision == "skip" | colxr %in% ""] <- NA
   cat(if (list_name == "exclude") "Left out of the download:" else "Kept by an exception:", sum(!is.na(colxr)), "taxa; without a COL XR key (removed later by the filter):",
       paste(c(keys$name[is.na(colxr)], if (!anyNA(colxr)) "none"), collapse = ", "), "\n")
   unique(colxr[!is.na(colxr)])

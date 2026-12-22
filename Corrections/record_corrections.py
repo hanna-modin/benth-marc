@@ -7,7 +7,8 @@ a log csv.
 
 Safe to rerun on its own output: a record whose value already equals new_value and whose flaggedComment already holds
 the correction's comment is skipped. The step stops if a row matches no record, or if a matched record holds neither
-old_value nor new_value (the source data changed: check the row).
+old_value nor new_value (the source data changed: check the row). An empty new_value empties the value (since 2026-12-22,
+e.g. depth 0 m that stands for a missing depth).
 
 Two steps use the file (column `step`; empty = merge):
 - `merge`: at the end of All_data/merge_all.ipynb, so that every later step (LME, GEBCO depth, land check,
@@ -60,9 +61,15 @@ def _same(series, value):
     return series.astype("string").str.strip().eq(str(value).strip()).fillna(False)
 
 
+def _empties(row):
+    """True if the row empties the value (new_value left empty)."""
+    return pd.isna(_text(row["new_value"]))
+
+
 def correction_comment(row):
     """The flaggedComment text of one correction row."""
-    return (f"{row['column']} corrected from {row['old_value']} to {row['new_value']}: {row['source']} "
+    new = "empty" if _empties(row) else row["new_value"]
+    return (f"{row['column']} corrected from {row['old_value']} to {new}: {row['source']} "
             f"(curator's decision, {MANUAL_PATH.as_posix()})")
 
 
@@ -110,9 +117,15 @@ def apply_record_corrections(data, path=MANUAL_PATH, log_path=LOG_PATH, step="me
         raise ValueError(f"step must be one of {STEPS}, not {step!r}")
     table = read_corrections(path)
     table = table[table["step"].eq(step)]
+    # apply / skip (empty = skip): the words of every manual file where a row is used or not (user, 2026-12-22; keep was
+    # also written for skip before)
+    words = table["decision"].astype("string").str.strip().str.lower()
+    bad = sorted(set(words.dropna()) - {"apply", "skip"})
+    if bad:
+        raise ValueError(f"{path}: decision holds {bad}; use apply or skip (or leave it empty = skip)")
     skipped = table[table["decision"].ne("apply").fillna(True)]
     if len(skipped):
-        print(f"{len(skipped)} correction rows without decision 'apply' (not used):")
+        print(f"{len(skipped)} correction rows with decision skip or empty (not used):")
         print(skipped[KEY_COLUMNS + ["column", "decision"]].to_string(index=False))
     rows = table[table["decision"].eq("apply").fillna(False)]
     duplicated = rows.duplicated(MATCH_COLUMNS + ["column"], keep=False)
@@ -159,7 +172,7 @@ def apply_record_corrections(data, path=MANUAL_PATH, log_path=LOG_PATH, step="me
             raise ValueError(f"correction matches no record: {dict(row[MATCH_COLUMNS])}, {column}")
         comment = correction_comment(row)
         has_old = match & _same(data[column], row["old_value"])
-        has_new = match & _same(data[column], row["new_value"])
+        has_new = match & (data[column].isna() if _empties(row) else _same(data[column], row["new_value"]))
         done = has_new & data["flaggedComment"].fillna("").str.contains(comment, regex=False)
         other = match & ~has_old & ~done
         if other.any():
@@ -170,19 +183,19 @@ def apply_record_corrections(data, path=MANUAL_PATH, log_path=LOG_PATH, step="me
             print(f"already applied ({int(done.sum())} records): {row['datasetKey']} {where(row)} {column}")
         if not has_old.any():
             continue
-        new_value = row["new_value"]
+        new_value = pd.NA if _empties(row) else row["new_value"]
         if pd.api.types.is_numeric_dtype(data[column]):
-            new_value = float(new_value)
+            new_value = np.nan if _empties(row) else float(new_value)
         log.append(data.loc[has_old, ["sourceDatabase", "datasetKey", "eventID"]
                             + (["sourceID"] if "sourceID" in data.columns else [])]
-                   .assign(column=column, old=str(row["old_value"]), new=str(row["new_value"]),
+                   .assign(column=column, old=str(row["old_value"]), new="" if _empties(row) else str(row["new_value"]),
                            reason=row["reason"], source=row["source"]))
         data.loc[has_old, column] = new_value
         old_comment = data.loc[has_old, "flaggedComment"].str.strip().replace("", pd.NA)
         data.loc[has_old, "flaggedComment"] = (old_comment + "; " + comment).fillna(comment)
         data.loc[has_old, "flagged"] = True
         print(f"corrected {int(has_old.sum())} records: {row['datasetKey']} {where(row)} {column} "
-              f"{row['old_value']} -> {row['new_value']}")
+              f"{row['old_value']} -> {'(empty)' if _empties(row) else row['new_value']}")
     log = pd.concat(log, ignore_index=True) if log else pd.DataFrame(
         columns=KEY_COLUMNS + ["sourceID", "column", "old", "new", "reason", "source"])
     if log_path is not None and len(log):

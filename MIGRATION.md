@@ -8,11 +8,12 @@ this file), a-b-h = `C:\Users\hamod4691\Code\arctic-benthic-hotspots`. Paths wit
   whole; parts are superseded: the code and the newest entry win.
 - REPLACE the state below when it changes. Finished work: one line here at most, details at the end of the archive.
 
-## Current state (2026-12-21)
+## Current state (2026-12-22)
 
 BENTH-MARC v2 (branch `v2`) carries the cleaning that a-b-h did after the fact; all migration steps are built. AU and GINR
-data must NOT be added to a-b-b. Committed and pushed up to 73897e2 (user, 2026-12-21 late: the night's fixes, workflow.xlsx).
-After 73897e2, NOT committed: the user's decisions of 2026-12-21 late (item 4) and the outputs of the 23:24 run.
+data must NOT be added to a-b-b. Committed up to 5072cbf (user, 2026-12-22: the decisions of 2026-12-21 late and the outputs of the 23:24 run).
+After 5072cbf, NOT committed: RSMP depth 0 m emptied, Falk 1976 biomass/gear/dates (item 4); the user's decisions in
+`Deduplicate/station_duplicates_manual.xlsx` (2026-12-22); one vocabulary for the decision words (item 1).
 
 - `Final/` = run of 2026-12-21 23:24 (Claude, user's go-ahead; from step 3, no stops, 42 min; logs `logs/pipeline/2026-12-21_2324`) on the
   harvests of 2026-12-18 (`HARVEST.md`): 2,803,149 records, 650 datasets, 75 columns, as at 19:03; only new flags (794 OGSL, 151 W Fram Strait)
@@ -24,10 +25,12 @@ After 73897e2, NOT committed: the user's decisions of 2026-12-21 late (item 4) a
 
 ## Next
 
-1. Done and committed 2026-12-21: reviews of `GBIF/gbif_aphiaid.py` and `GBIF/GBIF.ipynb`, ArcOD P/I rule (archive, end; `troubleshoot.md`).
-2. `workflow.xlsx`: the one full description from which a new person can run the pipeline. Built in the night of 2026-12-21 (committed 73897e2;
-   user to check): Sheet1 updated where it no longer matched the code, new sheets Setup, Steps, Files, Assumptions; README points to it.
-   Every file the code names is in the workbook (checked by script). Built by a one-off script (not kept); edit the workbook by hand from now on.
+1. Decision words (user 2026-12-22; convention below): `copy_pairs_manual.xlsx` -> `Deduplicate/duplicate_pairs_manual.xlsx`, copy / not a
+   copy -> duplicate / not a duplicate (also `undated_pairs`); low resolution accept / reject -> keep / remove; datasets file column `Keep`
+   -> `decision`; GBIF taxon keys drop -> skip; corrections keep -> skip. Old words stop the step with a message. Files converted, code,
+   README, CLAUDE.md, `workflow.xlsx`, glossary updated; archives and `troubleshoot.md` keep the old words. Sample run: final file identical. NOT committed (`troubleshoot.md`, "Decision words").
+2. `workflow.xlsx` = the one full description for a new person (sheets Setup, Steps, Files, Assumptions; 73897e2; user to check). Edit it
+   cell by cell (no build script).
 3. Manuscript revision (review process): text in `Manuscript/data_paper_manuscript.ipynb`; figures and numbers in
    `Manuscript/manuscript_figures.ipynb` (run it first). Change log for the editor: `Manuscript/manuscript_change_log.xlsx`.
    `BENTH-MARC_original_version.docx` = submitted version: never edit. The user moves the edits of `BENTH-MARC_edited.docx` by hand.
@@ -35,10 +38,13 @@ After 73897e2, NOT committed: the user's decisions of 2026-12-21 late (item 4) a
    old rule (draft of the new paragraph: `Manuscript/draft_methods_deduplication.md`, 2026-12-21; the reviewer reply's numbers changed too);
    56,102,941 downloaded records is the May harvest; submitted gear 89.8 % was wrong (empty text counted);
    `Manuscript/draft_counts_density_biomass.md`.
-4. The night's fixes of 2026-12-21 are committed (73897e2; archive, "Night of 2026-12-21/22"). User decisions of 2026-12-21 late, built, NOT
-   committed (`troubleshoot.md`, end of "Stronger check for multiplied counts"): 16 OGSL box cores (OS-3) and four more W Fram Strait hauls (OG-8)
-   flagged in `COUNT_VALUE_DOUBTS`; five CB paper DOIs handed back to `auto` (no dataset DOI exists); 8 two-taxon names accepted; old logs and
-   `Version1/Archambault_*.csv` deleted. Still open: RSMP Baseline depth 0 m (OG-41; not surface samples; recommendation: empty and flag).
+4. RSMP Baseline depth 0 m (OG-41), user 2026-12-22: emptied and flagged at the merge by 32 rows of `Corrections/record_corrections_manual.xlsx`;
+   `record_corrections.py` now empties a value when `new_value` is empty. Tested in memory, NOT committed, NOT yet in `Final/` (needs a run from
+   step 9; `troubleshoot.md`, "RSMP Baseline depth 0 m").
+   Falk 1976 (OG-69), user 2026-12-22: `samplesize` is wet biomass kg/km2 (publisher's occurrenceRemarks, Feder et al. 2005 in `Recovery/Evidence/`):
+   biomass g/1000 m2 wet (Recovery `SAMPLE_SIZE_BIOMASS`), gear from the paper (`DATASET_GEAR_CHECKED` + `DATASET_GEAR_CHECKED_FLAGGED`, row in
+   the gear file), dates 1976-09-05/16 (Date `MANUAL_DATASET_DATES`), all flagged. Tested on scratch copies (Date + Recovery: only the 3,228 Falk
+   records change); NOT committed, NOT in `Final/` (needs a run from step 9; `troubleshoot.md`, "Falk 1976").
    The OGSL server answered 503 on 2026-12-21: the new download was tested with local zips only.
 5. The open items below.
 
@@ -65,11 +71,12 @@ After 73897e2, NOT committed: the user's decisions of 2026-12-21 late (item 4) a
 - Dataset table: DOI = the dataset's own, not a paper's; OBIS datasets never get the DOI GBIF mints; license as SPDX code.
 - Per record: `datasetID` = the dataset's DOI, else its url; `license` = the stricter of record and dataset; `rightsHolder` =
   the record's, else the dataset's; `bibliographicCitation` = always the dataset's.
-- PANGAEA: six datasets with fossil ostracods from sediment cores are removed (Keep = remove; SOURCE_ERRORS PG-6). PANGAEA depths below 20 % of
+- PANGAEA: six datasets with fossil ostracods from sediment cores are removed (decision = remove; SOURCE_ERRORS PG-6). PANGAEA depths below 20 % of
   `gebcoDepth` (GEBCO deeper than 20 m) are kept and flagged in step 21, probably depths in the sediment (PG-5).
 - `verbatimDepth` holds only the publisher's own text. OGSL positions need no land check.
 - One shared conda env for both repos. GEBCO 2026, study area only, `gebcoDepth` overwritten. Keep the 2013 LME boundaries.
-- Depths are never filled from GEBCO (user 2026-12-21); GEBCO only checks and flags.
+- Depths are never filled from GEBCO (user 2026-12-21); GEBCO only checks and flags. A depth of 0 m that stands for a missing depth is
+  emptied and flagged (record corrections; RSMP, user 2026-12-22).
 - ArcOD plankton (P) and sea-ice (I) collections are removed in every dataset, also inside bundles (user 2026-12-21, OG-68).
 
 ## Shared data conventions
@@ -81,6 +88,9 @@ After 73897e2, NOT committed: the user's decisions of 2026-12-21 late (item 4) a
 - `biomass` + `biomassUnit` (a unit without area = per sample) + `biomassType` (wet / dry / AFDM, empty = not stated).
 - Depth: `minimumDepthInMeters`, `maximumDepthInMeters`, `verbatimDepth`.
 - `flagged` + `flaggedComment`: always append with "; ", never overwrite.
+- Decision words in manual files (user 2026-12-22): keep / remove = stays or goes (datasets, low resolution, tables, taxa);
+  apply / skip = a row is used or not (corrections, GBIF taxon keys); duplicate / not a duplicate = deduplication; x = yes. Choices
+  between options keep their own words (count / density, hydroid / medusa, ...). "copy" = one source's version of a dataset, never a decision.
 - Final names `occurrenceID`, `acceptedNameUsage`, `verbatimIdentification` are set only at the end of `Final/final.ipynb` (earlier:
   acceptedScientificName / verbatimScientificName). `eventDate` replaces the day and month columns. `benthmarcID` first, then
   alphabetical.
@@ -103,6 +113,8 @@ After 73897e2, NOT committed: the user's decisions of 2026-12-21 late (item 4) a
 - Before a-b-h Recovery runs on v2: unpack `occurrence.txt` from the two zips in `GBIF/` into `GBIF/west_data/` and `GBIF/east_data/`
   (which zip: `GBIF/harvest_*.txt`). Keep the zips, `OBIS/occurrences_*`, `OBIS/mof_east` and `mof_west`: it reads them.
 - Fixed 2026-12-21 (a-b-h, NOT committed): `Subspecies/subspecies.ipynb` now appends to `flaggedComment` (cells for forma and variety).
+- a-b-b's low-resolution file says keep / remove since 2026-12-22 (was accept / reject); a-b-h's code works unchanged, only its texts in
+  `Filters/filters.ipynb` ("not accepted") use the old word.
 - Suggested, not decided: a-b-h keeps its clean-up steps for AU/GINR and reads a-b-b's manual files (gear too).
 
 ## Open items
@@ -111,12 +123,13 @@ User decides:
 - `Deduplicate/station_duplicates_manual.xlsx`: 88 stations, 38 of 39 undated dataset pairs (optional; undecided = kept). Read by step 19.
 - Dataset metadata look-ups (licences, DOIs): `MANUAL_LOOKUPS_2026-12-14.md`, `Final/datasets_metadata_manual.xlsx`.
 - MAREANO RP-sledge: `biomassType` stays empty until the publisher confirms wet weight (user asks IMR; SOURCE_ERRORS OG-46).
-- areaSampled without unit: Falk 1976, Megabenthos Greenland. `PANGAEA_LICENSE_FROM` gbif or datacite (SOURCE_ERRORS PG-4).
+- areaSampled without unit (SOURCE_ERRORS OG-69): Megabenthos Greenland (one value per station; m2 of video?). Falk 1976: done (item 4);
+  optional: areaSampled about 54,000 m2 per tow (17 m x mean 3.176 km).
+  `PANGAEA_LICENSE_FROM` gbif or datacite (SOURCE_ERRORS PG-4).
 - Flag categories (user: wait). Biomass unit conversion (postponed).
 - Email to PAME (pame@pame.is) on the LME boundaries: permission, citation, which version.
 - Old files: user 2026-12-21: keep the harvests (`*/harvest_2026-05/`, `OBIS/harvest_2026-12-12/`) and `Zenodo upload_v1/` until the v2
   release; then decide (archive, "Clean-up of old files"). Old logs deleted 2026-12-21.
-- Suggested: one new output file per step (open-Excel check and `*_new.xlsx` clean-up built 2026-12-21, not committed).
 
 To do or remember:
 - Syomin multicorer tube area: ask Syomin / Dannheim / Piepenburg. Report `SOURCE_ERRORS.md` to the data holders.

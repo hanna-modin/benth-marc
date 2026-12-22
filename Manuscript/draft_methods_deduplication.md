@@ -48,7 +48,7 @@ date and taxa" or "same station and taxa, no date"), so users can review or reve
 - The reviewer reply on undated stations (Claude memory note of 2026-12-15) used the numbers of 2026-12-15: 3,908 undated stations removed
   (11,114 records, 1,862 with a single taxon) and 498 retained. The run of 2026-12-21 gives 4,342 (11,665 records, 2,280 with a single
   taxon), and 85 single-taxon stations and 88 contradicting stations retained. Update the reply to these numbers, or to the release numbers.
-- "MAREANO" as the example of manually paired copies: these are the pairs in sheet `extra_pairs` of `Deduplicate/copy_pairs_manual.xlsx`.
+- "MAREANO" as the example of manually paired copies: these are the pairs in sheet `extra_pairs` of `Deduplicate/duplicate_pairs_manual.xlsx`.
   Check that the example still holds at the release.
 - The tie-break by dataset title is arbitrary. It decided 5,458 of the 7,242 removed stations. It only decides which dataset is credited for
   the kept records, because both stations have the same taxa and records with the same kinds of values. Say so in the paper only if a

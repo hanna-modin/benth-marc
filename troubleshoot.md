@@ -461,6 +461,55 @@ the source and stays right either way). SOURCE_ERRORS OS-3. For W Fram Strait: f
 columns). Step 16 printed the new screen (11 pairs, 5 undecided, as in the test on the real Recovery output), step 7 "input files checked", steps
 10 and 11 nothing new.
 
+## RSMP Baseline depth 0 m (2026-12-22, user decision; NOT committed)
+
+- User: empty the depth and flag (SOURCE_ERRORS OG-41). `Corrections/record_corrections.py`: an empty `new_value` now empties the value (comment
+  "<column> corrected from 0 to empty: SOURCE_ERRORS OG-41 (curator's decision, ...)"; readme sheet updated). 32 rows in
+  `Corrections/record_corrections_manual.xlsx` (stations AMM9801-9808 x OBIS/GBIF copy x minimum/maximum depth, step merge).
+- Tested in memory on `All_data/merged_all.parquet`: 980 records emptied and flagged (490 per copy), AMB9801-9803 keep 377-500 m, no other value
+  changed, a second pass changes nothing. Nothing fills the depth again: the OBIS MoF of the dataset has only individualCount, instrument and
+  area; no verbatimDepth; GEBCO never fills. Not yet in `Final/`: needs a run from step 9.
+- `workflow.xlsx` does not mention the empty `new_value` yet (edit by hand).
+
+## Falk 1976: SampleSize is biomass (2026-12-22, user decision; NOT committed)
+
+- Found: Recovery read the ArcOD `samplesize=` of Falk 1976 (BenthosChukchiFN762_1976_Falk5, OBIS 392bc81f, GBIF 40ee219d) as `areaSampled`
+  without unit; every record's `occurrenceRemarks` says "Sample size: wet wt kg km2", confirmed by Feder et al. 2005 (doi
+  10.1007/s00300-004-0683-4, `Recovery/Evidence/s00300-004-0683-4.pdf`, p. 404, Tables 2-3; SOURCE_ERRORS OG-69). No other dataset of the
+  harvests has a "Sample size:" remark.
+- Built (user: changes 1-3 with flaggedComments, no pipeline run yet):
+  1. `Recovery/recovery.ipynb`: `SAMPLE_SIZE_BIOMASS` (settings) -> biomass g/1000 m2 (= kg/km2), stops if a record of the dataset has another
+     remark; excluded from the SampleSize area (section "Sampled area"); `BIOMASS_TYPE_BY_DATASET` wet; flag "SAMPLE_SIZE_BIOMASS flag".
+  2. Gear "modified Eastern otter trawl, 17 m horizontal opening" in `DATASET_GEAR_CHECKED`, flagged through the new
+     `DATASET_GEAR_CHECKED_FLAGGED` (the other four checked datasets stay unflagged); row in `Gear/gear_categories_manual.xlsx` (trawl,
+     epibenthic, as "otter trawl").
+  3. `Date/date.ipynb`: `MANUAL_DATASET_DATES` (replaces the Falk entries of `MANUAL_DATASET_YEARS`): 1976-09-05/1976-09-16 for undated
+     records, flagged (the whole survey, not the station's day; station dates would be in the paper's Appendix S1, not read).
+- Not done (user: optional): `areaSampled` about 54,000 m2 per tow (17 m x mean 3.176 km, Table 4). The paper's abundance (ind/km2) is not in
+  the dataset.
+
+## Decision words (2026-12-22, user: "apply 1-4 at b level"; NOT committed)
+
+One word per meaning in the manual files, their readme sheets, the stop messages and the file names. The convention is in
+`MIGRATION.md`, "Shared data conventions". This file, the archives and old logs keep the old words (history).
+
+| file | before | now |
+|---|---|---|
+| `Deduplicate/copy_pairs_manual.xlsx` (git mv) | name; pairs copy / not a copy | `Deduplicate/duplicate_pairs_manual.xlsx`; duplicate / not a duplicate (pairs 12 / 19, not_current 2) |
+| `Deduplicate/station_duplicates_manual.xlsx` | undated_pairs copy / not a copy | duplicate / not a duplicate (stations already were) |
+| `Filters/low_resolution_manual.xlsx` | accept / reject (decision 114 / 71, suggestion 72 / 4) | keep / remove; info column low_resolution_decision in medusa and plankton files too |
+| `Datasets/datasets_GBIF_OBIS_manual.xlsx` | column `Keep` | column `decision` (in the data as datasetDecision, dropped right after the removal in merge_all; `Keep` used to travel to final.ipynb, which removed it); plankton file info column `Keep` -> `dataset_decision` |
+| `GBIF/gbif_taxon_keys_manual.xlsx` | drop (= key not used, taxon NOT left out at GBIF; 9 rows in sheet retired) | skip (remove would have said the opposite) |
+| `Corrections/record_corrections_manual.xlsx` | apply / anything else (2 rows keep) | apply / skip / empty, anything else stops |
+
+Each reader stops with a "renamed on 2026-12-22" message when it meets an old word, column or file name
+(`dedup_fill.py`, `dedup_stations.py`, `deduplicate.ipynb`, `low_resolution_review.py`, `dataset_decisions.py`, `gbif_taxon_keys.py`,
+`GBIFharvest.R`, `record_corrections.py`). Left alone (different choices, not stays-or-goes): count / density / per reference area /
+leave empty, hydroid / medusa / both, gbif / original, plankton "remove dataset" / "remove pelagic stages", table datasets "remove dataset" / "keep".
+The noun "copy" (one source's version of a dataset: copy_a/copy_b, `filledFromDuplicate` "GBIF copy ...") stays; the glossary says what it means.
+Backups of every changed file before the change: session scratchpad `vocab/before/` (not kept after the session).
+Test: `tests/sample_run.py` 2026-12-22 16:20 passed all 23 steps (23 min); final file IDENTICAL to the sample run of 15:54 (516,763 records, 75 columns).
+
 ## Next review: where to look (updated 2026-12-20, after the review of gbif_aphiaid.py)
 
 **Order, most important first.** None of these was read line by line yet.
