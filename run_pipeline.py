@@ -51,6 +51,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 KERNEL = os.environ.get("BENTH_MARC_KERNEL", "benth-marc")
+# The steps print in UTF-8, the encoding of the logs (2026-12-22; before, Python on Windows printed in the Windows code page and
+# names such as Vannmiljø came out garbled in the logs). Only the standard streams change: files are read and written as before.
+STEP_ENV = {**os.environ, "PYTHONIOENCODING": "utf-8"}
 
 # (script, what it does). Order = workflow.xlsx.
 STEPS = [
@@ -239,7 +242,7 @@ def main():
         started = time.time()
         with open(log, "w", encoding="utf-8") as handle:
             for part in [p for p in (BEFORE.get(step), [step], AFTER.get(step)) if p]:
-                result = subprocess.run(command(*part), cwd=ROOT, stdout=handle, stderr=subprocess.STDOUT)
+                result = subprocess.run(command(*part), cwd=ROOT, stdout=handle, stderr=subprocess.STDOUT, env=STEP_ENV)
                 if result.returncode != 0:
                     break
         minutes = (time.time() - started) / 60

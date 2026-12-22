@@ -11,15 +11,15 @@ this file), a-b-h = `C:\Users\hamod4691\Code\arctic-benthic-hotspots`. Paths wit
 ## Current state (2026-12-22)
 
 BENTH-MARC v2 (branch `v2`) carries the cleaning that a-b-h did after the fact; all migration steps are built. AU and GINR
-data must NOT be added to a-b-b. Committed up to ed2ecc1 (user, 2026-12-22: decision words, RSMP depth 0 m, Falk 1976, CRITTERBASE dataset
-table review, outputs of the 19:34 run). After ed2ecc1, NOT committed: station duplicates all decided (open items), SOURCE_ERRORS OG-71.
+data must NOT be added to a-b-b. Committed up to 4648050 (2026-12-22: station duplicates decided, pipeline flowchart). NOT committed:
+the fixes of the pipeline review of 2026-12-22 evening (steps 9, 14, 23, runner; decisions below; SOURCE_ERRORS OG-72 to OG-74).
 
 - `Final/` = run of 2026-12-22 (from step 19 at 19:34; logs `logs/pipeline/2026-12-22_1853`, `_1934`) on the harvests of 2026-12-18
   (`HARVEST.md`): 2,801,374 records, 648 datasets, 75 columns. Earlier runs and what changed: archive, end.
 
 ## Next
 
-1. Rerun from step 19 for the station duplicates decided on 2026-12-22 (about 137 records fewer).
+1. Rerun from step 9: review fixes of 2026-12-22 (steps 9, 14, 23) and the station duplicates decided that day (about 137 records fewer).
 2. `workflow.xlsx` = the one full description for a new person (sheets Setup, Steps, Files, Assumptions; 73897e2; user to check). Edit it
    cell by cell (no build script).
 3. Manuscript revision (review process): text in `Manuscript/data_paper_manuscript.ipynb`; figures and numbers in
@@ -62,6 +62,9 @@ table review, outputs of the 19:34 run). After ed2ecc1, NOT committed: station d
 - Depths are never filled from GEBCO (user 2026-12-21); GEBCO only checks and flags. A depth of 0 m that stands for a missing depth is
   emptied and flagged (record corrections; RSMP, user 2026-12-22).
 - ArcOD plankton (P) and sea-ice (I) collections are removed in every dataset, also inside bundles (user 2026-12-21, OG-68).
+- User 2026-12-22: minimum depth = -maximum is one depth: both = maximum, flagged (step 9, OG-72). Text "NA" emptied in `footprintWKT`,
+  `eventRemarks`, `identificationQualifier` (step 9, OG-73). Date range over several years: `year` = first year, flagged with the range
+  (step 14; OBIS gave the middle year, GBIF none). `basisOfRecord` as Darwin Core terms (step 23).
 
 ## Shared data conventions
 

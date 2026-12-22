@@ -1203,6 +1203,33 @@ OG-71. **SponGES deep-sea sponges (OBIS 8e8fa6e1-42c5-4793-bb2d-1ec67b670787, do
   "duplicate" the SponGES copy (386 m) is kept, because the titles tie and SponGES sorts first.
 - Status: not reported.
 
+OG-72. **Invertebrates Collection of the Swedish Museum of Natural History (GBIF 56aa0680-0c60-11dd-84cd-b8a03c50a862, doi 10.15468/eyda6l): negative minimum depths (found 2026-12-22).**
+- Records: gbifID 1099458456 and 1099458410 (min -68, max 68; GEBCO 2026 83 m), 1099472845, 1099472850, 1099472853 (min -900, max 900;
+  GEBCO 878 and 1,138 m). Final file of 2026-12-22: 5 records.
+- Error: `minimumDepthInMeters` is the negative of `maximumDepthInMeters` in the publisher's verbatim.txt (checked 2026-12-22); probably
+  one depth written as min = -d, max = d. GBIF turns this into depth 0 +- d, which GBIF/GBIF.ipynb turns back into min -d, max d.
+- BENTH-MARC: since 2026-12-22 (user decision) `All_data/merge_all.ipynb` sets both depths to d where the minimum is the negative of
+  the maximum, and flags the record. (Before: kept as given, not flagged.)
+- Status: not reported.
+
+OG-73. **Literal text "NA" for empty values in three OBIS datasets (found 2026-12-22).**
+- Records (OBIS harvest of 2026-12-18): Okeanos Explorer EX2304 Aleutians (76870ffd-cad1-4940-beba-347c0fcbfa75, also OG-47):
+  `footprintWKT` 10,468, `eventRemarks` 8,613; Grab samples data from subarctic fjords in the Norwegian Sea 2013-2015
+  (ada76241-de5c-47e1-9937-5774dc88e009): `identificationQualifier` 3,402; ICES Historical Plankton Dataset
+  (4e2cf30c-b238-4ca9-ae05-0809da31d4cc): all three columns, 1,119 (not in the final file). Final file of 2026-12-22: footprintWKT 9,416,
+  eventRemarks 7,602, identificationQualifier 3,388.
+- Error: "NA" (R's missing value written as text) in place of an empty cell; "NA" is not valid WKT.
+- BENTH-MARC: since 2026-12-22 (user decision) `All_data/merge_all.ipynb` empties "NA" in these three columns (`NA_TEXT_COLUMNS`),
+  not flagged. (Before: kept as given.)
+- Status: not reported.
+
+OG-74. **1776-1997 Paul F. Clark North East Atlantic Crab Atlas (OBIS): 27 records dated 1776-12-31 (found 2026-12-22).** (to check)
+- Records: 27 records, eventDate 1776-12-31 (year 1776), final file of 2026-12-22.
+- Error (suspected): 31 December of the atlas's first year looks like a stand-in for "1776 or earlier", perhaps the year of a publication
+  (e.g. O.F. Mueller 1776, Zoologiae Danicae Prodromus), not a sampling date. Not checked against the atlas.
+- BENTH-MARC: kept as given.
+- Status: not reported.
+
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 
 OS-1. **`acceptedNameUsageID` is the genus's AphiaID for four accepted species (found 2026-12-11).**
