@@ -1230,6 +1230,14 @@ OG-74. **1776-1997 Paul F. Clark North East Atlantic Crab Atlas (OBIS): 27 recor
 - BENTH-MARC: kept as given.
 - Status: not reported.
 
+OG-75. **CAS Invertebrate Zoology (IZ) (GBIF 44bcde48-ac71-46f2-bf73-24fc3c008b6c, doi 10.15468/tiac99): eventDate in the year 196 (found 2026-12-22).**
+- Records: gbifID 3855708055, 3855708564, 3855732573, 3855746561, 3855744063 (one station, 53.63168 N 165.1278 W, Aleutians;
+  *Neptunea*, *Styela rustica*, *Stegophiura ponderosa*, *Crossaster borealis*, Actiniaria). Final file of 2026-12-22: 5 records.
+- Error: eventDate 0196-05-29; a digit is missing (1960s or 1996?). Not checked against the specimen labels.
+- BENTH-MARC: `year` stays empty (Date/date.ipynb takes no year before 1700), but `eventDate` is the source's text, because
+  Final/event_date.py takes an ISO date as given when `year` is empty. Not flagged (user to decide).
+- Status: not reported.
+
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 
 OS-1. **`acceptedNameUsageID` is the genus's AphiaID for four accepted species (found 2026-12-11).**

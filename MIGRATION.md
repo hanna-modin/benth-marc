@@ -11,15 +11,18 @@ this file), a-b-h = `C:\Users\hamod4691\Code\arctic-benthic-hotspots`. Paths wit
 ## Current state (2026-12-22)
 
 BENTH-MARC v2 (branch `v2`) carries the cleaning that a-b-h did after the fact; all migration steps are built. AU and GINR
-data must NOT be added to a-b-b. Committed up to 4648050 (2026-12-22: station duplicates decided, pipeline flowchart). NOT committed:
-the fixes of the pipeline review of 2026-12-22 evening (steps 9, 14, 23, runner; decisions below; SOURCE_ERRORS OG-72 to OG-74).
+data must NOT be added to a-b-b. Committed up to cb185eb (2026-12-22 22:10: station duplicates decided, pipeline flowchart, the review fixes of steps 9, 14, 23 and
+the runner; decisions below; SOURCE_ERRORS OG-72 to OG-74). NOT committed: Date parser fix ("1992/1993-07-05" read as a range),
+tests/sample_run.py + compare_parquet.py (UTF-8 output), OG-75, these notes, and the outputs of the runs below.
 
-- `Final/` = run of 2026-12-22 (from step 19 at 19:34; logs `logs/pipeline/2026-12-22_1853`, `_1934`) on the harvests of 2026-12-18
-  (`HARVEST.md`): 2,801,374 records, 648 datasets, 75 columns. Earlier runs and what changed: archive, end.
+- `Final/` = run of 2026-12-22 (from step 9 at 22:22, then from step 14 at 23:07 for a Date parser fix; logs `logs/pipeline/2026-12-22_2222`,
+  `_2307`) on the harvests of 2026-12-18 (`HARVEST.md`): 2,801,207 records, 645 datasets, 75 columns (19:34 run: 2,801,374, 648;
+  -167 = the station duplicates decided on 2026-12-22 and station matches of OBIS/GBIF copies that now share the first year of a range).
+  Earlier runs and what changed: archive, end.
 
 ## Next
 
-1. Rerun from step 9: review fixes of 2026-12-22 (steps 9, 14, 23) and the station duplicates decided that day (about 137 records fewer).
+1. User: check the review fixes and the reruns of 2026-12-22 evening, then commit. Decide on OG-75 (eventDate 0196-05-29, taken as given).
 2. `workflow.xlsx` = the one full description for a new person (sheets Setup, Steps, Files, Assumptions; 73897e2; user to check). Edit it
    cell by cell (no build script).
 3. Manuscript revision (review process): text in `Manuscript/data_paper_manuscript.ipynb`; figures and numbers in

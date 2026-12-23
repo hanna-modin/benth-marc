@@ -155,6 +155,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--to", type=int, default=23, help="last step")
     args = parser.parse_args()
+    # UTF-8 also when the output goes to a file (2026-12-22: the comparison stopped at 'ę' in the Windows code page)
+    sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
     started = time.time()
     make_sample()
     result = subprocess.run([sys.executable, "run_pipeline.py", "--from", "3", "--to", str(args.to)], cwd=SAMPLE)

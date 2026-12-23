@@ -75,6 +75,7 @@ def compare(old_path, new_path):
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")   # values such as 'ę' also when the output goes to a file
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     sys.exit(0 if compare(*sys.argv[1:]) else 1)
