@@ -11,18 +11,16 @@ this file), a-b-h = `C:\Users\hamod4691\Code\arctic-benthic-hotspots`. Paths wit
 ## Current state (2026-12-23)
 
 BENTH-MARC v2 (branch `v2`) carries the cleaning that a-b-h did after the fact; all migration steps are built. AU and GINR
-data must NOT be added to a-b-b. Committed up to 038c12f (2026-12-23 09:38). NOT committed: the work of 2026-12-23 (decisions below;
-new `Filters/country_mismatch.py` + `_manual.xlsx`, `Final/flag_categories.py` + `_manual.xlsx`; flowchart in the manuscript), these
-notes, SOURCE_ERRORS. Its sample run passed (archive, end).
+data must NOT be added to a-b-b. Committed up to a70ef30 (2026-12-23 18:04, all code of 2026-12-23). NOT committed: the outputs of
+the full run below (notebooks, files the steps rewrote), these notes. a70ef30 holds `Manuscript/~WRL0005.tmp` (Word temp file,
+10.6 MB) by mistake: untracked (staged, file kept on disk) and `~*` in `.gitignore`; out in the history rewrite.
 
-- `Final/` = run of 2026-12-22 on the harvests of 2026-12-18 (`HARVEST.md`; logs `logs/pipeline/2026-12-22_2222`, `_2307`, and step 23
-  again `2026-12-23_1526` for OG-75): 2,801,207 records, 645 datasets, 75 columns; without the rest of the work of 2026-12-23.
+- `Final/` = full run of 2026-12-23 from step 3 on the harvests of 2026-12-18 (`HARVEST.md`; logs `logs/pipeline/2026-12-23_1824`):
+  2,801,144 records, 641 datasets, 76 columns (`flagCategories` on every flagged record). Results: archive, end.
 
 ## Next
 
-1. Country rows decided (user 2026-12-23: 72 remove, 13 keep). User 2026-12-23: no "; " inside one comment (texts changed in steps
-   7, 9, 14, 16, 17, 19, 23; "same as before" gone, `Final/flag_categories_manual.xlsx` 36 rows), then a full rerun from step 3 (archive,
-   end). After it: user looks over the flag file, then commit.
+1. User looks over `Final/flag_categories_manual.xlsx` (36 rows, all decided_by claude), then commit the run of 2026-12-23.
 2. `workflow.xlsx` (the full description for a new person): rework later (user 2026-12-23), with the new stops of steps 13 and 23;
    edit it cell by cell.
 3. Manuscript revision: text in `Manuscript/data_paper_manuscript.ipynb`, figures and numbers in `Manuscript/manuscript_figures.ipynb`
@@ -127,7 +125,7 @@ To do or remember:
 
 **Git history rewrite: LAST, when the manuscript and everything else are ready and committed, before the v2 release. Remind the
 user then.** What goes out (Vedenin 2015/2022, Person emails, old GBIF password, old versions of these notes, the LME files unless
-PAME agrees, old files with e-mail addresses; the Zenodo v1 question) and the steps: archive, "Git history rewrite" and "Moved from
+PAME agrees, old files with e-mail addresses, `Manuscript/~WRL0005.tmp`; the Zenodo v1 question) and the steps: archive, "Git history rewrite" and "Moved from
 MIGRATION.md (2026-12-23)".
 
 At release: the checklist in the archive ("Release checklist and old files"): README, glossary, manuscript, licence answers,

@@ -129,3 +129,6 @@ GBIF/*.zip
 
 # Contact list in the OGSL export (personal data): not redistributed
 OGSL/**/*contacts*.ods
+
+# Office temp and lock files (Word ~WRL*.tmp, Excel/Word ~$*)
+~*

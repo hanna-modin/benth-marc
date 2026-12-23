@@ -2206,7 +2206,7 @@ DOI; new Zenodo version.
 - a-b-b's low-resolution file says keep / remove since 2026-12-22 (was accept / reject); a-b-h's code works unchanged, only its texts in
   `Filters/filters.ipynb` ("not accepted") use the old word.
 
-### No "; " inside one flag comment (user 2026-12-23, NOT committed)
+### No "; " inside one flag comment (user 2026-12-23, code committed in a70ef30)
 
 User 2026-12-23: the category "same as before" in `Final/flag_categories_manual.xlsx` was hard to understand. It existed because 16
 kinds of comment held a "; " themselves, so the split at "; " cut them in two. User: take the "; " out of the comments and rerun the
@@ -2231,3 +2231,26 @@ whole pipeline. Done:
   identical for all; no new pattern rows needed.
 - Not changed: "; " in labels, descriptions, prints and between separate comments (e.g. "GBIF changed the sign ...; GBIF's position
   is kept (...)" = two comments); Date's "keep 1927; 1937 ..." is printed only.
+- Sample run 2026-12-23 17:58-18:23 (steps 3-23): passed; compared with the previous sample only `flaggedComment` differs (241
+  distinct comments, each with fewer "; "), `flagCategories` equal for all 520,224 records, no new pattern rows.
+
+### Full run 2026-12-23 (steps 3-23, logs `logs/pipeline/2026-12-23_1824`, 18:24-19:27, ALL DONE, no stop)
+
+First real run with the country decisions (72 remove, 13 keep), the Greenland areaSampled flag, `flagCategories` and the comments
+without "; ". Compared with the final of 2026-12-22/23 (`tests/compare_parquet.py`):
+- 2,801,207 -> 2,801,144 records, 75 -> 76 columns (`flagCategories`). 63 records gone, all GBIF records decided remove; none new.
+  Step 13 removed 72 GBIF records + 6 OBIS copies; the other 15 had left in later steps in the old run (gear 3, low resolution 2,
+  duplicates 6, LME 4: per-step counts of the two runs' logs).
+- 645 -> 641 datasets: the decisions removed every record of four small GBIF datasets (RMCA Porifera 8 records, RMCA Bryozoa 4,
+  Coleção de Carcinologia do MZUSP 1, CANB AVH 1). Their rows left `Final/datasets_metadata_manual.xlsx` (no curator entries in
+  them); curator columns of all other rows unchanged.
+- Only `flaggedComment` differs in kept records (44,110 values: comment texts; the 532 Greenland megabenthos records add
+  "areaSampled without a unit ..."; they were flagged already, so `flagged` is unchanged). 828 distinct comments; every flagged
+  record (1,000,605) has a category, no category without a comment. Records per category: abundance 913,035, gear 49,456, depth
+  37,338, biomass 6,973, date 4,712, area 3,495, position 916, taxonomy 808.
+- 5 comments still hold a ";" without a space, all inside quoted source gear strings (NOAA ROV collection notes, 'ote;Vessel
+  Name: Anna Marie'): intended, they do not split.
+- `Final/flag_categories_manual.xlsx`: 36 rows, no new; step 23 wrote the sheets `categories` and `readme` again and stripped the
+  trailing space of the patterns 'count ' and 'value in the source: ' (`read_patterns` always stripped them: matching unchanged).
+- Manual files rewritten by the steps: decision and note columns unchanged (duplicate pairs: only `copies`, `kept_because`,
+  `donor_records`; country file: the 85 decisions as given).
