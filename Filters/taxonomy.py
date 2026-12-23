@@ -13,9 +13,9 @@ accepted_taxonomy(): one row per accepted AphiaID (valid_AphiaID) of Validate_no
     return the taxon as accepted (valid_AphiaID = itself), the first row is kept and the case is printed.
 
 fill_specific_epithet(): user decision 2 (2026-12-07): specificEpithet from WoRMS for ALL records at species rank or
-    below; infraspecific ranks get the epithet of the parent species (WoRMS parentNameUsageID, as in
-    arctic-benthic-hotspots Subspecies/subspecies.ipynb); source values that differ are replaced and logged; empty above
-    species rank. a-b-h then groups to species with genus + specificEpithet.
+    below; infraspecific ranks get the epithet of the parent species (WoRMS parentNameUsageID); source values that
+    differ are replaced and logged; empty above species rank. Users can group to species with genus +
+    specificEpithet.
     - Species: the epithet of the accepted name (valid_name without the genus and a subgenus in parentheses), e.g.
       'Golfingia (Golfingia) vulgaris' -> vulgaris.
     - Subspecies, Variety, Forma (and the rarer infraspecific ranks): the parent's epithet. The parent is looked up by

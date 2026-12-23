@@ -1,7 +1,6 @@
 """What counts as one station (sampling event): same dataset, start position (5 decimals), year, day of year, gear.
 
-Copied unchanged from arctic-benthic-hotspots/station_definition.py on 2026-12-07 (used by Filters/absences.ipynb).
-Planned: a-b-b owns this file and a-b-h imports it; until then keep the two copies identical.
+Used by Filters/absences.ipynb.
 """
 import pandas as pd
 

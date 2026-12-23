@@ -1,4 +1,4 @@
-"""Build and update the gear decision file `Gear/gear_categories_manual.xlsx` (a-b-b owns it).
+"""Build and update the gear decision file `Gear/gear_categories_manual.xlsx`.
 
 One row per gear string (matched case-insensitively, after stripping spaces). The gear step `Gear/gear.ipynb` reads it:
 `remove records` = x removes the records, `not a gear` = x empties the string (done by Recovery), `gearCategory` is the category of the gear, `uncertain` = x flags the
@@ -8,8 +8,8 @@ data has no row, or a row with `status` = new.
 Usage (repo root; Excel must not have the file open):
     python Gear/gear_review.py [data parquet]      default: Recovery/merged_recovered.parquet
 
-- First run (file absent): seeds the file from a-b-h `Gear_categories/gear_categories_manual.xlsx` (categories), a-b-b
-  `Gear/gear_types_manual.xlsx` (the 54 removals) and the gears a-b-h's `BENTH-MARC/benth-marc.ipynb` removed (2026-12-10).
+- The file is in git (first version 2026-12-10, from the gear decisions made before). When it is missing, the script
+  stops: restore it with `git checkout -- Gear/gear_categories_manual.xlsx`.
 - Every run: keeps all rows and the curator's columns (DECISION_COLUMNS, `status`, `origin`); adds gear strings of the
   data that have no row (status = new, decision columns empty, Claude's suggestion in the `suggested_*` columns);
   refreshes the information columns (records, sources, datasets, source categories of CRITTERBASE/OGSL) and the
@@ -25,9 +25,6 @@ import pandas as pd
 MANUAL_PATH = Path("Gear/gear_categories_manual.xlsx")
 DATA_PATH = Path("Recovery/merged_recovered.parquet")
 TITLES_PATH = Path("Datasets/datasets_GBIF_OBIS.xlsx")
-# only for seed() (the file's first version, 2026-12-10): the sibling repo arctic-benthic-hotspots next to this one
-ABH_GEAR_FILE = Path(__file__).resolve().parents[2] / "arctic-benthic-hotspots" / "Gear_categories" / "gear_categories_manual.xlsx"
-ABB_OLD_GEAR_FILE = Path("Gear/gear_types_manual.xlsx")
 
 DECISION_COLUMNS = ["remove records", "not a gear", "translation", "gearCategory", "uncertain", "environmentalPosition",
                     "flaggedComment", "note"]
@@ -35,19 +32,6 @@ SUGGESTION_COLUMNS = ["suggested_remove records", "suggested_translation", "sugg
                       "suggested_uncertain", "suggested_environmentalPosition", "suggestion_note"]
 INFO_COLUMNS = ["records", "sourceDatabases", "datasets", "source_gearCategory"]
 COLUMNS = ["gear", "status", *DECISION_COLUMNS, "origin", *SUGGESTION_COLUMNS, *INFO_COLUMNS]
-
-# gears removed by a-b-h BENTH-MARC/benth-marc.ipynb (cell 2) that are not removed in a-b-b's old file
-ABH_PATCH_REMOVALS = {
-    "Miljøgifter i utplasserte blåskjell (Mytilus spp.)":
-        "Vannmiljø method 'contaminants in deployed blue mussels': mussels placed out for contaminant monitoring, not a "
-        "benthic sample (removed in a-b-h BENTH-MARC/benth-marc.ipynb, to-do 7)",
-}
-# rows of the a-b-h file whose decision is reopened (user decision 2026-12-10): status new + suggestion
-REOPENED = {
-    "marin bløtbunnsfauna (tilbaketrukket)":
-        "user 2026-12-10: remove (marine soft-bottom fauna, method withdrawn in Vannmiljø; a-b-h's BENTH-MARC patch "
-        "removed it too)",
-}
 
 # ICES VME survey-method codes and their meaning in the ICES vocabulary (as in Recovery GEAR_CORRECTIONS)
 ICES_CODES = {
@@ -60,7 +44,7 @@ ICES_CODES = {
 }
 
 # Claude's suggestions for strings without a row: (regex on the lower-case string, remove records, gearCategory,
-# uncertain, environmentalPosition, note). First match wins. Ported from a-b-h Recovery GEAR_SUGGESTIONS, extended.
+# uncertain, environmentalPosition, note). First match wins.
 GEAR_SUGGESTIONS = [
     (r"cylinder to the bottom and spooned", "x", None, "x", None,
      "freshwater: datasets 'Benthic biodiversity in four pairs of Norwegian lakes' / '... Norwegian reservoirs'; "
@@ -69,7 +53,7 @@ GEAR_SUGGESTIONS = [
      "Vannmiljø marine soft-bottom fauna: NS-EN ISO 16665 prescribes grabs (0.1 m2 van Veen) or box corers; the "
      "dated method variants in this file are grab or corer"),
     (r"plankton|bongo|juday|neuston|multinet|wp-?\d|ring net|midwater|ikmt|pelagic|norpac|vmps", "x", "net", "x", None,
-     "plankton or pelagic net (a-b-b removed such gears)"),
+     "plankton or pelagic net: not a benthic gear"),
     (r"pump", None, None, "x", None, "pump: no category in the list"),
     (r"nettype=.*gear=44|83-112 eastern otter trawl", None, "trawl", None, "epibenthic",
      "RACE gear 44 = 83-112 Eastern otter trawl (BOEM Beaufort Sea 2008; Rand & Logerwell 2011, Polar Biol 34:475-488, "
@@ -103,39 +87,6 @@ def key(values):
 def loose(text):
     """Key without punctuation and spaces, to find near-identical strings (e.g. 'Agassiztrawl' / 'Agassiz trawl')."""
     return re.sub(r"[\W_]+", "", str(text).casefold())
-
-
-def is_x(series):
-    return series.astype("string").str.strip().str.lower().eq("x").fillna(False)
-
-
-def seed():
-    """First version of the file from the old a-b-h and a-b-b gear files."""
-    abh = pd.read_excel(ABH_GEAR_FILE)
-    abh = abh[["gear", *[c for c in DECISION_COLUMNS if c in abh.columns]]].copy()
-    abh["status"] = pd.NA
-    abh["origin"] = "a-b-h Gear_categories/gear_categories_manual.xlsx (2026-12-10)"
-    rows = [abh]
-    known = set(key(abh["gear"]))
-
-    old = pd.read_excel(ABB_OLD_GEAR_FILE).dropna(subset=["gear"])
-    old["k"] = key(old["gear"]).values
-    old = old[old["k"].ne("") & ~old["k"].isin(known)].drop_duplicates("k")
-    removed = old[is_x(old["remove"])]
-    rows.append(pd.DataFrame({"gear": removed["gear"].values, "remove records": "x",
-                              "origin": "a-b-b Gear/gear_types_manual.xlsx, remove = x (2026-12-10)"}))
-    known |= set(removed["k"])
-
-    for gear, note in ABH_PATCH_REMOVALS.items():
-        if gear.casefold() not in known:
-            rows.append(pd.DataFrame({"gear": [gear], "remove records": ["x"], "note": [note],
-                                      "origin": ["a-b-h BENTH-MARC/benth-marc.ipynb gear removal (2026-12-10)"]}))
-            known.add(gear.casefold())
-    table = pd.concat(rows, ignore_index=True)
-    reopen = key(table["gear"]).isin(REOPENED).values
-    table.loc[reopen, "status"] = "new"
-    table.loc[reopen, "note"] = key(table.loc[reopen, "gear"]).map(REOPENED).values
-    return table
 
 
 def suggest(gear, decided):
@@ -199,8 +150,8 @@ def information(data_path):
 
 README = [
     ("purpose", "One row per gear string. Read by Gear/gear.ipynb (runs after Recovery). Matching is case-insensitive, "
-                "spaces at both ends ignored. a-b-b owns this file (merged 2026-12-10 from a-b-h "
-                "Gear_categories/gear_categories_manual.xlsx and a-b-b Gear/gear_types_manual.xlsx)."),
+                "spaces at both ends ignored. In git; first version 2026-12-10, from the gear decisions made "
+                "before."),
     ("gear", "The gear string as in the data (one spelling; other case variants use the same row)."),
     ("status", "new = added by Gear/gear_review.py and not checked yet: fill the decision columns (Claude's suggestion "
                "is in the suggested_* columns) and clear status. The gear step stops while a string in the data has "
@@ -212,7 +163,7 @@ README = [
     ("translation", "English meaning of the string (information)."),
     ("gearCategory", "Category written to the gearCategory column (empty = no category)."),
     ("uncertain", "x = the category (or the lack of one) is uncertain: records get flagged = True and a flaggedComment."),
-    ("environmentalPosition", "epibenthic / infauna / meiofauna: used by a-b-h, not written to BENTH-MARC."),
+    ("environmentalPosition", "epibenthic / infauna / meiofauna: information, not written to BENTH-MARC."),
     ("flaggedComment", "Comment for the records of an uncertain row; empty = generated from the category and note."),
     ("note", "Curator's note: why, sources."),
     ("origin", "Where the row came from."),
@@ -228,7 +179,8 @@ def update(data_path=DATA_PATH, manual_path=MANUAL_PATH):
     if manual_path.exists():
         table = pd.read_excel(manual_path, sheet_name=0, dtype="string")
     else:
-        table = seed().astype("string")
+        raise FileNotFoundError(f"{manual_path} is missing: restore it from git "
+                                f"(git checkout -- {manual_path.as_posix()})")
     for column in COLUMNS:
         if column not in table.columns:
             table[column] = pd.NA

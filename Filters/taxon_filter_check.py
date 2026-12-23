@@ -450,7 +450,7 @@ REVIEW_README = pd.DataFrame([
                   "do what the column `how_to_change` says, save, and run the check again."),
     ("Example 1", "now = REMOVED, you type remove: done"),
     ("Example 2", "now = REMOVED, you type keep: follow `how_to_change`; after the next check the row moves to sheet solved"),
-    ("Run the check", r"..\arctic-benthic-hotspots\.conda\python.exe Filters\taxon_filter_check.py --report-only   (close the Excel files first)"),
+    ("Run the check", "python Filters/taxon_filter_check.py --report-only   (from the repository root; close the Excel files first)"),
     ("", ""),
     ("THE COLUMNS", ""),
     ("status", "TO DECIDE = type a decision (pipeline stops); CHANGE LIST = your decision differs from `now`, the list must still be "

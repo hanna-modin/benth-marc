@@ -32,14 +32,14 @@ DATASETS_PATH = ROOT / "Datasets" / "datasets_GBIF_OBIS.xlsx"
 OUTPUT_PATH = ROOT / "Recovery" / "observedindividualcount_manual.xlsx"
 
 KEPT_COLUMNS = ["decision", "referenceArea", "referenceUnit", "reference", "flaggedComment", "note"]
-# decisions made before this file existed (a-b-h Recovery, DATASET_DENSITIES), used when a dataset has no row yet
+# decisions made before this file existed (Recovery, DATASET_DENSITIES), used when a dataset has no row yet
 SEED = {
     "78fb84f9-b5e1-4067-a1b1-730aca8c1bdc": {   # Greenland Macrobenthos Young Sound, 1996
         "decision": "density", "referenceArea": 1.0, "referenceUnit": "m2",
         "reference": "Sejr et al. 2000, Polar Biology 23:792-801",
         "flaggedComment": "individualCount is a density (individuals per m2) from observedindividualcount, samples were "
                           "0.04 m2 van Veen grabs (Sejr et al. 2000, Polar Biology 23:792-801)",
-        "note": "decided in arctic-benthic-hotspots Recovery (DATASET_DENSITIES)",
+        "note": "decided before this file existed (Recovery, DATASET_DENSITIES)",
     },
 }
 DENSITY_WORDS = r"per\s|/m|m-2|m\^-?2|density|1000\s*m"

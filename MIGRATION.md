@@ -21,8 +21,10 @@ the full run below (notebooks, files the steps rewrote), these notes. a70ef30 ho
 ## Next
 
 1. User looks over `Final/flag_categories_manual.xlsx` (36 rows, all decided_by claude), then commit the run of 2026-12-23.
-2. `workflow.xlsx` (the full description for a new person): rework later (user 2026-12-23), with the new stops of steps 13 and 23;
-   edit it cell by cell.
+2. `workflow.xlsx`: Sheet1 replaced by sheet `Overview` 2026-12-23 (phases and colours of the pipeline flowchart; user looks it
+   over); steps 13 and 23 stops in Steps, Files, Assumptions; OG-75 in Assumptions. Records and minutes in Overview are from the
+   run of 2026-12-23: update them after a release run (formulas do the rest). Flowchart phases or colours change: change
+   Overview too. Edit cell by cell.
 3. Manuscript revision: text in `Manuscript/data_paper_manuscript.ipynb`, figures and numbers in `Manuscript/manuscript_figures.ipynb`
    (run it first); every change for the editor in `Manuscript/manuscript_change_log.xlsx`. `BENTH-MARC_original_version.docx` = submitted
    version: never edit; the user moves the edits of `BENTH-MARC_edited.docx` by hand. To do: REMIND the user of the usage notes on
@@ -133,6 +135,9 @@ IsDerivedFrom links, software DOI, new Zenodo version.
 
 ## Pitfalls
 
+- Files a user of the repo sees (code, notebooks, readme sheets, workflow.xlsx, README) never name a-b-h, arctic-benthic-hotspots
+  or a-b-b (user 2026-12-23). So the code no longer says that a-b-h imports `Filters/taxon_rules.py` and
+  `low_resolution_removals()` and keeps a copy of `station_definition.py` (keep the two identical): change these with a-b-h in mind.
 - Rerun whole steps, not single cells. Every step can be restarted (since 2026-12-17 none overwrites its input).
 - Don't run Recovery on its own output: flags and comments are appended twice.
 - Count/density decisions are keyed by dataset|source LABEL: changing a label or rule order in Recovery orphans them (it

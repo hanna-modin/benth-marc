@@ -1,6 +1,6 @@
 """Exceptions to the taxon rules (sheet `exceptions` of Filters/taxon_removals_manual.xlsx; since 2026-12-16).
 
-Used by Filters/filters.ipynb, Filters/taxon_filter_check.py and arctic-benthic-hotspots Filters/filters.ipynb; the harvests
+Used by Filters/filters.ipynb and Filters/taxon_filter_check.py; the harvests
 read the same sheet (Filters/harvest_exclusions.R, GBIF/gbif_taxon_keys.py).
 
 One row = "the rule (`rule_rank`, `rule_name`) does not remove this taxon (`rank`, `name`)", e.g. rule class Arachnida, except

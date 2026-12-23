@@ -36,8 +36,6 @@ INPUT_PATH = ROOT / "Gear" / "gear_review_input.parquet"            # written by
 FILTERED_PATH = ROOT / "Filters" / "merged_all_filtered.parquet"    # after the taxonomic filters (share removed by them)
 FINAL_PATH = ROOT / "Final" / "merged_all_final.parquet"           # only for the column records_in_final
 UNFILTERED_PATH = ROOT / "All_data" / "merged_all.parquet"         # for the share removed by the taxon filters
-# optional evidence from the sibling repo arctic-benthic-hotspots (dataset labels); skipped when it is not there
-DATASET_LABELS_PATH = ROOT.parent / "arctic-benthic-hotspots" / "Datasets" / "unique_datasets_manual.xlsx"
 DATASETS_PATH = ROOT / "Datasets" / "datasets_GBIF_OBIS.xlsx"          # titles and abstracts (OBIS and GBIF)
 OUTPUT_PATH = ROOT / "Filters" / "low_resolution_manual.xlsx"
 
@@ -61,7 +59,7 @@ PELAGIC_WORDS = re.compile(r"plankton|sea ice|sympagic|pelagic|water column|\bcp
 
 
 # final.ipynb gives all OGSL records one datasetKey; before that step they carry one key per cruise (amd2007, ...).
-# Decisions are made on the final key, so that a-b-b (filter stage) and a-b-h (BENTH-MARC copy) match.
+# Decisions are made on the final key, so that they match before that step and in the final file.
 OGSL_DATASET_KEY = "AmdBenthos"
 
 
@@ -142,14 +140,6 @@ def main():
     final_low = final[final["acceptedScientificName"].isin(names)]["datasetKey"].value_counts()
     table["n_low_resolution_in_final"] = table["datasetKey"].map(final_low).fillna(0).astype(int)
 
-    labels = (pd.read_excel(DATASET_LABELS_PATH) if DATASET_LABELS_PATH.exists() else
-              pd.DataFrame(columns=["datasetKey", "environmentalPosition", "community_sampling", "collection", "comment"]))
-    labels = (labels.assign(datasetKey=labels["datasetKey"].astype("string"))
-              .drop_duplicates("datasetKey")
-              .set_index("datasetKey")[["environmentalPosition", "community_sampling", "collection", "comment"]]
-              .add_prefix("a-b-h "))
-    table = table.join(labels, on="datasetKey")
-
     suggestions = table.apply(suggest, axis=1, result_type="expand")
     table["suggestion"], table["suggestion_reason"] = suggestions[0], suggestions[1]
 
@@ -175,7 +165,7 @@ def main():
     readme = pd.DataFrame({"column": [
         "decision", "exceptions", "note", "suggestion / suggestion_reason", "n_<name>", "n_low_resolution",
         "n_low_resolution_in_final", "share_low_resolution", "gears / gear_categories / share_without_gear",
-        "share_removed_by_taxon_filters", "a-b-h ...", "abstract_words",
+        "share_removed_by_taxon_filters", "abstract_words",
     ], "meaning": [
         "Yours: keep (keep the dataset's low-resolution records) or remove (remove them). The gear step stops "
         "while a dataset in this sheet has no decision.",
@@ -192,7 +182,6 @@ def main():
         "in this run (gear step, after Recovery; since 2026-12-18).",
         "Share of the dataset's records removed by the taxonomic filters (high = the dataset caught many "
         "pelagic or non-target taxa).",
-        "Labels from arctic-benthic-hotspots/Datasets/unique_datasets_manual.xlsx.",
         "Pelagic or ice words found in the dataset's abstract (evidence only; benthic abstracts can mention them).",
     ]})
 
@@ -208,11 +197,10 @@ def main():
 
 
 def low_resolution_removals(data, manual_path=OUTPUT_PATH):
-    """The gear step (a-b-b) or filter step (a-b-h): which records of `data` to remove as low-resolution records.
+    """The gear step (step 17): which records of `data` to remove as low-resolution records.
 
     Returns a boolean Series (True = remove) and a log with one row per dataset and name. Raises ValueError, listing
     the datasets, while any dataset with low-resolution records has no decision (keep / remove) in the manual file.
-    Runs in a-b-b's gear step (since 2026-12-18) and in a-b-h (which reads a-b-b's manual file).
     """
     names = pd.read_excel(manual_path, sheet_name="names")["name"].dropna().astype(str).str.strip().tolist()
     review = pd.read_excel(manual_path, sheet_name="datasets", dtype={"datasetKey": "string"})

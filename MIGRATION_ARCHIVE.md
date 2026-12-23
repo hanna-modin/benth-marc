@@ -2254,3 +2254,33 @@ without "; ". Compared with the final of 2026-12-22/23 (`tests/compare_parquet.p
   trailing space of the patterns 'count ' and 'value in the source: ' (`read_patterns` always stripped them: matching unchanged).
 - Manual files rewritten by the steps: decision and note columns unchanged (duplicate pairs: only `copies`, `kept_because`,
   `donor_records`; country file: the 85 decisions as given).
+
+### workflow.xlsx: sheet Overview (2026-12-23, user asked for a clearer Sheet1)
+
+- Sheet1 (folder x sub-step matrix with x marks, 33 old sub-steps) replaced by `Overview`: the 23 runner steps in 8 stages; source
+  lanes GBIF / OBIS / CRITTERBASE / OGSL (steps 1-8) joining into one grey bar (9-23); what each step does and removes; records
+  after each step and removed by it (formulas on the record column; data bars for 9-23); the file a step stops on (yellow);
+  script, data file, minutes; a summary block (5,127,728 records ready for the merge, 2,801,144 final, 2,326,584 removed = 45 %,
+  62 % of them by the deduplication; steps 3-23 = 63 min). Numbers: row counts of each step's parquet, run 2026-12-23.
+  Built by a script on a scratch copy, formulas checked in Excel (no errors). The old content is in git (a70ef30).
+- Steps rows 13 and 23, Files (country_mismatch_manual.xlsx, flag_categories_manual.xlsx, logs) and Assumptions (country
+  mismatch, OG-23) brought up to date; nothing else in those sheets changed (checked cell by cell). README names the sheet.
+- Same day, user: colours as in the pipeline flowchart (`Manuscript/pipeline_flowchart.py`): the flowchart's 6 phases (Collect
+  1-3, Harmonize 4-9, Validate taxa 10-13, Complete and clean records 14-19, Add spatial context 20-22, Publish 23; step 15 stays
+  in phase 4 by its order, the flowchart has it in 5) in the phase ramp; steps in a tint of their phase (luminance 0.80, the
+  flowchart's tint function); sources as navy-edged tinted boxes, the merged file as one wide box; curator stops light gold with
+  a gold stripe (the badge); Script/Data file/Minutes in the reference grey; header rows of all sheets navy 2C3E50 (was 305496).
+  Assumptions: OG-75 row added (step 23, Final/event_date.py MIN_YEAR/MAX_YEAR; 5 CAS IZ records in the final file of 2026-12-23).
+- Same day, user: no mention of a-b-h or the acronyms in files a reader of the repo sees. workflow.xlsx: Setup row 18 (shared
+  env) now "Change the code / A new package"; Files: "a-b-h" removed from five "read by" cells and the GBIF zips note; the row
+  for arctic-benthic-hotspots/Datasets/unique_datasets_manual.xlsx deleted. Not changed (user not asked yet): code comments
+  naming a-b-h; Filters/low_resolution_review.py writes the a-b-h path into the readme of low_resolution_manual.xlsx.
+- Same day, user: the code too. Comments, notebook text and the readme texts the scripts write no longer name a-b-h / a-b-b
+  (12 files; Gear/gear.ipynb kernelspec python3 like the others). Behaviour: Filters/low_resolution_review.py no longer reads
+  dataset labels from a-b-h (4 columns gone); Gear/gear_review.py lost seed() (first version of the gear file from a-b-h and the
+  old a-b-b list; it needed Gear/gear_types_manual.xlsx, which is gone): a missing gear file now stops with "restore it from
+  git". Manual files (user asked): 863 cells reworded (gear `origin` 850, 2 gear notes, 2 gear readme lines; taxon_removals
+  not_removed 7; observedindividualcount note 1; taxon_filter readme 1), nothing else changed (checked cell by cell, comments
+  and styles kept). low_resolution_review.py run once: same 185 datasets, decisions/exceptions/notes and names unchanged;
+  gear_from and the four a-b-h columns gone; counts now from the run of 2026-12-23 (low-resolution records 10,302 -> 4,654,
+  Arctic Ocean Diversity 3,342 -> 1 after the ArcOD removal).
