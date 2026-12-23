@@ -6,6 +6,9 @@ lies before its start in the same year: end in the next year, flagged.
    dropped) and agrees with `year` (year empty, or within the interval's years) is taken as is: it keeps the
    source's precision and real start/end years (the single `year` column cannot hold both).
    A reversed verbatim interval (end before start; source error) is read with start and end swapped, flagged.
+   A verbatim ISO date with a year outside MIN_YEAR..MAX_YEAR (the limits of Date/date.ipynb, which gives such
+   records no `year`) is a source error: eventDate stays empty, flagged (user decision 2026-12-23, SOURCE_ERRORS
+   OG-75: 0196-05-29). The source's text stays in verbatimDate.
 2. Otherwise eventDate is built from year + start/endDayOfYear (day precision) or start/endMonthOfYear (month
    precision) or year alone; end day/month before start: end in the next year, flagged.
 """
@@ -16,9 +19,13 @@ import pandas as pd
 PART = r"\d{4}(?:-\d{2}(?:-\d{2})?)?"
 TIME = r"(?:[T ]\d{1,2}(?::\d{2}){0,2}(?:\.\d+)?(?:Z|[+-]\d{2}(?::?\d{2})?)?)?"
 ISO_RE = re.compile(rf"^\s*({PART}){TIME}\s*(?:/\s*({PART}){TIME}\s*)?$")
-REVERSED_COMMENT = ("eventDate: the source's date interval ends before it starts ({v}); start and end swapped "
-                    "(assumed)")
-NEXT_YEAR_COMMENT = "eventDate: end day/month before the start in the same year; end assumed in the next year"
+REVERSED_COMMENT = ("eventDate: the source's date interval ends before it starts ({v}), read with start and end "
+                    "swapped (assumed)")
+NEXT_YEAR_COMMENT = "eventDate: end day/month before the start in the same year, so the end is assumed in the next year"
+MIN_YEAR = 1700  # same limits as MIN_YEAR / MAX_YEAR in Date/date.ipynb
+MAX_YEAR = pd.Timestamp.today().year
+OUT_OF_RANGE_COMMENT = ("eventDate left empty: the source's date ({v}) lies outside the years {lo}-{hi} (source error, "
+                        "e.g. a missing digit)")
 
 
 def _valid(part):
@@ -41,31 +48,39 @@ def _bounds(part, end=False):
     return pd.Timestamp(f"{part}-12-31") if end else pd.Timestamp(f"{part}-01-01")
 
 
+def _out_of_range(a, b):
+    return any(not MIN_YEAR <= int(p[:4]) <= MAX_YEAR for p in (a, b) if p)
+
+
 def from_verbatim(v, year):
-    """(eventDate or None, reversed: bool)."""
+    """(eventDate or None, note): note is "reversed", "out of range" (eventDate None) or None."""
     if not isinstance(v, str):
-        return None, False
+        return None, None
     m = ISO_RE.match(v)
     if not m:
-        return None, False
+        return None, None
     a, b = m.group(1), m.group(2)
     if not _valid(a) or (b and not _valid(b)):
-        return None, False
+        return None, None
     if b:
         if len(b) < len(a) and len(b) in (2, 5):  # never happens with PART, kept for safety
-            return None, False
+            return None, None
         start, stop = _bounds(a), _bounds(b, end=True)
         if stop < start:
             a, b = b, a
             if not pd.isna(year) and not (int(a[:4]) <= int(year) <= int(b[:4])):
-                return None, False
-            return f"{a}/{b}", True
+                return None, None
+            if _out_of_range(a, b):
+                return None, "out of range"
+            return f"{a}/{b}", "reversed"
         if b == a:
             b = None
     y0, y1 = int(a[:4]), int((b or a)[:4])
     if not pd.isna(year) and not (y0 <= int(year) <= y1):
-        return None, False
-    return (f"{a}/{b}" if b else a), False
+        return None, None  # disagrees with year: built from the columns (a year there is within the limits)
+    if _out_of_range(a, b):
+        return None, "out of range"
+    return (f"{a}/{b}" if b else a), None
 
 
 def from_columns(y, sd, ed, sm, em):
@@ -98,9 +113,12 @@ def add_event_date(df):
     out, how = {}, {}
     for t in combos.itertuples(index=False, name=None):
         v, y, sd, ed, sm, em = t
-        val, rev = from_verbatim(v, y)
+        val, note = from_verbatim(v, y)
         if val is not None:
-            out[t], how[t] = val, ("reversed" if rev else "verbatim")
+            out[t], how[t] = val, (note or "verbatim")
+            continue
+        if note == "out of range":
+            out[t], how[t] = None, note
             continue
         val, nxt = from_columns(y, sd, ed, sm, em)
         out[t] = val
@@ -115,6 +133,9 @@ def add_event_date(df):
     rev = kind == "reversed"
     comments[rev] = df.loc[rev, "verbatimDate"].map(lambda v: REVERSED_COMMENT.format(v=v))
     comments[kind == "next year"] = NEXT_YEAR_COMMENT
+    oor = kind == "out of range"
+    comments[oor] = df.loc[oor, "verbatimDate"].map(
+        lambda v: OUT_OF_RANGE_COMMENT.format(v=v.strip(), lo=MIN_YEAR, hi=MAX_YEAR))
     has = comments.notna()
     old = df["flaggedComment"].astype("string")
     df.loc[has, "flaggedComment"] = np.where(old[has].notna() & (old[has] != ""), old[has] + "; " + comments[has],

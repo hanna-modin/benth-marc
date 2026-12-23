@@ -37,7 +37,7 @@ SEED = {
     "78fb84f9-b5e1-4067-a1b1-730aca8c1bdc": {   # Greenland Macrobenthos Young Sound, 1996
         "decision": "density", "referenceArea": 1.0, "referenceUnit": "m2",
         "reference": "Sejr et al. 2000, Polar Biology 23:792-801",
-        "flaggedComment": "individualCount is a density (individuals per m2) from observedindividualcount; samples were "
+        "flaggedComment": "individualCount is a density (individuals per m2) from observedindividualcount, samples were "
                           "0.04 m2 van Veen grabs (Sejr et al. 2000, Polar Biology 23:792-801)",
         "note": "decided in arctic-benthic-hotspots Recovery (DATASET_DENSITIES)",
     },

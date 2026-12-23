@@ -213,7 +213,7 @@ PG-4. **Licence of older PANGAEA datasets: PANGAEA (DataCite) CC-BY-3.0, GBIF CC
 - 108 PANGAEA datasets in BENTH-MARC (published 1994-2012, one 2025) have rightsList CC-BY-3.0 in their DataCite
   metadata, while GBIF lists CC-BY-4.0; 107 of the 108 GBIF records carry the comment "Import script set license to
   CC_BY_4_0" (GBIF's licence import, 2016-08-18). Which licence applies is for PANGAEA/GBIF to settle.
-- BENTH-MARC: GBIF's value kept for now (`PANGAEA_LICENSE_FROM` in `Final/dataset_metadata.py`, user to decide); the
+- BENTH-MARC: GBIF's value kept (`PANGAEA_LICENSE_FROM` = "gbif" in `Final/dataset_metadata.py`, user decision 2026-12-23); the
   sources sheet of `Final/datasets.xlsx` names the other value.
 - Status: to check.
 
@@ -547,7 +547,15 @@ OG-23. **Coordinates of non-Arctic records that fall in the Arctic study area (f
   or correct/remove the records. Curator's decision.
   User 2026-12-13: for this run, handled in the dataset sorting (Keep = R). Later: a record-level review list (not an
   automatic rule: ~15-20 of the 168 are true Arctic records with only a wrong country), see HARVEST_ARCHIVE.md, "State and to-do" item 8.
-- Status: to check, not reported.
+  BUILT 2026-12-23 (user decision): `Filters/country_mismatch.py`, step 13 after the taxon rules; curator decides per record in
+  `Filters/country_mismatch_manual.xlsx` (remove = the record and its OBIS copies at the same position go). Harvest of 2026-12-18:
+  85 records in 20 datasets after the taxon rules (6 with an OBIS copy at the same wrong position: ANSP Grand Bahama and Sri Lanka,
+  CAS IZ 52663 and 108765), Claude's suggestion: 72 remove, 11 keep (Commander Islands as AS, Aleutians/Chukchi as JP, Davis Strait
+  as AF, Trondelag as AS, Kiska as TC), 2 check (NHM London: Arctic-boreal Ophiopholis aculeata and Escharopsis sarsii at Barents Sea
+  positions with localities in Western Australia and Kenya). New evidence: NHM London Monactis vestita (gbifID 1057000289), locality
+  text "74°30'N 67°15'W, 5055-5060m, Venezuela": 5,055 m is impossible in Baffin Bay (< 2,400 m), the Venezuela Basin at 14.5 N is
+  that deep, so the latitude is wrong in the locality text too.
+- Status: to check, not reported. The records listed in `Filters/country_mismatch_manual.xlsx` (decision remove) are the list to report.
 
 OG-24. **OBIS copy of "Biological samples from the french oceanographic fleet's deep-sea cruises" has positions
 truncated to whole degrees (found 2026-12-13).**
@@ -1183,7 +1191,8 @@ OG-69. **Megabenthos-Epibenthos Greenland (OBIS 17493494-2170-4e2d-bc37-d1c7334c
 - BENTH-MARC (Falk, user 2026-12-22, built, from the next run): `samplesize` -> `biomass` g/1000 m2, `biomassType` wet, no `areaSampled`
   (Recovery `SAMPLE_SIZE_BIOMASS`); gear "modified Eastern otter trawl, 17 m horizontal opening" (`DATASET_GEAR_CHECKED`, category trawl);
   dates 1976-09-05/1976-09-16, the whole survey (Date `MANUAL_DATASET_DATES`); each flagged with the paper. Megabenthos: `samplesize` stays
-  `areaSampled` without unit (user to decide).
+  `areaSampled` without unit, flagged "unit unknown (probably m2 of seabed seen per video transect, one value per station)" (user 2026-12-23,
+  Recovery `AREA_UNIT_UNKNOWN_NOTES`; from the next run). Ask the publisher for the unit when reporting.
 - Status: not reported.
 
 OG-70. **Nansen Legacy JC3 macrobenthos (GBIF 1a8e24f2-98dd-4028-9a6a-66539db4e2ef, doi 10.15468/dq2gus; also CRITTERBASE "Nansen Legacy (AeN) - JC3"): title says 2023, the samples are from 2022 (found 2026-12-22).**
@@ -1234,8 +1243,9 @@ OG-75. **CAS Invertebrate Zoology (IZ) (GBIF 44bcde48-ac71-46f2-bf73-24fc3c008b6
 - Records: gbifID 3855708055, 3855708564, 3855732573, 3855746561, 3855744063 (one station, 53.63168 N 165.1278 W, Aleutians;
   *Neptunea*, *Styela rustica*, *Stegophiura ponderosa*, *Crossaster borealis*, Actiniaria). Final file of 2026-12-22: 5 records.
 - Error: eventDate 0196-05-29; a digit is missing (1960s or 1996?). Not checked against the specimen labels.
-- BENTH-MARC: `year` stays empty (Date/date.ipynb takes no year before 1700), but `eventDate` is the source's text, because
-  Final/event_date.py takes an ISO date as given when `year` is empty. Not flagged (user to decide).
+- BENTH-MARC: `year` stays empty (Date/date.ipynb takes no year before 1700). User decision 2026-12-23: `eventDate` empty and
+  flagged; general rule in Final/event_date.py (a source ISO date with a year outside 1700 to the current year, the limits
+  of Date/date.ipynb). The source's text stays in `verbatimDate`. Until then the final file had eventDate 0196-05-29, unflagged.
 - Status: not reported.
 
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)

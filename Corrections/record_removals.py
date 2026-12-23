@@ -104,7 +104,8 @@ def remove_records(data, path=MANUAL_PATH, log_path=LOG_PATH):
     flagged = [hit for hit, number in found.items() if rows.at[number, "decision"] == "flag"]
     for hit in flagged:
         row, old = rows.loc[found[hit]], data.at[hit, "flaggedComment"]
-        comment = f"{row['reason']} (curator's decision, {path})"
+        # one comment: "; " separates the comments in flaggedComment (Final/flag_categories.py splits there)
+        comment = f"{row['reason']} (curator's decision, {path})".replace("; ", ", ")
         if pd.isna(old) or comment not in str(old):   # safe to rerun
             data.at[hit, "flaggedComment"] = comment if pd.isna(old) or not str(old).strip() else f"{old}; {comment}"
         data.at[hit, "flagged"] = True

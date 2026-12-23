@@ -311,16 +311,17 @@ def _flag_text(row):
 
     def m(v):
         return 'outside the grid' if pd.isna(v) else f'{-v:g} m' if v <= 0 else f'land (+{v:g} m)'
-    evidence = f"depth {row['depth']:g} m{' (verbatimDepth)' if row['depth_source'] == 'verbatimDepth' else ''}; GEBCO at GBIF's position {m(row['gebco_gbif'])}, at the publisher's {m(row['gebco_publisher'])}" \
-        if pd.notna(row['depth']) else f"no depth; GEBCO at GBIF's position {m(row['gebco_gbif'])}, at the publisher's {m(row['gebco_publisher'])}"
+    # "; " only between the comments (Final/flag_categories.py splits flaggedComment there), ", " inside one
+    evidence = f"depth {row['depth']:g} m{' (verbatimDepth)' if row['depth_source'] == 'verbatimDepth' else ''}, GEBCO at GBIF's position {m(row['gebco_gbif'])}, at the publisher's {m(row['gebco_publisher'])}" \
+        if pd.notna(row['depth']) else f"no depth, GEBCO at GBIF's position {m(row['gebco_gbif'])}, at the publisher's {m(row['gebco_publisher'])}"
     used = "the publisher's position is used" if row['result'] == 'original' else "GBIF's position is kept"
     if row['result'] == 'original' and row['south']:
         used += ' (south of the study area)'
     if row['decided_by'] == 'record':
-        return (f"{head}; {used} by the curator's decision for this record (the rule says: {row['rule']}; {evidence}; "
+        return (f"{head}; {used} by the curator's decision for this record (the rule says: {row['rule']}, {evidence}, "
                 f"GBIF/negated_coordinates_manual.xlsx, sheet records)")
     if row['rule'] != 'unclear':
-        return f"{head}; {used} ({row['rule']}: {evidence}; GBIF/negated_coordinates.py)"
+        return f"{head}; {used} ({row['rule']}: {evidence}, GBIF/negated_coordinates.py)"
     if row['decided']:
         return f"{head}; the depth and land check cannot tell ({evidence}); {used} by the curator's decision for the dataset (GBIF/negated_coordinates_manual.xlsx)"
     return f"{head}; the depth and land check cannot tell ({evidence}); GBIF's position is kept, uncertain (GBIF/negated_coordinates_manual.xlsx)"

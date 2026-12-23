@@ -73,6 +73,7 @@ COLUMNS = [
     "published", "relatedPublication", "relatedPublicationDOI",
 ]
 CHECKED_COLUMNS = ["DOI", "license", "bibliographicCitation"]  # a dataset without one of these goes to the manual file
+NOT_AN_ISSUE_WHEN_EMPTY = {"DOI"}  # user 2026-12-23: datasets without a DOI are accepted as they are (not listed in `issue`)
 # Final/datasets.xlsx: the user's columns first, in the user's order (2026-12-14), then the other columns.
 OUTPUT_COLUMNS = [
     "datasetKey", "datasetTitle", "DOI", "url", "license", "bibliographicCitation", "published", "numberOfRecords",
@@ -407,7 +408,8 @@ GBIF_DOI_PREFIX = "10.15468/"     # DOIs minted by GBIF
 REGISTRY_DOI_PREFIXES = ("10.17616/",)  # re3data: repositories, not datasets
 DATASET_TYPES = ("Dataset", "Collection")
 # Old PANGAEA datasets: DataCite (PANGAEA) gives CC-BY-3.0, GBIF CC-BY-4.0 (GBIF's 2016 import script, comment on
-# 107 of 108 GBIF records). "gbif" keeps GBIF's value, "datacite" takes PANGAEA's. USER TO DECIDE (asked 2026-12-11).
+# 107 of 108 GBIF records). "gbif" keeps GBIF's value, "datacite" takes PANGAEA's. User decision 2026-12-23: "gbif"
+# (SOURCE_ERRORS PG-4; the sources sheet of Final/datasets.xlsx names PANGAEA's value).
 PANGAEA_LICENSE_FROM = "gbif"
 MIN_TITLE_SEARCH_LENGTH = 40      # shorter titles (e.g. "CephBase") match unrelated records: suggestions only
 SUGGESTIONS = {}                  # datasetKey -> text, filled by datacite_title_match, shown in the manual file
@@ -1028,7 +1030,9 @@ def complete_datasets(datasets_df: pd.DataFrame, fetcher: Fetcher | None = None,
     for r in out_rows:
         key = r["datasetKey"]
         missing = [c for c in CHECKED_COLUMNS if is_empty(r[c])]
-        texts = ([f"no {', no '.join(missing)}"] if missing else []) + issues.get(key, []) + changed_auto.get(key, [])
+        # a missing DOI alone is no issue (user 2026-12-23): many datasets have none; datasetID then is the url
+        shown = [c for c in missing if c not in NOT_AN_ISSUE_WHEN_EMPTY]
+        texts = ([f"no {', no '.join(shown)}"] if shown else []) + issues.get(key, []) + changed_auto.get(key, [])
         if "DOI" in missing and r["relatedPublicationDOI"]:
             texts.append("only a publication DOI is known (relatedPublicationDOI)")
         if not is_empty(notes.get(key, {}).get("remove")):

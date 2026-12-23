@@ -209,9 +209,11 @@ def link_confidence(method):
 
 
 def _comment_parts(text):
+    """the comments of a flaggedComment: "; " separates them (as in Final/flag_categories.py); a ";" without a space
+    belongs to a comment (e.g. a quoted gear string)"""
     if not isinstance(text, str):
         return []
-    return [p.strip() for p in text.split(';') if p.strip()]
+    return [p.strip() for p in text.split('; ') if p.strip()]
 
 
 def pair_key(a, b):

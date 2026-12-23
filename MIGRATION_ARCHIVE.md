@@ -2074,3 +2074,160 @@ Text as it stood in MIGRATION.md; the "NOT committed" marks were out of date (gi
   compilation, Ungava Bay 1949: kept copy 4 m, the IML copy and "FRB ... Calanus Series" 12-13 m.
 - Canadian compilation (GBIF eaf9401e): 1,985 of 5,703 records have depth 0-0 m and no verbatimDepth; only 40 of them where GEBCO is deeper
   than 20 m (none deeper than 100 m), the rest at coastal positions: plausible shore collections, not logged as an error.
+
+### Decisions of 2026-12-23 and what was built (NOT committed)
+
+- OG-75 (CAS IZ, eventDate 0196-05-29): general rule in `Final/event_date.py`: a source ISO date with a year outside 1700 to the
+  current year (the limits of `Date/date.ipynb`) leaves `eventDate` empty, flagged. Tested on the step-23 input (only the 5 CAS records
+  change), then step 23 run for real at 15:26 (`logs/pipeline/2026-12-23_1526`; compare with the earlier final: only those 5 records).
+  Comment text later changed to "eventDate left empty: the source's date ... lies outside the years ..." (no "; " inside).
+- PANGAEA licence (PG-4): user keeps GBIF's value (`PANGAEA_LICENSE_FROM` = "gbif"). Biomass unit conversion: closed, source units in v2.
+- Megabenthos Greenland (OG-69): `areaSampled` without unit kept and flagged; Recovery `AREA_UNIT_UNKNOWN_NOTES` (OBIS 17493494 and GBIF
+  copy 47bfdc62) adds "probably m2 of seabed seen per video transect, one value per station"; flag set at the start of the log cell
+  (after every rule), label "area without unit flag" in `RECOVERY_SOURCES`. Only this dataset has areaSampled without unit (532 records).
+- Datasets without DOI accepted: `Final/dataset_metadata.py` `NOT_AN_ISSUE_WHEN_EMPTY` = {"DOI"}; the manual file's `issue` lists the
+  rest (licence conflicts, paper-only DOIs, CRITTERBASE user names) from the next step-23 run.
+- UAM dinosaur fossils (9a201e2f): item closed; the dataset decision `remove` applies at every harvest (0 records in the final file).
+- Country review (OG-23): `Filters/country_mismatch.py`, called at the end of step 13 after the taxon rules; region set `REGION`;
+  one row per gbifID in `Filters/country_mismatch_manual.xlsx`; remove also removes OBIS records with the same occurrenceID within
+  0.005 degrees; a decided record whose position changes gets its decision cleared; rows of records no longer in the data stay
+  (`inData` = no). Harvest of 2026-12-18: 85 records, 20 datasets, 6 with an OBIS copy; Claude's suggestions 72 remove, 11 keep,
+  2 check. Tested on a scratch file: 85 GBIF + 6 OBIS records removed; moved and gone records handled.
+- Flag categories: `Final/flag_categories.py` at the end of step 23 (after the eventDate flags); `flagCategories` = position, depth,
+  date, gear, taxonomy, abundance, biomass, area (order fixed, joined with "; "). Comments split at "; " outside brackets; 55 patterns
+  (decided_by claude) in `Final/flag_categories_manual.xlsx`, 16 of them "same as before" for pieces of comments that contain "; "
+  (e.g. "SOURCE_ERRORS OG-..." after "aphiaID corrected"). Final file of 2026-12-23: every flagged record (1,000,605) gets a category;
+  abundance 913,035, gear 49,456, depth 37,338, biomass 6,973, date 4,712, area 2,963, position 916, taxonomy 808. New comment texts:
+  added as auto rows when the words of `KEYWORDS` point to one category, else the step stops. Glossary, column_data_types,
+  column_mapping and README updated. Sample run passed (suggestions as decisions in the sample copy only).
+- Flowchart: boxes of steps 12-13 (country review) and 23 (flag categories, review badge) updated, figure redrawn; in the manuscript as
+  Figure 2 after "Data filtering" (user: manuscript, not supplement); captions "Figure 6: b)" / "Figure 8: b)" -> 7 / 9; change log
+  rows 72 (flagCategories in the usage-note text) and 73 (the figure).
+- workflow.xlsx: user wants it reworked, later. Old files: after the v2 release delete the May harvests and `Zenodo upload_v1/`, keep
+  the December OBIS harvest until the next harvest.
+
+## Moved from MIGRATION.md (2026-12-23, user: keep it below ~12 KB)
+
+The sections below, word for word as they stood on 2026-12-23 before MIGRATION.md was shortened (current state, next, decisions in
+force with their dates and reasons, and the list for the git history rewrite). MIGRATION.md keeps compact versions.
+
+### Current state (2026-12-22)
+
+BENTH-MARC v2 (branch `v2`) carries the cleaning that a-b-h did after the fact; all migration steps are built. AU and GINR
+data must NOT be added to a-b-b. Committed up to 038c12f (2026-12-23 09:38: everything up to the runs of 2026-12-22 below, incl. the
+Date parser fix and OG-75). NOT committed: the work of 2026-12-23 (OG-75 rule; the decisions of 2026-12-23 below; flowchart in the
+manuscript), these notes, SOURCE_ERRORS. New files: `Filters/country_mismatch.py` + `_manual.xlsx`, `Final/flag_categories.py` + `_manual.xlsx`.
+Sample run 2026-12-23 (Claude's suggestions as decisions in the sample copy only): passed; differs from the sample of 2026-12-22 22:16 only by
+the country removals and the Greenland megabenthos copy kept (OBIS, most records, as in the real final).
+
+- `Final/` = run of 2026-12-22 (from step 9 at 22:22, then from step 14 at 23:07 for a Date parser fix; logs `logs/pipeline/2026-12-22_2222`,
+  `_2307`; step 23 again 2026-12-23 15:26 for OG-75, `_1526`: only those 5 records changed) on the harvests of 2026-12-18 (`HARVEST.md`): 2,801,207 records, 645 datasets, 75 columns (19:34 run: 2,801,374, 648;
+  -167 = the station duplicates decided on 2026-12-22 and station matches of OBIS/GBIF copies that now share the first year of a range).
+  Earlier runs and what changed: archive, end.
+
+### Next
+
+1. User: decide the 85 rows of `Filters/country_mismatch_manual.xlsx` (Claude's view in `suggestion`: 72 remove, 11 keep, 2 check) and
+   look over `Final/flag_categories_manual.xlsx` (55 patterns, `decided_by` = claude). Then the real run from step 13 (country review 13,
+   area flag 16, flagCategories 23; not run for real yet), then commit.
+2. `workflow.xlsx` = the one full description for a new person (sheets Setup, Steps, Files, Assumptions). User 2026-12-23: to be
+   reworked, later; add the new stops of steps 13 and 23 then. Edit it cell by cell (no build script).
+3. Manuscript revision (review process): text in `Manuscript/data_paper_manuscript.ipynb`; figures and numbers in
+   `Manuscript/manuscript_figures.ipynb` (run it first). Change log for the editor: `Manuscript/manuscript_change_log.xlsx`.
+   `BENTH-MARC_original_version.docx` = submitted version: never edit. The user moves the edits of `BENTH-MARC_edited.docx` by hand.
+   To do: REMIND the user to tell readers in the usage notes to look at `flaggedComment` and `flagCategories` (change log row 72); Methods on deduplication describes the
+   old rule (draft of the new paragraph: `Manuscript/draft_methods_deduplication.md`, 2026-12-21; the reviewer reply's numbers changed too);
+   56,102,941 downloaded records is the May harvest; submitted gear 89.8 % was wrong (empty text counted);
+   `Manuscript/draft_counts_density_biomass.md`. Pipeline flowchart in the manuscript (user 2026-12-23): Figure 2 after "Data filtering"
+   (change log row 73; later figures +1): `Manuscript/pipeline_flowchart.py` -> `Figures/pipeline_flowchart.*`; update its boxes when steps change.
+4. The open items below.
+
+### Decisions in force (user)
+
+- Gear: `gearCategory` from `Gear/gear_categories_manual.xlsx`; the source's category only where the file has none; uncertain
+  categories flagged. `dredge/sledge` is one category.
+- Subspecies keep their identified rank; `specificEpithet` is filled at species rank and below, empty above.
+- Species complexes are reduced to the genus.
+- Absences are removed with a log. Biomass 0 is never an absence (probably below weighing precision). Colonial taxa with a zero
+  in every record of a dataset are kept. Kept zeros are flagged.
+- Phylum/class-only records (Arthropoda, Mollusca, Annelida, Cnidaria, Chordata, Tardigrada, Copepoda): only from accepted datasets.
+- Parasites are removed, also fish leeches (Piscicolidae). Not removed by rule: Benthimermithidae, Mermithidae, Pasiphaeidae,
+  Gennadas (functional groups still follow WoRMS).
+- Jellyfish with a benthic polyp: taxa recorded mainly as medusae are removed (Scyphozoa, Cubozoa), because the record shows a
+  drifting animal, not one on the seabed; names used for the polyp are kept (*Stephanoscyphistoma*). Medusa-dominated hydrozoan
+  genera go by ORIGINAL name first (`Filters/hydroid_names_manual.xlsx`): hydroid = kept everywhere, medusa = removed from
+  plankton-type datasets and trawls (step 17), both = per dataset. Step 13 adds new names and stops.
+- Source biomass units are kept. OBIS/GBIF copies win over CRITTERBASE for the unit. The CRITTERBASE Gear-sheet area is never used.
+- OBIS MoF rows without `level`: occurrence level if they have an occurrenceID, else event level.
+- Deduplication: the copy with the most records is kept and filled from the others (`filledFromDuplicate`); pairs matching
+  < 90 % need a decision; a curator `keep` overrides. Stations: most records kept, paired one to one; contradicting and weakly
+  supported undated stations stay until decided.
+- Dataset table: DOI = the dataset's own, not a paper's; OBIS datasets never get the DOI GBIF mints; license as SPDX code.
+- Per record: `datasetID` = the dataset's DOI, else its url; `license` = the stricter of record and dataset; `rightsHolder` =
+  the record's, else the dataset's; `bibliographicCitation` = always the dataset's.
+- PANGAEA: six datasets with fossil ostracods from sediment cores are removed (decision = remove; SOURCE_ERRORS PG-6). PANGAEA depths below 20 % of
+  `gebcoDepth` (GEBCO deeper than 20 m) are kept and flagged in step 21, probably depths in the sediment (PG-5).
+- `verbatimDepth` holds only the publisher's own text. OGSL positions need no land check.
+- One shared conda env for both repos. GEBCO 2026, study area only, `gebcoDepth` overwritten. Keep the 2013 LME boundaries.
+- Depths are never filled from GEBCO (user 2026-12-21); GEBCO only checks and flags. A depth of 0 m that stands for a missing depth is
+  emptied and flagged (record corrections; RSMP, user 2026-12-22).
+- ArcOD plankton (P) and sea-ice (I) collections are removed in every dataset, also inside bundles (user 2026-12-21, OG-68).
+- User 2026-12-22: minimum depth = -maximum is one depth: both = maximum, flagged (step 9, OG-72). Text "NA" emptied in `footprintWKT`,
+  `eventRemarks`, `identificationQualifier` (step 9, OG-73). Date range over several years: `year` = first year, flagged with the range
+  (step 14; OBIS gave the middle year, GBIF none). `basisOfRecord` as Darwin Core terms (step 23).
+- User 2026-12-23: a source date with a year before 1700 or after the current year (limits of step 14) leaves `eventDate` empty,
+  flagged (step 23, `Final/event_date.py`; OG-75). GBIF records with COUNTRY_COORDINATE_MISMATCH and a country outside the region:
+  curator decides per record (step 13, `Filters/country_mismatch.py`; remove also removes OBIS copies at the same position; OG-23).
+  `flagCategories` from `flaggedComment` (step 23, `Final/flag_categories.py`). areaSampled without unit kept and flagged (Recovery,
+  Megabenthos Greenland, OG-69). PANGAEA licence: GBIF's value (PG-4). Datasets without a DOI are accepted (no `issue` in the metadata
+  file). Biomass: source units also in v2 (closed).
+
+### Git history rewrite (open items, as of 2026-12-23)
+
+**Git history rewrite: LAST, when the manuscript and everything else are ready and committed, before the v2 release. Remind the
+user then.** Steps: archive, "Git history rewrite".
+- Out of the public history: Vedenin 2015/2022 (permission will not be asked), the Person emails, the old GBIF password (already
+  changed), old versions of these notes (pushed in 256dbc1 and later), and `LME_boundaries_2014/LME_2013_*` (no license found)
+  unless PAME gives permission; a-b-h's history was not checked for them.
+- Also old versions with e-mail addresses (seven json and xlsx files, listed in the archive; cleaned 2026-12-17).
+- Same time: the Zenodo v1 file also holds the two datasets (user to decide).
+
+### Release checklist and old files (as of 2026-12-23)
+
+At release: README (numbers, OGSL source sentence, harvest DOIs, GEBCO 2026 citation), glossary coverage %, manuscript (OGSL now
+the public Darwin Core export, box cores, assumed 0.125 m2, doi 10.26071/805a32b6-347b-49e0); answers of UiT, Bodil Bluhm and
+Jannik Schnier on license and citation; DataCite IsDerivedFrom links for all source datasets + GBIF derived dataset; software
+DOI; new Zenodo version.
+
+- Old files (user 2026-12-23): after the v2 release delete `*/harvest_2026-05/` and `Zenodo upload_v1/` (check it against Zenodo v1 first);
+  keep `OBIS/harvest_2026-12-12/` until the next harvest (a-b-h Recovery reads it). Not decided: `CB/original_with_Vedenin.xlsx`,
+  `Version1/Archambault_*.csv`, `Review_2026-12-17/` (archive, "Clean-up of old files").
+
+- a-b-b's low-resolution file says keep / remove since 2026-12-22 (was accept / reject); a-b-h's code works unchanged, only its texts in
+  `Filters/filters.ipynb` ("not accepted") use the old word.
+
+### No "; " inside one flag comment (user 2026-12-23, NOT committed)
+
+User 2026-12-23: the category "same as before" in `Final/flag_categories_manual.xlsx` was hard to understand. It existed because 16
+kinds of comment held a "; " themselves, so the split at "; " cut them in two. User: take the "; " out of the comments and rerun the
+whole pipeline. Done:
+- Texts changed to ", " / ": " / ", but" (meaning unchanged): OGSL box-core area (step 7); merge depth factor and min = -max depth
+  (9); Date Falk 1976 range (14); Recovery: Falk biomass, Fram 1985 extrapolated counts, OGSL box-core doubts, Bilyard & Carey /10,
+  Syomin multicorer area, SampleSize %, Soetaert percentages, CAISN Steensby, RACE haul factor, Norwegian offshore grab, PANGAEA
+  gear match, verbatimDepth comma by GEBCO (16); GBIF negated coordinates evidence (`GBIF/negated_coordinates.py`, run in 16);
+  `Final/event_date.py` reversed interval and next-year end (23).
+- Text from manual files or sources: "; " becomes ", " when it goes into a comment: `Corrections/record_corrections.py` (column
+  source, e.g. "...; SOURCE_ERRORS OG-60"), `Corrections/record_removals.py` (reason), merge AphiaID file flaggedComment,
+  Recovery `observedindividualcount_manual.xlsx` flaggedComment (the user's files are unchanged), Gear `comment_for` (gear strings
+  such as 'Tanner-Blish sounding machine; 9 foot Albatross-Blake' and multi-gear categories such as 'other; trawl'). A ";" without
+  a space (e.g. 'Collection Method: submersible;Net/Gear/Trap: ...') stays: it cannot split.
+- `Final/flag_categories.py`: plain split at "; " (no bracket rule), no "same as before". `Deduplicate/dedup_fill.py`
+  `_comment_parts` split at every ";" and joined with "; ": it broke quoted gear strings and could carry half a comment from a
+  copy; now splits at "; " like step 23.
+- `Final/flag_categories_manual.xlsx`: 19 rows deleted (the 16 "same as before" rows and 3 rows that only matched second halves:
+  'the dataset gives no date', 'all densities of the core are whole animals', "trawl of gear '"); 36 rows left. Copy of the old
+  file only in the session scratchpad.
+- Test on the real final file (comments rewritten as the new code writes them): 862 distinct comments, 550 rewritten; categories
+  identical for all; no new pattern rows needed.
+- Not changed: "; " in labels, descriptions, prints and between separate comments (e.g. "GBIF changed the sign ...; GBIF's position
+  is kept (...)" = two comments); Date's "keep 1927; 1937 ..." is printed only.

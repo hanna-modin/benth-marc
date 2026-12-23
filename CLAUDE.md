@@ -53,7 +53,8 @@ run by the runner around steps 10-13, appends the new rows itself and decides wh
 `Filters/taxon_filter_check.py` (since 2026-12-16: compares the taxon filter with WoRMS functional groups,
 environment, isExtinct, parasitism; removes nothing; stops on undecided rows of `Filters/taxon_filter_manual.xlsx`; tables in
 `Filters/logs/taxon_filter_check.xlsx`; `Filters/taxon_removals_manual.xlsx` is also the list of the harvests: rules with `harvest` = x) →
-`Filters/filters.ipynb` (taxonomy from the accepted taxon's own row, specificEpithet; writes
+`Filters/filters.ipynb` (taxonomy from the accepted taxon's own row, specificEpithet; after the taxon rules, since 2026-12-23, GBIF records
+whose country does not fit their position: `Filters/country_mismatch.py`, stops on undecided rows of `Filters/country_mismatch_manual.xlsx`; writes
 `Filters/merged_all_filtered.parquet`; the low-resolution + medusa filters moved to the gear step on 2026-12-18; plankton-type datasets: screen only,
 `Filters/plankton_review.py` -> `Filters/plankton_manual.xlsx`, removals done as decision = remove in the dataset file, no step reads it) → `Date/date.ipynb` (since
 2026-12-10, ported from a-b-h: fills year/day/month, dateSource → `Date/merged_all_dated.parquet`) → `GEBCO/gebco_download.py` (since 2026-12-13: GEBCO grid of the study area, 49-90 N,
@@ -69,7 +70,8 @@ column written by OBIS.ipynb/GBIF.ipynb; OBIS datasetTitle = the dataset list's 
 groups, largest kept and filled from the others, `filledFromDuplicate`, `Deduplicate/dedup_fill.py`;
 pairs matching < 90 % decided (keyed by the two copies; name-only pairs < 5 % = not a duplicate) in `Deduplicate/duplicate_pairs_manual.xlsx` (`copy_pairs_manual.xlsx` until 2026-12-22) (sheet `titles`: curator `keep` + `keep_why` overrides the largest copy, `kept_because`; sheet `extra_pairs`, since 2026-12-15: copies whose names differ, e.g. MAREANO OBIS/GBIF); then the station taxon-list stage (`Deduplicate/dedup_stations.py`, since 2026-12-15: station with the most records kept, records paired one to one, contradicting and weakly supported undated stations are kept until decided in `Deduplicate/station_duplicates_manual.xlsx`); removed records are listed in column `duplicateRecords`, `Final/duplicates.parquet` and, per dataset, `duplicateDatasets` (`Final/duplicates.py`)) →
 `LME_boundaries_2014/lme.ipynb` → `GEBCO/GEBCO.ipynb` (gebcoDepth from that grid; since 2026-12-13 OVERWRITES gebcoDepth;
-the two GEBCO steps replaced `GEBCO/GEBCO_prep.ipynb`) → `Geo/geo.ipynb` → `Final/final.ipynb`.
+the two GEBCO steps replaced `GEBCO/GEBCO_prep.ipynb`) → `Geo/geo.ipynb` → `Final/final.ipynb` (since 2026-12-23 also `flagCategories`:
+`Final/flag_categories.py`, patterns in `Final/flag_categories_manual.xlsx`, stops on a new comment its words do not settle).
 
 ## New harvests (2026-12)
 

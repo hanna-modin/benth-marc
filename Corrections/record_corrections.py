@@ -67,10 +67,11 @@ def _empties(row):
 
 
 def correction_comment(row):
-    """The flaggedComment text of one correction row."""
+    """The flaggedComment text of one correction row. One comment: "; " separates the comments in flaggedComment
+    (Final/flag_categories.py splits there), so a "; " in the row's texts becomes ", "."""
     new = "empty" if _empties(row) else row["new_value"]
     return (f"{row['column']} corrected from {row['old_value']} to {new}: {row['source']} "
-            f"(curator's decision, {MANUAL_PATH.as_posix()})")
+            f"(curator's decision, {MANUAL_PATH.as_posix()})").replace("; ", ", ")
 
 
 def read_corrections(path=MANUAL_PATH):

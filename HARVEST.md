@@ -77,10 +77,6 @@ They are independent and can run at the same time. Then `python run_pipeline.py 
 
 ## Open, for the next harvest
 
-- Decide on the UAM
-  dinosaur fossils (9a201e2f, 5,054 records).
-- Review list for GBIF records with COUNTRY_COORDINATE_MISMATCH (user: remember this; not an automatic rule; SOURCE_ERRORS OG-23;
-  design in the archive, "State and to-do" item 8).
 - OBIS MoF rows fell from 4.57 M (May) to 1.44 M: unexplained; needs the user's backup of the May `mof_OBIS.parquet`.
 - `worms_refresh_apply.py` updates the nomenclature file only; changed functional groups of known taxa are still typed by hand.
 - README (checked 2026-12-15, NOT done): document COL XR; line 21 still has the two May DOIs, replace with the new ones above.
