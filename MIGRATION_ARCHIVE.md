@@ -2284,3 +2284,48 @@ without "; ". Compared with the final of 2026-12-22/23 (`tests/compare_parquet.p
   and styles kept). low_resolution_review.py run once: same 185 datasets, decisions/exceptions/notes and names unchanged;
   gear_from and the four a-b-h columns gone; counts now from the run of 2026-12-23 (low-resolution records 10,302 -> 4,654,
   Arctic Ocean Diversity 3,342 -> 1 after the ArcOD removal).
+  Sample run after the code clean-up (manual files of before the rewording; the reworded columns are read by no
+  step): passed, 520,224 records, 76 columns, identical to the sample run before.
+
+### Taxon filter: false-inclusion / exclusion rates (reviewer question, 2026-12-23 night; NOT committed)
+
+- Reviewer: "What are the estimated false-inclusion and false-exclusion rates after taxonomic filtering?" Change log row 74;
+  draft reply + Technical validation paragraph: `Manuscript/draft_reply_taxon_filter_rates.md`.
+- Comparison with WoRMS (from `Filters/logs/taxon_filter_check.xlsx`, run of 2026-12-23): final file 97.34 % of records in
+  WoRMS-benthic taxa, 2.65 % (74,310 records, 737 taxa) no habitat information, 63 records (8 taxa) a WoRMS reason to remove
+  (kept by curator decision; doubts noted for Planaria, Actinulida, Coloephora levinseni). Merged data: 73,641 records (2,078
+  taxa) removed, of which 2,897 (127 taxa, 0.07 % of WoRMS-benthic records) WoRMS-benthic. OBIS harvest: 756,534 records (668
+  taxa) left out, 81 (3 taxa) WoRMS-benthic. 138 disagreements, 137 decided singly; the one without a single decision is
+  Laminariocolax aecidioides (brown alga, removed by keep_phyla), now in the audit. The `solved` sheet of
+  taxon_filter_manual.xlsx shows 44 taxa (problems 3 and 4, no decision remove) that the review moved to kept (37 in the final
+  file): used in the draft as "corrected"; inferred from the sheet, user to confirm.
+- New `Filters/taxon_filter_audit.py` (not a pipeline step): groups = outcome x WoRMS verdict; disagreements count as reviewed
+  (decided singly: review/solved sheets, nomenclature decided_by = curator or curator remove, kept_by_decision; the old keep rows
+  of before 2026-12-17 do NOT count). Other groups: random taxa + records drawn with replacement (sizes in GROUPS: 60/60 kept
+  benthic, 80/80 kept no info, 40/40 removed agrees, 30/30 removed no info, 30/30 OBIS harvest), seed 20261223. Estimates:
+  mixed/unclear = right (lower) / wrong (upper); Jeffreys per group, combined by simulation; false exclusion relative to the
+  benthic records at the merge. `Filters/taxon_filter_audit_manual.xlsx` built (397 taxa, random order, hidden sheet `sample`;
+  matches `!*_manual.xlsx`, so tracked once added). Tested on scratch copies with simulated verdicts (half done, all done,
+  rebuild and redraw keep verdicts, whole-group and unreviewed-disagreement paths).
+- `Manuscript/manuscript_figures.ipynb`: 2 cells before the save cell (comparison table, audit progress; numbers
+  `taxfilter_*`, and `taxfilter_audit_*` only once the audit is finished). Papermill run with FIG_DIR/NUMBERS_FILE in scratch:
+  all 44 cells ran, 58 numbers (32 + 26). The repo's Figures/ and manuscript_numbers.json not rewritten.
+- 2026-12-25, user: the 44 corrected taxa confirmed; Foraminifera removed because they are not metazoans, and BENTH-MARC holds
+  metazoans only (in Decisions in force; the 36 Foraminifera rows of validated_nomenclature_manual.xlsx have no note column,
+  so the reason is not in that file). Audit reason "not an animal" -> "not a metazoan".
+- 2026-12-25: draw made extendable: own random stream per group and kind of draw (seed, crc32 of the group name, kind), taxa =
+  first n of a fixed permutation, records = first n of a fixed sequence, draws numbered per kind. Tested: raising one size
+  keeps all earlier draws and changes no other group. The audit file of 2026-12-23 (no entries) replaced by a new build: 394
+  taxa (old file in the session scratchpad). Cost of more draws from "kept, WoRMS benthic" (zero-error 95 % bound): 60 records
+  4.1 %, 100 2.5 % (+35 taxa), 150 1.7 % (+77), 200 1.2 % (+115), 300 0.8 % (+189).
+- 2026-12-25, user: 150 records from "kept, WoRMS benthic" (GROUPS 60/150). build --redraw kept all 481 earlier draws and the
+  394 rows, added 77 taxa; then, with no entries yet, the file was built fresh so all 471 rows are shuffled together (same
+  sample: 571 draws; the 77 new taxa spread over rows 1-469). Earlier files in the session scratchpad.
+- 2026-12-25, blank taxon names (raised in another chat for row 378 = *Augaptilus polaris* of the file of 2026-12-23): not in the
+  audit file of 471 (not drawn), but the cause stays. taxon_filter_check.py takes valid_name (lines 561, 582, 632), and WoRMS gives
+  none for 3 taxa of the check tables: 833070 *A. polaris* (nomen nudum; OBIS harvest), 1584794 *Epomidiostomum* (accepted
+  without valid_AphiaID, WO-4) and 152258 (deleted; "Euchone chiade", OG-76). 152258 is a real false exclusion: gbif_aphiaid.py
+  keeps a publisher id with status deleted (not in LSID_SKIP_STATUS), so the taxon has no phylum and keep_phyla removes its 10
+  records. GBIF matches it to *Euchone* (129528, Sabellidae). Also found: OG-77 (T-3 zooplankton, *Calanus hyperboreus* with the id
+  of *A. polaris*). Proposed, not decided: name fallback (valid_name, else scientificname, else the name in the data) in the
+  check and the audit script; "deleted" in LSID_SKIP_STATUS (rerun from step 8).

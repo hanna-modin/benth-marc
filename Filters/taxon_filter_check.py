@@ -225,6 +225,23 @@ def number(value):
     return None if pd.isna(value) else int(value)
 
 
+def taxon_name(taxon, data_name=None):
+    """Name of a taxon in the tables (not used to route it): WoRMS's accepted name; else the record's own name, with its status
+    when it is not accepted (e.g. a nomen nudum, or an accepted record without valid_name); else, for an id that WoRMS deleted,
+    the name in the data. Until 2026-12-25 only valid_name was used and such rows had no name (SOURCE_ERRORS OG-76, OG-77, WO-4)."""
+    def text(value):
+        return value.strip() if isinstance(value, str) and value.strip() else None
+    status = text(taxon.get("status"))
+    if text(taxon.get("valid_name")):
+        return text(taxon.get("valid_name"))
+    if text(taxon.get("scientificname")):
+        name = text(taxon.get("scientificname"))
+        return name if status in (None, "accepted") else f"{name} ({status})"
+    if text(data_name):
+        return f"{text(data_name)} ({status or 'no WoRMS record'}, name in the data)"
+    return None
+
+
 # ---------------------------------------------------------------- verdict and filter route of one taxon
 def verdict(taxon, groups, parasitic):
     """(reasons to remove, 'benthic' / 'remove' / 'no information') from the WoRMS fields; see the module text."""
@@ -364,7 +381,8 @@ def obis_excluded_taxa(rules, exceptions):
         per_rule.update({(rank, name): int(n) for name, n in values[hit].value_counts().items()})
         new = hit & excluded.eq("")
         excluded[new] = rank + " " + values[new].astype("object")
-    taxa = raw.assign(excluded_by=excluded)[excluded.ne("") & ~raw["class"].isin(NOT_TARGET_CLASSES)].groupby(["aphiaID", "excluded_by"]).size().rename("records").reset_index()
+    taxa = (raw.assign(excluded_by=excluded)[excluded.ne("") & ~raw["class"].isin(NOT_TARGET_CLASSES)].groupby(["aphiaID", "excluded_by"])
+            .agg(records=("id", "size"), data_name=("scientificName", "first")).reset_index())
     return per_rule, taxa
 
 
@@ -557,8 +575,8 @@ def main():
         reasons, result = verdict(taxon, text, parasitic)
         return reasons, result, evidence(taxon, text, parasitic)
 
-    def add(problem, aphia_id, taxon, records, where, reason, text, why):
-        problems.append({"problem": problem, "rank": str(taxon.get("rank") or ""), "name": taxon.get("valid_name"),
+    def add(problem, aphia_id, taxon, records, where, reason, text, why, name=None):
+        problems.append({"problem": problem, "rank": str(taxon.get("rank") or ""), "name": name or taxon_name(taxon),
                          "AphiaID": aphia_id, "phylum": taxon.get("phylum"), "class": taxon.get("class"), "records": records,
                          "problem_text": why, "where": where, "reason_on_file": reason, "worms": text})
 
@@ -570,24 +588,35 @@ def main():
     data = pd.DataFrame({"aphiaID": ids.index, "records": ids.to_numpy()})
     data["removed_id"] = data["aphiaID"].isin(taxon_filter.nomenclature_x)  # this list works on the id of the record
     data["valid"] = data["aphiaID"].map(valid)
+    # the name in the data, only for taxa that WoRMS gives no name at all (deleted ids)
+    no_name = accepted["valid_name"].isna()
+    if "scientificname" in accepted:
+        no_name &= accepted["scientificname"].isna()
+    record_ids = set(data.loc[data["valid"].isin(accepted.index[no_name]), "aphiaID"])
+    data_names = {}
+    if record_ids:
+        names = pd.read_parquet(MERGED, columns=["aphiaID", "verbatimScientificName"]).dropna()
+        names = names[pd.to_numeric(names["aphiaID"], errors="coerce").isin(record_ids)]
+        data_names = names.drop_duplicates("aphiaID").set_index("aphiaID")["verbatimScientificName"].to_dict()
     in_data = []
     for (aphia_id, _), part in data.dropna(subset=["valid"]).groupby(["valid", "removed_id"]):
         aphia_id, records = int(aphia_id), int(part["records"].sum())
         taxon = {k: (None if pd.isna(v) else v) for k, v in accepted.loc[aphia_id].items()}
+        name = taxon_name(taxon, next((data_names[i] for i in part["aphiaID"] if i in data_names), None))
         where, reason = taxon_filter.route(aphia_id, taxon, part["aphiaID"])
         reasons, result, text = describe(aphia_id, taxon)
         decided = taxon_filter.kept_by_decision(aphia_id, taxon)
         if not decided and str(taxon.get("valid_name")) in taxon_filter.low_res:
             decided = "decided per dataset (low_resolution_manual.xlsx)"
-        in_data.append({"AphiaID": aphia_id, "name": taxon.get("valid_name"), "rank": taxon.get("rank"), "phylum": taxon.get("phylum"),
+        in_data.append({"AphiaID": aphia_id, "name": name, "rank": taxon.get("rank"), "phylum": taxon.get("phylum"),
                         "class": taxon.get("class"), "records": records, "removed_by": where, "reason_on_file": reason,
                         "worms_verdict": ", ".join(reasons) or result, "worms": text, "kept_by_decision": decided})
         if not decided and aphia_id in taxon_filter.decided_singly:
             decided = "decided in validated_nomenclature_manual.xlsx"
         if not where and reasons and not decided:
-            add(P_KEPT, aphia_id, taxon, records, "", "", text, f"WoRMS: {', '.join(reasons)}")
+            add(P_KEPT, aphia_id, taxon, records, "", "", text, f"WoRMS: {', '.join(reasons)}", name)
         elif where and result == "benthic" and aphia_id not in taxon_filter.decided_singly and taxon.get("class") not in NOT_TARGET_CLASSES and taxon.get("phylum") in taxon_filter.phyla:
-            add(P_REMOVED, aphia_id, taxon, records, where, reason, text, "WoRMS: benthic, marine or brackish, not extinct, not parasitic")
+            add(P_REMOVED, aphia_id, taxon, records, where, reason, text, "WoRMS: benthic, marine or brackish, not extinct, not parasitic", name)
     in_data = pd.DataFrame(in_data).sort_values("records", ascending=False)
 
     # --- harvest exclusions = rules with harvest = x; WoRMS lookups for the rules and the taxa they exclude
@@ -596,7 +625,7 @@ def main():
     per_rule, excluded_taxa = obis_excluded_taxa(harvest_table[harvest_table["harvest"].eq("OBIS")], taxon_filter.exceptions)
     if per_rule is None:
         print("Raw OBIS files not found: records per excluded taxon and problem 4 are skipped")
-        excluded_taxa = pd.DataFrame(columns=["aphiaID", "excluded_by", "records"])
+        excluded_taxa = pd.DataFrame(columns=["aphiaID", "excluded_by", "records", "data_name"])
     else:
         obis = harvest_table["harvest"].eq("OBIS")
         harvest_table.loc[obis, "records"] = [per_rule.get(pair, 0) for pair in zip(harvest_table.loc[obis, "rank"], harvest_table.loc[obis, "name"])]
@@ -629,14 +658,15 @@ def main():
         reasons, result, text = describe(aphia_id, taxon)
         where, reason = taxon_filter.route(aphia_id, taxon)
         records, by = int(part["records"].sum()), "; ".join(part["excluded_by"])
-        rows.append({"AphiaID": aphia_id, "name": taxon.get("valid_name"), "rank": taxon.get("rank"), "phylum": taxon.get("phylum"),
+        name = taxon_name(taxon, part["data_name"].dropna().iloc[0] if part["data_name"].notna().any() else None)
+        rows.append({"AphiaID": aphia_id, "name": name, "rank": taxon.get("rank"), "phylum": taxon.get("phylum"),
                      "class": taxon.get("class"), "records": records, "excluded_by": by, "filter_removes_it_by": where,
                      "reason_on_file": reason, "worms_verdict": ", ".join(reasons) or result, "worms": text})
         if aphia_id in removed_rows:
             removed_rows[aphia_id]["where"] += f"; also excluded at the OBIS harvest ({by}, {records} records)"
         elif result == "benthic":
             add(P_EXCLUDED, aphia_id, taxon, records, f"OBIS {by}" + (f"; {where}" if where else ""), reason, text,
-                "WoRMS: benthic, marine or brackish, not extinct, not parasitic")
+                "WoRMS: benthic, marine or brackish, not extinct, not parasitic", name)
     obis_table = pd.DataFrame(rows)
     if len(obis_table):
         obis_table = obis_table.sort_values("records", ascending=False)

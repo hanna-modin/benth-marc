@@ -7,8 +7,11 @@ a log csv.
 
 Safe to rerun on its own output: a record whose value already equals new_value and whose flaggedComment already holds
 the correction's comment is skipped. The step stops if a row matches no record, or if a matched record holds neither
-old_value nor new_value (the source data changed: check the row). An empty new_value empties the value (since 2026-12-22,
-e.g. depth 0 m that stands for a missing depth).
+old_value nor new_value (the source data changed: check the row). A record that holds new_value without the comment is
+already right (the source or an earlier step gives that value now, e.g. GBIF/gbif_aphiaid.py since it skips deleted WoRMS
+ids, 2026-12-25): left as it is, not flagged, and named in the output. Such a row stays a guard: it corrects the value again
+if it comes back (user 2026-12-25: the two Dacrydium rows stay apply). An empty new_value
+empties the value (since 2026-12-22, e.g. depth 0 m that stands for a missing depth).
 
 Two steps use the file (column `step`; empty = merge):
 - `merge`: at the end of All_data/merge_all.ipynb, so that every later step (LME, GEBCO depth, land check,
@@ -175,13 +178,17 @@ def apply_record_corrections(data, path=MANUAL_PATH, log_path=LOG_PATH, step="me
         has_old = match & _same(data[column], row["old_value"])
         has_new = match & (data[column].isna() if _empties(row) else _same(data[column], row["new_value"]))
         done = has_new & data["flaggedComment"].fillna("").str.contains(comment, regex=False)
-        other = match & ~has_old & ~done
+        right = has_new & ~done
+        other = match & ~has_old & ~has_new
         if other.any():
             raise ValueError(f"{int(other.sum())} records of {dict(row[MATCH_COLUMNS])} hold neither old_value "
-                             f"{row['old_value']!r} nor the applied new_value in {column}: "
+                             f"{row['old_value']!r} nor new_value in {column}: "
                              f"{data.loc[other, column].unique()[:5].tolist()}. Check the correction row.")
         if done.any():
             print(f"already applied ({int(done.sum())} records): {row['datasetKey']} {where(row)} {column}")
+        if right.any():
+            print(f"already right before this correction, left as they are ({int(right.sum())} records): "
+                  f"{row['datasetKey']} {where(row)} {column} = {row['new_value']}")
         if not has_old.any():
             continue
         new_value = pd.NA if _empties(row) else row["new_value"]

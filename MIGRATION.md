@@ -11,16 +11,17 @@ this file), a-b-h = `C:\Users\hamod4691\Code\arctic-benthic-hotspots`. Paths wit
 ## Current state (2026-12-23)
 
 BENTH-MARC v2 (branch `v2`) carries the cleaning that a-b-h did after the fact; all migration steps are built. AU and GINR
-data must NOT be added to a-b-b. Committed up to a70ef30 (2026-12-23 18:04, all code of 2026-12-23). NOT committed: the outputs of
-the full run below (notebooks, files the steps rewrote), these notes. a70ef30 holds `Manuscript/~WRL0005.tmp` (Word temp file,
-10.6 MB) by mistake: untracked (staged, file kept on disk) and `~*` in `.gitignore`; out in the history rewrite.
+data must NOT be added to a-b-b. Committed up to 82f8ba7 (2026-12-23 21:06: the run below, workflow.xlsx Overview, a-b-h
+references removed from code and manual files). NOT committed: the archive note on that sample run; the taxon-filter audit
+(item 3: `Filters/taxon_filter_audit.py` + `_manual.xlsx`, 2 cells in `manuscript_figures.ipynb`, the draft). a70ef30 holds
+`Manuscript/~WRL0005.tmp` (Word temp file, 10.6 MB; untracked since, `~*` in `.gitignore`): out in the history rewrite.
 
 - `Final/` = full run of 2026-12-23 from step 3 on the harvests of 2026-12-18 (`HARVEST.md`; logs `logs/pipeline/2026-12-23_1824`):
   2,801,144 records, 641 datasets, 76 columns (`flagCategories` on every flagged record). Results: archive, end.
 
 ## Next
 
-1. User looks over `Final/flag_categories_manual.xlsx` (36 rows, all decided_by claude), then commit the run of 2026-12-23.
+1. User looks over `Final/flag_categories_manual.xlsx` (36 rows, all decided_by claude).
 2. `workflow.xlsx`: Sheet1 replaced by sheet `Overview` 2026-12-23 (phases and colours of the pipeline flowchart; user looks it
    over); steps 13 and 23 stops in Steps, Files, Assumptions; OG-75 in Assumptions. Records and minutes in Overview are from the
    run of 2026-12-23: update them after a release run (formulas do the rest). Flowchart phases or colours change: change
@@ -30,7 +31,9 @@ the full run below (notebooks, files the steps rewrote), these notes. a70ef30 ho
    version: never edit; the user moves the edits of `BENTH-MARC_edited.docx` by hand. To do: REMIND the user of the usage notes on
    `flaggedComment` + `flagCategories` (row 72); Methods on deduplication still describes the old rule (`Manuscript/draft_methods_deduplication.md`;
    reviewer reply numbers changed too); `Manuscript/draft_counts_density_biomass.md`; the rest: change log. Flowchart = Figure 2
-   (`Manuscript/pipeline_flowchart.py`; update its boxes when steps change).
+   (`Manuscript/pipeline_flowchart.py`; update its boxes when steps change). Reviewer: false-inclusion/exclusion rates of the
+   taxon filter (row 74): user does the blind audit `Filters/taxon_filter_audit_manual.xlsx` (471 taxa), then fills in
+   `Manuscript/draft_reply_taxon_filter_rates.md`.
 4. The open items below.
 
 ## Decisions in force (user)
@@ -39,7 +42,8 @@ Dates and reasons: archive, "Moved from MIGRATION.md (2026-12-23)" and later ent
 
 - Gear: `gearCategory` from `Gear/gear_categories_manual.xlsx` (the source's only where the file has none); uncertain ones flagged;
   `dredge/sledge` is one category.
-- Taxa: subspecies keep their rank; `specificEpithet` at species rank and below only; species complexes -> genus. Phylum/class-only
+- Taxa: metazoans only (Foraminifera removed, user 2026-12-25); subspecies keep their rank; `specificEpithet` at species rank and
+  below only; species complexes -> genus. Phylum/class-only
   records (Arthropoda, Mollusca, Annelida, Cnidaria, Chordata, Tardigrada, Copepoda) only from accepted datasets. Parasites removed,
   also Piscicolidae; not by rule: Benthimermithidae, Mermithidae, Pasiphaeidae, Gennadas (functional groups follow WoRMS).
 - Medusae: Scyphozoa/Cubozoa taxa recorded mainly as medusae removed, polyp names kept (*Stephanoscyphistoma*). Medusa-dominated
@@ -114,6 +118,8 @@ User decides:
 - Dataset metadata look-ups in `Final/datasets_metadata_manual.xlsx` (`MANUAL_LOOKUPS_2026-12-14.md`): licence conflicts first (9 + TUNU),
   then the 13 with only a paper's DOI and 5 CRITTERBASE user names. No DOI alone is accepted (user 2026-12-23).
 - MAREANO RP-sledge: `biomassType` stays empty until the publisher confirms wet weight (user asks IMR; SOURCE_ERRORS OG-46).
+- Deleted AphiaIDs (OG-76): "deleted" into `LSID_SKIP_STATUS` of `GBIF/gbif_aphiaid.py` (10 *Euchone* records back; rerun from
+  step 8)? Blank names in the taxon filter check (WoRMS gives no valid_name): fall back to scientificname? Archive, 2026-12-25.
 - Email to PAME (pame@pame.is) on the LME boundaries: permission, citation, which version.
 - Old files (user 2026-12-23): after the v2 release delete `*/harvest_2026-05/` and `Zenodo upload_v1/` (check it against Zenodo v1 first);
   keep `OBIS/harvest_2026-12-12/` until the next harvest (a-b-h Recovery reads it). Three more not decided (archive).

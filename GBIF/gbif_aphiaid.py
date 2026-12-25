@@ -8,7 +8,10 @@ Routes, per record, in this order:
 1. LSID: the publisher's WoRMS identifier in scientificNameID (urn:lsid:marinespecies.org:taxname:<AphiaID>, or a
    marinespecies.org URL with the id), else in taxonID (since 2026-12-20), read from the harvest file
    (GBIF/merged_GBIF.parquet, joined on gbifID = sourceID). The id is replaced by its valid_AphiaID (WoRMS AphiaRecordsByAphiaIDs).
+   Not used when the id or its valid id has a status in LSID_SKIP_STATUS (e.g. deleted, since 2026-12-25).
 2. Publisher's name (since 2026-12-20): verbatimScientificName looked up in WoRMS, used only for a record in the same phylum.
+   The id it leads to is not used when WoRMS has deleted it (checked by id since 2026-12-25: WoRMS's search by name gives some
+   deleted records as valid).
    GBIF often matches a name only to a higher group (Pista -> Terebellinae, Liljeborgia -> Arthropoda) or to a homonym
    (Thyasira gouldi -> T. tokunagai). Exact name first, then a close spelling (species names only). Names that WoRMS does not
    settle go to GBIF/publisher_names_manual.xlsx and this step stops until they are decided
@@ -18,13 +21,16 @@ Routes, per record, in this order:
    marine_only=false). Homonym-safe choice (as in gbifID_to_aphiaID.R since 2026-12-12): 1) accepted record in the
    record's phylum, 2) any record in that phylum, 3) an accepted record, 4) the first record; its valid_AphiaID.
 
+Records with a publisher's id that is not used are flagged (UNUSED_ID_FLAG, since 2026-12-25).
+
 LSID_FIRST (default True) puts the publisher's own identifier before the names. Records where the identifier and the names give
 an AphiaID that differ are listed in GBIF/gbif_aphiaid_conflicts.csv. Records left without an AphiaID go on to the
 manual file as before (All_data/merge_all.ipynb, GBIF/gbif_missing_aphiaID_manual.xlsx).
 
 Caches (in git; they only speed up reruns): GBIF/name_parser_cache.csv (name -> canonical names),
 GBIF/worms_name_cache.csv (canonical name + phylum -> chosen record; names without a WoRMS record are tried again after
-MISS_RETRY_DAYS, names for which the WoRMS call failed at the next run), GBIF/worms_aphiaid_cache.csv (AphiaID -> status, valid_AphiaID, phylum),
+MISS_RETRY_DAYS, names for which the WoRMS call failed at the next run), GBIF/worms_aphiaid_cache.csv (AphiaID -> status,
+valid_AphiaID, phylum; the publisher's ids, their valid ids and, since 2026-12-25, the ids from the publisher's names),
 GBIF/worms_publisher_name_cache.csv (publisher's name without author -> all its WoRMS records). Delete them to look
 everything up again (e.g. after a WoRMS update).
 
@@ -70,8 +76,12 @@ INFRA_MARKERS = {"var.", "f.", "forma", "subvar.", "subf."}   # WoRMS writes the
 PLACEHOLDERS = {"sp", "sp.", "spp", "spp.", "spec", "spec.", "indet", "indet."}   # "Loligo spec" -> "Loligo"
 # Publisher ids with these WoRMS statuses are not used (the name route decides): they lead to another taxon or nowhere
 # (checked 2026-12-12 on the May harvest: e.g. Themisto Goodsir 1842, a junior homonym, resolves to Siriella).
+# "deleted" since 2026-12-25: a deleted record has no name and no classification and points to itself or to another taxon
+# (152258 "Euchone chiade" to itself, so its 10 records had no phylum and the taxon filter removed them; 539405 "Dacrydium
+# vitreum" to Dacrydium viviparum, 46 records; SOURCE_ERRORS OG-76, OG-78). WoRMS's search by name can still give such a record
+# as "unaccepted" and valid: the id the publisher's name leads to is therefore checked by id too (by_id_check).
 LSID_SKIP_STATUS = {"junior homonym", "unreplaced junior homonym", "quarantined", "misapplication", "nomen nudum",
-                    "unavailable name", "not in WoRMS"}
+                    "unavailable name", "not in WoRMS", "deleted"}
 # Names without an exact WoRMS record: WoRMS taxamatch (AphiaRecordsByMatchNames), used only for these match types and
 # only for a record in the same phylum: exact (e.g. other author), exact_subgenus ("Aceroides latipes" = "Aceroides
 # (Aceroides) latipes"), near_1 (one letter, e.g. Gammaropsis sophia -> sophiae). Other types are logged, not used.
@@ -342,26 +352,29 @@ def name_route(pairs: pd.DataFrame, parser: pd.DataFrame, cache_path: Path) -> p
     return pd.DataFrame(out)
 
 
-def lsid_route(ids: list[int], cache_path: Path) -> pd.DataFrame:
-    """AphiaID from scientificNameID -> its valid AphiaID."""
-    cols = ["AphiaID", "scientificname", "status", "valid_AphiaID", "phylum", "retrieved"]
-    cache = read_cache(cache_path, cols)
-    # ids that WoRMS did not know are asked again after MISS_RETRY_DAYS
+def records_by_id(ids, cache_path: Path, what: str) -> pd.DataFrame:
+    """WoRMS's own record of each id (AphiaRecordsByAphiaIDs; cache: AphiaID, scientificname, status, valid_AphiaID, phylum,
+    retrieved). Ids that WoRMS did not know are asked again after MISS_RETRY_DAYS. -> the whole cache."""
+    cache = read_cache(cache_path, ["AphiaID", "scientificname", "status", "valid_AphiaID", "phylum", "retrieved"])
     retry_before = (dt.date.today() - dt.timedelta(days=MISS_RETRY_DAYS)).isoformat()
     cache = cache[~(cache["status"].eq("not in WoRMS") & (cache["retrieved"] < retry_before)).fillna(False)]
-    todo = sorted(set(map(str, ids)) - set(cache["AphiaID"].dropna()))
-    print(f"WoRMS by AphiaID: {len(ids) - len(todo):,} ids from the cache, {len(todo):,} to look up")
-    rows = fetch_ids(todo)
-    if rows:
-        cache = pd.concat([cache, pd.DataFrame(rows, dtype="string")], ignore_index=True)
+    ids = set(map(str, ids))
+    todo = sorted(ids - set(cache["AphiaID"].dropna()))
+    print(f"WoRMS by AphiaID, {what}: {len(ids) - len(todo):,} ids from the cache, {len(todo):,} to look up", flush=True)
+    for part in batches(todo, 20 * BATCH_WORMS):      # saved as it goes: a stop does not lose what was looked up
+        rows = fetch_ids(part)
+        if rows:
+            cache = pd.concat([cache, pd.DataFrame(rows, dtype="string")], ignore_index=True)
+            cache.to_csv(cache_path, index=False)
+    return cache
+
+
+def lsid_route(ids: list[int], cache_path: Path) -> pd.DataFrame:
+    """AphiaID from scientificNameID -> its valid AphiaID."""
+    cache = records_by_id(ids, cache_path, "publisher's ids")
     # the valid records the publisher ids point to (a synonym can point to a quarantined record)
     targets = cache.loc[cache["AphiaID"].isin(set(map(str, ids))), "valid_AphiaID"].dropna()
-    more = sorted(set(targets) - set(cache["AphiaID"].dropna()))
-    rows = fetch_ids(more)
-    if rows:
-        cache = pd.concat([cache, pd.DataFrame(rows, dtype="string")], ignore_index=True)
-    if len(todo) + len(more):
-        cache.to_csv(cache_path, index=False)
+    cache = records_by_id(targets, cache_path, "their valid ids")
     status = cache.set_index("AphiaID")["status"]
     c = cache[cache["AphiaID"].isin(set(map(str, ids)))].copy()
     c["lsid_id"] = c["AphiaID"].astype(int)
@@ -371,17 +384,78 @@ def lsid_route(ids: list[int], cache_path: Path) -> pd.DataFrame:
     c["aphiaID_lsid"] = pd.to_numeric(c["valid_AphiaID"], errors="coerce").astype("Int64")
     c.loc[c["status"].isin(LSID_SKIP_STATUS) | c["target_status"].isin(LSID_SKIP_STATUS) |
           c["target_status"].isna(), "aphiaID_lsid"] = pd.NA
-    return c.rename(columns={"scientificname": "lsid_name", "status": "lsid_status", "phylum": "lsid_phylum"})[
-        ["lsid_id", "aphiaID_lsid", "lsid_name", "lsid_status", "lsid_phylum"]]
+    return c.rename(columns={"scientificname": "lsid_name", "status": "lsid_status", "phylum": "lsid_phylum",
+                             "valid_AphiaID": "lsid_valid", "target_status": "lsid_valid_status"})[
+        ["lsid_id", "aphiaID_lsid", "lsid_name", "lsid_status", "lsid_phylum", "lsid_valid", "lsid_valid_status"]]
+
+
+# Records whose publisher's WoRMS id is not used are flagged (user 2026-12-25: until then only the step-8 log showed them, and the
+# flag of a correction disappeared when step 8 began to skip deleted ids, e.g. 46 Dacrydium vitreum, SOURCE_ERRORS OG-60).
+# The text before the id is the same for every reason (more than the 80 characters that Final/flag_categories.py takes for a
+# new pattern) and holds no "; ". Step 8 writes into its own input, so an earlier run's comment is replaced, not added again.
+UNUSED_ID_FLAG = "the publisher's WoRMS id (scientificNameID or taxonID) is not used for the AphiaID: "
+
+
+def unused_id_reason(row) -> str:
+    """Why the publisher's id was not used, from a row of lsid_route (empty fields: WoRMS did not answer for the id)."""
+    i, status, valid, valid_status = (row["lsid_id"], row.get("lsid_status"), row.get("lsid_valid"), row.get("lsid_valid_status"))
+    if pd.isna(status):
+        return f"{i}, WoRMS did not answer for it in this run"
+    if status == "not in WoRMS":
+        return f"{i} is not in WoRMS"
+    if status in LSID_SKIP_STATUS:
+        return f"{i} has status {status} in WoRMS"
+    if pd.isna(valid):
+        return f"{i} has no valid id in WoRMS"
+    if pd.isna(valid_status):
+        return f"{i} leads to {valid}, which WoRMS does not know"
+    return f"{i} leads to {valid}, status {valid_status} in WoRMS"
+
+
+def flag_unused_ids(df: pd.DataFrame, rec: pd.DataFrame) -> int:
+    """Puts the UNUSED_ID_FLAG comment on the records with a publisher's id that is not used (in place) -> number of records."""
+    comment = df["flaggedComment"].astype("string")
+    had = comment.str.contains(UNUSED_ID_FLAG, regex=False).fillna(False)
+    comment = (comment.str.replace(rf"(^|; ){re.escape(UNUSED_ID_FLAG)}[^;]*", "", regex=True)
+               .str.replace(r"^; ", "", regex=True).str.strip().replace("", pd.NA))
+    unused = (rec["lsid_id"].notna() & rec["aphiaID_lsid"].isna()).astype(bool)
+    new = pd.Series(pd.NA, index=df.index, dtype="string")
+    new[unused] = [UNUSED_ID_FLAG + unused_id_reason(r) for r in rec.loc[unused].to_dict("records")]
+    comment[unused] = (comment[unused] + "; " + new[unused]).fillna(new[unused])
+    touched = had | unused
+    df["flaggedComment"] = comment
+    df["flagged"] = df["flagged"].astype("boolean")
+    df.loc[touched, "flagged"] = comment[touched].notna()
+    return int(unused.sum())
 
 
 def fetch_ids(ids: list[str]) -> list[dict]:
+    """One row per id; ids for which WoRMS fails (HTTP 5xx or no answer, also on their own) get no row, so they are not cached
+    and are asked again at the next run, and are listed in WORMS_ERRORS (since 2026-12-25: a batch failed with HTTP 500)."""
+    def ask(chunk):
+        query = urllib.parse.urlencode([("aphiaids[]", i) for i in chunk])
+        try:
+            return {str(r["AphiaID"]): r for r in http_json(f"{WORMS}/AphiaRecordsByAphiaIDs?{query}", tries=3) or [] if r}, set()
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            if isinstance(e, urllib.error.HTTPError) and e.code < 500:
+                raise
+            if len(chunk) == 1:
+                print(f"  WoRMS AphiaRecordsByAphiaIDs: {e!r} for {chunk[0]}: not answered, not cached", flush=True)
+                _worms_failed.append({"endpoint": "AphiaRecordsByAphiaIDs", "name": chunk[0], "error": repr(e), "date": TODAY})
+                pd.DataFrame(_worms_failed).to_csv(WORMS_ERRORS, index=False)
+                if len(_worms_failed) > MAX_WORMS_FAILED:
+                    raise RuntimeError(f"More than {MAX_WORMS_FAILED} names or ids failed at WoRMS ({WORMS_ERRORS}): the server is "
+                                       "probably down or overloaded. Rerun later (what was looked up is cached).")
+                return {}, {chunk[0]}
+            half = len(chunk) // 2          # find the id the server fails on
+            (a, fa), (b, fb) = ask(chunk[:half]), ask(chunk[half:])
+            return {**a, **b}, fa | fb
     rows = []
     for chunk in batches(ids, BATCH_WORMS):
-        query = urllib.parse.urlencode([("aphiaids[]", i) for i in chunk])
-        result = http_json(f"{WORMS}/AphiaRecordsByAphiaIDs?{query}") or []
-        got = {str(r["AphiaID"]): r for r in result if r}
+        got, failed = ask(chunk)
         for i in chunk:
+            if i in failed:
+                continue
             r = got.get(i)
             rows.append({"AphiaID": i, "scientificname": r.get("scientificname") if r else None,
                          "status": r.get("status") if r else "not in WoRMS",
@@ -606,8 +680,34 @@ def choose_publisher(records: dict, canonical: str, phylum, text: str, gbif_id=N
     return best, why, everything if len(records.get("exact", [])) > 1 else ""
 
 
-def publisher_route(pairs: pd.DataFrame, parser: pd.DataFrame, cache_path: Path) -> pd.DataFrame:
-    """pairs: verbatimScientificName, phylum, scientificName (GBIF's match), acceptedScientificName, aphiaID_name, name_matched."""
+BY_ID_SKIP_STATUS = {"deleted"}
+
+
+def by_id_check(chosen: list, cache_path: Path) -> list:
+    """The records chosen by the publisher's name: not used when WoRMS's own record of the id or of its valid id
+    (AphiaRecordsByAphiaIDs) has a status in BY_ID_SKIP_STATUS (GBIF's result stays). WoRMS's search by name gives some deleted
+    records as unaccepted and valid (152258 "Euchone chiade", 2026-12-25; SOURCE_ERRORS OG-76). Only "deleted": the other
+    statuses of LSID_SKIP_STATUS were tested on 2026-12-25 and changed 5 records whose names lead to an unreplaced junior homonym
+    (e.g. Nucula minuta -> Nucula pusilla 506642, which then had no AphiaID at all); not decided, so the name route keeps them."""
+    skip = BY_ID_SKIP_STATUS
+    ids = {str(i) for x in chosen if x[0] for i in (x[0].get("AphiaID"), valid_id(x[0])) if i}
+    status = records_by_id(ids, cache_path, "ids from the publisher's names").drop_duplicates("AphiaID").set_index("AphiaID")["status"]
+    out = []
+    for best, why, others in chosen:
+        bad = [f"{i} {status.get(str(i))}" for i in dict.fromkeys((best.get("AphiaID"), valid_id(best)))
+               if i and status.get(str(i)) in skip] if best else []
+        out.append((None, f"by id in WoRMS: {', '.join(bad)}; GBIF's result stays", others or listed_record(best)) if bad
+                   else (best, why, others))
+    return out
+
+
+def listed_record(r: dict) -> str:
+    return f"{r.get('AphiaID')} {r.get('scientificname')} {r.get('authority') or ''} [{r.get('status')}] -> {valid_id(r)} {r.get('valid_name') or ''}"
+
+
+def publisher_route(pairs: pd.DataFrame, parser: pd.DataFrame, cache_path: Path, id_cache_path: Path) -> pd.DataFrame:
+    """pairs: verbatimScientificName, phylum, scientificName (GBIF's match), acceptedScientificName, aphiaID_name, name_matched.
+    id_cache_path: the cache of WoRMS records by id (records_by_id)."""
     cleaned = {n: clean_publisher_name(n) for n in pairs["verbatimScientificName"].dropna().unique()}
 
     def canonical(name):
@@ -651,6 +751,7 @@ def publisher_route(pairs: pd.DataFrame, parser: pd.DataFrame, cache_path: Path)
     chosen = [choose_publisher(found.get(c, {}), c, p, t, i, canonical(n) or "") if isinstance(c, str) else (None, w, "")
               for c, p, t, w, i, n in zip(out["pub_canonical"], out["phylum"], out["pub_text"], out["pub_rule"], out["aphiaID_name"],
                                           out["acceptedScientificName"])]
+    chosen = by_id_check(chosen, id_cache_path)
     out["pub_rule"] = [x[1] for x in chosen]
     out["pub_others"] = [x[2] for x in chosen]
     for i, (name, ph) in enumerate(zip(out["verbatimScientificName"], out["phylum"])):
@@ -727,7 +828,7 @@ def main(argv=None):
 
     df = pd.read_parquet(args.final)
     print(f"{args.final}: {len(df):,} records")
-    for col in ("sourceID", "datasetKey", "acceptedScientificName", "verbatimScientificName", "phylum"):
+    for col in ("sourceID", "datasetKey", "acceptedScientificName", "verbatimScientificName", "phylum", "flagged", "flaggedComment"):
         if col not in df.columns:
             sys.exit(f"Column {col} missing in {args.final}")
     harvest = pd.read_parquet(args.harvest, columns=["gbifID", "scientificNameID", "taxonID", "scientificName"])
@@ -782,7 +883,7 @@ def main(argv=None):
                            "phylum": phylum, "datasetKey": df["datasetKey"]})
     detail = pd.concat([detail, rec[["aphiaID_name", "name_matched", "name_rule"]]], axis=1)[need]
     by_pub = publisher_route(detail.drop_duplicates(pub_key).drop(columns="datasetKey").reset_index(drop=True), parser,
-                             cache_dir / "worms_publisher_name_cache.csv")
+                             cache_dir / "worms_publisher_name_cache.csv", cache_dir / "worms_aphiaid_cache.csv")
     index = detail.index
     detail = detail.merge(by_pub.drop(columns=["aphiaID_name", "name_matched", "name_rule"]), on=pub_key, how="left").set_axis(index)
     detail = apply_decisions(detail, Path(args.publisher_names))
@@ -806,6 +907,8 @@ def main(argv=None):
      .agg(records=("datasetKey", "size"), datasets=("datasetKey", "nunique")).reset_index().sort_values("records", ascending=False)
      .to_csv(log_dir / "gbif_aphiaid_publisher_names.csv", index=False))
     df["aphiaID"] = aphia.astype("Int64")
+    flagged = flag_unused_ids(df, rec)
+    print(f"records flagged because their publisher's WoRMS id is not used: {flagged:,}")
     out = args.output or args.final
     df.to_parquet(out, index=False)
 

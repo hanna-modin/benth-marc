@@ -986,7 +986,10 @@ OG-60. **Benthos of the White Sea - A database (GBIF 7e4c7911-9c46-46cf-8904-566
 - Evidence: the records; WoRMS (REST API, 2026-12-12 and 2026-12-20). GBIF marks the first with SCIENTIFIC_NAME_AND_ID_INCONSISTENT, the
   second with SCIENTIFIC_NAME_ID_NOT_FOUND. Not confirmed by the publishers: the variety *arctica* could be meant.
 - BENTH-MARC: the final file of 2026-12-18 has the 105 as *Yoldiella lenticula* and the 46 as *Dacrydium viviparum*. From the next run on corrected
-  to 141987 and 140449, also in the OBIS copy (`Corrections/record_corrections_manual.xlsx`, 2026-12-20).
+  to 141987 and 140449, also in the OBIS copy (`Corrections/record_corrections_manual.xlsx`, 2026-12-20). Since 2026-12-25
+  GBIF/gbif_aphiaid.py no longer uses deleted WoRMS ids (OG-76), so *D. vitreum* gets 140449 from the publisher's name already at step 8;
+  the two *Dacrydium* rows of the corrections file then find nothing to correct and stay apply as a guard (user 2026-12-25). The 46
+  records are no longer flagged (no value is changed; step 8's log shows id 539405, status deleted).
 - Status: not reported.
 
 OG-61. **WoRMS ids or names of a homonym in OBIS and GBIF datasets (found 2026-12-20).** (to check)
@@ -1248,6 +1251,50 @@ OG-75. **CAS Invertebrate Zoology (IZ) (GBIF 44bcde48-ac71-46f2-bf73-24fc3c008b6
   of Date/date.ipynb). The source's text stays in `verbatimDate`. Until then the final file had eventDate 0196-05-29, unflagged.
 - Status: not reported.
 
+OG-76. **Environmental Monitoring database (MOD) DNV (GBIF bed78790-cbec-44af-82af-fe78e9692287): "Euchone chiade" with a deleted
+AphiaID (found 2026-12-25).**
+- Records: 10 in the GBIF copy (merged data of the run of 2026-12-23), verbatimScientificName "Euchone chiade", scientificNameID
+  urn:lsid:marinespecies.org:taxname:152258. GBIF matches them to the genus *Euchone* Malmgren, 1866. Not in the OBIS raw download
+  of this dataset (OBIS e2c4a839-89b5-484f-a63c-df89c2f9f974).
+- Error: the name is not available and its AphiaID is deleted. WoRMS (REST API, 2026-12-25; record modified 2013-12-09): status
+  deleted, "At best a nomen nudum, but we cannot keep it as I could not find evidence that it has been published (in ICZN sense)
+  as a binominal anywhere. Perhaps stems from the thesis of Sabine Cochrane (not online). (Read, Geoff)". The genus *Euchone*
+  (AphiaID 129528, Sabellidae) is accepted.
+- BENTH-MARC: removed so far, as a side effect. GBIF/gbif_aphiaid.py uses the publisher's id when its status is "deleted" (that
+  status is not in LSID_SKIP_STATUS), so the records keep 152258, a taxon without a phylum, and the rule keep_phyla removes them.
+  A fix is proposed (2026-12-25), not decided.
+- Status: not reported.
+
+OG-77. **Zooplankton distribution in the Arctic Ocean based on samples collected at Ice Island T-3 in 1964 (OBIS
+7666cde7-83ef-4161-b0f1-798770d33ca0): *Calanus hyperboreus* given the AphiaID of a nomen nudum (found 2026-12-25).** (to check)
+- Records: all 9 records with originalScientificName "Calanus hyperboreus" have aphiaID / scientificNameID 833070 (*Augaptilus
+  polaris* Harding, 1967) instead of 104467 (*Calanus hyperboreus*); 1 more record is named *A. polaris* itself (OBIS raw download
+  of 2026-12-18, west; 149 records in the dataset, 1964-06-23/1964-09-08).
+- Error (suspected): wrong scientificNameID for *C. hyperboreus*. Also, *A. polaris* is a nomen nudum. WoRMS (REST API,
+  2026-12-25): "A. polaris was establish in his Master's Thesis, but never formally published"; no valid name.
+- BENTH-MARC: no effect (pelagic copepods, left out at the OBIS harvest by the rule order Calanoida). Its blank name showed up in
+  `Filters/taxon_filter_audit_manual.xlsx` of 2026-12-23 (the check takes WoRMS's valid_name).
+- Status: not reported.
+
+OG-78. **Offshore reference stations, Norwegian/Barents Sea (GBIF b92ae968-1714-401e-aff5-f08a7ded369b, doi 10.15468/mdt5md) and
+Offshore reference stations (Finnmark) (GBIF e456656a-43b1-4bdf-a6dc-64da6a6370ad, doi 10.15468/qpsewz): a deleted AphiaID for
+*Onchnesoma steenstrupii* (found 2026-12-25).** (to check)
+- Records: 147 and 55 (GBIF harvest of 2026-12-18), verbatimScientificName "Onchnesoma steenstrupi", scientificNameID
+  urn:lsid:marinespecies.org:taxname:136066. GBIF matches them to the subspecies *O. steenstrupii steenstrupii* (410742).
+- Error: 136066 is deleted in WoRMS (REST API, 2026-12-25; record modified 2012-05-30: "AphiaID resurrection"); it points to
+  *Onchnesoma steenstrupii* Koren & Danielssen, 1875 (424622, accepted). The epithet is also misspelt (steenstrupi).
+- BENTH-MARC: no effect: 424622 before and after 2026-12-25 (then from the publisher's name; GBIF/gbif_aphiaid.py skips deleted ids).
+- Status: not reported.
+
+OG-79. **Nematodes of the central Arctic Ocean (GBIF b448c33d-6374-471a-a8b6-cbf96c6ca89b, doi 10.15468/uynp6z): "Raracanthonchinae"
+with a deleted AphiaID (found 2026-12-25).** (to check)
+- Records: 1 (GBIF harvest of 2026-12-18), verbatimScientificName "Raracanthonchinae", scientificNameID
+  urn:lsid:marinespecies.org:taxname:2221. GBIF matches it to the family Cyatholaimidae (2163).
+- Error: a misspelling of Paracanthonchinae; 2221 is deleted in WoRMS (REST API, 2026-12-25; record modified 2015-02-25: "misspelling")
+  and points to Paracanthonchinae (582948, accepted).
+- BENTH-MARC: no effect: 582948 before and after 2026-12-25.
+- Status: not reported.
+
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 
 OS-1. **`acceptedNameUsageID` is the genus's AphiaID for four accepted species (found 2026-12-11).**
@@ -1322,6 +1369,14 @@ WO-3. ***Neptunea denselirata* (423556): a fossil species (WoRMS isExtinct = 1) 
   Iconography, Neptunea). The earlier claim here that it is a living Pacific whelk had no source and was wrong (2026-12-21).
 - BENTH-MARC: removed (user 2026-12-21): rule in `Filters/taxon_removals_manual.xlsx`, sheet remove. To be asked: IMR, whether the specimens were alive.
 - Status: not reported (question to IMR / MAREANO).
+
+WO-4. ***Epomidiostomum* (1584794): status accepted, but no valid_AphiaID and no valid_name** (found 2026-12-25).
+- Records: 1 at the merge (NMNH Extant Biology, "Epomidiostomum crami"; run of 2026-12-23).
+- Error: an accepted record should give itself as valid_AphiaID / valid_name. WoRMS REST API AphiaRecordByAphiaID/1584794
+  (2026-12-25; record modified 2024-01-19): status accepted, rank Genus, valid_AphiaID and valid_name null.
+- BENTH-MARC: no effect on the records (removed by the rule family Trichostrongylidae, parasites). Its name is blank in the tables
+  of `Filters/taxon_filter_check.py`, which take valid_name.
+- Status: not reported.
 
 ## LME boundaries (PAME / CAFF; abds@caff.is, pame@pame.is)
 
