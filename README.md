@@ -108,6 +108,10 @@ before running a step.
 
 The steps add new cases to the decision files by themselves, go on when nothing is undecided, and otherwise stop with instructions on
 screen. Only new positions for the land check stay in a separate file.
+Some steps also give a WARNING that does not stop the run: the runner shows it after the step and at the end, and keeps it in
+`logs/pipeline/<date_time>/warnings.txt`. Step 23 warns when a flag comment that records had in its last run is on no record
+now (`Final/flag_comments_disappeared.csv`): a flag disappears without a word when the step that wrote it no longer does, e.g.
+a correction that finds the value already right. Check that this is meant.
 
 | Step (number in `--list`) | What is new | What happens | What to do, then rerun with `--from` |
 |---|---|---|---|

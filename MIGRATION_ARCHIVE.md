@@ -2329,3 +2329,81 @@ without "; ". Compared with the final of 2026-12-22/23 (`tests/compare_parquet.p
   records. GBIF matches it to *Euchone* (129528, Sabellidae). Also found: OG-77 (T-3 zooplankton, *Calanus hyperboreus* with the id
   of *A. polaris*). Proposed, not decided: name fallback (valid_name, else scientificname, else the name in the data) in the
   check and the audit script; "deleted" in LSID_SKIP_STATUS (rerun from step 8).
+- 2026-12-25, user: "make both fixes and test them" (blank names, deleted AphiaIDs), then: Dacrydium correction rows stay apply;
+  flag every record whose publisher's WoRMS id step 8 does not use. Done, not committed:
+  - `Filters/taxon_filter_check.py`: `taxon_name()` for the name columns only (routing still by valid_name): valid_name, else
+    scientificname with its status, else the name in the data with the status. Scratch run (`--report-only`): only the 3 blank
+    names differ (152258 "Euchone chiade (deleted, name in the data)", 1584794 Epomidiostomum, 833070 "Augaptilus polaris (nomen
+    nudum)"); review/solved sheets identical. `Filters/taxon_filter_audit.py` fills blank names from older logs the same way.
+  - `GBIF/gbif_aphiaid.py`: "deleted" in LSID_SKIP_STATUS. Not enough alone: WoRMS's search by name gives 152258 as "unaccepted",
+    valid 152258, so the publisher's name route chose it again; `by_id_check()` now drops a pick whose id or valid id WoRMS gives as
+    deleted by id (BY_ID_SKIP_STATUS; the whole LSID_SKIP_STATUS was tried first and changed 5 more records whose names lead to an
+    unreplaced junior homonym, e.g. Nucula minuta -> no AphiaID: not decided, left out). `fetch_ids()` now halves a batch that
+    fails (a real HTTP 500 on 2026-12-25) and leaves failing ids uncached (WORMS_ERRORS); `records_by_id()` saves the cache as it
+    goes. First run looks up about 3,800 ids (8 min; cached after). New flag (`flag_unused_ids()`, UNUSED_ID_FLAG "the publisher's
+    WoRMS id (scientificNameID or taxonID) is not used for the AphiaID: <id> <reason>"); step 8 writes in place, so its earlier
+    comment is replaced. Scratch tests on GBIF/gbif_final.parquet (3,103,182 records): AphiaID differs for 56 records only (46
+    Dacrydium vitreum 140450 -> 140449, OG-60; 10 Euchone chiade 152258 -> 129528, OG-76), records without AphiaID unchanged
+    (52,053); 2,008 records flagged (965 deleted, 358 no valid id, 290 junior homonym, 231 quarantined, 98 unreplaced junior
+    homonym, 35 nomen nudum, 23 misapplication, 6 unavailable name, 2 leading to a nomen nudum); a second run on its own output
+    gives an identical file. 965 records have a deleted id, only 56 change: the others' names give the same id (OG-78, OG-79).
+  - `Corrections/record_corrections.py`: a record that already holds new_value without the comment no longer stops the merge
+    (the docstring said so; the code stopped): left as it is, named in the output. Without this, the two Dacrydium rows would have
+    stopped step 9. Unit tests: old, already right, mixed, rerun on its own output, other value (stops).
+  - workflow.xlsx Steps and Assumptions, step 8 (Flagged = yes). SOURCE_ERRORS: OG-60 note, OG-76 fixed, new OG-78, OG-79.
+  - `python tests/sample_run.py` PASSED (16 min, 520,224 records). Against the previous sample: only flagged (134),
+    flaggedComment (392) and flagCategories (346) differ, all from the new flag; the 46 Dacrydium records keep 140449, their
+    correction comment replaced by the step-8 one; step 23 added one auto row (taxonomy) to flag_categories_manual.xlsx.
+  - Learned: a flag that a correction row wrote disappears when an earlier step starts giving the right value. Nothing warned.
+- 2026-12-25, user: warning for disappearing flags. `Final/flag_categories.py` (step 23) keeps every comment with its records in
+  `Final/flag_comments_last_run.csv` (next to the manual file it is given; gitignored) and, at the next run, writes the comments
+  that records had and have no more to `Final/flag_comments_disappeared.csv` (kept until a run finds new ones) and calls
+  `review_stop.warn()`. New in `review_stop.py`: `warn()` (does not stop) writes to the file in BENTH_MARC_WARNINGS, which
+  `run_pipeline.py` sets to `logs/pipeline/<run>/warnings.txt` and shows after each step and at the end ("ALL DONE, WITH
+  WARNINGS"). Exact comment texts, not patterns: the Dacrydium comment fell under the pattern "aphiaID corrected from" (419
+  records). The list was started from the final file of 2026-12-23 (`python Final/flag_categories.py --save-last-run`, 828
+  comments), so the rerun from step 8 will warn about the Dacrydium comment (meant). Tests: unit (no list, same list, one gone,
+  rerun keeps the list, warnings file), add_flag_categories with a scratch manual file, and the runner in logs/sample_run with the
+  sample's comments of before the fix: step 23 showed the warning on screen with exactly that comment (46 records) and went on.
+  README (review loop), workflow.xlsx (Steps 23 outputs, Files: 2 rows) updated.
+
+### Moved from MIGRATION.md (2026-12-25)
+
+To keep MIGRATION.md below 12 KB; the text as it stood there:
+- Current state: "a70ef30 holds `Manuscript/~WRL0005.tmp` (Word temp file, 10.6 MB; untracked since, `~*` in `.gitignore`): out in
+  the history rewrite."
+- Next 2: "`workflow.xlsx`: Sheet1 replaced by sheet `Overview` 2026-12-23 (phases and colours of the pipeline flowchart; user looks
+  it over); steps 13 and 23 stops in Steps, Files, Assumptions; OG-75 in Assumptions. Records and minutes in Overview are from the
+  run of 2026-12-23: update them after a release run (formulas do the rest). Flowchart phases or colours change: change Overview
+  too. Edit cell by cell."
+- Next 3: "Manuscript revision: text in `Manuscript/data_paper_manuscript.ipynb`, figures and numbers in
+  `Manuscript/manuscript_figures.ipynb` (run it first); every change for the editor in `Manuscript/manuscript_change_log.xlsx`.
+  `BENTH-MARC_original_version.docx` = submitted version: never edit; the user moves the edits of `BENTH-MARC_edited.docx` by hand.
+  To do: REMIND the user of the usage notes on `flaggedComment` + `flagCategories` (row 72); Methods on deduplication still
+  describes the old rule (`Manuscript/draft_methods_deduplication.md`; reviewer reply numbers changed too);
+  `Manuscript/draft_counts_density_biomass.md`; the rest: change log. Flowchart = Figure 2 (`Manuscript/pipeline_flowchart.py`;
+  update its boxes when steps change). Reviewer: false-inclusion/exclusion rates of the taxon filter (row 74): user does the blind
+  audit `Filters/taxon_filter_audit_manual.xlsx` (471 taxa), then fills in `Manuscript/draft_reply_taxon_filter_rates.md`."
+- Decisions in force, medusae: "Scyphozoa/Cubozoa taxa recorded mainly as medusae removed, polyp names kept
+  (*Stephanoscyphistoma*). Medusa-dominated hydrozoan genera by ORIGINAL name (`Filters/hydroid_names_manual.xlsx`): hydroid kept,
+  medusa removed from plankton-type datasets and trawls, both = per dataset (step 17, which adds new names and stops)."
+- Decisions in force, units: "source biomass units kept (also in v2); ... areaSampled without unit kept, flagged (Megabenthos
+  Greenland, OG-69)."
+- Decisions in force, dataset table, per record: "`datasetID` = DOI, else url; `license` = the stricter of record and dataset;
+  `rightsHolder` = the record's, else the dataset's; `bibliographicCitation` = the dataset's."
+- Manual files, `Filters/taxon_removals_manual.xlsx`: "sheets `remove` (one rule per row; `harvest` = x is for the a-b-b harvests
+  only), `exceptions` (taxa a rule leaves alone; read by `Filters/taxon_rules.py`), `covered` (a higher rule removes the same),
+  `keep_phyla`, `not_removed` (rules deleted by decision, with why)."
+- Consequences for a-b-h: "That notebook [a-b-h `Filters/absences.ipynb`] changed 2026-12-07: rerun from step 5." "Fixed 2026-12-21
+  (a-b-h, NOT committed): `Subspecies/subspecies.ipynb` now appends to `flaggedComment` (cells for forma and variety)."
+  "Low-resolution file: keep / remove since 2026-12-22 (was accept / reject); a-b-h's code works, its texts say 'not accepted'."
+- Open items: dataset metadata look-ups "licence conflicts first (9 + TUNU) ... No DOI alone is accepted (user 2026-12-23)" (the
+  last sentence is also in Decisions in force); old files: "`OBIS/harvest_2026-12-12/` ... (a-b-h Recovery reads it)"; "A later
+  OGSL export may add the box cores of CRITTERBASE Archambault Beaufort 2009-2011: check for duplicates then (none in v1)."
+- Git history rewrite, what goes out: "Vedenin 2015/2022, Person emails, old GBIF password, old versions of these notes, the LME
+  files unless PAME agrees, old files with e-mail addresses, `Manuscript/~WRL0005.tmp`; the Zenodo v1 question" (the section "Git
+  history rewrite (open items, as of 2026-12-23)" above lacks only `Manuscript/~WRL0005.tmp`).
+- At release: "the checklist in the archive ('Release checklist and old files'): README, glossary, manuscript, licence answers,
+  IsDerivedFrom links, software DOI, new Zenodo version."
+- Pitfall, files a user sees: "So the code no longer says that a-b-h imports `Filters/taxon_rules.py` and
+  `low_resolution_removals()` and keeps a copy of `station_definition.py` (keep the two identical): change these with a-b-h in mind."

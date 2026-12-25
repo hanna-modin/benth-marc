@@ -18,6 +18,13 @@ A comment that matches no row is added as a new row: decided automatically when 
 category, else with an empty category, and the step stops until it is filled in.
 
 Used by Final/final.ipynb (step 23) after every flag is written.
+
+Flags that disappear (since 2026-12-25, user): a flag goes when the step that wrote it no longer does, e.g. a correction row that
+finds the value already right (46 Dacrydium vitreum, when step 8 began to skip deleted WoRMS ids), and nothing said so. Every run
+keeps each comment with its records in LAST_RUN_PATH (not in git); the next run lists the comments that records had then and have
+no more in DISAPPEARED_PATH and gives a WARNING (shown by run_pipeline.py; the run goes on). Exact texts are compared, not
+patterns: the Dacrydium comment fell under the pattern "aphiaID corrected from" (419 records), which would not have shown it.
+To start the list from an existing final file: python Final/flag_categories.py --save-last-run
 """
 import re
 import sys
@@ -27,6 +34,11 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 MANUAL_PATH = ROOT / "Final" / "flag_categories_manual.xlsx"
+LAST_RUN_PATH = ROOT / "Final" / "flag_comments_last_run.csv"           # comment, records, run (the date)
+# the comments that disappeared in the last run where any did (column found = that run; kept until a run finds new ones, so a
+# rerun of step 23 does not lose the list before it is looked at)
+DISAPPEARED_PATH = ROOT / "Final" / "flag_comments_disappeared.csv"
+FINAL_PATH = ROOT / "Final" / "merged_all_final.parquet"
 STEP = 23
 CATEGORIES = {
     "position": "coordinates or footprint corrected, negated or kept against a doubt; locality and position disagree",
@@ -179,4 +191,58 @@ def add_flag_categories(df, path=MANUAL_PATH):
     df["flagCategories"] = comments.map(result).astype("string")
     print(f"{Path(path).name}: {len(table)} patterns; records per category:",
           {c: int(df["flagCategories"].str.contains(rf"\b{c}\b", regex=True, na=False).sum()) for c in CATEGORIES})
+    folder = Path(path).parent      # the lists go next to the manual file used
+    compare_with_last_run(comment_counts(comments), table, folder / LAST_RUN_PATH.name, folder / DISAPPEARED_PATH.name)
     return df
+
+
+def comment_counts(comments):
+    """Records per comment (a record's flaggedComment split at "; ")."""
+    counts = comments.dropna().value_counts()
+    rows = [(piece, int(n)) for text, n in counts.items() for piece in split(text)]
+    return pd.DataFrame(rows, columns=["comment", "records"]).groupby("comment")["records"].sum()
+
+
+def save_last_run(per_comment, last_path=LAST_RUN_PATH, run=None):
+    run = run or pd.Timestamp.today().strftime("%Y-%m-%d")
+    (per_comment.rename("records").reset_index().assign(run=run)
+     .sort_values(["records", "comment"], ascending=[False, True]).to_csv(last_path, index=False))
+
+
+def compare_with_last_run(per_comment, table, last_path=LAST_RUN_PATH, gone_path=DISAPPEARED_PATH):
+    """Warns about comments that records had in the last run and have no more (DISAPPEARED_PATH); then saves this run's list."""
+    last_path, gone_path = Path(last_path), Path(gone_path)
+    if not last_path.exists():
+        print(f"{last_path.name}: no list of an earlier run, nothing to compare (the list of this run is saved)")
+    else:
+        last = pd.read_csv(last_path, dtype={"comment": str}, keep_default_na=False)
+        gone = last[~last["comment"].isin(per_comment.index) & last["records"].gt(0)].copy()
+        new = int((~per_comment.index.isin(last["comment"])).sum())
+        if len(gone):
+            compiled = [(re.compile(p), c) for p, c in zip(table["pattern"], table["category"])]
+            gone["category"] = [next((c for rx, c in compiled if rx.match(t)), pd.NA) for t in gone["comment"]]
+            gone = gone.rename(columns={"records": "records_last_run", "run": "last_run"})
+            gone = gone.sort_values("records_last_run", ascending=False).assign(found=pd.Timestamp.today().strftime("%Y-%m-%d"))
+            gone[["comment", "category", "records_last_run", "last_run", "found"]].to_csv(gone_path, index=False)
+            sys.path.insert(0, str(ROOT))
+            from review_stop import warn
+            shown = gone_path.resolve()
+            shown = shown.relative_to(ROOT).as_posix() if shown.is_relative_to(ROOT) else shown.as_posix()
+            examples = "\n".join(f"    {r.records_last_run:>8,}  {r.comment[:150]}" for r in gone.head(8).itertuples())
+            warn(f"{len(gone)} flag comments that {int(gone['records_last_run'].sum()):,} records had in the last run of step 23 "
+                 f"({gone['last_run'].iloc[0]}) are on no record now ({new} comment texts are new).", shown,
+                 "Check that this is meant (a correction no longer needed, records removed, a comment reworded). A flag that should "
+                 "stay needs a step that writes it.", STEP, "  Records in the last run, comment:\n" + examples)
+        else:
+            print(f"{last_path.name}: every comment of the last run is still there ({new} comment texts are new)")
+    save_last_run(per_comment, last_path)
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] != ["--save-last-run"]:
+        sys.exit("Usage: python Final/flag_categories.py --save-last-run   (the comments of Final/merged_all_final.parquet "
+                 "become the list that the next run of step 23 compares with)")
+    final = pd.read_parquet(FINAL_PATH, columns=["flaggedComment"])
+    counts = comment_counts(final["flaggedComment"].astype("string"))
+    save_last_run(counts, run=pd.Timestamp(FINAL_PATH.stat().st_mtime, unit="s").strftime("%Y-%m-%d"))
+    print(f"{LAST_RUN_PATH}: {len(counts):,} comments of {FINAL_PATH.name}")

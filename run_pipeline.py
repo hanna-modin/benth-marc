@@ -26,6 +26,8 @@ publisher's names that WoRMS does not settle (GBIF/publisher_names_manual.xlsx).
 positions not yet checked for land (LME_boundaries_2014/unique_stations_unreviewed.xlsx). Step 16 stops on GBIF records whose
 coordinates GBIF negated and whose position cannot be checked (GBIF/negated_coordinates_manual.xlsx). The stop message is shown on screen.
 Fill the file, then rerun with --from <that step> (see "Rerunning with new data" in README.md).
+Some steps also give WARNINGS that do not stop the run (since 2026-12-25; e.g. step 23: flag comments that records had in the
+last run and have no more). They are shown after the step and in logs/pipeline/<date_time>/warnings.txt.
 
 Before the first step the runner checks that the inputs of the chosen steps are there (harvest files, CRITTERBASE export,
 R, the Jupyter kernel) and lists what is missing. A fresh clone has no harvest files: start with --from 1.
@@ -221,6 +223,16 @@ def main():
     log_dir = ROOT / "logs" / "pipeline" / datetime.now().strftime("%Y-%m-%d_%H%M")
     log_dir.mkdir(parents=True, exist_ok=True)
     progress = log_dir / "progress.txt"
+    # warnings that do not stop the run (review_stop.warn): shown after the step and at the end
+    warnings = log_dir / "warnings.txt"
+    env = {**STEP_ENV, "BENTH_MARC_WARNINGS": str(warnings)}
+
+    def new_warnings(seen):
+        text = warnings.read_text(encoding="utf-8") if warnings.exists() else ""
+        if len(text) > seen:
+            note("\n" + text[seen:].rstrip() + "\n")
+        return len(text)
+    seen = 0
 
     def note(text):
         line = f"{datetime.now():%H:%M:%S} {text}"
@@ -242,17 +254,18 @@ def main():
         started = time.time()
         with open(log, "w", encoding="utf-8") as handle:
             for part in [p for p in (BEFORE.get(step), [step], AFTER.get(step)) if p]:
-                result = subprocess.run(command(*part), cwd=ROOT, stdout=handle, stderr=subprocess.STDOUT, env=STEP_ENV)
+                result = subprocess.run(command(*part), cwd=ROOT, stdout=handle, stderr=subprocess.STDOUT, env=env)
                 if result.returncode != 0:
                     break
         minutes = (time.time() - started) / 60
+        seen = new_warnings(seen)
         if result.returncode != 0:
             note(f"STOPPED {number:>2} {step} after {minutes:.1f} min. Message of the step (whole log: {log}):")
             note("\n" + stop_message(log) + "\n")
             note(f"When this is solved: python run_pipeline.py --from {number} (unless the message names another step)")
             return 1
         note(f"done  {number:>2} {step} ({minutes:.1f} min)")
-    note("ALL DONE")
+    note("ALL DONE" + (f", WITH WARNINGS (shown above; all in {warnings})" if warnings.exists() else ""))
     return 0
 
 

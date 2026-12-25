@@ -1260,9 +1260,12 @@ AphiaID (found 2026-12-25).**
   deleted, "At best a nomen nudum, but we cannot keep it as I could not find evidence that it has been published (in ICZN sense)
   as a binominal anywhere. Perhaps stems from the thesis of Sabine Cochrane (not online). (Read, Geoff)". The genus *Euchone*
   (AphiaID 129528, Sabellidae) is accepted.
-- BENTH-MARC: removed so far, as a side effect. GBIF/gbif_aphiaid.py uses the publisher's id when its status is "deleted" (that
-  status is not in LSID_SKIP_STATUS), so the records keep 152258, a taxon without a phylum, and the rule keep_phyla removes them.
-  A fix is proposed (2026-12-25), not decided.
+- BENTH-MARC: removed in the run of 2026-12-23, as a side effect: GBIF/gbif_aphiaid.py used the publisher's id 152258, a taxon
+  without a phylum, and the rule keep_phyla removed the records. Fixed 2026-12-25 (user): "deleted" is in LSID_SKIP_STATUS, and an
+  id that the publisher's name leads to is checked by id too (WoRMS's search by name gives 152258 as "unaccepted", valid 152258).
+  The 10 records get *Euchone* (129528) and are flagged ("the publisher's WoRMS id ... is not used for the AphiaID: 152258 has status
+  deleted in WoRMS"), from the next run from step 8 on. 965 GBIF records in all have a deleted publisher's id (also OG-60, OG-78,
+  OG-79); only these 10 and the 46 *Dacrydium vitreum* of OG-60 get another AphiaID.
 - Status: not reported.
 
 OG-77. **Zooplankton distribution in the Arctic Ocean based on samples collected at Ice Island T-3 in 1964 (OBIS
