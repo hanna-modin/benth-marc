@@ -2407,3 +2407,12 @@ To keep MIGRATION.md below 12 KB; the text as it stood there:
   IsDerivedFrom links, software DOI, new Zenodo version."
 - Pitfall, files a user sees: "So the code no longer says that a-b-h imports `Filters/taxon_rules.py` and
   `low_resolution_removals()` and keeps a copy of `station_definition.py` (keep the two identical): change these with a-b-h in mind."
+
+## Run from step 8, 2026-12-25 (logs `logs/pipeline/2026-12-25_1116`)
+
+- 11:16-12:15, no stops. 2,801,154 records (2026-12-23: 2,801,144), 641 datasets. The 10 more = *Euchone chiade* of MOD DNV
+  (GBIF bed78790), now *Euchone* 129528, Barents Sea (OG-76).
+- 1,240 records in the final file have the new flag "the publisher's WoRMS id ... is not used" (2,008 in step 8, before the later
+  filters and deduplication). `Final/flag_categories_manual.xlsx`: new row for it, category taxonomy, decided_by auto.
+- One warning, meant: the comment "aphiaID corrected from 140450 to 140449" (46 *Dacrydium vitreum*) is gone; no record has 140450.
+- Manual files against git: no decision changed, only record counts and the new flag row. Step 8 took 17.5 min (2.0 on 2026-12-23).

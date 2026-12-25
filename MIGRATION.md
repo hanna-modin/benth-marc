@@ -11,16 +11,15 @@ this file), a-b-h = `C:\Users\hamod4691\Code\arctic-benthic-hotspots`. Paths wit
 ## Current state (2026-12-25)
 
 BENTH-MARC v2 (branch `v2`) carries the cleaning that a-b-h did after the fact; all migration steps are built. AU and GINR
-data must NOT be added to a-b-b. Committed up to 62bcbd3 (2026-12-25 10:35: the taxon-filter audit (item 3), the fixes of
-2026-12-25: step 8 deleted ids + flag, names in step 12, `Corrections/record_corrections.py`, workflow.xlsx). NOT committed:
-the warning for disappearing flags (step 23, runner) and the notes since 10:35 (this file, archive, SOURCE_ERRORS).
+data must NOT be added to a-b-b. Committed up to 3a7a7a3 (2026-12-25 11:16:
+the warning for disappearing flags). NOT committed: the outputs of the run below and the notes on it.
 
-- `Final/` = full run of 2026-12-23 from step 3 on the harvests of 2026-12-18 (`HARVEST.md`; logs `logs/pipeline/2026-12-23_1824`):
-  2,801,144 records, 641 datasets, 76 columns (`flagCategories` on every flagged record). Results: archive, end.
+- `Final/` = run of 2026-12-25 from step 8 (steps 3-7: run of 2026-12-23) on the harvests of 2026-12-18 (`HARVEST.md`; logs
+  `logs/pipeline/2026-12-25_1116`): 2,801,154 records, 641 datasets, 76 columns. Results: archive, end.
 
 ## Next
 
-1. User looks over `Final/flag_categories_manual.xlsx` (36 rows, all decided_by claude).
+1. User looks over `Final/flag_categories_manual.xlsx` (37 rows: 36 decided_by claude, 1 auto).
 2. `workflow.xlsx`: user looks over sheet `Overview`; its records and minutes: update after a release run. Edit cell by cell.
 3. Manuscript revision: text in `Manuscript/data_paper_manuscript.ipynb`, numbers in `Manuscript/manuscript_figures.ipynb` (run it
    first); changes for the editor in `Manuscript/manuscript_change_log.xlsx`. `BENTH-MARC_original_version.docx`: never edit.
@@ -113,8 +112,6 @@ User decides:
   first); keep `OBIS/harvest_2026-12-12/` until the next harvest. Three more not decided (archive).
 
 To do or remember:
-- User reruns from step 8 (fixes of 2026-12-25; archive): 10 *Euchone* records back, ~2,000 GBIF records flagged; step 23 will
-  warn that the Dacrydium correction comment (46 records) is gone: meant.
 - Syomin multicorer tube area: ask Syomin / Dannheim / Piepenburg. Report `SOURCE_ERRORS.md` to the data holders.
 - Recovery questions to IMR, BIOICE, ICES, RBINS (`troubleshoot.md`, "Review of Recovery").
 - OGSL server answered 503 on 2026-12-21: the new download in `OGSL/OGSL.ipynb` was tested with local zips only; test it online.
