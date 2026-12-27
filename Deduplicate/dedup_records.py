@@ -7,8 +7,9 @@ and the same COMPLETE taxon list. Compilations, museum collections and survey da
 fitting either.
 
 Which pairs: only those the curator decided "duplicate" in Deduplicate/shared_records_manual.xlsx, sheet `pairs`
-(copy = sourceDatabase|datasetKey). Rows without a decision change nothing; the step says how many are open. The step does
-not look for new pairs.
+(copy = sourceDatabase|datasetKey). Rows without a decision change nothing; the step says how many are open. Decisions can be
+changed at any time: this step starts from its input every run. The columns after `note` are evidence for the curator, not
+read here. The step does not look for new pairs.
 
 How two records are matched (match_pair), one to one, the best evidence first:
 - the same occurrenceID, or the same catalogue number (the number at its end, from the harvest files) with the same phylum,

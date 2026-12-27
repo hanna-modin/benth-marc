@@ -1372,6 +1372,19 @@ OG-85. **PANGAEA bundles in OBIS: one date for many stations instead of each sta
   `Review_2026-12-27/undetected_duplicate_datasets.xlsx`, user decides); the other records keep a date that can be weeks too early.
 - Status: not reported (to OBIS / PANGAEA).
 
+OG-86. **Reference stations and MOD (DNV): the same stations 85-220 m apart, map datum (ED50 / WGS84) mixed up** (found 2026-12-27, `to check`).
+- Offshore reference stations (Finnmark) (GBIF e456656a-43b1-4bdf-a6dc-64da6a6370ad, doi 10.15468/qpsewz) and Norwegian/Barents Sea (GBIF
+  b92ae968-1714-401e-aff5-f08a7ded369b, doi 10.15468/mdt5md) against Environmental Monitoring database (MOD) DNV (GBIF
+  bed78790-cbec-44af-82af-fe78e9692287, doi 10.15468/q8qykg): 14,012 matched records at 109 stations, every compared count above 1 equal.
+- Finnmark, 52 stations, MOD 211-223 m away: MOD's position is reproduced to 0.1 m at all 52 when the reference position is written as UTM zone 33
+  in ED50 and read as UTM zone 33 in WGS84. MOD's positions are then wrong by about 200 m, whichever datum the reference positions have.
+- Norwegian/Barents Sea, 57 stations, MOD about 87 m away: at 54 MOD equals the reference position converted from ED50 to WGS84 (within 10 m). The
+  reference dataset then gives ED50 positions without saying so: GBIF assumed WGS84 (issue GEODETIC_DATUM_ASSUMED_WGS84, both reference
+  datasets). Three stations of 2000 (64.413 N 7.548 E, 65.389 N 7.161 E, 66.002 N 8.250 E) are 222 m apart; not explained.
+- Not confirmed: calculated from the positions only (pyproj, EPSG:4230 / 23033 / 32633); no publication or publisher was consulted.
+- BENTH-MARC: positions not changed; the shift is smaller than the 0.01 degrees that step 19 allows between two copies.
+- Status: not reported (to DNV / the GBIF dataset contacts).
+
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 
 OS-1. **`acceptedNameUsageID` is the genus's AphiaID for four accepted species (found 2026-12-11).**

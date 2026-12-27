@@ -2537,3 +2537,17 @@ To keep MIGRATION.md below 12 KB; the text as it stood there:
   filling a small table and writing it back once, as the new stage does, would save most of it. Not changed.
 - When the stage is used: glossary (duplicateRecords, filledFromDuplicate, duplicateDatasets, Duplicates: stage, confidence), Methods on deduplication,
   `tests/sample_run.py` (whole datasets of the pairs in the sample).
+
+## Open pairs kept for later (2026-12-27)
+
+- User decision 2026-12-27: for now only the 92 pairs with confidence high are duplicates; the medium pairs wait, but it must be possible to
+  come back to them and change decisions.
+- `Deduplicate/shared_records_manual.xlsx` now lists all 346 pairs of the search: 92 `duplicate`, 254 without a decision (62 medium, 156 to check,
+  36 suggested not a duplicate). New columns after `note` (review_pair, suggestion, confidence, matched records, distances, equal values, remark),
+  read by no code; new sheet `examples` (1,490 rows) for the open pairs; readme rows on how to change a decision. So the review folder
+  (gitignored) is no longer needed for the decisions.
+- Test on the saved state of step 19: result with the new file IDENTICAL to that with the committed file (42,829 records removed); one medium pair
+  decided duplicate: 50,212 removed; the decision of one high pair taken away: 8,616 records come back, none lost.
+- Distances between matched positions: cut-off 0.01 degrees (0.02 for equal catalogue numbers). High pairs: 82 % within 200 m; medium: 53 %, and 84 % of
+  the matches farther apart are explained by rounding. Largest unexplained distances: review pairs 48, 30, 120, 185: look at these one by one.
+- MOD against the reference stations: OG-86 (map datum).

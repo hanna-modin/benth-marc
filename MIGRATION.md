@@ -14,7 +14,11 @@ BENTH-MARC v2 (branch `v2`) carries the cleaning that a-b-h did after the fact; 
 data must NOT be added to a-b-b. The run below and its decisions: commit 771d974.
 
 - `Final/` = run of 2026-12-27 from step 9 (steps 3-8: runs of 2026-12-23 and 12-25) on the harvests of 2026-12-18 (`HARVEST.md`): 2,806,662 records, 642 datasets, 76 columns. Results: archive, end.
-- Waiting for the next run (step 9): OG-83 and OG-84 (42 removals, 3 corrections); record stage of step 19 with 92 pairs (test: 42,829 records fewer).
+- NEXT RUN, from step 9 (about 40 min; user 2026-12-27: in a new chat). Not committed yet: `Deduplicate/shared_records_manual.xlsx`,
+  `Deduplicate/dedup_records.py` (comment only), `SOURCE_ERRORS.md` (OG-86), the two MIGRATION files: ask the user to commit + push first (not the
+  user's `Manuscript/` edits). Copy `Final/merged_all_final.parquet` to the scratchpad before, to compare. Expected: OG-83 and OG-84 (42 removals,
+  3 corrections); record stage of step 19 with 92 pairs, about 42,700 records fewer in the final file. After it: this state, archive,
+  numbers in the drafts, glossary + Methods + `tests/sample_run.py` for the record stage.
 
 ## Next
 
@@ -106,8 +110,9 @@ Dates and reasons: archive, "Moved from MIGRATION.md (2026-12-23)" and later ent
 ## Open items
 
 User decides:
-- Undetected duplicate datasets: 92 pairs are in `Deduplicate/shared_records_manual.xlsx`; to decide before the next run: 62 medium and 156
-  `to check` in `Review_2026-12-27/undetected_duplicate_datasets.xlsx`. Then glossary, Methods. Archive, end.
+- Undetected duplicate datasets (user 2026-12-27): for now only the 92 high-confidence pairs count as duplicates. The other 254 (62 medium
+  first) are undecided in `Deduplicate/shared_records_manual.xlsx`, with evidence and examples; decide any time, then run from step 19.
+  Before the release: glossary, Methods. Archive, end.
 - Dataset metadata look-ups in `Final/datasets_metadata_manual.xlsx` (`MANUAL_LOOKUPS_2026-12-14.md`): licence conflicts first,
   then the 13 with only a paper's DOI and 5 CRITTERBASE user names.
 - MAREANO RP-sledge: `biomassType` stays empty until the publisher confirms wet weight (user asks IMR; SOURCE_ERRORS OG-46).
