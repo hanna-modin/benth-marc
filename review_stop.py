@@ -3,7 +3,7 @@
 A step that finds something new first adds the new rows to its manual file by itself, then stops and says what to do.
 run_review(script): runs the script that adds the rows (it keeps all decisions already made).
 stop(...): the message, in the same form everywhere; run_pipeline.py shows it on screen.
-warn(...): a message that does not stop the run (e.g. flag comments that disappeared, step 23); run_pipeline.py shows it too.
+warn(...): a message that does not stop the run (e.g. flag comments that disappeared, step 24); run_pipeline.py shows it too.
 """
 import os
 import subprocess

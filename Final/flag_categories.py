@@ -17,7 +17,7 @@ the user owns the file):
 A comment that matches no row is added as a new row: decided automatically when the words of KEYWORDS point to exactly one
 category, else with an empty category, and the step stops until it is filled in.
 
-Used by Final/final.ipynb (step 23) after every flag is written.
+Used by Final/final.ipynb (step 24) after every flag is written.
 
 Flags that disappear (since 2026-12-25, user): a flag goes when the step that wrote it no longer does, e.g. a correction row that
 finds the value already right (46 Dacrydium vitreum, when step 8 began to skip deleted WoRMS ids), and nothing said so. Every run
@@ -36,10 +36,10 @@ ROOT = Path(__file__).resolve().parents[1]
 MANUAL_PATH = ROOT / "Final" / "flag_categories_manual.xlsx"
 LAST_RUN_PATH = ROOT / "Final" / "flag_comments_last_run.csv"           # comment, records, run (the date)
 # the comments that disappeared in the last run where any did (column found = that run; kept until a run finds new ones, so a
-# rerun of step 23 does not lose the list before it is looked at)
+# rerun of step 24 does not lose the list before it is looked at)
 DISAPPEARED_PATH = ROOT / "Final" / "flag_comments_disappeared.csv"
 FINAL_PATH = ROOT / "Final" / "merged_all_final.parquet"
-STEP = 23
+STEP = 24
 CATEGORIES = {
     "position": "coordinates or footprint corrected, negated or kept against a doubt; locality and position disagree",
     "depth": "depth corrected, converted, parsed from text, swapped, or doubtful against GEBCO",
@@ -172,7 +172,7 @@ def add_flag_categories(df, path=MANUAL_PATH):
                 "One or more of the categories (sheet categories), joined with ', '.",
                 "curator = you; claude = Claude's proposal (2026-12-23), kept like yours; auto = the pipeline, from the words "
                 "of the comment, worked out again on every run (to change one: type your category and write curator).",
-                "Records with a comment that this row matched, in the last run of step 23.",
+                "Records with a comment that this row matched, in the last run of step 24.",
                 "One matched comment.", "Yours.",
             ]}).to_excel(writer, sheet_name="readme", index=False)
     except PermissionError as error:
@@ -229,7 +229,7 @@ def compare_with_last_run(per_comment, table, last_path=LAST_RUN_PATH, gone_path
             shown = gone_path.resolve()
             shown = shown.relative_to(ROOT).as_posix() if shown.is_relative_to(ROOT) else shown.as_posix()
             examples = "\n".join(f"    {r.records_last_run:>8,}  {r.comment[:150]}" for r in gone.head(8).itertuples())
-            warn(f"{len(gone)} flag comments that {int(gone['records_last_run'].sum()):,} records had in the last run of step 23 "
+            warn(f"{len(gone)} flag comments that {int(gone['records_last_run'].sum()):,} records had in the last run of step 24 "
                  f"({gone['last_run'].iloc[0]}) are on no record now ({new} comment texts are new).", shown,
                  "Check that this is meant (a correction no longer needed, records removed, a comment reworded). A flag that should "
                  "stay needs a step that writes it.", STEP, "  Records in the last run, comment:\n" + examples)
@@ -241,7 +241,7 @@ def compare_with_last_run(per_comment, table, last_path=LAST_RUN_PATH, gone_path
 if __name__ == "__main__":
     if sys.argv[1:] != ["--save-last-run"]:
         sys.exit("Usage: python Final/flag_categories.py --save-last-run   (the comments of Final/merged_all_final.parquet "
-                 "become the list that the next run of step 23 compares with)")
+                 "become the list that the next run of step 24 compares with)")
     final = pd.read_parquet(FINAL_PATH, columns=["flaggedComment"])
     counts = comment_counts(final["flaggedComment"].astype("string"))
     save_last_run(counts, run=pd.Timestamp(FINAL_PATH.stat().st_mtime, unit="s").strftime("%Y-%m-%d"))

@@ -24,25 +24,26 @@ gear strings or count/density candidates need a curator's decision. API caches a
   compare the env's versions with `environment.yml` before a release. For others: `environment.yml` (env + kernel "benth-marc"), `install_R_packages.R`.
   R: `Rscript` (R 4.5.2). Notebooks and R scripts find the repo root themselves (the folder with `run_pipeline.py`;
   no absolute paths since 2026-12-11).
-- Runner `run_pipeline.py` (23 steps, harvest to final; taxon filter check = step 12 (new 2026-12-16: later steps moved up by one), GEBCO download = step 15 before Recovery, GEBCO depth = step 21; default from step 3; `--list`, `--from`, `--to`; logs in
+- Runner `run_pipeline.py` (24 steps, harvest to final; taxon filter check = step 12 (new 2026-12-16), GEBCO download = step 15 before Recovery, `Spatial_checks/` = step 19 (new 2026-12-27: later steps moved up by one, so step numbers 19-23 in older notes are now 20-24), GEBCO depth = step 22; default from step 3; `--list`, `--from`, `--to`; logs in
   `logs/pipeline/`). Here run with `BENTH_MARC_KERNEL=arctic-benthic-hotspots-conda` and the a-b-h .conda on PATH.
   First real runs 2026-12-11 (from the merge). README "Running the pipeline" = setup, inputs, review loop. Data files are gitignored;
   `*.xlsx` is in `.gitignore` too, but 19 manual xlsx files are tracked anyway. New ones (e.g.
   `Filters/low_resolution_manual.xlsx`) need `git add -f` if the user wants them in git.
-- LME boundaries: not in git since 2026-12-17 (no license); `LME_boundaries_2014/lme_download.py` downloads and builds them, run by the runner before steps 6 and 20 when missing.
-- Geomorphology layers: not in git (license unclear); `Geo/geo_download.py` downloads ten layers (nine for the categories, `Abyss` for the manuscript map) and repairs `Shelf_Classification`, run by the runner before step 22 when missing.
+- LME boundaries: not in git since 2026-12-17 (no license); `LME_boundaries_2014/lme_download.py` downloads and builds them, run by the runner before steps 6, 19 and 21 when missing.
+- Geomorphology layers: not in git (license unclear); `Geo/geo_download.py` downloads ten layers (nine for the categories, `Abyss` for the manuscript map) and repairs `Shelf_Classification`, run by the runner before step 23 when missing.
 - **User rule 2026-12-17: as automatic as possible.** A step adds new cases to its manual file itself, goes on when nothing is undecided, else stops
-  with instructions (`review_stop.py`; the runner shows them; `warn()` for what does not stop, shown too, since 2026-12-25). Exception: new land positions stay in `unique_stations_unreviewed.xlsx`.
+  with instructions (`review_stop.py`; the runner shows them; `warn()` for what does not stop, shown too, since 2026-12-25). Exception: new land positions stay in `Spatial_checks/unique_stations_unreviewed.xlsx` (those less than 1 m from checked ones take their result by themselves, user 2026-12-27).
 - Since 2026-12-17 every step reads the previous step's file and saves its own once, at the end; rerun whole steps, not single cells. Shared column list
   of the sources: `source_columns.py`. After changing code: `python tests/sample_run.py` (15 min, writes only to `logs/sample_run/`), and
-  `tests/compare_parquet.py old new` for changes that should not change the data. `Final/dataset_counts.py` (after step 23) writes
+  `tests/compare_parquet.py old new` for changes that should not change the data. `Final/dataset_counts.py` (after step 24) writes
   `Final/records_per_dataset.xlsx`; at a release add the version with `--add-reference`.
 
 ## Current pipeline (from `workflow.xlsx`)
 
 Harvest (`GBIF/GBIFharvest.R` (dataset metadata from the EML: `GBIF/gbif_dataset_metadata.R`, since 2026-12-14), `OBIS/OBISharvest.R`, AphiaID list + `east.wkt`/`west.wkt`, with MoF) →
 `Datasets/datasets.ipynb` (`decision` = keep / remove per dataset (column `Keep` until 2026-12-22), `uncertain` = x, in `Datasets/datasets_GBIF_OBIS_manual.xlsx`; since 2026-12-17 new datasets are appended by `Datasets/dataset_decisions.py` and steps 3 and 9 stop while one is undecided) →
-`GBIF.ipynb`, `OBIS.ipynb`, `CB.ipynb`, `OGSL.ipynb`, `GBIF/gbif_aphiaid.py` (AphiaIDs from the publisher's
+`GBIF.ipynb`, `OBIS.ipynb`, `CB.ipynb` (since 2026-12-27 also densities, areas, biomass units: `CB/critterbase_quantities.py`, stops on undecided rows of
+sheet `critterbase` in `Recovery/count_density_manual.xlsx`), `OGSL.ipynb`, `GBIF/gbif_aphiaid.py` (AphiaIDs from the publisher's
 scientificNameID, else the publisher's name in WoRMS (since 2026-12-20; unsettled names: stops on `GBIF/publisher_names_manual.xlsx`,
 `GBIF/publisher_name_decisions.py`), else GBIF's accepted name; replaced `gbifID_to_aphiaID.R` 2026-12-12) → `All_data/merge_all.ipynb` (single records
 removed or flagged: `Corrections/record_removals_manual.xlsx`, since 2026-12-20; end: position/depth/AphiaID corrections from `Corrections/record_corrections_manual.xlsx`) →
@@ -53,8 +54,7 @@ run by the runner around steps 10-13, appends the new rows itself and decides wh
 `Filters/taxon_filter_check.py` (since 2026-12-16: compares the taxon filter with WoRMS functional groups,
 environment, isExtinct, parasitism; removes nothing; stops on undecided rows of `Filters/taxon_filter_manual.xlsx`; tables in
 `Filters/logs/taxon_filter_check.xlsx`; `Filters/taxon_removals_manual.xlsx` is also the list of the harvests: rules with `harvest` = x) →
-`Filters/filters.ipynb` (taxonomy from the accepted taxon's own row, specificEpithet; after the taxon rules, since 2026-12-23, GBIF records
-whose country does not fit their position: `Filters/country_mismatch.py`, stops on undecided rows of `Filters/country_mismatch_manual.xlsx`; writes
+`Filters/filters.ipynb` (taxonomy from the accepted taxon's own row, specificEpithet; writes
 `Filters/merged_all_filtered.parquet`; the low-resolution + medusa filters moved to the gear step on 2026-12-18; plankton-type datasets: screen only,
 `Filters/plankton_review.py` -> `Filters/plankton_manual.xlsx`, removals done as decision = remove in the dataset file, no step reads it) → `Date/date.ipynb` (since
 2026-12-10, ported from a-b-h: fills year/day/month, dateSource → `Date/merged_all_dated.parquet`) → `GEBCO/gebco_download.py` (since 2026-12-13: GEBCO grid of the study area, 49-90 N,
@@ -64,7 +64,11 @@ via OPeNDAP from CEDA when missing or of another release (`GEBCO_YEAR` in the sc
 uncertain-category flags, gear removals from `Gear/gear_categories_manual.xlsx`; since 2026-12-18 also the low-resolution + medusa
 filters (`Filters/low_resolution_manual.xlsx`, `Filters/medusa_manual.xlsx`, original name first: `Filters/hydroid_names_manual.xlsx`;
 the reviews read `Gear/gear_review_input.parquet` with this run's gear) → `Gear/merged_all_gear.parquet`) →
-`Filters/absences.ipynb` (→ `Filters/merged_all_no_absences.parquet`) → `Deduplicate/deduplicate.ipynb` (since
+`Filters/absences.ipynb` (→ `Filters/merged_all_no_absences.parquet`) → `Spatial_checks/spatial_checks.ipynb` (since 2026-12-27 its own step: GBIF records whose country does not
+fit their position (`country_mismatch.py`, `country_mismatch_manual.xlsx`; before: end of filters.ipynb) and positions on land (`land_positions.py`,
+`unique_stations_manual.xlsx`; before: end of lme.ipynb); both lists are filled in one run, then it stops; only positions inside the LMEs are asked for,
+not those less than 1 m from checked ones that agree (`logs/positions_settled.csv`);
+→ `Spatial_checks/merged_all_positions_checked.parquet`) → `Deduplicate/deduplicate.ipynb` (since
 2026-12-12: copies of one dataset (since 2026-12-13 found by a shared dataset title OR record-level `datasetName`, a new
 column written by OBIS.ipynb/GBIF.ipynb; OBIS datasetTitle = the dataset list's title): matched per pair, joined into
 groups, largest kept and filled from the others, `filledFromDuplicate`, `Deduplicate/dedup_fill.py`;

@@ -7,7 +7,12 @@ found, in the same session. Fill in `Status` when an error is reported, and when
 Each entry: where the error is, which records, what is wrong, the evidence (with DOI), what BENTH-MARC does about it,
 and the status. "Records" counts are BENTH-MARC records at the Recovery stage (scratch runs, 2026-12) unless noted.
 Status values: `not reported`, `reported <date> to <whom>`, `corrected at source <date>`, `to check` (suspected, not
-confirmed).
+confirmed), `same error as <entry>`, `not a source error`.
+
+The manuscript gives the number of entries (`Manuscript/source_errors.py`, which reads this file): one entry = one error,
+however many records or datasets it covers. Only CRITTERBASE, PANGAEA, OBIS / GBIF and OGSL count as source data. An entry
+is suspected when its title has "(to check)" or its status begins with `to check`; remove both when it is confirmed. Every
+entry needs a `Status:`; the last two status values are not counted.
 
 ## CRITTERBASE (AWI; contact: Jennifer Dannheim / Dieter Piepenburg, PANABIO doi 10.1594/PANGAEA.963640)
 
@@ -118,7 +123,7 @@ CB-12. **Vedenin et al 2018: SumWet zeros.**
 
 CB-13. **Vedenin et al 2018: start longitude of PS27/017** (also in PANGAEA: see PG-1).
 - Records: event 22927, 6. 31.715 E should be ~37.7 E. BENTH-MARC: corrected to 37.74 E (corrections file, flagged).
-- Status: not reported.
+- Status: same error as PG-1; not reported.
 
 CB-14. **BOEM 2008: SumWet is a sub-subsample weight.**
 - 859 records. SumWet = the OBIS copy's SubSampleWeightInGrams (821) or CalculatedWeightInGrams (31), i.e. the weight of
@@ -211,9 +216,11 @@ start longitude of event PS27/017 (PS2444).**
 - Status: not reported.
 
 PG-2. **PANGAEA.964127 (Syomin, CRITTERBASE export): SampledArea 1.0 m2 for multicorer tubes.** See CB-9.
+- Status: same error as CB-9; not reported.
 
 PG-3. **PANGAEA.964261 (Carey polychaetes, CRITTERBASE export): Count 10 x too high.** See CB-3. (This export has no
 depth column; the depth error CB-1 is in CRITTERBASE only.)
+- Status: same error as CB-3; not reported.
 
 PG-4. **Licence of older PANGAEA datasets: PANGAEA (DataCite) CC-BY-3.0, GBIF CC-BY-4.0.**
 - 108 PANGAEA datasets in BENTH-MARC (published 1994-2012, one 2025) have rightsList CC-BY-3.0 in their DataCite
@@ -439,7 +446,13 @@ OG-17. **maximumDepthInMeters smaller than minimumDepthInMeters (OBIS; found 202
   record flagged ("minimum and maximum depth swapped ...", All_data/merge_all.ipynb). The GBIF download has the same
   problem in 1,446 records' verbatim min/max, but GBIF's processed depth/depthAccuracy (which BENTH-MARC uses) is
   already ordered.
-- Status: to check (compare with the publisher's data / GBIF copy), not reported.
+- Checked 2026-12-27: 4,858 records in the OBIS harvest of 2026-12-18; 4,264 in the final file of 2026-12-27, all swapped and flagged. For 3,729 of
+  them the cause is another one, and swapping was not the right correction: Schulz Bank (OG-88) and Greenland macrobenthos 2006 (OG-89), corrected
+  by a rule of their own from the next run on. The other
+  535 are probably start and end depths in the wrong order: Hydrozoa of Iceland, BIOICE (OBIS f70b8e4e-ea3b-4e41-9a4b-f5e68fac25a1) 412, median
+  difference 3 m; ZIN collection (a145f369-b272-46f7-86bc-08412b1ee927) 47; DFO Newfoundland and Labrador trawl surveys
+  (f1a11336-64b8-46f4-ba10-5095d150039f) 37; eight smaller ones (39). For these the swap is enough.
+- Status: not reported.
 
 OG-18. **Depths about 10 times too large: Arctic benthic invertebrate collection of the Zoological Institute RAS (found
 2026-12-12).**
@@ -511,7 +524,14 @@ OG-21. **Datasets without occurrenceID, and catalogNumbers that differ between t
   catalogNumber is a running row number that each copy assigned separately, not a stable record ID.
 - BENTH-MARC: nothing changed. Consequence: OBIS and GBIF copies of these datasets can only be matched on content
   (taxon, date, position, depth, values) in deduplication; record-level links back to the source are weak.
-- Status: to check (suggest to the publishers / OBIS nodes that they add stable occurrenceIDs), not reported.
+- Checked 2026-12-27 (harvest of 2026-12-18): 59 OBIS datasets (130,432 records) and 75 GBIF datasets (95,812), again always the whole dataset. Final
+  file of 2026-12-27: 63,158 records, 20 OBIS datasets (45,342) and 33 GBIF datasets (17,816). They do have a `benthmarcID`, made from the
+  database's own record id. That id is less stable: of these records in the final file whose OBIS dataset was also in the May harvest (21,688),
+  15,323 have the same OBIS id; in five datasets every id is new (Arctic Ostracoda database 4,473, Calanus Series 1,402, NMNH 345, CephBase 59, apostome
+  ciliates 5). GBIF: 99 % of the ids of May are found again.
+- Only the publisher can correct it. A copy with occurrenceIDs in the other database exists for four small collections only (GBIF: Porifera SMF,
+  Cnidaria SMF, Tunicata SMF, Crustacea ZMK; 167 records, compared by title).
+- Status: not reported.
 
 OG-22. **Dates one day apart between copies: AMBON 2017 benthic epifauna (found 2026-12-12; suspected time-zone issue).**
 - Records: "Benthic Epifauna Biomass and Abundance Data, Arctic Marine Biodiversity Observing Network (AMBON) research
@@ -559,15 +579,15 @@ OG-23. **Coordinates of non-Arctic records that fall in the Arctic study area (f
   or correct/remove the records. Curator's decision.
   User 2026-12-13: for this run, handled in the dataset sorting (Keep = R). Later: a record-level review list (not an
   automatic rule: ~15-20 of the 168 are true Arctic records with only a wrong country), see HARVEST_ARCHIVE.md, "State and to-do" item 8.
-  BUILT 2026-12-23 (user decision): `Filters/country_mismatch.py`, step 13 after the taxon rules; curator decides per record in
-  `Filters/country_mismatch_manual.xlsx` (remove = the record and its OBIS copies at the same position go). Harvest of 2026-12-18:
+  BUILT 2026-12-23 (user decision): `Spatial_checks/country_mismatch.py` (step 19; until 2026-12-27 in step 13); curator decides per record in
+  `Spatial_checks/country_mismatch_manual.xlsx` (remove = the record and its OBIS copies at the same position go). Harvest of 2026-12-18:
   85 records in 20 datasets after the taxon rules (6 with an OBIS copy at the same wrong position: ANSP Grand Bahama and Sri Lanka,
   CAS IZ 52663 and 108765), Claude's suggestion: 72 remove, 11 keep (Commander Islands as AS, Aleutians/Chukchi as JP, Davis Strait
   as AF, Trondelag as AS, Kiska as TC), 2 check (NHM London: Arctic-boreal Ophiopholis aculeata and Escharopsis sarsii at Barents Sea
   positions with localities in Western Australia and Kenya). New evidence: NHM London Monactis vestita (gbifID 1057000289), locality
   text "74°30'N 67°15'W, 5055-5060m, Venezuela": 5,055 m is impossible in Baffin Bay (< 2,400 m), the Venezuela Basin at 14.5 N is
   that deep, so the latitude is wrong in the locality text too.
-- Status: to check, not reported. The records listed in `Filters/country_mismatch_manual.xlsx` (decision remove) are the list to report.
+- Status: to check, not reported. The records listed in `Spatial_checks/country_mismatch_manual.xlsx` (decision remove) are the list to report.
 
 OG-24. **OBIS copy of "Biological samples from the french oceanographic fleet's deep-sea cruises" has positions
 truncated to whole degrees (found 2026-12-13).**
@@ -982,7 +1002,7 @@ OG-59. **Museum coordinates without their west/east sign, corrected by GBIF ("pr
   on records shallower than 100 m: 6). Since 2026-12-18 (user: "make the changes"): GBIF's position on land is no longer a reason for the
   publisher's; the 6 shallow records get GBIF's position by a per-record decision (sheet `records`; the depth rule itself stays, see
   `troubleshoot.md`, test of the depth rule); *Ophiura sarsii* keeps the publisher's position by a per-record decision. So 81 records get
-  GBIF's position (those on land leave at the land check of step 20). Run of 2026-12-18 18:48: 37 of them in the final file at GBIF's
+  GBIF's position (those on land leave at the land check, now step 19). Run of 2026-12-18 18:48: 37 of them in the final file at GBIF's
   position, 2 back in it (Reykjavik, west Iceland), 26 gone (positions on land: White Sea coast, Disko Island centre).
 - Status: not reported (to the five publishers).
 
@@ -1335,7 +1355,7 @@ OG-82. **Colección de Zoología Invertebrados - Otros invertebrados (GBIF 4716b
 - Error: published as latitude -166.8505, longitude 53.1833, country "Antártida"; the locality is "Bering Sea, Estación H-1141".
   Evidence: the publisher's own values (GBIF API, verbatim record, read 2026-12-27). GBIF swaps the two back (53.1833 N, 166.8505 W), which
   fits the locality. The station itself was not looked up.
-- BENTH-MARC: kept (user 2026-12-27, `Filters/country_mismatch_manual.xlsx`; new because fish leeches are kept since 2026-12-27).
+- BENTH-MARC: kept (user 2026-12-27, `Spatial_checks/country_mismatch_manual.xlsx`; new because fish leeches are kept since 2026-12-27).
 - Status: not reported.
 
 OG-83. **White Sea records with west instead of east longitude, which GBIF and OBIS did not correct (as OG-59)** (found 2026-12-27).
@@ -1405,6 +1425,32 @@ in `basisOfRecord`** (found 2026-12-27).
 - BENTH-MARC: both are in the final file of 2026-12-27 (morning run). The harvest filter only removed `preparations` that is exactly "FOSSIL".
   User 2026-12-27: both removed (`Corrections/record_removals_manual.xlsx`, from the next run of step 9); the filter now finds the word in longer
   texts and both spellings of the basisOfRecord term (`is_fossil()` in `Filters/harvest_exclusions.R`, from the next harvest).
+- Status: not reported.
+
+OG-88. **Morphotaxa Occurrence Data on Schulz Bank 2017-2018 (OBIS 4b667f4a-2c2c-401e-8fbb-9be0bdf41421, GBIF c4db5fd0-e2b6-4737-995e-d895bc596d86): the
+minimum depth of three ROV dives belongs to another dive** (found 2026-12-27).
+- Records: 3,635 of 8,386 in the final file: dives ROV_12-2017 (467), ROV_14 (1,864) and ROV_19-2017 (1,304).
+- Error: `maximumDepthInMeters` is the depth of the observation; `minimumDepthInMeters` is one value per dive, the dive's shallowest observation. In
+  three dives these values changed places: ROV_12-2017 has 579 m (observations at 2,172-2,774 m), ROV_14 has 1,669 m (579-586 m), ROV_19-2017 has
+  2,172 m (1,669-2,072 m). Two of the dives then have a minimum above the maximum (OG-17), ROV_12-2017 has a range that is 1,593 m too wide.
+- Evidence: the records per dive. The GBIF copy gives one depth per record, equal to `maximumDepthInMeters` in all 8,387 (same occurrenceIDs). GEBCO
+  2026 fits it (0.8-1.25 x) in all records of the three dives.
+- BENTH-MARC: until the run of 2026-12-27 ROV_14 and ROV_19-2017 were swapped and flagged, so 581-1,669 m and 1,874-2,172 m (medians) instead of one
+  depth, and ROV_12-2017 was kept, not flagged. From the next run of step 9 on (user 2026-12-27) both depths = the observation's depth for the whole
+  dataset, flagged (`ONE_DEPTH_BY_DATASET` in `All_data/merge_all.ipynb`; it warns when the publisher's values change).
+- Status: not reported.
+
+OG-89. **Greenland macrobenthos 2006 (OBIS 34370444-238d-4908-9ffb-73d98e2057b0, GBIF ddf006f2-5c76-47d5-9180-4a52d8d5d4e0) and Greenland Macrobenthos Young
+Sound, 1996 (OBIS 2f6e3dbd-64b0-4371-9a67-6e98305a32e0, GBIF 78fb84f9-b5e1-4067-a1b1-730aca8c1bdc): `maximumDepthInMeters` is 1 in every record** (found
+2026-12-27).
+- Records: all 555 and all 214 in the final file.
+- Error: the station's depth is in `minimumDepthInMeters` (47-956 m and 20-85 m); the 1 is not a depth, what it means is unknown. In the GBIF copies it
+  is hidden: GBIF turns the pair into the middle of 1 m and the depth, e.g. 478.5 m for a station at 956 m.
+- Evidence: Sejr et al. 2010 (doi 10.1007/s00300-009-0717-z) Table 1 gives one depth per station; 7 of 9 are equal to the data (956, 72, 47, 102, 357,
+  626, 476 m). The other two differ: station 5 273 m (data 330 m), station 8 579 m (data 552 m), to check. No paper was checked for Young Sound:
+  suspected there from the same pattern.
+- BENTH-MARC: until the run of 2026-12-27 2006 was swapped and flagged, so 1-956 m etc., and Young Sound (GBIF copy) had 1-85 m etc., not flagged. From
+  the next run of step 9 on (user 2026-12-27) both depths = the station's depth in all four copies, flagged (`ONE_DEPTH_BY_DATASET`, as OG-88).
 - Status: not reported.
 
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)

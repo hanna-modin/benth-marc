@@ -8,8 +8,8 @@ Setup (once): see "Running the pipeline" in README.md: conda env create -f envir
 GBIF_PWD / GBIF_EMAIL, and the inputs that cannot be downloaded by a script (CRITTERBASE export; see the
 README). OGSL/OGSL.ipynb downloads the OGSL Darwin Core archive when its folder is missing;
 GEBCO/gebco_download.py downloads the GEBCO grid of the study area (OPeNDAP, CEDA) when it is missing or of another release;
-LME_boundaries_2014/lme_download.py downloads the LME boundaries when they are missing (before steps 6 and 20);
-Geo/geo_download.py downloads the seafloor geomorphology layers when they are missing (before step 22).
+LME_boundaries_2014/lme_download.py downloads the LME boundaries when they are missing (before steps 6, 19 and 21);
+Geo/geo_download.py downloads the seafloor geomorphology layers when they are missing (before step 23).
 
 Usage (from the repository root):
     python run_pipeline.py --list              # show the steps and their numbers
@@ -21,12 +21,14 @@ Usage (from the repository root):
 Steps that need a curator's decision add the new rows to the manual file, then STOP with a message that says what to do (new
 taxa: step 11, Validate_nomenclature/validated_nomenclature_manual.xlsx; taxon rules that do not fit WoRMS: Filters/taxon_filter_manual.xlsx; new gear strings, count/density candidates, low-resolution datasets,
 observedindividualcount datasets, table datasets in absences: the step's own message). New datasets are
-appended to Datasets/datasets_GBIF_OBIS_manual.xlsx and step 3 stops until each is marked keep or remove. Step 8 stops on
-publisher's names that WoRMS does not settle (GBIF/publisher_names_manual.xlsx). Step 20 stops on
-positions not yet checked for land (LME_boundaries_2014/unique_stations_unreviewed.xlsx). Step 16 stops on GBIF records whose
+appended to Datasets/datasets_GBIF_OBIS_manual.xlsx and step 3 stops until each is marked keep or remove. Step 6 stops on new
+CRITTERBASE datasets whose Abundance may not be per m2 (Recovery/count_density_manual.xlsx, sheet critterbase). Step 8 stops on
+publisher's names that WoRMS does not settle (GBIF/publisher_names_manual.xlsx). Step 19 stops on
+GBIF records whose country contradicts their position (Spatial_checks/country_mismatch_manual.xlsx) and on positions not yet checked for
+land (Spatial_checks/unique_stations_unreviewed.xlsx). Step 16 stops on GBIF records whose
 coordinates GBIF negated and whose position cannot be checked (GBIF/negated_coordinates_manual.xlsx). The stop message is shown on screen.
 Fill the file, then rerun with --from <that step> (see "Rerunning with new data" in README.md).
-Some steps also give WARNINGS that do not stop the run (since 2026-12-25; e.g. step 23: flag comments that records had in the
+Some steps also give WARNINGS that do not stop the run (since 2026-12-25; e.g. step 24: flag comments that records had in the
 last run and have no more). They are shown after the step and in logs/pipeline/<date_time>/warnings.txt.
 
 Before the first step the runner checks that the inputs of the chosen steps are there (harvest files, CRITTERBASE export,
@@ -37,7 +39,7 @@ Every step reads the file of the step before it and saves its own file once, at 
 Restart at the beginning of a step, never at a single cell.
 After the last step Final/records_per_dataset.xlsx shows how many records each dataset has after every step and in earlier versions.
 
-After changing code: python tests/sample_run.py runs steps 3-23 on a small sample, in logs/sample_run/.
+After changing code: python tests/sample_run.py runs steps 3-24 on a small sample, in logs/sample_run/.
 
 Kernel: "benth-marc" (set BENTH_MARC_KERNEL to use another Jupyter kernel, e.g. the one of an existing environment).
 """
@@ -64,7 +66,7 @@ STEPS = [
     ("Datasets/datasets.ipynb", "dataset list; appends new datasets to the manual file (stops until decided)"),
     ("GBIF/GBIF.ipynb", "prepare GBIF"),
     ("OBIS/OBIS.ipynb", "prepare OBIS"),
-    ("CB/CB.ipynb", "prepare CRITTERBASE (CB/original.xlsx)"),
+    ("CB/CB.ipynb", "prepare CRITTERBASE (CB/original.xlsx): counts, densities, biomass (stops on undecided Abundance groups)"),
     ("OGSL/OGSL.ipynb", "prepare OGSL"),
     ("GBIF/gbif_aphiaid.py", "AphiaIDs for GBIF records (publisher's id, publisher's name, GBIF's name; stops on undecided names)"),
     ("All_data/merge_all.ipynb", "merge, removals of datasets and single records, record corrections"),
@@ -77,8 +79,9 @@ STEPS = [
     ("Recovery/recovery.ipynb", "counts, densities, biomass, areas, gear from the sources"),
     ("Gear/gear.ipynb", "gear categories, uncertain flags, gear removals, low-resolution and medusa filters"),
     ("Filters/absences.ipynb", "remove absences"),
-    ("Deduplicate/deduplicate.ipynb", "remove duplicate datasets and stations"),
-    ("LME_boundaries_2014/lme.ipynb", "LMEs, land positions"),
+    ("Spatial_checks/spatial_checks.ipynb", "remove wrong positions: country does not fit, on land (stops on undecided records and new positions)"),
+    ("Deduplicate/deduplicate.ipynb", "remove duplicate datasets, stations and records"),
+    ("LME_boundaries_2014/lme.ipynb", "LMEs; removes records outside them"),
     ("GEBCO/GEBCO.ipynb", "GEBCO depth of every record (overwrites gebcoDepth)"),
     ("Geo/geo.ipynb", "geomorphology"),
     ("Final/final.ipynb", "final file, dataset table, per-LME csv"),
@@ -88,7 +91,7 @@ STEPS = [
 TAXA = "Validate_nomenclature/taxa_decisions.py"
 # LME boundaries: downloaded before the steps that read them (skipped when they are there; not in git, no license)
 LME = ["LME_boundaries_2014/lme_download.py"]
-BEFORE = {"GBIF/GBIFharvest.R": ["GBIF/gbif_taxon_keys.py"], "CB/CB.ipynb": LME, "LME_boundaries_2014/lme.ipynb": LME,
+BEFORE = {"GBIF/GBIFharvest.R": ["GBIF/gbif_taxon_keys.py"], "CB/CB.ipynb": LME, "Spatial_checks/spatial_checks.ipynb": LME, "LME_boundaries_2014/lme.ipynb": LME,
           "Geo/geo.ipynb": ["Geo/geo_download.py"],   # geomorphology layers, skipped when they are there
           "Filters/taxon_filter_check.py": [TAXA, "check"],
           "Filters/filters.ipynb": [TAXA, "check"]}

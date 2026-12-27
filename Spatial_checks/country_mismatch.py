@@ -4,20 +4,20 @@ GBIF sets the issue COUNTRY_COORDINATE_MISMATCH when a record's countryCode diff
 the countryCode lies outside the Arctic and the North Atlantic (REGION), the record is mostly a museum specimen from elsewhere
 whose coordinates are wrong (latitude and longitude swapped, a digit lost), e.g. Japanese crabs at 67 N 2.3 E (NMNH, "Honshu
 Island, Oboro Saki"). A few are real Arctic records with only the country wrong (Commander Islands as AS, Aleutians as JP).
-So there is no automatic rule: the curator decides per record in Filters/country_mismatch_manual.xlsx (sheet `records`, one row
-per GBIF record, keyed by gbifID; the user owns the file):
+So there is no automatic rule: the curator decides per record in Spatial_checks/country_mismatch_manual.xlsx (sheet `records`, one
+row per GBIF record, keyed by gbifID; the user owns the file):
   remove   the record is removed, and with it its OBIS copies (same occurrenceID at the same position; OBIS has no such issue,
            and the deduplication would otherwise keep the copy)
   keep     the record stays
 Not listed: countryCode ZZ (high seas), empty, or in REGION (there GBIF's issue is mostly a question of the coastline).
 Not caught: wrong coordinates with an empty or regional countryCode, and records that are only in OBIS.
 
-Used in Filters/filters.ipynb (step 13) after the taxon rules, so that records the taxon rules remove anyway (fish, freshwater
-taxa) need no decision. review() adds new records to the file itself (suggestion empty; Claude fills it when asked) and keeps
+Used in Spatial_checks/spatial_checks.ipynb (step 19; until 2026-12-27 at the end of step 13). It runs after the filters, so that records
+that are removed anyway (fish, freshwater taxa, plankton gear) need no decision, and before the duplicates are removed (OBIS copies). review() adds new records to the file itself (suggestion empty; Claude fills it when asked) and keeps
 every decision; the step stops while a record that is in the data has no decision. A decided record whose position changed in
-the source gets its decision cleared (note says why) and is decided again. Removed records: Filters/logs/country_mismatch_removed.csv.
+the source gets its decision cleared (note says why) and is decided again. Removed records: Spatial_checks/logs/country_mismatch_removed.csv.
 
-Run from the repo root to build or refresh the file from the step's last output:  python Filters/country_mismatch.py
+Run from the repo root to build or refresh the file from the step's input:  python Spatial_checks/country_mismatch.py
 """
 import sys
 from datetime import date
@@ -26,12 +26,12 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-MANUAL_PATH = ROOT / "Filters" / "country_mismatch_manual.xlsx"
-LOG_PATH = ROOT / "Filters" / "logs" / "country_mismatch_removed.csv"
+MANUAL_PATH = ROOT / "Spatial_checks" / "country_mismatch_manual.xlsx"
+LOG_PATH = ROOT / "Spatial_checks" / "logs" / "country_mismatch_removed.csv"
 GBIF_PATH = ROOT / "GBIF" / "merged_GBIF.parquet"            # countryCode, stateProvince, locality of every GBIF record
 DATASETS_PATH = ROOT / "Datasets" / "datasets_GBIF_OBIS.xlsx"  # dataset titles
-FILTERED_PATH = ROOT / "Filters" / "merged_all_filtered.parquet"
-STEP = 13
+INPUT_PATH = ROOT / "Filters" / "merged_all_no_absences.parquet"   # the step's input
+STEP = 19
 ISSUE = "COUNTRY_COORDINATE_MISMATCH"
 # countries with waters in or next to the study area (Arctic, North Atlantic, Bering Sea) and their North Atlantic neighbours;
 # a record of one of these with GBIF's issue is not listed. ZZ = high seas.
@@ -46,7 +46,7 @@ COLUMNS = ["gbifID", "decision", "note", "suggestion", "datasetTitle", "scientif
 README = pd.DataFrame({"column": COLUMNS, "meaning": [
     "GBIF's record id (https://www.gbif.org/occurrence/<gbifID>). One row per record.",
     "Yours: remove (the coordinates are wrong: the record and its OBIS copies are removed) or keep (the position is right, "
-    "only the country is wrong). Step 13 (Filters/filters.ipynb) stops while a record that is in the data has no decision.",
+    "only the country is wrong). Step 19 (Spatial_checks/spatial_checks.ipynb) stops while a record that is in the data has no decision.",
     "Yours: why. The step adds a note when the source changed the position of a decided record (decision cleared).",
     "Claude's suggestion with the evidence (remove / keep / check). Not a decision. Empty for records added by the pipeline.",
     "Dataset title (Datasets/datasets_GBIF_OBIS.xlsx).",
@@ -58,7 +58,7 @@ README = pd.DataFrame({"column": COLUMNS, "meaning": [
     "The publisher's stateProvince.",
     "The publisher's locality (else verbatimLocality).",
     "OBIS records with the same occurrenceID at the same position: removed together with the GBIF record.",
-    "yes = in the data at the last run of step 13; no = not there now (removed by another rule, corrected or gone; row kept).",
+    "yes = in the data at the last run of step 19; no = not there now (removed by another rule, corrected or gone; row kept).",
     "GBIF datasetKey.",
     "The publisher's occurrenceID.",
     "Date the row was added.",
@@ -184,26 +184,26 @@ def apply(data, table, log_path=LOG_PATH):
     log = data.loc[remove, ["sourceDatabase", "sourceID", "datasetKey", "occurrenceID", "verbatimScientificName",
                             "decimalLatitudeStart", "decimalLongitudeStart"]]
     if log_path is not None:
+        Path(log_path).parent.mkdir(exist_ok=True)
         log.to_csv(log_path, index=False)
     print(f"Wrong coordinates (country does not fit the position; {Path(MANUAL_PATH).name}): removed "
           f"{int((remove & database.eq('GBIF')).sum())} GBIF records and {int((remove & database.eq('OBIS')).sum())} OBIS copies")
     return data.loc[~remove].reset_index(drop=True)
 
 
-def review_and_apply(data, path=MANUAL_PATH):
-    """For Filters/filters.ipynb: refresh the file, stop on undecided records, else remove the records decided remove."""
-    table = review(data, path)
-    undecided = table[table["inData"].eq("yes") & table["decision"].isna()]
-    if len(undecided):
-        sys.path.insert(0, str(ROOT))
-        from review_stop import stop
-        shown = Path(path).resolve()
-        shown = shown.relative_to(ROOT).as_posix() if shown.is_relative_to(ROOT) else shown.as_posix()
-        stop(f"{len(undecided)} GBIF records whose country does not fit their position have no decision.", shown,
-             "Type remove (wrong coordinates) or keep (right position, wrong country) in column decision of sheet records; "
-             "the suggestion column has Claude's view where filled.", STEP)
-    return apply(data, table)
+def undecided(table, path=MANUAL_PATH):
+    """What to do when records in the data have no decision, as text for the step's stop message; empty when all are decided."""
+    n = int((table["inData"].eq("yes") & table["decision"].isna()).sum())
+    if not n:
+        return ""
+    sys.path.insert(0, str(ROOT))
+    from review_stop import message
+    shown = Path(path).resolve()
+    shown = shown.relative_to(ROOT).as_posix() if shown.is_relative_to(ROOT) else shown.as_posix()
+    return message(f"{n} GBIF records whose country does not fit their position have no decision.", shown,
+                   "Type remove (wrong coordinates) or keep (right position, wrong country) in column decision of sheet records; "
+                   "the suggestion column has Claude's view where filled.", STEP)
 
 
 if __name__ == "__main__":
-    review(pd.read_parquet(FILTERED_PATH))
+    review(pd.read_parquet(INPUT_PATH))

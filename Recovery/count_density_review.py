@@ -1,7 +1,8 @@
 """Build or update Recovery/count_density_manual.xlsx: which values are counts and which are densities.
 
 BENTH-MARC keeps counts and densities apart (user decision 2026-12-08): `individualCount` is the number of individuals
-in the sample, `density` the number per m2 (or m3). Recovery/recovery.ipynb applies the decisions in this file.
+in the sample, `density` the number per m2 (or m3). Sheet critterbase is applied by CB/CB.ipynb (step 6, since 2026-12-27; rules in
+CB/critterbase_quantities.py), sheet datasets by Recovery/recovery.ipynb (step 16).
 
 Sheets:
 - critterbase: one row per CRITTERBASE dataset x basis x ReferenceArea. basis: "Abundance" (records with Abundance, no
@@ -18,8 +19,9 @@ Sheets:
                   leave empty         not used
                 Recovery takes ReferenceArea as areaSampled only where Abundance x ReferenceArea gives whole animals
                 for the group. The gear's area (gear_area_m2, evidence only) is never used as areaSampled.
-                Rows whose suggestion starts with "check" need a decision: Recovery stops while one has none.
-    sumWetUnit  rows with SumWet: g/m2 (as CB/CB.ipynb set it; used when empty), g (in the sample) or leave empty.
+                Rows whose suggestion starts with "check" need a decision: step 6 stops while one has none.
+    sumWetUnit  rows with SumWet: a unit (g, g/m2, g/1000 m2, ...) or leave empty. Empty: the unit follows the decision (per m2: g/m2,
+                per reference area: g per that area, Count: g in the sample).
 - datasets: one row per dataset and Recovery source whose individualCount values have decimals after Recovery (a count
   has none) or whose source states a density unit (dynamicProperties SampleSize, e.g. "#/m**2"), read from Recovery/count_density_candidates.csv, which Recovery writes. Every row needs a decision:
     count        keep as individualCount
@@ -30,19 +32,24 @@ Sheets:
 Rerunning keeps the user's columns by row key, adds new rows with an empty decision and refreshes the evidence. Rows
 with a decision that no longer occur stay in the file (marked), so decisions are not lost.
 
-Run from the repo root:  python Recovery/count_density_review.py
+Run from the repo root:  python Recovery/count_density_review.py                      # both sheets
+                         python Recovery/count_density_review.py --sheet critterbase  # only this one; the other stays as it is
+Sheet critterbase reads CB/count_density_review_input.parquet, which step 6 writes (all CRITTERBASE records in the LMEs; until 2026-12-27 the
+records of the date step).
 """
-from pathlib import Path
-
+import argparse
 import re
+import sys
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-INPUT_PATH = ROOT / "Date" / "merged_all_dated.parquet"             # the stage at which Recovery runs (since 2026-12-10)
-FALLBACK_INPUT_PATH = ROOT / "Filters" / "merged_all_filtered.parquet"  # filter step output (merged_all_lowres until 2026-12-18)
-CRITTERBASE = ROOT / "CB" / "original.xlsx"
+sys.path.insert(0, str(ROOT))
+from CB.critterbase_quantities import REVIEW_INPUT, basis_of  # noqa: E402
+
+INPUT_PATH = ROOT / REVIEW_INPUT
 CANDIDATES_PATH = ROOT / "Recovery" / "count_density_candidates.csv"
 OUTPUT_PATH = ROOT / "Recovery" / "count_density_manual.xlsx"
 
@@ -58,7 +65,7 @@ MIN_VALUES = 20
 # (published densities are rounded, e.g. 6.67 per m2 x 0.3 m2 = 2.001)
 WHOLE_TOLERANCE = 0.02
 WHOLE_SHARE = 0.9
-GRAB_OR_CORER = r"grab|corer|core|vv|gkg|muc|box|ponar|okean|haps|mc-|multi"
+GRAB_OR_CORER = r"grab|corer|core\b|\bvv|gkg|muc|box|ponar|okean|haps|mc-|multi"
 ROUND_AREAS = {10.0, 100.0, 1000.0, 10000.0}
 
 
@@ -87,10 +94,6 @@ def top_values(series, n=3):
 
 def area_key(series):
     return pd.to_numeric(series, errors="coerce").round(6).fillna(-1.0)
-
-
-def critterbase_basis(count, abundance):
-    return np.where(abundance.notna() & count.isna(), "Abundance", np.where(count.notna(), "Count", "none"))
 
 
 def suggest_cb(row):
@@ -136,25 +139,9 @@ def suggest_dataset(row):
 
 
 def critterbase_table():
-    path = INPUT_PATH if INPUT_PATH.exists() else FALLBACK_INPUT_PATH
-    print(f"Reading {path.relative_to(ROOT)} and {CRITTERBASE.relative_to(ROOT)}")
-    data = pd.read_parquet(path, columns=["sourceDatabase", "sourceID", "eventID", "datasetKey", "datasetTitle", "gear"])
-    data = data[data["sourceDatabase"].eq("CRITTERBASE")].astype("string")
-    sheets = pd.read_excel(CRITTERBASE, sheet_name=["Biota", "Sample", "Device", "Gear"])
-    cb = (sheets["Biota"][["BiotaID", "SubsetID", "SampleID", "DeviceID", "Cruise", "Count", "Abundance", "SumWet"]]
-          .merge(sheets["Sample"][["SampleID", "SampledArea", "ReferenceArea", "Replicates"]].drop_duplicates("SampleID"),
-                 on="SampleID", how="left")
-          .merge(sheets["Device"][["DeviceID", "Gear"]].drop_duplicates("DeviceID"), on="DeviceID", how="left")
-          .merge(sheets["Gear"][["Name", "Area"]].rename(columns={"Name": "Gear", "Area": "gearArea"})
-                 .drop_duplicates("Gear"), on="Gear", how="left"))
-    # BiotaID is unique since 2026-12-12 (CB-5: 249 hand-added rows had duplicate IDs before); match on BiotaID + SubsetID
-    # (BENTH-MARC sourceID + eventID)
-    cb["BiotaID"] = cb["BiotaID"].astype("string")
-    cb["SubsetID"] = cb["SubsetID"].astype("Int64").astype("string")
-    data["eventID"] = data["eventID"].str.strip()
-    cb = data.merge(cb, left_on=["sourceID", "eventID"], right_on=["BiotaID", "SubsetID"], how="inner")
-    print(f"CRITTERBASE records matched in {CRITTERBASE.name}: {len(cb):,} of {len(data):,}")
-    cb["basis"] = critterbase_basis(cb["Count"], cb["Abundance"])
+    cb = pd.read_parquet(INPUT_PATH)
+    print(f"{INPUT_PATH.relative_to(ROOT)}: {len(cb):,} CRITTERBASE records")
+    cb["basis"] = basis_of(cb["Count"], cb["Abundance"])
     cb["referenceArea"] = area_key(cb["ReferenceArea"])
     # grams per individual under the two SumWet readings (the number per sample and per m2 as Recovery reads them)
     per_sample = cb["Count"].fillna(cb["Abundance"])
@@ -213,7 +200,7 @@ def merge_kept(table, path, sheet, key, kept_columns, numeric_key=None):
     return table
 
 
-def main():
+def critterbase_sheet():
     cb = critterbase_table()
     cb = merge_kept(cb, OUTPUT_PATH, "critterbase", CB_KEY, CB_KEPT, numeric_key="referenceArea")
     cb_columns = ["datasetKey", "datasetTitle", "basis", "referenceArea", *CB_KEPT, "suggestion", "why", "n_records",
@@ -222,13 +209,11 @@ def main():
                   "share_whole_times_reference", "median_abundance", "median_ind_m2_if_per_reference_area",
                   "median_sumwet", "median_g_per_ind_if_sumwet_g", "median_g_per_ind_if_sumwet_g_m2"]
     cb["order"] = np.where(cb["suggestion"].astype("string").str.startswith("check").fillna(False), 0, 1)
-    cb = cb.sort_values(["order", "n_records"], ascending=[True, False])[cb_columns]
+    return cb.sort_values(["order", "n_records"], ascending=[True, False])[cb_columns]
 
-    if CANDIDATES_PATH.exists():
-        candidates = pd.read_csv(CANDIDATES_PATH, dtype={"datasetKey": "string"})
-    else:
-        print(f"{CANDIDATES_PATH.name} not found: run Recovery first (sheet datasets left as it is)")
-        candidates = pd.DataFrame(columns=[*DATASET_KEY, "datasetTitle", "sourceDatabase"])
+
+def datasets_sheet():
+    candidates = pd.read_csv(CANDIDATES_PATH, dtype={"datasetKey": "string"})
     if len(candidates):
         candidates[["suggestion", "why"]] = candidates.apply(lambda row: pd.Series(suggest_dataset(row)), axis=1)
     else:
@@ -241,6 +226,29 @@ def main():
     datasets = datasets.reindex(columns=dataset_columns)
     if "n_records" in datasets.columns:
         datasets = datasets.sort_values("n_records", ascending=False)
+    return datasets
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Build or update Recovery/count_density_manual.xlsx (decisions are kept)")
+    parser.add_argument("--sheet", choices=["critterbase", "datasets"], help="refresh only this sheet")
+    only = parser.parse_args().sheet
+    if OUTPUT_PATH.exists():
+        with open(OUTPUT_PATH, "r+b"):   # stops here if the file is open in Excel
+            pass
+    sheets = {}
+    for sheet, build, needs in [("critterbase", critterbase_sheet, INPUT_PATH), ("datasets", datasets_sheet, CANDIDATES_PATH)]:
+        if only == sheet and not needs.exists():
+            raise FileNotFoundError(f"{needs.relative_to(ROOT)}: run the step that writes it first")
+        if only in (None, sheet) and needs.exists():
+            sheets[sheet] = build()
+        elif OUTPUT_PATH.exists():
+            print(f"Sheet {sheet} left as it is" + ("" if needs.exists() else f" ({needs.name} not found)"))
+            sheets[sheet] = pd.read_excel(OUTPUT_PATH, sheet_name=sheet, dtype={"datasetKey": "string"})
+        else:
+            sheets[sheet] = pd.DataFrame(columns=[*DATASET_KEY, "suggestion", *DATASET_KEPT] if sheet == "datasets"
+                                         else [*CB_KEY, "suggestion", *CB_KEPT])
+    cb, datasets = sheets["critterbase"], sheets["datasets"]
 
     readme = pd.DataFrame([
         ("critterbase", "datasetKey", "CRITTERBASE dataset (as in the merged data)"),
@@ -253,8 +261,9 @@ def main():
                                             "the values are really given per, where CRITTERBASE's ReferenceArea does not "
                                             "fit the source (e.g. 0.001 for per 10 cm2). Replaces ReferenceArea in the "
                                             "density and the SumWet unit; the records are flagged with a comment."),
-        ("critterbase", "sumWetUnit", "YOUR DECISION (rows with SumWet): g/m2 / g / leave empty. Empty = g/m2 "
-                                      "(CB/CB.ipynb). Glossary: 'in the sample or per area of 1 m**2'."),
+        ("critterbase", "sumWetUnit", "YOUR DECISION (rows with SumWet): a unit (g, g/m2, g/1000 m2, ...) or leave empty. Empty = "
+                                      "the unit follows the decision (per m2: g/m2, per reference area: g per that area, "
+                                      "Count: g in the sample). Glossary: 'in the sample or per area of 1 m**2'."),
         ("critterbase", "reference", "publication or document the decision rests on"),
         ("critterbase", "note", "free note; 'flag': the records get flagged = True with a comment on the doubt"),
         ("critterbase", "suggestion / why", "Claude's suggestion and reason (from the values only)"),

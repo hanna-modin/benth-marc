@@ -27,8 +27,9 @@ STEPS = [   # (column, file(s) written by the step)
     ("13 taxon filter", ["Filters/merged_all_filtered.parquet"]),
     ("17 gear, low resolution, medusae", ["Gear/merged_all_gear.parquet"]),   # low resolution, medusae: step 13 until 2026-12-18
     ("18 absences", ["Filters/merged_all_no_absences.parquet"]),
-    ("19 duplicates", ["Deduplicate/merged_all_deduplicated.parquet"]),
-    ("20 LME, land", ["LME_boundaries_2014/merged_all_lme.parquet"]),
+    ("19 positions (country, land)", ["Spatial_checks/merged_all_positions_checked.parquet"]),   # steps 13 and 20 until 2026-12-27
+    ("20 duplicates", ["Deduplicate/merged_all_deduplicated.parquet"]),
+    ("21 LME", ["LME_boundaries_2014/merged_all_lme.parquet"]),
     ("final", ["Final/merged_all_final.parquet"]),
 ]
 INDEX = ["sourceDatabase", "datasetKey"]

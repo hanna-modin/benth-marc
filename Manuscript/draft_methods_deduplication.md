@@ -7,7 +7,8 @@ the Word files or the notebook was changed.
 
 Numbers: deduplication step of the run of 2026-12-27 (log `logs/pipeline/2026-12-27_1602/19_deduplicate.log`, `Deduplicate/duplicates.parquet`,
 `Deduplicate/stations.parquet`, `Deduplicate/shared_records_log.csv`). They count every record the step removed, also duplicates of records that later steps
-remove (outside the LMEs, on land). Recount them at the release; a later decision in `Deduplicate/station_duplicates_manual.xlsx` or
+remove (outside the LMEs, on land). Since then the positions on land are removed before the deduplication, so its numbers will be about
+2,500 records lower after the next run. Recount them at the release; a later decision in `Deduplicate/station_duplicates_manual.xlsx` or
 `Deduplicate/shared_records_manual.xlsx` changes them.
 The first sentence of the old paragraph about the eMoF files is replaced by the text in `draft_counts_density_biomass.md`; the draft below starts after it.
 

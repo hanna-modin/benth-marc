@@ -1,7 +1,7 @@
-"""Test run of the pipeline on a small sample (steps 3 to 23), in a folder of its own (added 2026-12-17).
+"""Test run of the pipeline on a small sample (steps 3 to 24), in a folder of its own (added 2026-12-17).
 
     python tests/sample_run.py            # make the sample, run the pipeline on it, check the result
-    python tests/sample_run.py --to 19    # only up to a step
+    python tests/sample_run.py --to 20    # only up to a step
 
 Use it after changing code and before a real run. Everything happens in logs/sample_run/ (not in git): the code and the manual files
 are copied there, so nothing in the repository is changed. Needs the harvest files, as step 3 does.
@@ -55,7 +55,7 @@ def copy_repository():
 
 def named_datasets():
     """GBIF/OBIS keys written in the code (notebooks, scripts), in the corrections file, in the curator's own copy pairs and (since 2026-12-27)
-    in the pairs decided "duplicate" for the record stage of step 19."""
+    in the pairs decided "duplicate" for the record stage of step 20."""
     corrections = pd.read_excel(ROOT / "Corrections" / "record_corrections_manual.xlsx", dtype=str)
     pairs = pd.read_excel(ROOT / "Deduplicate" / "duplicate_pairs_manual.xlsx", sheet_name="extra_pairs", dtype=str)
     shared = pd.read_excel(ROOT / "Deduplicate" / "shared_records_manual.xlsx", sheet_name="pairs", dtype=str)
@@ -129,7 +129,7 @@ def sample_text(source, target, ids):
 
 
 def sample_occurrences(ids):
-    """The OBIS harvest files, only the columns that steps 12 (taxa) and 19 (catalogue numbers) read: the sample's records, and one record of
+    """The OBIS harvest files, only the columns that steps 12 (taxa) and 20 (catalogue numbers) read: the sample's records, and one record of
     every other taxon, because step 12 stops on taxon rules that match nothing in the download."""
     columns = ["id", "dataset_id", "catalogNumber", "aphiaID", "class", "order", "family", "genus", "scientificName"]
     for side in ("west", "east"):
@@ -182,7 +182,7 @@ def check_final():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--to", type=int, default=23, help="last step")
+    parser.add_argument("--to", type=int, default=24, help="last step")
     args = parser.parse_args()
     # UTF-8 also when the output goes to a file (2026-12-22: the comparison stopped at 'ę' in the Windows code page)
     sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
@@ -192,9 +192,9 @@ def main():
     if result.returncode:
         print(f"\nSAMPLE RUN STOPPED (logs: {SAMPLE / 'logs'})")
         return 1
-    problems = check_final() if args.to == 23 else []
+    problems = check_final() if args.to == 24 else []
     print("\n".join(["\nPROBLEMS:", *problems]) if problems else f"\nSAMPLE RUN PASSED ({(time.time() - started) / 60:.0f} min)")
-    if args.to == 23 and PREVIOUS.exists():
+    if args.to == 24 and PREVIOUS.exists():
         print("\nCompared with the previous sample run:")
         compare(PREVIOUS, SAMPLE / "Final" / "merged_all_final.parquet")
     return 1 if problems else 0

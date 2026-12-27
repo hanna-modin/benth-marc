@@ -2579,3 +2579,44 @@ To keep MIGRATION.md below 12 KB; the text as it stood there:
   5.076 kg for 2 king crabs (step gear, both copies), 7 king crab records with 0 crabs removed. Tested in memory on the data of the last run, and steps 16-18 in
   `logs/sample_run`. PITFALL: Recovery run by papermill on scratch paths still writes `GBIF/negated_coordinates_manual.xlsx` and `GBIF/logs/negated_coordinates.csv`
   (no parameter): test it in `logs/sample_run` only. It happened on 2026-12-27; both files were restored.
+- One depth for Schulz Bank, Greenland macrobenthos 2006 and Young Sound 1996 (user 2026-12-27; `ONE_DEPTH_BY_DATASET` in `All_data/merge_all.ipynb`, before the swap;
+  SOURCE_ERRORS OG-88, OG-89, OG-17). Tested: step 9 with old and new code on all data (scratch): 9,902 records in the five copies changed, nothing else; swapped depths 4,684 ->
+  742. Sample runs of steps 3-23 with old and new code on the same sample: both PASSED, 689,230 records each, the same records; changed only depths, flags and flagCategories of the
+  three datasets that stay after the deduplication (8,386, 555 and 214 records). Number of errors for the manuscript: `Manuscript/source_errors.py` (reads SOURCE_ERRORS.md).
+
+## Step 6 writes the CRITTERBASE quantities; new step 19 "Check positions" (2026-12-27, evening)
+
+Step 6 (user: "build it this way and test it"):
+- `CB/critterbase_quantities.py`, called in `CB/CB.ipynb`: Count -> individualCount, Abundance -> density (per m2 in 106,806 records of 20 datasets, per
+  ReferenceArea in 58,593 of 10), SampledArea -> areaSampled, SumWet -> biomass with unit and type (169,284 records). Decisions: sheet `critterbase` of
+  `Recovery/count_density_manual.xlsx`, undecided groups stop step 6. Rules, sources and records: `CB/cb_quantity_sources.xlsx`.
+- Step 16 only compares (stops with "run --from 6" when a decision changed after step 6; values corrected at the merge are left out) and keeps what needs other
+  sources: units and biomass from the OBIS/GBIF copies, Carey, Degen, Syomin, area check, biomass zeros, flags.
+- Tested: Recovery with old and new code on all 4,319,536 records: IDENTICAL (81 columns). Densities already written as numbers are not converted through text
+  any more (that changed the 14th digit of 16,736 values). Old bug fixed on the way: two backspace characters in `count_density_review.py` (suggestions only).
+
+Step 19 (user: check positions on land and country together, own step and folder, before the deduplication):
+- `Spatial_checks/`: `spatial_checks.ipynb`, `country_mismatch.py` (from `Filters/`, step 13), `land_positions.py` (from `lme.ipynb`), both manual files moved unchanged.
+  Old steps 19-23 are now 20-24. Both lists are filled in one run, then one stop. Only positions inside the LMEs are asked for. New positions get a `suggestion` from
+  the nearest checked position within 100 m. `lme.ipynb` only assigns LMEs and does not stop any more.
+- Country check in the new place: 72 records removed (66 GBIF, 6 OBIS copies) instead of 77 in step 13; the other 5 leave in the gear step. All 86 decisions kept.
+- Land check: 12,118 records before the deduplication (before: 9,657 after it). 193 new positions (194 rows), because copies are now seen before one of them is removed:
+  189 are less than 1 m from a checked position (OBIS and GBIF round differently), 1 has no neighbour (NTNU, 62.5233 N 5.7 W).
+- Steps 13-24 on all data (scratch; the 193 positions kept as in the water) against the run of 2026-12-27: 2,763,934 instead of 2,763,927 records, none lost, 7 back
+  (ZINRAS_Arctic_Benthos, GBIF): they were removed as duplicates of records on land, which then left too. 15 records have other `duplicateRecords`. Biomass and flags of
+  21 records: decisions made after that run (Vedenin zeros, king crab). Deduplication: 1,494,739 removed (before 1,497,207). One decided station pair (Luomus / USNM, 69.95 N
+  28.02 E, on land) goes to sheet `not_current`.
+- Sample run (steps 3-24, 108 positions pasted in the scratch copy): the same 689,230 records, no problems.
+- FOUND: 7 positions with 52 records in the final file are marked as in the water, but lie less than 1 m from a position marked as land: 69.033333 N 169.083328 E, 74.066666 N
+  55.066666 E (ZINRAS, the 7 records), 77.3667 N 71.9167 W (USNM), 69.4 N 33.05 E, 69.4 N 32.95 E, 69.375 N 32.892 E, 79.583336 N 11.283334 E. User decides.
+- `workflow.xlsx`: row of step 19 without records and minutes until the next real run.
+- 1 m rule (user the same evening: "yes, build the 1 m rule and test it"): `settle()` in `land_positions.py`, `SAME_KM`. A new position less than 1 m from checked
+  positions that agree takes their result; worked out again in every run, listed in `Spatial_checks/logs/positions_settled.csv`, nothing written to the curator's file.
+  189 of the 193 new positions are settled (all in the water, at most 0.4 m away); 4 are left for the curator, all NTNU (65.3002 N 13.7378 W, 62.5233 N 5.7 W, 62.9944 N
+  6.7861 E, 63.8667 N 11.0556 E). Output of step 19 with these 4 as in the water: identical to the output tested above on all data. Test with 23,644 checked positions
+  hidden: 7,772 settled, 7,770 as the curator decided; the other 2 are among the 7 contradicting positions above.
+- Sample run with the rule (steps 3-24): PASSED without a stop (108 positions settled), final file identical to the one before.
+- Flowchart (user the same evening): records left after a step in the lower right corner of the boxes that change the number, read from the parquet headers
+  (`RECORDS_AFTER`, `SHOW_RECORDS` in `Manuscript/pipeline_flowchart.py`); warns when a file is missing or the files are not from one run.
+  Source boxes: records downloaded or exported, before any filter (GBIF 3,233,515, OBIS 7,882,392, CRITTERBASE 245,499 without the Vedenin datasets, OGSL 2,334 =
+  11,363,740). Of the 6,232,091 GBIF and OBIS records that the first box takes out, 5,990,902 are OBIS taxa left out at the harvest (birds, fish ...).

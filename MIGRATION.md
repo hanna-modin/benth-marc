@@ -14,20 +14,25 @@ BENTH-MARC v2 (branch `v2`) carries the cleaning that a-b-h did after the fact; 
 data must NOT be added to a-b-b. The run below is committed.
 
 - `Final/` = run of 2026-12-27, afternoon, from step 9 (steps 3-8: runs of 2026-12-23 and 12-25) on the harvests of 2026-12-18 (`HARVEST.md`):
-  2,763,927 records, 636 datasets, 76 columns; first run with the record stage of step 19. Results: archive, end.
-- NEXT RUN, from step 9 (no hurry; together with the next decisions): takes out two fossils (OG-87) and 7 king crab absences,
-  corrects 3 biomasses, keeps 20 biomass zeros of Vedenin et al 2018 (OG-4, CB-12). The wider fossil filter
-  (`is_fossil()` in `Filters/harvest_exclusions.R`) works from the next harvest.
+  2,763,927 records, 636 datasets, 76 columns; first run with the record stage. Results: archive, end.
+- STEP NUMBERS: since 2026-12-27 step 19 = `Spatial_checks/` (country and land check together, before the deduplication); the old steps 19-23 are now
+  20-24. Older notes, logs and the archives use the old numbers.
+- NEXT RUN, from step 6 (no hurry; together with the next decisions; from step 9 it stops at step 16, because step 6 now writes the CRITTERBASE
+  densities and biomass units, same values): takes out two fossils (OG-87) and 7 king crab absences, corrects 3 biomasses, keeps 20
+  biomass zeros of Vedenin et al 2018 (OG-4, CB-12), one depth for three datasets (OG-88, OG-89). It will stop at step 19: 4 new
+  positions (NTNU) to check for land. The wider fossil filter works from the next harvest.
 
 ## Next
 
 1. User looks over `Final/flag_categories_manual.xlsx` (37 rows: 36 decided_by claude, 1 auto).
-2. `workflow.xlsx`: user looks over sheet `Overview`; records and minutes are those of 2026-12-27: update after a release run. Edit cell by cell.
+2. `workflow.xlsx`: user looks over sheet `Overview`; records and minutes are those of 2026-12-27 (none yet for step 19): update after a release run. Edit cell by cell.
 3. Manuscript revision: text in `Manuscript/data_paper_manuscript.ipynb`, numbers in `Manuscript/manuscript_figures.ipynb` (run it
-   first); changes for the editor in `Manuscript/manuscript_change_log.xlsx`. `BENTH-MARC_original_version.docx`: never edit.
-   REMIND the user of the usage notes on `flaggedComment` + `flagCategories` (row 72). Open: the three drafts `Manuscript/draft_*.md`
+   first), number of source errors live from `SOURCE_ERRORS.md` (`Manuscript/source_errors.py`); changes for the editor in `Manuscript/manuscript_change_log.xlsx`. `BENTH-MARC_original_version.docx`: never edit.
+   REMIND the user of the usage notes on `flaggedComment` + `flagCategories` (row 72); section "Adding spatial context and removing stations on land": the check now
+   comes before the deduplication, with the country check. Open: the three drafts `Manuscript/draft_*.md`
    (deduplication, counts/density/biomass, taxon filter = row 74), all with the numbers of 2026-12-27; Data filtering still says ">0.01 degrees"
-   (now 0.0898 degrees = 10 km, `coordinatePrecision`); export again for the new flowchart; the rest: change log.
+   (now 0.0898 degrees = 10 km, `coordinatePrecision`); export again for the new flowchart (after the next run first
+   `python Manuscript/pipeline_flowchart.py`: it reads the records left after each step from the data files; box 19 has no number yet); the rest: change log.
 4. The open items below.
 
 ## Decisions in force (user)
@@ -47,6 +52,7 @@ Dates and reasons: archive, "Moved from MIGRATION.md (2026-12-23)" and later ent
   name (`Filters/hydroid_names_manual.xlsx`, step 17): medusa removed from plankton-type datasets and trawls.
 - Absences removed with a log; biomass 0 is never an absence; colonial taxa with a zero in every record of a dataset kept; kept zeros flagged.
 - Units: source biomass units kept; OBIS/GBIF copies win over CRITTERBASE for the unit; CRITTERBASE Gear-sheet area never used.
+  CRITTERBASE quantities are written by step 6 (`CB/critterbase_quantities.py`, sheet `critterbase`; 2026-12-27), step 16 checks them.
   OBIS MoF rows without `level`: occurrence level with an occurrenceID, else event. areaSampled without unit kept, flagged (OG-69).
 - Deduplication: the largest copy is kept and filled from the others (`filledFromDuplicate`); pairs matching < 90 % decided; a
   curator `keep` overrides. Stations: most records kept, paired one to one; contradicting and weakly supported undated stations
@@ -54,18 +60,18 @@ Dates and reasons: archive, "Moved from MIGRATION.md (2026-12-23)" and later ent
 - Dataset table: the dataset's own DOI (OBIS datasets never GBIF's); no DOI is accepted; license as SPDX; PANGAEA licence = GBIF's
   value (PG-4). Per record: `license` = the stricter of record and dataset (`Final/record_rights.py`).
 - PANGAEA: six fossil-ostracod datasets removed (PG-6); depths below 20 % of `gebcoDepth` (GEBCO deeper than 20 m) kept and
-  flagged in step 21 (PG-5).
+  flagged in step 22 (PG-5).
 - Depth: `verbatimDepth` = the publisher's own text only; never filled from GEBCO (GEBCO only checks and flags); 0 m standing for a
   missing depth emptied and flagged (RSMP); minimum = -maximum: both = maximum, flagged (step 9, OG-72).
 - GBIF AphiaIDs (step 8): publisher's ids with a status of `LSID_SKIP_STATUS` (also deleted) are not used, and their records
   are flagged (user 2026-12-25).
-- Positions: OGSL needs no land check. GBIF records with COUNTRY_COORDINATE_MISMATCH and a country outside the region: decided per
-  record (step 13, `Filters/country_mismatch.py`; remove also removes OBIS copies at the same position; OG-23).
+- Positions: OGSL needs no land check; a new position less than 1 m from checked ones takes their result, unless they contradict each other (step 19, 2026-12-27). GBIF records with COUNTRY_COORDINATE_MISMATCH and a country outside the region: decided per
+  record (step 19, `Spatial_checks/country_mismatch.py`; remove also removes OBIS copies at the same position; OG-23).
 - Dates: a range over several years: `year` = first year, flagged (step 14); a source year before 1700 or after this year:
-  `eventDate` empty, flagged (step 23, OG-75).
+  `eventDate` empty, flagged (step 24, OG-75).
 - ArcOD plankton (P) and sea-ice (I) collections removed everywhere, also inside bundles (OG-68). Text "NA" emptied in
   `footprintWKT`, `eventRemarks`, `identificationQualifier` (step 9, OG-73). `basisOfRecord` as Darwin Core terms and
-  `flagCategories` from `flaggedComment` (step 23).
+  `flagCategories` from `flaggedComment` (step 24).
 - One shared conda env for both repos. GEBCO 2026, study area only, `gebcoDepth` overwritten. The 2013 LME boundaries.
 
 ## Shared data conventions
@@ -76,9 +82,9 @@ Dates and reasons: archive, "Moved from MIGRATION.md (2026-12-23)" and later ent
   reference area in `areaSampled`/`areaSampledUnit`.
 - `biomass` + `biomassUnit` (a unit without area = per sample) + `biomassType` (wet / dry / AFDM, empty = not stated).
 - Depth: `minimumDepthInMeters`, `maximumDepthInMeters`, `verbatimDepth`.
-- `flagged` + `flaggedComment`: always append with "; ", never overwrite. Never "; " inside one comment (user 2026-12-23: step 23
+- `flagged` + `flaggedComment`: always append with "; ", never overwrite. Never "; " inside one comment (user 2026-12-23: step 24
   splits there; text from a manual file or a source gets ", "); a new comment text needs a row in `Final/flag_categories_manual.xlsx`
-  (auto when its words point to one category). Step 23 WARNS when a comment that records had in its last run is on none
+  (auto when its words point to one category). Step 24 WARNS when a comment that records had in its last run is on none
   (`Final/flag_comments_disappeared.csv`; since 2026-12-25): a flag goes silently when its step stops writing it.
 - Decision words in manual files (user 2026-12-22): keep / remove = stays or goes (datasets, low resolution, tables, taxa);
   apply / skip = a row is used or not (corrections, GBIF taxon keys); duplicate / not a duplicate = deduplication; x = yes. Choices
@@ -109,8 +115,9 @@ Dates and reasons: archive, "Moved from MIGRATION.md (2026-12-23)" and later ent
 ## Open items
 
 User decides:
+- Land check: 7 positions (52 records in the final file) marked as in the water lie less than 1 m from a position marked as land (archive, end).
 - Undetected duplicate datasets (user 2026-12-27): for now only the 92 high-confidence pairs count as duplicates. The other 254 (62 medium
-  first) are undecided in `Deduplicate/shared_records_manual.xlsx`, with evidence and examples; decide any time, then run from step 19 (the
+  first) are undecided in `Deduplicate/shared_records_manual.xlsx`, with evidence and examples; decide any time, then run from step 20 (the
   Methods draft names their number).
 - Dataset metadata look-ups in `Final/datasets_metadata_manual.xlsx` (`MANUAL_LOOKUPS_2026-12-14.md`): licence conflicts first,
   then the 13 with only a paper's DOI and 5 CRITTERBASE user names.
