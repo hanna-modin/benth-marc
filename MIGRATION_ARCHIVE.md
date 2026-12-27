@@ -2468,3 +2468,27 @@ To keep MIGRATION.md below 12 KB; the text as it stood there:
 - Eulimidae include two taxa that WoRMS marks endoparasitic: *Enteroxenos oestergreni* (41 records at the merge) and *Entocolax* (3). They came back
   with the family. Decided the same day (user): removed by two genus rules, *Enteroxenos* (Lützen 1979, doi 10.1080/00785326.1979.10425488, title and
   search summary) and *Entocolax* (WoRMS only, no publication read). Scratch test: 44 records more removed at the merge, nothing else changes; steps 11-12 pass.
+
+## Run of 2026-12-27 (step 9 to 23): parasites by option 3
+
+- 2,801,154 -> 2,806,662 records (+5,508), 641 -> 642 datasets (datasetKey; 3 new, 2 gone), 11,690 -> 11,768 accepted names. Logs
+  `logs/pipeline/2026-12-27_1303`, `_1324`, `_1343`, `_1419` (four parts, because of the stops below).
+- Back, 6,046 records: Eulimidae 3,390, Pyramidellidae 2,339, Piscicolidae 261, Artotrogidae 31, Myzostomatidae 14, Asterocheridae 11. Gone by
+  the new rules: 85 taxa, 522 records (as counted before). *Monticellina* 357 records -> *Kirkegaardia* (OG-80). The rest: small changes at
+  the deduplication and the land check.
+- Stops and decisions (user): step 13, leech from the Bering Sea with country Antarctica: keep (OG-82); step 17, gear "Waren slede med
+  kjetting fremst i hanefoten": dredge/sledge, epibenthic; step 20, 99 new positions: 3 on land (Disko Island, Eidskjosen, Faroe Islands
+  62.071667 N 6.707667 W), and the older Swedish Museum position 35 m from the last one also set to land (23 records). Step 19: nothing.
+- Land check, help: `Review_2026-12-27/land_check_help.xlsx`. GEBCO as a pre-screen, tested on the 216,479 decided positions: below sea level 23 of
+  202,336 are marked land, at or above it 2,338 of 14,129. GADM (GBIF's geocoder), 80 positions in Norway: outside its land = never marked land.
+- Found on the way: White Sea records off East Greenland (OG-83: 25 removals and 3 correction rows added for the next run; test on the three
+  datasets: 25 removed, 8 corrected, second run no change), 18 more OBIS records of NMNH with another sign than GBIF (OG-84: 15 removal
+  rows added, 2 without decision).
+- Downloaded records (user asked): GBIF 3,233,515, OBIS 7,882,392 (897 on the 0 degree meridian came twice), CRITTERBASE 247,145 (export with the
+  Vedenin datasets), OGSL 2,334 = 11,365,386. Without the filters in the GBIF request (absences, excluded taxa) GBIF has 49,189,182 (API count of
+  2026-12-27, same predicate; the request as harvested gives 0.3 % more than on 12-18), together 57,321,053. The manuscript still has the
+  56,102,941 of May (how it was counted is not noted).
+- NMNH counted twice (open): "National Museum of Natural History Invertebrate Zoology Collections" (OBIS, 7,768 records in the final file) and "NMNH Extant Specimen
+  Records (USNM, US)" (GBIF, 23,030). OBIS catalogNumber "62454.567702" = GBIF "USNM 62454". 6,527 numbers are in both, 6,409 with the same phylum; of these 5,728 have
+  the same name, position (0.01 degrees latitude, 0.02 longitude) and year, 288 another name only, 180 another position. Neither dataset is in any sheet of
+  `Deduplicate/duplicate_pairs_manual.xlsx`. To check first: the 1,198 other OBIS numbers (missing in GBIF, or removed there), and which copy to keep.

@@ -11,11 +11,10 @@ this file), a-b-h = `C:\Users\hamod4691\Code\arctic-benthic-hotspots`. Paths wit
 ## Current state (2026-12-27)
 
 BENTH-MARC v2 (branch `v2`) carries the cleaning that a-b-h did after the fact; all migration steps are built. AU and GINR
-data must NOT be added to a-b-b. Committed up to ab72c22 (2026-12-25, the run below).
-Parasite rules (2026-12-27) and *Monticellina*: committed after it, in the run from step 9 of 2026-12-27.
+data must NOT be added to a-b-b. Committed up to 3e30232 (2026-12-27). The run below and its decisions: committed after it.
 
-- `Final/` = run of 2026-12-25 from step 8 (steps 3-7: run of 2026-12-23) on the harvests of 2026-12-18 (`HARVEST.md`; logs
-  `logs/pipeline/2026-12-25_1116`): 2,801,154 records, 641 datasets, 76 columns. Results: archive, end.
+- `Final/` = run of 2026-12-27 from step 9 (steps 3-8: runs of 2026-12-23 and 12-25) on the harvests of 2026-12-18 (`HARVEST.md`): 2,806,662 records, 642 datasets, 76 columns. Results: archive, end.
+- Waiting for the next run (step 9): OG-83 and OG-84 (40 removals, 3 corrections; 2 rows without decision).
 
 ## Next
 
@@ -25,7 +24,7 @@ Parasite rules (2026-12-27) and *Monticellina*: committed after it, in the run f
    first); changes for the editor in `Manuscript/manuscript_change_log.xlsx`. `BENTH-MARC_original_version.docx`: never edit.
    REMIND the user of the usage notes on `flaggedComment` + `flagCategories` (row 72). Open: Methods on deduplication
    (`Manuscript/draft_methods_deduplication.md`), `draft_counts_density_biomass.md`, taxon filter (row 74: no error rates;
-   `draft_reply_taxon_filter_rates.md`, numbers after the next run); the rest: change log.
+   `draft_reply_taxon_filter_rates.md`, numbers of 2026-12-27 filled in); the rest: change log.
 4. The open items below.
 
 ## Decisions in force (user)
@@ -107,6 +106,8 @@ Dates and reasons: archive, "Moved from MIGRATION.md (2026-12-23)" and later ent
 ## Open items
 
 User decides:
+- NMNH is in the final file from OBIS and GBIF (at least 5,728 records twice): dataset names differ, step 19 never paired them. Row in
+  `extra_pairs`? Other such pairs? Archive, end.
 - Dataset metadata look-ups in `Final/datasets_metadata_manual.xlsx` (`MANUAL_LOOKUPS_2026-12-14.md`): licence conflicts first,
   then the 13 with only a paper's DOI and 5 CRITTERBASE user names.
 - MAREANO RP-sledge: `biomassType` stays empty until the publisher confirms wet weight (user asks IMR; SOURCE_ERRORS OG-46).

@@ -1318,6 +1318,47 @@ OG-81. **NMNH Extant Specimen Records (GBIF 821cc27a-e3bb-4bc5-ac34-89ada245069d
 - BENTH-MARC: not in the final file (rule order Siphonostomatoida).
 - Status: not reported.
 
+OG-82. **Colección de Zoología Invertebrados - Otros invertebrados (GBIF 4716b85e-7a3f-4d9e-b97c-539162514313, Museo de La Plata): latitude and longitude swapped, country Antarctica** (found 2026-12-27).
+- Records: 1 (the leech *Piscicola rectangulata*, GBIF 1078921421, catalogue number 1433, 1888-07-21).
+- Error: published as latitude -166.8505, longitude 53.1833, country "Antártida"; the locality is "Bering Sea, Estación H-1141".
+  Evidence: the publisher's own values (GBIF API, verbatim record, read 2026-12-27). GBIF swaps the two back (53.1833 N, 166.8505 W), which
+  fits the locality. The station itself was not looked up.
+- BENTH-MARC: kept (user 2026-12-27, `Filters/country_mismatch_manual.xlsx`; new because fish leeches are kept since 2026-12-27).
+- Status: not reported.
+
+OG-83. **White Sea records with west instead of east longitude, which GBIF and OBIS did not correct (as OG-59)** (found 2026-12-27).
+- Records: 32, at about 66.1-66.55 N 33.1-33.7 W, in the sea off East Greenland (Greenland Sea LME):
+  - NMNH in OBIS (89e23fc8-3f61-4480-9de3-358fe6eefe0b): 25 *Urasterias lincki*, 66.10 N 33.667 W, 1999. The GBIF record at 33.67 E has the
+    locality "Chupa Bay, Near White Sea Biological Marine Station - Kartesh" (OG-59).
+  - NMNH in GBIF (821cc27a-e3bb-4bc5-ac34-89ada245069d): *Nebalia*, *Asterocheres lilljeborgi*, *Dermatomyzon nigripes* (66.52 N 33.12 W, 2001,
+    locality "Karelian Coast, In the vicinity of Biological Station of Moscow State University") and 2 *Tegastes falcatus* (66.55 N 33.10 W).
+  - Natural History Museum (London) Collection Specimens (GBIF 7e380070-f762-11e1-a439-00145eb45e9a): *Asterocheres robustia* (GBIF 1055357260,
+    1994) and *A. flustrae* (GBIF 1056381921, 1995), 66.5167 N 33.1167 W; the locality text itself says "White Sea" and "33%07'W".
+- Evidence: locality and waterBody ("White Sea") of the records; the same dataset of NMNH also has 3 records at 66.52 N 33.12 E.
+- BENTH-MARC: 28 were in the final file of 2026-12-25 at the wrong position (25 *Urasterias*, *Nebalia*, 2 *Tegastes*); the 4 copepods are new
+  because their families are kept since 2026-12-27. Decided (user 2026-12-27), from the next run of step 9 on: the 25 *Urasterias* removed
+  (`Corrections/record_removals_manual.xlsx`; the position of their GBIF copy is marked as land), the others get the east longitude
+  (`Corrections/record_corrections_manual.xlsx`, 3 rows; also *Scottomyzon gibberum*, GBIF 1057336041, which the taxon filter removes).
+- Status: not reported.
+
+OG-84. **NMNH Invertebrate Zoology in OBIS (89e23fc8-3f61-4480-9de3-358fe6eefe0b): longitude with another sign than in the GBIF copy** (found 2026-12-27).
+- Records: 18, besides those of OG-83. All have the same USNM catalogue number as a GBIF record (821cc27a-e3bb-4bc5-ac34-89ada245069d), so they are the same
+  specimens. OBIS -> GBIF: 2 *Delectopecten vitreus* 68.50 N 15.00 W -> E; *Amphiporus* 55.00 N 166.25 W -> E; 3 *Chlamys behringiana* 60.4-61.3 N 171.2-174.5 E -> W;
+  *Boreomysis arctica* 53.73 N 167.49 E -> W; 2 *Colossendeis colossea* and *Eucopia unguiculata* 55.38 N 170.52 E -> W; *Paragorgia arborea* 57.33 N 172.71 E -> W;
+  *Molpadia arctica* 72.88 N 21.85 E -> W; *Ascidia* 75.43 N 124.42 E -> W; *Eurycyde depressa*, *Notostomum cyclostomum* (W -> E), *Gymnodoris striata*,
+  2 *Tochuina tetraquetra* (E -> W), all at 51.6-52.2 N near the 180 degree meridian.
+- Which side is right:
+  - OBIS wrong, by the depth (GEBCO 2026): *Eurycyde* (121 m; 2,193 m at OBIS's position, 126 m at GBIF's), *Boreomysis* (589 m; 6,738 and 698 m), *Paragorgia* (115 m;
+    3,652 and 115 m). By OBIS's own locality: *Delectopecten* (Lofoten), *Amphiporus* (Bering Island), *Ascidia* (Banks Island), *Eucopia* (Pribilof Islands).
+  - OBIS probably wrong: *Colossendeis* (GBIF's locality: Pribilof Islands), *Gymnodoris* and *Tochuina* (99 m; 75 and 101 m), *Notostomum* (GBIF has another date, depth and
+    locality too, probably a later correction by the museum).
+  - Not settled: *Chlamys* at 61.31 and 60.43 N (the depth fits both sides).
+  - OBIS probably right: *Chlamys* at 60.55 N (102 m; 106 m east, 62 m west) and *Molpadia* (408 m; 438 m east, 27 m west, although the locality is Foster Bugt, Greenland).
+    BENTH-MARC keeps the east position for their GBIF copies too (`GBIF/negated_coordinates.py`).
+- BENTH-MARC: 17 are in the final file of 2026-12-27, each with its GBIF copy, so they are counted twice. From the next run of step 9 on 15 are removed (user 2026-12-27,
+  `Corrections/record_removals_manual.xlsx`); the rows of *Chlamys* at 60.55 N and *Molpadia* have no decision yet.
+- Status: not reported.
+
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 
 OS-1. **`acceptedNameUsageID` is the genus's AphiaID for four accepted species (found 2026-12-11).**

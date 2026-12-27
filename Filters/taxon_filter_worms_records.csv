@@ -1336,3 +1336,29 @@ key,scientificname,status,rank,valid_AphiaID,valid_name,phylum,class,order,famil
 148372,Daphnia magna,accepted,Species,148372,Daphnia magna,Arthropoda,Branchiopoda,Anomopoda,Daphniidae,Daphnia,0,1,1,0,,2026-12-17
 171286,Cinachyra barbata,accepted,Species,171286,Cinachyra barbata,Porifera,Demospongiae,Tetractinellida,Tetillidae,Cinachyra,1,0,0,0,,2026-12-21
 423556,Neptunea denselirata,accepted,Species,423556,Neptunea denselirata,Mollusca,Gastropoda,Neogastropoda,Buccinidae,Neptunea,1,,,,1,2026-12-21
+1195,Bopyridae,accepted,Family,1195,Bopyridae,Arthropoda,Malacostraca,Isopoda,Bopyridae,,1,0,1,0,0,2026-12-27
+248282,Cabiropidae,accepted,Family,248282,Cabiropidae,Arthropoda,Malacostraca,Isopoda,Cabiropidae,,1,0,0,0,0,2026-12-27
+146881,Cryptoniscidae,accepted,Family,146881,Cryptoniscidae,Arthropoda,Malacostraca,Isopoda,Cryptoniscidae,,1,0,0,0,0,2026-12-27
+248285,Cyproniscidae,accepted,Family,248285,Cyproniscidae,Arthropoda,Malacostraca,Isopoda,Cyproniscidae,,1,0,0,0,0,2026-12-27
+146514,Dajidae,accepted,Family,146514,Dajidae,Arthropoda,Malacostraca,Isopoda,Dajidae,,1,0,0,0,0,2026-12-27
+147118,Entoniscidae,accepted,Family,147118,Entoniscidae,Arthropoda,Malacostraca,Isopoda,Entoniscidae,,1,0,1,0,0,2026-12-27
+248296,Hemioniscidae,accepted,Family,248296,Hemioniscidae,Arthropoda,Malacostraca,Isopoda,Hemioniscidae,,1,0,0,0,0,2026-12-27
+147079,Podasconidae,accepted,Family,147079,Podasconidae,Arthropoda,Malacostraca,Isopoda,Podasconidae,,1,0,0,0,0,2026-12-27
+1650770,Cumoechidae,accepted,Family,1650770,Cumoechidae,Arthropoda,Malacostraca,Isopoda,Cumoechidae,,1,0,0,0,0,2026-12-27
+13795,Epicaridea,accepted,Suborder,13795,Epicaridea,Arthropoda,Malacostraca,Isopoda,,,1,1,1,0,0,2026-12-27
+155727,Bopyroidea,accepted,Superfamily,155727,Bopyroidea,Arthropoda,Malacostraca,Isopoda,,,1,1,1,1,0,2026-12-27
+155729,Cryptoniscoidea,accepted,Superfamily,155729,Cryptoniscoidea,Arthropoda,Malacostraca,Isopoda,,,1,0,0,0,0,2026-12-27
+118274,Cymothoidae,accepted,Family,118274,Cymothoidae,Arthropoda,Malacostraca,Isopoda,Cymothoidae,,1,1,1,0,0,2026-12-27
+158318,Cyamidae,accepted,Family,158318,Cyamidae,Arthropoda,Malacostraca,Amphipoda,Cyamidae,,1,,,,,2026-12-27
+1109,Rhizocephala,accepted,Infraclass,1109,Rhizocephala,Arthropoda,Thecostraca,,,,1,1,1,0,0,2026-12-27
+106093,Anelasma,accepted,Genus,106093,Anelasma,Arthropoda,Thecostraca,Pollicipedomorpha,Pollicipedidae,Anelasma,1,,0,0,,2026-12-27
+117123,Hydrichthys,accepted,Genus,117123,Hydrichthys,Cnidaria,Hydrozoa,Anthoathecata,Pandeidae,Hydrichthys,1,0,0,0,0,2026-12-27
+142082,Fecampiidae,accepted,Family,142082,Fecampiidae,Platyhelminthes,,Fecampiida,Fecampiidae,,1,,,,,2026-12-27
+142085,Pterastericolidae,accepted,Family,142085,Pterastericolidae,Platyhelminthes,,Rhabdocoela,Pterastericolidae,,1,0,0,0,0,2026-12-27
+129209,Calamyzas,accepted,Genus,129209,Calamyzas,Annelida,Polychaeta,Phyllodocida,Chrysopetalidae,Calamyzas,1,0,0,0,0,2026-12-27
+129201,Haematocleptes,accepted,Genus,129201,Haematocleptes,Annelida,Polychaeta,Eunicida,Oenonidae,Haematocleptes,1,0,0,0,0,2026-12-27
+106061,Coronulidae,accepted,Family,106061,Coronulidae,Arthropoda,Thecostraca,Balanomorpha,Coronulidae,,1,,,,0,2026-12-27
+106048,Lepadidae,accepted,Family,106048,Lepadidae,Arthropoda,Thecostraca,Scalpellomorpha,Lepadidae,,1,,0,0,0,2026-12-27
+174483,Anuropidae,accepted,Family,174483,Anuropidae,Arthropoda,Malacostraca,Isopoda,Anuropidae,,1,0,0,0,,2026-12-27
+137966,Enteroxenos,accepted,Genus,137966,Enteroxenos,Mollusca,Gastropoda,Littorinimorpha,Eulimidae,Enteroxenos,1,,,,,2026-12-27
+137967,Entocolax,accepted,Genus,137967,Entocolax,Mollusca,Gastropoda,Littorinimorpha,Eulimidae,Entocolax,1,,,,,2026-12-27

@@ -635,6 +635,10 @@
 "fetched": "2026-12-11",
 "value": "SALAZAR-VALLEJO, S. I. (2017). Revision of Brada Stimpson, 1853, and Bradabyssa Hartman, 1967 (Annelida, Flabelligeridae). Zootaxa, 4343(1). https://doi.org/10.11646/zootaxa.4343.1.1"
 },
+"apa:10.11646/zootaxa.4347.1.13": {
+"fetched": "2026-12-27",
+"value": "NEKHAEV, I. O. (2017). A new species of Menestho Møller, 1842 from the Arctic with remarks on Menestho albula (Fabricius, 1780)(Gastropoda: Heterobranchia: Pyramidellidae). Zootaxa, 4347(1). https://doi.org/10.11646/zootaxa.4347.1.13"
+},
 "apa:10.11646/zootaxa.4375.1.6": {
 "fetched": "2026-12-11",
 "value": "DENISENKO, N. V. (2018). New Cheilostomata (Bryozoa) species from sublittoral and bathyal zones off the Faroe Islands, with some comments on allied taxa. Zootaxa, 4375(1). https://doi.org/10.11646/zootaxa.4375.1.6"
@@ -2476,6 +2480,14 @@
 "type": "journal-article"
 }
 },
+"crossref:10.11646/zootaxa.4347.1.13": {
+"fetched": "2026-12-27",
+"value": {
+"abstract": "<jats:p>North Atlantic and Arctic representatives of the family Pyramidellidae had been intensively studied during the last decades. A valuable contribution was made by Warén (1989; 1991; 1993), who partially revised several genera from the Scandinavian waters. Norwegian representatives of the family were reviewed by Høisæter (2014). Distribution and diagnostic of many species had been specified by Schander (1995) and Nekhaev (2011; 2014; 2017). However, in the Eurasian Arctic Seas (except for the SW Barents Sea) only five species of Pyramidellidae had been recorded (Golikov et al. 2001; Kantor &amp; Sysoev 2006; Nekhaev 2017): Liostomia eburnea (Stimpson, 1851), Chrysallida sublustris (Friele, 1886), Amaura candida (Møller, 1842), Amaura arctica (Dall et Bartsch, 1909) and Menestho truncatula Odhner, 1915. </jats:p>",
+"title": "A new species of Menestho Møller, 1842 from the Arctic with remarks on Menestho albula (Fabricius, 1780)(Gastropoda: Heterobranchia: Pyramidellidae)",
+"type": "journal-article"
+}
+},
 "crossref:10.11646/zootaxa.4375.1.6": {
 "fetched": "2026-12-11",
 "value": {
@@ -4121,6 +4133,10 @@
 },
 "datacite:10.11646/zootaxa.4343.1.1": {
 "fetched": "2026-12-11",
+"value": null
+},
+"datacite:10.11646/zootaxa.4347.1.13": {
+"fetched": "2026-12-27",
 "value": null
 },
 "datacite:10.11646/zootaxa.4375.1.6": {
@@ -17809,6 +17825,39 @@
 "url": "https://www.gbif.org/dataset/47bfdc62-3b00-448d-989d-548c2ce848bd"
 }
 },
+"datacite:10.15468/t0arnj": {
+"fetched": "2026-12-27",
+"value": {
+"abstract": "This dataset contains the digitized treatments in Plazi based on the original journal volume Nekhaev, Ivan O. (2017): A new species of Menestho Møller, 1842 from the Arctic with remarks on Menestho albula (Fabricius, 1780) (Gastropoda: Heterobranchia: Pyramidellidae). Zootaxa 4347 (1), DOI: https://doi.org/10.11646/zootaxa.4347.1.13",
+"creators": [
+{
+"affiliation": [],
+"name": "Nekhaev, Ivan O.",
+"type": "Personal"
+}
+],
+"issued": "2017",
+"publicationYear": 2017,
+"publisher": "Plazi.org taxonomic treatments database",
+"related": [],
+"related_all": [
+{
+"id": "10.11646/zootaxa.4347.1.13",
+"type": "IsPreviousVersionOf"
+}
+],
+"rights": [
+{
+"id": "cc0-1.0",
+"text": "Creative Commons Zero v1.0 Universal",
+"uri": "https://creativecommons.org/publicdomain/zero/1.0/legalcode"
+}
+],
+"title": "A new species of Menestho Møller, 1842 from the Arctic with remarks on Menestho albula (Fabricius, 1780) (Gastropoda: Heterobranchia: Pyramidellidae)",
+"type": "Dataset",
+"url": "https://www.gbif.org/dataset/165e3b68-777e-46c9-a3b1-2b3fe2d3f102"
+}
+},
 "datacite:10.15468/t4ancy": {
 "fetched": "2026-12-11",
 "value": {
@@ -30780,6 +30829,33 @@
 "url": "https://www.godac.jamstec.go.jp/bismal/e/dataset/JAMSTEC_SampleDB"
 }
 },
+"datacite:10.48580/d3bkr": {
+"fetched": "2026-12-27",
+"value": {
+"abstract": null,
+"creators": [
+{
+"affiliation": [],
+"name": "Nekhaev, Ivan O.",
+"type": "Personal"
+}
+],
+"issued": null,
+"publicationYear": 2025,
+"publisher": "MagnoliaPress via Plazi",
+"related": [],
+"related_all": [
+{
+"id": "10.11646/zootaxa.4347.1.13",
+"type": "IsDerivedFrom"
+}
+],
+"rights": [],
+"title": "A new species of Menestho Møller, 1842 from the Arctic with remarks on Menestho albula (Fabricius, 1780) (Gastropoda: Heterobranchia: Pyramidellidae)",
+"type": "Dataset",
+"url": "https://www.checklistbank.org/dataset/31573"
+}
+},
 "datacite:10.5061/dryad.411mv": {
 "fetched": "2026-12-14",
 "value": {
@@ -37382,6 +37458,33 @@
 "pubDate": "2022-04-27T00:00:00.000+00:00",
 "publishingOrganizationKey": "a064f300-1bc8-41ea-9364-b864ef4e8938",
 "title": "Taxonomic status of genera of Buccininae (Neogastropoda, Buccinidae) updated based on molecular data with description of new species and corrections of nomenclature of Buccinum"
+}
+},
+"gbif:165e3b68-777e-46c9-a3b1-2b3fe2d3f102": {
+"fetched": "2026-12-27",
+"value": {
+"biblio": [],
+"citation": "Nekhaev I O (2025). A new species of Menestho Møller, 1842 from the Arctic with remarks on Menestho albula (Fabricius, 1780) (Gastropoda: Heterobranchia: Pyramidellidae). Plazi.org taxonomic treatments database. Checklist dataset https://doi.org/10.48580/d3bkr accessed via GBIF.org on 2026-12-27.",
+"contacts": [
+{
+"first": "Ivan O.",
+"last": "Nekhaev",
+"organization": null,
+"type": "ORIGINATOR"
+}
+],
+"description": "<p>This dataset contains the digitized treatments in Plazi based on the original journal volume Nekhaev, Ivan O. (2017): A new species of Menestho Møller, 1842 from the Arctic with remarks on Menestho albula (Fabricius, 1780) (Gastropoda: Heterobranchia: Pyramidellidae). Zootaxa 4347 (1), DOI: 10.11646/zootaxa.4347.1.13</p>",
+"doi": "10.48580/d3bkr",
+"dois": [
+"10.11646/zootaxa.4347.1.13",
+"10.15468/t0arnj"
+],
+"homepage": "https://tb.plazi.org/GgServer/summary/6D37FFF30171FFE0E25EFFCFE37DA139",
+"key": "165e3b68-777e-46c9-a3b1-2b3fe2d3f102",
+"license": "http://creativecommons.org/publicdomain/zero/1.0/legalcode",
+"pubDate": "2025-12-24T00:00:00.000+00:00",
+"publishingOrganizationKey": "7ce8aef0-9e92-11dc-8738-b8a03c50a862",
+"title": "A new species of Menestho Møller, 1842 from the Arctic with remarks on Menestho albula (Fabricius, 1780) (Gastropoda: Heterobranchia: Pyramidellidae)"
 }
 },
 "gbif:16b0aa56-90aa-436c-bfe8-b5af83f84575": {
