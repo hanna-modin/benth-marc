@@ -2574,3 +2574,8 @@ To keep MIGRATION.md below 12 KB; the text as it stood there:
   the record stage, one record per other taxon for step 12) and up to 3 records of every taxon decided in the taxon filter review (without one, step 12 asked again about
   Calamyzas). PASSED, steps 3-23 in 15 min, 680,296 records; the record stage removed 19,964. Against the sample of 2026-12-25 (another selection: 501,452 records in both),
   own values changed only in the 3 White Sea records of OG-83 (apart from flags, comments and the duplicate columns); the rest are empty values filled.
+- Biomass zeros (user's question "are we certain?"): `BIOMASS_ZERO_NOT_WEIGHED` is now `BIOMASS_ZERO_MISSING`, with `BIOMASS_ZERO_KEPT` (20 records of Vedenin et al
+  2018 that are 0 in the authors' table PANGAEA.890150 too; 158 have no value there, 2 have a weight). Added to the manual files: 2 Vedenin weights (step merge), 5,076 ->
+  5.076 kg for 2 king crabs (step gear, both copies), 7 king crab records with 0 crabs removed. Tested in memory on the data of the last run, and steps 16-18 in
+  `logs/sample_run`. PITFALL: Recovery run by papermill on scratch paths still writes `GBIF/negated_coordinates_manual.xlsx` and `GBIF/logs/negated_coordinates.csv`
+  (no parameter): test it in `logs/sample_run` only. It happened on 2026-12-27; both files were restored.

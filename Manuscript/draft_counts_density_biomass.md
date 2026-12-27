@@ -15,8 +15,9 @@ never the reference area of a density. Whether a dataset's values are counts or 
 its publication where one was available (e.g. Deubel 2000; Feder et al. 2007; Sejr et al. 2010), and the decision is
 documented with its evidence in two review files. Biomass keeps the unit of the source, including the weight type
 where it is known (wet weight, dry weight or ash-free dry mass). A biomass of 0 was generally kept, because it probably denotes
-a value below weighing precision rather than an absence. It was removed in two datasets where it means that the animals were
-not weighed (a red king crab survey and Vedenin et al. 2018). Every recovered or changed value is logged with its source, and
+a value below weighing precision rather than an absence. It was treated as missing in two datasets where it does not
+represent a measured weight: a red king crab survey (0 kg for up to 3,146 crabs) and Vedenin et al. (2018), where the authors'
+published table gives no biomass for most of these records. Every recovered or changed value is logged with its source, and
 records that rest on an assumption or an uncertain reading (e.g. a density whose reference area is not stated) are
 flagged, with the reason in flaggedComment.
 

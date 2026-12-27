@@ -106,8 +106,14 @@ CB-11. **Macrobenthos Degen: 1997 Count is per m2; 2012 event names and gear.**
 - Status: not reported (2012 part: to check).
 
 CB-12. **Vedenin et al 2018: SumWet zeros.**
-- 175 records with SumWet 0 g/m2 at densities of up to 696 ind/m2, while values go down to 0.0001 g/m2: not weighed,
-  not zero. BENTH-MARC: emptied.
+- 180 records with SumWet 0 g/m2 at densities of up to 696 ind/m2, while values go down to 0.0001 g/m2. BENTH-MARC: emptied.
+- Checked 2026-12-27 against the authors' tables (abundance https://doi.org/10.1594/PANGAEA.890149, biomass https://doi.org/10.1594/PANGAEA.890150), all
+  180 matched by event, name and abundance: 158 have NO value in the biomass table (CRITTERBASE has 0 instead); 20 are 0 or 0.0000 there too (PS27/035,
+  047, 053, 070; 2-8 ind/m2: probably below precision); 2 have a weight there: Terebellides gracilis at PS27/064 (sourceID 601011, 5.2768 g/m2) and
+  PS27/068 (601109, 0.2739 g/m2).
+- Why the 158 have no value is not stated: the paper (https://doi.org/10.1371/journal.pone.0200121) says that all specimens were weighed. So "no biomass
+  given", not "not weighed". From the next run on the 20 zeros are kept and flagged (`BIOMASS_ZERO_KEPT` in Recovery), and the 2 weights are
+  filled in (corrections file, flagged; user 2026-12-27).
 - Status: not reported.
 
 CB-13. **Vedenin et al 2018: start longitude of PS27/017** (also in PANGAEA: see PG-1).
@@ -297,8 +303,14 @@ OG-3. **Sizing Ocean Giants (OBIS 4a058eda): MoF 'Mass' lost decimal points.**
 - Status: not reported.
 
 OG-4. **Red king crab survey data from Finnmark (OBIS fc916b68-c0ac-4bdc-ad5d-05bd4499b1f7, GBIF b130cc5e-c16d-4eff-a7e8-37834ec7b8e6): biomass 0 kg.**
-- 5,375 records with 0 kg and counts of 1-3,146 crabs (289 camera observations): not weighed, not zero. The same in the GBIF copy (5,382).
-  BENTH-MARC: emptied; in the GBIF copy, which is the one kept, only from the next run on (found 2026-12-17).
+- 5,375 records with 0 kg and counts of 1-3,146 crabs (289 camera observations; 2,914 with ten crabs or more): not a weight. The publisher does not say
+  why. The same in the GBIF copy (5,382, of which 7 have a count of 0).
+  BENTH-MARC: emptied, in both copies.
+- Found 2026-12-27: IMR2020612-65041-233889 (GBIF 6392861693, traps, 2020) has 5,076 kg for 2 crabs, probably 5.076 kg (the median is about 1.3 kg per
+  crab). And 7 records with 0 crabs and 0 kg are published as occurrences (GBIF issue INDIVIDUAL_COUNT_CONFLICTS_WITH_OCCURRENCE_STATUS; GBIF 6392861865,
+  6392864324, 6392865778, 6392867398, 6392866964, 6392868308, 6392869307); the metadata says that king crab cruises also record absence stations.
+  BENTH-MARC, from the next run on (user 2026-12-27): 5.076 kg, flagged (corrections file, both copies); the 7 records removed (removals file; the
+  OBIS copy does not have them).
 - Status: not reported.
 
 OG-5. **CAISN: benthic invertebrates in four ports of the Canadian Arctic, "Steensby Inlet" (OBIS 37406772; GBIF

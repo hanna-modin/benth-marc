@@ -15,8 +15,9 @@ data must NOT be added to a-b-b. The run below is committed.
 
 - `Final/` = run of 2026-12-27, afternoon, from step 9 (steps 3-8: runs of 2026-12-23 and 12-25) on the harvests of 2026-12-18 (`HARVEST.md`):
   2,763,927 records, 636 datasets, 76 columns; first run with the record stage of step 19. Results: archive, end.
-- NEXT RUN, from step 9 (no hurry; together with the next decisions): takes out two fossils (OG-87, rows are in
-  `Corrections/record_removals_manual.xlsx`). The wider fossil filter (`is_fossil()` in `Filters/harvest_exclusions.R`) works from the next harvest.
+- NEXT RUN, from step 9 (no hurry; together with the next decisions): takes out two fossils (OG-87) and 7 king crab absences,
+  corrects 3 biomasses, keeps 20 biomass zeros of Vedenin et al 2018 (OG-4, CB-12). The wider fossil filter
+  (`is_fossil()` in `Filters/harvest_exclusions.R`) works from the next harvest.
 
 ## Next
 
@@ -120,6 +121,8 @@ User decides:
 
 To do or remember:
 - Syomin multicorer tube area: ask Syomin / Dannheim / Piepenburg. Report `SOURCE_ERRORS.md` to the data holders.
+- Biomass zeros of Benthos Chukchi Sea Blanchard (CRITTERBASE; 2,941 kept as "below precision"): compare with the original data, CRITTERBASE
+  writes 0 for missing values (CB-12). Ask IMR for the missing king crab weights (OG-4).
 - Recovery questions to IMR, BIOICE, ICES, RBINS (`troubleshoot.md`, "Review of Recovery").
 - OGSL server answered 503 on 2026-12-21: the new download in `OGSL/OGSL.ipynb` was tested with local zips only; test it online.
 - New exports: OGSL may add the box cores of CRITTERBASE Archambault Beaufort 2009-2011 (check duplicates); CRITTERBASE would
