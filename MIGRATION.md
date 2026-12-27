@@ -11,10 +11,10 @@ this file), a-b-h = `C:\Users\hamod4691\Code\arctic-benthic-hotspots`. Paths wit
 ## Current state (2026-12-27)
 
 BENTH-MARC v2 (branch `v2`) carries the cleaning that a-b-h did after the fact; all migration steps are built. AU and GINR
-data must NOT be added to a-b-b. Committed up to 3e30232 (2026-12-27). The run below and its decisions: committed after it.
+data must NOT be added to a-b-b. The run below and its decisions: commit 771d974.
 
 - `Final/` = run of 2026-12-27 from step 9 (steps 3-8: runs of 2026-12-23 and 12-25) on the harvests of 2026-12-18 (`HARVEST.md`): 2,806,662 records, 642 datasets, 76 columns. Results: archive, end.
-- Waiting for the next run (step 9): OG-83 and OG-84 (40 removals, 3 corrections; 2 rows without decision).
+- Waiting for the next run (step 9): OG-83 and OG-84 (42 removals, 3 corrections); record stage of step 19 with 92 pairs (test: 42,829 records fewer).
 
 ## Next
 
@@ -47,7 +47,7 @@ Dates and reasons: archive, "Moved from MIGRATION.md (2026-12-23)" and later ent
   OBIS MoF rows without `level`: occurrence level with an occurrenceID, else event. areaSampled without unit kept, flagged (OG-69).
 - Deduplication: the largest copy is kept and filled from the others (`filledFromDuplicate`); pairs matching < 90 % decided; a
   curator `keep` overrides. Stations: most records kept, paired one to one; contradicting and weakly supported undated stations
-  stay until decided.
+  stay until decided. Record stage (`Deduplicate/dedup_records.py`, 2026-12-27): only for pairs in its manual file.
 - Dataset table: the dataset's own DOI (OBIS datasets never GBIF's); no DOI is accepted; license as SPDX; PANGAEA licence = GBIF's
   value (PG-4). Per record: `license` = the stricter of record and dataset (`Final/record_rights.py`).
 - PANGAEA: six fossil-ostracod datasets removed (PG-6); depths below 20 % of `gebcoDepth` (GEBCO deeper than 20 m) kept and
@@ -106,8 +106,8 @@ Dates and reasons: archive, "Moved from MIGRATION.md (2026-12-23)" and later ent
 ## Open items
 
 User decides:
-- NMNH is in the final file from OBIS and GBIF (at least 5,728 records twice): dataset names differ, step 19 never paired them. Row in
-  `extra_pairs`? Other such pairs? Archive, end.
+- Undetected duplicate datasets: 92 pairs are in `Deduplicate/shared_records_manual.xlsx`; to decide before the next run: 62 medium and 156
+  `to check` in `Review_2026-12-27/undetected_duplicate_datasets.xlsx`. Then glossary, Methods. Archive, end.
 - Dataset metadata look-ups in `Final/datasets_metadata_manual.xlsx` (`MANUAL_LOOKUPS_2026-12-14.md`): licence conflicts first,
   then the 13 with only a paper's DOI and 5 CRITTERBASE user names.
 - MAREANO RP-sledge: `biomassType` stays empty until the publisher confirms wet weight (user asks IMR; SOURCE_ERRORS OG-46).

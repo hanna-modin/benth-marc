@@ -1356,8 +1356,21 @@ OG-84. **NMNH Invertebrate Zoology in OBIS (89e23fc8-3f61-4480-9de3-358fe6eefe0b
   - OBIS probably right: *Chlamys* at 60.55 N (102 m; 106 m east, 62 m west) and *Molpadia* (408 m; 438 m east, 27 m west, although the locality is Foster Bugt, Greenland).
     BENTH-MARC keeps the east position for their GBIF copies too (`GBIF/negated_coordinates.py`).
 - BENTH-MARC: 17 are in the final file of 2026-12-27, each with its GBIF copy, so they are counted twice. From the next run of step 9 on 15 are removed (user 2026-12-27,
-  `Corrections/record_removals_manual.xlsx`); the rows of *Chlamys* at 60.55 N and *Molpadia* have no decision yet.
+  `Corrections/record_removals_manual.xlsx`), and also *Chlamys* at 60.55 N and *Molpadia* (user 2026-12-27: remove, as duplicates).
 - Status: not reported.
+
+OG-85. **PANGAEA bundles in OBIS: one date for many stations instead of each station's own date** (found 2026-12-27).
+- "PANGAEA - Data from marine animal ecology @ AWI" (OBIS 64f3e2d5-9e2c-4e18-ad50-3847d62152db): 1,436 records in the final file at 95 positions have
+  three dates only (1996-08-02: 1,280 records, 1991-09-09: 144, 2002-07-02: 12). "PANGAEA - Data from Global environmental change: the Northern North
+  Atlantic" (OBIS 1bcef367-cb04-4cf6-ab1e-eab1c2b0172a): 1,144 records at 106 positions; the six most frequent dates hold 1,051 of them.
+- Evidence: the same records (equal densities or catalogue numbers) in the single PANGAEA tables in GBIF have the station's own day, e.g. doi
+  10.1594/PANGAEA.734774, 734952, 317597, 317601, 317155. AWI bundle: 182 of 183 compared records are earlier than in the table, by up to 37 days;
+  North Atlantic bundle: 218 of 276, by up to 15 days, 58 agree. The bundle's date is probably the start of the cruise (not confirmed). The HERMES
+  bundle (OBIS b922024c-ae33-45dd-88fc-70c82d65b365) is right: 776 of 776 agree.
+- The bundles also give 0 m as depth (PG-5).
+- BENTH-MARC: nothing done yet. Where a table is in GBIF too, keep its record instead of the bundle's (pairs in
+  `Review_2026-12-27/undetected_duplicate_datasets.xlsx`, user decides); the other records keep a date that can be weeks too early.
+- Status: not reported (to OBIS / PANGAEA).
 
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 

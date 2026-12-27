@@ -2483,7 +2483,7 @@ To keep MIGRATION.md below 12 KB; the text as it stood there:
   202,336 are marked land, at or above it 2,338 of 14,129. GADM (GBIF's geocoder), 80 positions in Norway: outside its land = never marked land.
 - Found on the way: White Sea records off East Greenland (OG-83: 25 removals and 3 correction rows added for the next run; test on the three
   datasets: 25 removed, 8 corrected, second run no change), 18 more OBIS records of NMNH with another sign than GBIF (OG-84: 15 removal
-  rows added, 2 without decision).
+  rows added, 2 without decision; user the same day: remove both).
 - Downloaded records (user asked): GBIF 3,233,515, OBIS 7,882,392 (897 on the 0 degree meridian came twice), CRITTERBASE 247,145 (export with the
   Vedenin datasets), OGSL 2,334 = 11,365,386. Without the filters in the GBIF request (absences, excluded taxa) GBIF has 49,189,182 (API count of
   2026-12-27, same predicate; the request as harvested gives 0.3 % more than on 12-18), together 57,321,053. The manuscript still has the
@@ -2492,3 +2492,48 @@ To keep MIGRATION.md below 12 KB; the text as it stood there:
   Records (USNM, US)" (GBIF, 23,030). OBIS catalogNumber "62454.567702" = GBIF "USNM 62454". 6,527 numbers are in both, 6,409 with the same phylum; of these 5,728 have
   the same name, position (0.01 degrees latitude, 0.02 longitude) and year, 288 another name only, 180 another position. Neither dataset is in any sheet of
   `Deduplicate/duplicate_pairs_manual.xlsx`. To check first: the 1,198 other OBIS numbers (missing in GBIF, or removed there), and which copy to keep.
+
+## Search for undetected duplicate datasets (2026-12-27)
+
+- Question (user): NMNH twice in the final file; are there more such pairs? Read-only search, nothing changed. Review file for the user's decisions:
+  `Review_2026-12-27/undetected_duplicate_datasets.xlsx` (not in git; sheets readme, summary, pairs (183), small_pairs (163), examples, nmnh).
+- Method: `Deduplicate/merged_all_deduplicated.parquet`, two datasets with the same accepted AphiaID, position and date (3 decimals + day, then 2 decimals +
+  year), at least 10 shared records (or 5 = 20 % of the smaller one): 354 pairs. Then `match_copies` of `Deduplicate/dedup_fill.py` per pair, and
+  evidence from catalogue numbers, counts above 1, densities, biomass (mg and g compared), depth, day, gear, count against density.
+- Result, different records of the smaller dataset in the final file: suggested duplicate, high confidence 33,658 (92 pairs), medium 34,407 more (62 pairs),
+  together 68,065 = 2.4 % of 2,806,662; to check 5,129 (156); not a duplicate 3,523 (36: MAREANO gears, replicate cores of Haakon Mosby).
+  The numbers are too low where stations have replicates (not matched).
+- Largest: ZIN invertebrates (OBIS) / CRITTERBASE trawl compilation 6,973; MOD (DNV) / Offshore reference stations Finnmark 7,308 and Norwegian-Barents
+  4,788 (all compared counts equal); Beaufort benthos OBIS / CRITTERBASE 6,871; NMNH 6,092; NOAA corals / Okeanos EX2304 4,140; Arctic Ocean Diversity / AOOS 3,547.
+- Why steps missed them: dataset stage = other titles and datasetNames; station stage = needs position to 4 decimals, the same day and the same complete
+  taxon list (MOD has no day; positions are rounded differently).
+- NMNH: 7,368 of 7,768 OBIS records have a GBIF record with the same number, phylum and position (95 %); `match_copies` finds 77 % (names and rounding
+  differ). 209 have no sure partner: 95 are in the GBIF download and were removed later there (about 50 in step 19 as copies of other datasets), 114 not. The
+  1,198 "without a match" noted above came from numbers read without the letter E (echinoderms).
+- How to carry out: whole dataset = `extra_pairs` (possible now). Matched records only = needs a new part of step 19: it compares a copy only with the largest
+  copy of its group, and `unmatched` = keep would leave replicates and renamed records.
+- Found on the way: OG-85 (dates of the PANGAEA bundles in OBIS).
+
+## Record stage of step 19 (2026-12-27): built and tested on scratch copies, not run on the real data yet
+
+- User: "yes, write the addition and test it on a scratch copy". New `Deduplicate/dedup_records.py` (rules in its docstring), called in
+  `Deduplicate/deduplicate.ipynb` after the station stage; `Final/duplicates.py` writes "(same records: n records)" in `duplicateDatasets`; README row,
+  `CLAUDE.md`. Manual file `Deduplicate/shared_records_manual.xlsx`, sheet `pairs` (copy_a, title_a, copy_b, title_b, decision, keep, keep_why, note): the 92
+  high-confidence pairs entered the same day (user: "yes, enter the 92 pairs"), 8 with `keep` = the GBIF table (OG-85). The stage does not look for new pairs; the search of 2026-12-27 was done with scratch scripts.
+- Matching: occurrenceID or catalogue number (read from the harvest files), else taxon or original name + year + position (4 decimals, or 0.01 degrees when rounding,
+  depth within 1 m or an equal value explains it) + day, without contradicting depth, count, density, biomass. One to one, replicates included.
+- Test with the 92 high-confidence pairs: 42,829 records removed (22,701 equal values, 15,466 catalogue number, 3,764 no value to compare, 898 occurrenceID),
+  2,816,859 -> 2,774,030 after step 19; 42,695 of them are in the final file. Filled: gear 24,468, areaSampled 15,745, depth 4,352, biomass 3,117, density
+  2,963, day 1,685. Per pair and examples: `Review_2026-12-27/shared_records_test.xlsx`. With the 62 medium pairs too: 82,515 records.
+- Checks: without the manual file the full step gives the identical parquet and duplicates table; with it the full step gives the same records as the quick test; 37 made-up
+  cases pass; no own value of a kept record changes; a second pass removes 4 more. False matches: smaller dataset moved 0.03 degrees: 8 matches of 43,651; one year:
+  543 (233 of them in pairs without years). Matched without catalogue numbers, compared afterwards: 38 of 14,613 (0.3 %) have no specimen of their own in the larger dataset.
+- Found by the checks and fixed: Astacilla granulata USNM 86509 / 86511 (two specimens, two days apart) were matched on content: different catalogue numbers now
+  keep records apart where the numbers of the pair are used.
+- Other days are accepted only with an equal density, biomass or count above 1 (needed for the PANGAEA bundles, OG-85); for the bundles of OG-85 the test
+  keeps the GBIF table (`keep`).
+- NMNH: 427 OBIS records stay; 260 of them have the same number and phylum in GBIF but a position more than 0.02 degrees away (not looked at one by one).
+- Step 19 takes 13 minutes; the new stage about 20 seconds of it. Most of the time is `dedup_fill.fill_values` writing single comments into the whole table (9 ms each);
+  filling a small table and writing it back once, as the new stage does, would save most of it. Not changed.
+- When the stage is used: glossary (duplicateRecords, filledFromDuplicate, duplicateDatasets, Duplicates: stage, confidence), Methods on deduplication,
+  `tests/sample_run.py` (whole datasets of the pairs in the sample).
