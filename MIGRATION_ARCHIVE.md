@@ -2458,10 +2458,13 @@ To keep MIGRATION.md below 12 KB; the text as it stood there:
   read). Stay removed: Cancerillidae 12 (parasites of brittle stars; Carton 1968, title), Scottomyzontidae 4 (females in gall-like tissue
   of starfish; Ivanenko et al. 2001, read), Megapontiidae 2 (deep-sea plankton, hosts unknown; Razouls et al., copepodes.obs-banyuls.fr, read),
   Dirivultidae 2 (free-living, but the record is doubtful: OG-81, WO-8).
-- Snails: Eulimidae hold temporary and permanent parasites of echinoderms; Pyramidellidae feed on molluscs and worms with a stylet, one source calls
-  them permanent ectoparasites (search summaries; Fretter & Graham 1949 could not be downloaded).
+- Snails (corrected the same day): Eulimidae are exclusive parasites of echinoderms, some temporary, some permanent. Pyramidellidae are mostly temporary
+  parasites of annelids and molluscs, "very often collected as free-living"; permanent ectoparasites are the exception. Both: Takano 2016, dissertation,
+  University of Tokyo, https://repository.dl.itc.u-tokyo.ac.jp/record/48347 (abstract and passages read). Commit 797aaee named a wrong author
+  ("Matsuda et al.") for it in the two workbooks and called the Pyramidellidae unsettled. Fretter & Graham 1949 could not be downloaded.
 - Decided the same day (user): all four families come back. 140 x deleted in `functional_groups_manual.xlsx` (Eulimidae 49, Pyramidellidae 73,
   Artotrogidae 12, Asterocheridae 6 taxa), two exceptions to the rule order Siphonostomatoida, four rows in `not_removed` and in
   `Filters/host_associated_taxa_manual.xlsx`. Scratch test: 7,241 records come back at the merge (4,144 + 3,050 + 34 + 13), none lost; steps 11-12 pass.
 - Eulimidae include two taxa that WoRMS marks endoparasitic: *Enteroxenos oestergreni* (41 records at the merge) and *Entocolax* (3). They came back
-  with the family; by the definition they would be removed. Open.
+  with the family. Decided the same day (user): removed by two genus rules, *Enteroxenos* (Lützen 1979, doi 10.1080/00785326.1979.10425488, title and
+  search summary) and *Entocolax* (WoRMS only, no publication read). Scratch test: 44 records more removed at the merge, nothing else changes; steps 11-12 pass.

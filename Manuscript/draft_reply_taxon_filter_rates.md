@@ -56,8 +56,8 @@ parasites and not because of an error, so the reply keeps 44.
 
 > Taxa were removed as parasites when the adults live permanently in or on a living host and published sources describe the group as
 > parasitic. Taxa that are parasitic only when young, temporary feeders (e.g. fish leeches) and commensals on benthic hosts were kept, as were
-> groups for which the sources disagree or do not settle whether the adults stay on their host (e.g. the snail families Eulimidae and
-> Pyramidellidae). Animals living on pelagic hosts or floating objects (e.g. whale barnacles, goose barnacles) were also
+> groups that hold temporary as well as permanent parasites or for which the sources do not settle whether the adults stay on their host
+> (e.g. the snail families Pyramidellidae and Eulimidae, the latter without the endoparasitic genera *Enteroxenos* and *Entocolax*). Animals living on pelagic hosts or floating objects (e.g. whale barnacles, goose barnacles) were also
 > removed. The decision and its source are given per taxon in `Filters/host_associated_taxa_manual.xlsx`.
 
 Most sources in that file were read as abstracts or search summaries only: check the ones you cite.

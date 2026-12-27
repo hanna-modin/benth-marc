@@ -40,7 +40,7 @@ Dates and reasons: archive, "Moved from MIGRATION.md (2026-12-23)" and later ent
   2026-12-27, "option 3"): removed when the adults live permanently in or on a living host and published sources call the group parasitic;
   also animals on pelagic hosts or floating objects. Kept: parasitic only when young, temporary feeders (fish leeches, Aegidae, all
   Pycnogonida), commensals on benthic hosts (Myzostomida), doubtful cases
-  (snails Eulimidae and Pyramidellidae). Not by rule: Pasiphaeidae, Gennadas (functional groups follow WoRMS).
+  (snails Pyramidellidae, and Eulimidae except Enteroxenos and Entocolax). Not by rule: Pasiphaeidae, Gennadas (functional groups follow WoRMS).
 - Medusae: Scyphozoa/Cubozoa recorded mainly as medusae removed, polyp names kept. Medusa-dominated hydrozoan genera by ORIGINAL
   name (`Filters/hydroid_names_manual.xlsx`, step 17): medusa removed from plankton-type datasets and trawls.
 - Absences removed with a log; biomass 0 is never an absence; colonial taxa with a zero in every record of a dataset kept; kept zeros flagged.
@@ -115,8 +115,6 @@ User decides:
   first); keep `OBIS/harvest_2026-12-12/` until the next harvest. Three more not decided (archive).
 
 To do or remember:
-- User decides: *Enteroxenos oestergreni* (41 records at the merge) and *Entocolax* (3), snails that live inside sea cucumbers, came back with their
-  family Eulimidae; by option 3 they would be removed. Archive, "Parasites: option 3".
 - Syomin multicorer tube area: ask Syomin / Dannheim / Piepenburg. Report `SOURCE_ERRORS.md` to the data holders.
 - Recovery questions to IMR, BIOICE, ICES, RBINS (`troubleshoot.md`, "Review of Recovery").
 - OGSL server answered 503 on 2026-12-21: the new download in `OGSL/OGSL.ipynb` was tested with local zips only; test it online.
