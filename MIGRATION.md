@@ -11,24 +11,22 @@ this file), a-b-h = `C:\Users\hamod4691\Code\arctic-benthic-hotspots`. Paths wit
 ## Current state (2026-12-27)
 
 BENTH-MARC v2 (branch `v2`) carries the cleaning that a-b-h did after the fact; all migration steps are built. AU and GINR
-data must NOT be added to a-b-b. The run below and its decisions: commit 771d974.
+data must NOT be added to a-b-b. The run below is committed.
 
-- `Final/` = run of 2026-12-27 from step 9 (steps 3-8: runs of 2026-12-23 and 12-25) on the harvests of 2026-12-18 (`HARVEST.md`): 2,806,662 records, 642 datasets, 76 columns. Results: archive, end.
-- NEXT RUN, from step 9 (about 40 min; user 2026-12-27: in a new chat). Not committed yet: `Deduplicate/shared_records_manual.xlsx`,
-  `Deduplicate/dedup_records.py` (comment only), `SOURCE_ERRORS.md` (OG-86), the two MIGRATION files: ask the user to commit + push first (not the
-  user's `Manuscript/` edits). Copy `Final/merged_all_final.parquet` to the scratchpad before, to compare. Expected: OG-83 and OG-84 (42 removals,
-  3 corrections); record stage of step 19 with 92 pairs, about 42,700 records fewer in the final file. After it: this state, archive,
-  numbers in the drafts, glossary + Methods + `tests/sample_run.py` for the record stage.
+- `Final/` = run of 2026-12-27, afternoon, from step 9 (steps 3-8: runs of 2026-12-23 and 12-25) on the harvests of 2026-12-18 (`HARVEST.md`):
+  2,763,927 records, 636 datasets, 76 columns; first run with the record stage of step 19. Results: archive, end.
+- NEXT RUN, from step 9 (no hurry; together with the next decisions): takes out two fossils (OG-87, rows are in
+  `Corrections/record_removals_manual.xlsx`). The wider fossil filter (`is_fossil()` in `Filters/harvest_exclusions.R`) works from the next harvest.
 
 ## Next
 
 1. User looks over `Final/flag_categories_manual.xlsx` (37 rows: 36 decided_by claude, 1 auto).
-2. `workflow.xlsx`: user looks over sheet `Overview`; its records and minutes: update after a release run. Edit cell by cell.
+2. `workflow.xlsx`: user looks over sheet `Overview`; records and minutes are those of 2026-12-27: update after a release run. Edit cell by cell.
 3. Manuscript revision: text in `Manuscript/data_paper_manuscript.ipynb`, numbers in `Manuscript/manuscript_figures.ipynb` (run it
    first); changes for the editor in `Manuscript/manuscript_change_log.xlsx`. `BENTH-MARC_original_version.docx`: never edit.
-   REMIND the user of the usage notes on `flaggedComment` + `flagCategories` (row 72). Open: Methods on deduplication
-   (`Manuscript/draft_methods_deduplication.md`), `draft_counts_density_biomass.md`, taxon filter (row 74: no error rates;
-   `draft_reply_taxon_filter_rates.md`, numbers of 2026-12-27 filled in); the rest: change log.
+   REMIND the user of the usage notes on `flaggedComment` + `flagCategories` (row 72). Open: the three drafts `Manuscript/draft_*.md`
+   (deduplication, counts/density/biomass, taxon filter = row 74), all with the numbers of 2026-12-27; Data filtering still says ">0.01 degrees"
+   (now 0.0898 degrees = 10 km, `coordinatePrecision`); export again for the new flowchart; the rest: change log.
 4. The open items below.
 
 ## Decisions in force (user)
@@ -111,8 +109,8 @@ Dates and reasons: archive, "Moved from MIGRATION.md (2026-12-23)" and later ent
 
 User decides:
 - Undetected duplicate datasets (user 2026-12-27): for now only the 92 high-confidence pairs count as duplicates. The other 254 (62 medium
-  first) are undecided in `Deduplicate/shared_records_manual.xlsx`, with evidence and examples; decide any time, then run from step 19.
-  Before the release: glossary, Methods. Archive, end.
+  first) are undecided in `Deduplicate/shared_records_manual.xlsx`, with evidence and examples; decide any time, then run from step 19 (the
+  Methods draft names their number).
 - Dataset metadata look-ups in `Final/datasets_metadata_manual.xlsx` (`MANUAL_LOOKUPS_2026-12-14.md`): licence conflicts first,
   then the 13 with only a paper's DOI and 5 CRITTERBASE user names.
 - MAREANO RP-sledge: `biomassType` stays empty until the publisher confirms wet weight (user asks IMR; SOURCE_ERRORS OG-46).

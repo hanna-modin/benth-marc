@@ -2551,3 +2551,26 @@ To keep MIGRATION.md below 12 KB; the text as it stood there:
 - Distances between matched positions: cut-off 0.01 degrees (0.02 for equal catalogue numbers). High pairs: 82 % within 200 m; medium: 53 %, and 84 % of
   the matches farther apart are explained by rounding. Largest unexplained distances: review pairs 48, 30, 120, 185: look at these one by one.
 - MOD against the reference stations: OG-86 (map datum).
+
+## Run of 2026-12-27, afternoon (step 9 to 23): record stage in the real data
+
+- 2,806,662 -> 2,763,927 records (-42,735), 642 -> 636 datasets, 11,768 -> 11,759 accepted names. Logs `logs/pipeline/2026-12-27_1602` (9-20) and
+  `_1644` (20-23). About 41 minutes of computing (step 16: 15.0, step 19: 13.3).
+- Every missing record explained: 42,693 removed by the record stage, 42 listed in `Corrections/record_removals_manual.xlsx` (OG-83, OG-84); none added.
+  Step 19 itself: 1,497,207 removed (copies of datasets 1,434,491; 7,418 stations with 19,889 records; record stage 42,827, scratch test 42,829).
+- Values: 33,592 kept records filled by the record stage, only empty values (gear 24,468, areaSampled 15,745, waterBody 14,733, depth 4,352, biomass 3,117,
+  density 2,963, year 114). No own value changed except the position of the 7 White Sea records of OG-83 (with LME, gebcoDepth, geomorphology).
+- Datasets gone: IPOE_Benthos_Steffens (383 records), (Table 2c) Percentages of energy flow ... AMK54 (154), meiofauna of four cores of the Haakon Mosby
+  Mud Volcano (56): all their records are duplicates. Warning on 52 flag comments: their 75 records are all among the removed duplicates.
+- Stop: step 20, two new positions (White Sea, 66.52 N 33.12 E and 66.5167 N 33.1167 E, from the corrections of OG-83): in the water (user).
+- User the same day: two fossils (OG-87) removed from the next run of step 9; `is_fossil()` in `Filters/harvest_exclusions.R` (both spellings of the
+  basisOfRecord term, the word fossil anywhere in preparations). Tested on all downloads: 14,478 old hits all found, 58 (GBIF) + 4 (OBIS) more, nothing else changes.
+- Documents: `glossary.xlsx` (record stage; coverage from `Final/column_coverage.csv`, before from v1; aphiaID, validAuthority), `column_mapping.xlsx` (6 + 8 missing columns
+  added, 3 names corrected, OGSL from the Darwin Core export), `workflow.xlsx` (step 19, 3 files, parasite rule of 2026-12-27, records and minutes), flowchart (box
+  19), readme text in `Final/dataset_metadata.py`, the three drafts in `Manuscript/`.
+- Uncertainty filter (user's question): applied in the harvest scripts after the download, not in the request; removed 110,689 (GBIF) and 110,282 (OBIS)
+  records, coordinatePrecision 4,781 and 959.
+- `tests/sample_run.py`: the sample now has whole datasets of the pairs decided duplicate in `shared_records_manual.xlsx`, the OBIS harvest files (catalogue numbers for
+  the record stage, one record per other taxon for step 12) and up to 3 records of every taxon decided in the taxon filter review (without one, step 12 asked again about
+  Calamyzas). PASSED, steps 3-23 in 15 min, 680,296 records; the record stage removed 19,964. Against the sample of 2026-12-25 (another selection: 501,452 records in both),
+  own values changed only in the 3 White Sea records of OG-83 (apart from flags, comments and the duplicate columns); the rest are empty values filled.

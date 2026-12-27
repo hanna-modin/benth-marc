@@ -6,18 +6,18 @@ taxonomic filtering?"
 No error rates are given, and the blind audit is dropped (user 2026-12-25): there is no ground truth independent of WoRMS, which the
 filter already uses. The reply reports agreement with WoRMS instead.
 
-Numbers: run of 2026-12-27, calculated with `comparison()` in `Filters/taxon_filter_audit.py`. `Manuscript/manuscript_numbers.json` gets the same
-numbers (keys `taxfilter_*`) when `manuscript_figures.ipynb` is run again. Recount at the release.
+Numbers: run of 2026-12-27, afternoon (2,763,927 records, after the removal of single shared records in step 19), calculated with `comparison()` in `Filters/taxon_filter_audit.py`. `Manuscript/manuscript_numbers.json` has the same
+numbers (keys `taxfilter_*`, written by `manuscript_figures.ipynb`). Recount at the release.
 
-**Changed on 2026-12-27.** The 15,418 records kept although WoRMS suggests removal were 63 in the draft of 2026-12-25: since then the column
+**Changed on 2026-12-27.** The 15,016 records kept although WoRMS suggests removal were 63 in the draft of 2026-12-25: since then the column
 `parasitic` is filled for all taxa, and the fish leeches and four families were kept by the new definition of parasites. By class: sea spiders
-8,788 records (138 taxa), Eulimidae 3,390 (44) and Pyramidellidae 2,339 (71), *Amphitrite cirrata* 447 (an error in WoRMS, WO-7), leeches 213
-(19), nematodes 83 (8), copepods 76 (24), others 82 (15).
+8,474 records (137 taxa), Eulimidae 3,379 (44) and Pyramidellidae 2,334 (71), *Amphitrite cirrata* 447 (an error in WoRMS, WO-7), leeches 149
+(19), nematodes 83 (8), copepods 70 (24), others 80 (15).
 
 ## Before sending
 
 1. The 85 taxa (522 records) removed as host-associated are counted in the final file of 2026-12-25; none of them is in that of 2026-12-27.
-2. "Reviewed" holds for 458 of the 459 disagreements, many of them decided as a group (e.g. all sea spiders), so the text no longer says
+2. "Reviewed" holds for 457 of the 458 disagreements, many of them decided as a group (e.g. all sea spiders), so the text no longer says
    "individually". The last one is *Laminariocolax aecidioides*, a brown alga removed by the phylum rule: confirm it (BENTH-MARC holds
    metazoans only).
 3. Put the Methods sentences and the Technical validation paragraph (below) into the manuscript, with the numbers from the JSON.
@@ -29,16 +29,16 @@ parasites and not because of an error, so the reply keeps 44.
 ## Draft reply
 
 > We thank the reviewer for this question. True false-inclusion and false-exclusion rates cannot be estimated, because no independent,
-> verified habitat classification exists for the ~11,700 taxa in BENTH-MARC. WoRMS is the most authoritative source available, but it was
+> verified habitat classification exists for the ~11,800 taxa in BENTH-MARC. WoRMS is the most authoritative source available, but it was
 > also used in the filtering, so a comparison with it measures agreement and not error. We therefore report this agreement for every
 > taxon, and reviewed the disagreements, singly or as a group.
 >
-> Of the 2,806,662 records in the final database, 96.8 % belong to taxa that WoRMS classifies as marine or brackish and
-> benthic, and 2.6 % (74,294 records; 732 taxa) to taxa without habitat information in WoRMS (mainly gammaridean
+> Of the 2,763,927 records in the final database, 96.8 % belong to taxa that WoRMS classifies as marine or brackish and
+> benthic, and 2.7 % (73,338 records; 732 taxa) to taxa without habitat information in WoRMS (mainly gammaridean
 > amphipods, myodocopid ostracods, nematodes, and coarse names such as Amphipoda or Hydrozoa). The remaining 0.5 %
-> (15,418 records; 320 taxa) belong to taxa for which WoRMS suggests exclusion, in nearly all cases because it lists them as parasitic. They
-> were retained by our definition of parasites (Methods): mainly sea spiders (8,788 records), which are mobile, and the snail families
-> Eulimidae and Pyramidellidae (5,729 records), which include temporary parasites. A few others were retained after review (e.g. a coronate polyp genus whose medusa is
+> (15,016 records; 319 taxa) belong to taxa for which WoRMS suggests exclusion, in nearly all cases because it lists them as parasitic. They
+> were retained by our definition of parasites (Methods): mainly sea spiders (8,474 records), which are mobile, and the snail families
+> Eulimidae and Pyramidellidae (5,713 records), which include temporary parasites. A few others were retained after review (e.g. a coronate polyp genus whose medusa is
 > unknown, interstitial hydrozoans whose medusa stage WoRMS classifies as plankton, and a hydroid with incorrect
 > environment flags in WoRMS). Conversely, 2,700 of the 66,707 records removed by the filter (136 taxa; 0.06 % of the
 > records of WoRMS-benthic taxa) belong to taxa that WoRMS lists as benthic; on review these were confirmed as outside the
@@ -68,9 +68,9 @@ Most sources in that file were read as abstracts or search summaries only: check
 
 > *Taxonomic filter.* The outcome of the taxonomic filter was compared for every taxon with the environment, extinction,
 > parasitism and functional-group attributes in WoRMS [@wormsen] (`Filters/taxon_filter_check.py`). 96.8 % of the records
-> belong to taxa that WoRMS classifies as marine or brackish and benthic, 2.6 % to taxa without habitat information, and 0.5 % to taxa that
+> belong to taxa that WoRMS classifies as marine or brackish and benthic, 2.7 % to taxa without habitat information, and 0.5 % to taxa that
 > WoRMS lists mainly as parasitic but that do not meet our definition of parasites (e.g. sea spiders);
-> the 459 taxa for which the filter and WoRMS disagree were reviewed, singly or as a group. As WoRMS was also used in the filtering and its
+> the 458 taxa for which the filter and WoRMS disagree were reviewed, singly or as a group. As WoRMS was also used in the filtering and its
 > attributes are incomplete and partly inherited, these figures describe agreement and are not error rates; no independent habitat
 > classification exists from which error rates could be estimated. Parasitic and other host-associated taxa were
 > checked separately (`Filters/host_associated_taxa_manual.xlsx`). Names covering both benthic and pelagic taxa, such as

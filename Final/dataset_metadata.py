@@ -1378,7 +1378,7 @@ DATASETS_README = [
     ("abstract", "The dataset's abstract; where it has none, the abstract of its parent dataset or source publication, "
                  "marked by a prefix."),
     ("duplicateDatasets", "Datasets whose records were removed as duplicates of this dataset: whole copies of the dataset, "
-                          "or records at the same stations. Record by record: Final/duplicates.parquet."),
+                          "records at the same stations, or single records that both datasets hold. Record by record: Final/duplicates.parquet."),
 ]
 
 

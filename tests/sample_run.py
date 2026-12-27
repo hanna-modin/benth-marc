@@ -6,8 +6,8 @@
 Use it after changing code and before a real run. Everything happens in logs/sample_run/ (not in git): the code and the manual files
 are copied there, so nothing in the repository is changed. Needs the harvest files, as step 3 does.
 
-The sample: all records of the datasets that the code or the corrections name (their rules stop when they match nothing) and of the
-small datasets (SMALL records or fewer), and the single records named in Corrections/; from named datasets larger than LARGE, the records at SHARE of the positions, except copies of
+The sample: all records of the datasets that the code, the corrections or the decided pairs of the deduplication name (their rules stop
+when they match nothing; both datasets of a pair are needed to find what they share) and of the small datasets (SMALL records or fewer), the single records named in Corrections/ and a few of every taxon decided in the taxon filter review; from named datasets larger than LARGE, the records at SHARE of the positions, except copies of
 CRITTERBASE datasets, which are compared with the original. CRITTERBASE and OGSL are used whole. The sample is the same every time, so
 two runs can be compared.
 
@@ -54,10 +54,13 @@ def copy_repository():
 
 
 def named_datasets():
-    """GBIF/OBIS keys written in the code (notebooks, scripts), in the corrections file and in the curator's own copy pairs."""
+    """GBIF/OBIS keys written in the code (notebooks, scripts), in the corrections file, in the curator's own copy pairs and (since 2026-12-27)
+    in the pairs decided "duplicate" for the record stage of step 19."""
     corrections = pd.read_excel(ROOT / "Corrections" / "record_corrections_manual.xlsx", dtype=str)
     pairs = pd.read_excel(ROOT / "Deduplicate" / "duplicate_pairs_manual.xlsx", sheet_name="extra_pairs", dtype=str)
-    keys = set(UUID.findall(corrections.to_csv() + pairs.to_csv()))
+    shared = pd.read_excel(ROOT / "Deduplicate" / "shared_records_manual.xlsx", sheet_name="pairs", dtype=str)
+    shared = shared.loc[shared["decision"].eq("duplicate"), ["copy_a", "copy_b"]]
+    keys = set(UUID.findall(corrections.to_csv() + pairs.to_csv() + shared.to_csv()))
     for path in [*SAMPLE.rglob("*.py"), *SAMPLE.rglob("*.ipynb")]:
         text = path.read_text(encoding="utf-8")
         if path.suffix == ".ipynb":
@@ -82,6 +85,20 @@ def named_records(source, key, names, ids):
     return pd.Series(by_name, index=key.index) | ids.isin(set(removals.loc[removals["sourceDatabase"].eq(source), "sourceID"]))
 
 
+def reviewed_taxa(data):
+    """Up to 3 records of every taxon that the curator decided in the taxon filter review (step 12): without a record in the data, the
+    same taxon gets another kind of problem there, which has no decision (found 2026-12-27: Calamyzas)."""
+    review = pd.read_excel(ROOT / "Filters" / "taxon_filter_manual.xlsx", sheet_name="review", dtype=str)
+    names = set(review.loc[review["decision"].notna(), "name"].dropna().str.strip())
+    columns = [c for c in ("class", "order", "family", "genus", "species", "scientificName") if c in data]
+    take = pd.Series(False, index=data.index)
+    for column in columns:
+        values = data[column].astype("string")
+        hit = values.isin(names).fillna(False).astype(bool)
+        take |= hit & values[hit].groupby(values[hit]).cumcount().reindex(data.index).lt(3)
+    return take
+
+
 def sample_harvest(source, dataset_column, id_column, named, whole):
     """Writes the sample of <source>/merged_<source>.parquet; returns its record IDs."""
     path = f"{source}/merged_{source}.parquet"
@@ -92,7 +109,7 @@ def sample_harvest(source, dataset_column, id_column, named, whole):
     position = pd.util.hash_array((data["decimalLatitude"].round(3).astype(str) + "|" + data["decimalLongitude"].round(3).astype(str)).to_numpy(object))
     take = size.le(SMALL) | key.isin(whole) | (key.isin(named) & (size.le(LARGE) | (position % 1000 < SHARE * 1000)))
     name = "originalScientificName" if source == "OBIS" else "verbatimScientificName"
-    take |= named_records(source, key, data[name], data[id_column].astype(str))
+    take |= named_records(source, key, data[name], data[id_column].astype(str)) | reviewed_taxa(data)
     data = data[take.to_numpy(bool)]
     data.to_parquet(SAMPLE / path, index=False)
     listed = pd.read_parquet(ROOT / source / f"datasets_{source}.parquet")
@@ -111,6 +128,17 @@ def sample_text(source, target, ids):
         new.writelines(line for line in old if line.split(b"\t", 1)[0] in wanted)
 
 
+def sample_occurrences(ids):
+    """The OBIS harvest files, only the columns that steps 12 (taxa) and 19 (catalogue numbers) read: the sample's records, and one record of
+    every other taxon, because step 12 stops on taxon rules that match nothing in the download."""
+    columns = ["id", "dataset_id", "catalogNumber", "aphiaID", "class", "order", "family", "genus", "scientificName"]
+    for side in ("west", "east"):
+        file = f"OBIS/occurrences_{side}.parquet"
+        data = pd.read_parquet(ROOT / file, columns=columns)
+        sampled = data["id"].astype(str).isin(ids)
+        data[sampled | ~data.duplicated(columns[3:])].to_parquet(SAMPLE / file, index=False)
+
+
 def make_sample():
     if SAMPLE.exists():
         final = SAMPLE / "Final" / "merged_all_final.parquet"
@@ -123,6 +151,7 @@ def make_sample():
     obis = sample_harvest("OBIS", "dataset_id", "id", named, whole)
     mof = pd.read_parquet(ROOT / "OBIS" / "mof_OBIS.parquet")
     mof[mof["id"].astype(str).isin(obis)].to_parquet(SAMPLE / "OBIS" / "mof_OBIS.parquet", index=False)
+    sample_occurrences(obis)
     gbif = sample_harvest("GBIF", "datasetKey", "gbifID", named, whole)
     for side in ("west", "east"):
         folder = Path("GBIF") / f"{side}_data"

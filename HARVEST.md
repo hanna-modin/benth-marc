@@ -38,6 +38,8 @@ How to harvest, what was decided, and what to do at the next harvest. Logs, evid
   Cyclopoida has no COL XR key: downloaded from GBIF, removed by the filter.
 - With COL XR, every taxonomic predicate needs its OWN checklistKey, or it matches almost nothing. rgbif 3.8.5.1 does not
   send it, so `colxr_download()` in `GBIFharvest.R` adds it.
+- Fossils (since 2026-12-27, first used at the next harvest): FOSSIL_SPECIMEN or FossilSpecimen, or the word "fossil" anywhere in `preparations`. On the
+  harvests of 2026-12-18: all 14,478 of the old filter, and 58 (GBIF) + 4 (OBIS) more; two of them were in the final file (SOURCE_ERRORS OG-87).
 - coordinatePrecision (degrees): positions coarser than 10 km are dropped, the same distance as for coordinateUncertaintyInMeters
   (`precise_enough()` in `Filters/harvest_exclusions.R`, both harvests; 2026-12-17). Before: 0.01 degrees (not intended, user), in OBIS
   compared as text. Takes effect at the next harvest: about +47,600 OBIS and +9,400 GBIF records (new filters on the saved downloads).

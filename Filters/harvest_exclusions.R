@@ -54,6 +54,15 @@ precise_enough <- function(precision) {
   is.na(degrees) | degrees * 111320 < MAX_UNCERTAINTY_M
 }
 
+# Fossils (used by both harvests): basisOfRecord in GBIF's or Darwin Core's spelling (FOSSIL_SPECIMEN, FossilSpecimen), or the
+# word "fossil" anywhere in preparations ("dry; fossil", "Fossil - 10", "trace fossil"). Whole word only: "microfossil slide"
+# is a way of storing small specimens. Before 2026-12-27 only the exact texts FOSSIL_SPECIMEN and FOSSIL were found (user
+# decision; SOURCE_ERRORS OG-87).
+is_fossil <- function(basis, preparations) {
+  grepl("^\\s*fossil[ _]?specimen\\s*$", as.character(basis), ignore.case = TRUE, perl = TRUE, useBytes = TRUE) |
+    grepl("\\bfossils?\\b", as.character(preparations), ignore.case = TRUE, perl = TRUE, useBytes = TRUE)
+}
+
 # The filters of both harvests (one copy since 2026-12-17). Per record: the first filter that removes it, NA = kept.
 # excluded: TRUE for the taxa left out; present: FALSE for absences (GBIF only).
 harvest_filter <- function(data, excluded, present = TRUE) {
@@ -62,7 +71,7 @@ harvest_filter <- function(data, excluded, present = TRUE) {
   mark <- function(out, hit, why) replace(out, is.na(out) & hit, why)
   out <- mark(out, !present, "absence")
   out <- mark(out, excluded, "taxon left out")
-  out <- mark(out, data$basisOfRecord %in% "FOSSIL_SPECIMEN" | data$preparations %in% "FOSSIL", "fossil")
+  out <- mark(out, is_fossil(data$basisOfRecord, data$preparations), "fossil")
   out <- mark(out, !precise_enough(data$coordinatePrecision), "coordinatePrecision")
   # 301, 3036, 999 and 9999 m: placeholder values, not real uncertainties (the same list as before; its source was not noted)
   mark(out, uncertainty %in% c(301, 3036, 999, 9999) | (!is.na(uncertainty) & uncertainty >= MAX_UNCERTAINTY_M), "coordinateUncertainty")

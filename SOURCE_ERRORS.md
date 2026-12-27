@@ -1385,6 +1385,16 @@ OG-86. **Reference stations and MOD (DNV): the same stations 85-220 m apart, map
 - BENTH-MARC: positions not changed; the shift is smaller than the 0.01 degrees that step 19 allows between two copies.
 - Status: not reported (to DNV / the GBIF dataset contacts).
 
+OG-87. **Canadian Museum of Nature Mollusc Collection (GBIF 0b94e07b-898e-47fc-b95f-31a5538f326b, doi 10.15468/esfi97): two fossils not marked
+in `basisOfRecord`** (found 2026-12-27).
+- Records: gbifID 1804257449 (CMNML 022719, *Buccinum*) and 1804292825 (CMNML 022718, *Macoma*), both 1963-07-21, 56.2111 N 76.0103 W.
+- Error: `basisOfRecord` is PRESERVED_SPECIMEN, but `preparations` says "dry; fossil" and "dry; ; fossil", and the locality is on land ("bank of
+  Clearwater Riv., 1 mi Above Richmond Gulf"). FossilSpecimen would be the Darwin Core term.
+- BENTH-MARC: both are in the final file of 2026-12-27 (morning run). The harvest filter only removed `preparations` that is exactly "FOSSIL".
+  User 2026-12-27: both removed (`Corrections/record_removals_manual.xlsx`, from the next run of step 9); the filter now finds the word in longer
+  texts and both spellings of the basisOfRecord term (`is_fossil()` in `Filters/harvest_exclusions.R`, from the next harvest).
+- Status: not reported.
+
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 
 OS-1. **`acceptedNameUsageID` is the genus's AphiaID for four accepted species (found 2026-12-11).**
