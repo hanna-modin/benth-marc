@@ -2416,3 +2416,52 @@ To keep MIGRATION.md below 12 KB; the text as it stood there:
   filters and deduplication). `Final/flag_categories_manual.xlsx`: new row for it, category taxonomy, decided_by auto.
 - One warning, meant: the comment "aphiaID corrected from 140450 to 140449" (46 *Dacrydium vitreum*) is gone; no record has 140450.
 - Manual files against git: no decision changed, only record counts and the new flag row. Step 8 took 17.5 min (2.0 on 2026-12-23).
+
+## Parasites and the taxon filter, 2026-12-25
+
+- Blind audit of the taxon filter dropped (user): no ground truth independent of WoRMS. Reviewer reply: agreement with WoRMS, no error rates.
+  `Filters/taxon_filter_audit.py` stays: comparison() is used by `Manuscript/manuscript_figures.ipynb`.
+- Found: column `parasitic` was filled for 448 taxa only, and step 12 reads empty as not parasitic. Filled from WoRMS (Ecological
+  interactions, all 14,825 taxa, REST API 2026-12-25): 1,009 taxa have a value, 561 of them new; existing values unchanged.
+- Test of step 12 on scratch copies: 41 taxa to decide (1,160 records at the merge): 28 are suggested remove and 10 keep in
+  `Filters/host_associated_taxa_manual.xlsx`; the others are Giselina (existing exception), Argeia atlantica and Asymmetrione clibanarii
+  (Bopyridae, not in the final file). Nothing is removed by the column itself.
+- `Filters/host_associated_taxa_manual.xlsx` (new, read by no step): 63 rows, suggested remove 522 records; decisions open.
+- Rule (user): remove parasites that live permanently in or on their host, and animals on pelagic hosts or floating objects; keep mobile
+  bottom-living animals that feed on benthic hosts. Class Pycnogonida added to `not_removed`.
+- *Monticellina* of MOD DNV, GBIF and OBIS copy, 357 records each: 479441 -> 884676 (`Corrections/record_corrections_manual.xlsx`, OG-80).
+
+## Parasites: option 3, 2026-12-27
+
+- User chose between five definitions (records removed from the final file of 2026-12-25): 1 habitat only, host not benthic (at least 120);
+  2 WoRMS's flag (9,642, mostly sea spiders); 3 adults permanently on a host AND called parasitic by a published source (522, 85 taxa);
+  4 all permanent associates, harmful or not (1,226); 5 any feeding on a living host without killing it (up to 18,068). Chosen: 3, and
+  the fish leeches come back (replaces 2026-12-16).
+- Precedent read: Buzhinskaja (ed.) 2010, Illustrated Keys to Free-Living Invertebrates of Eurasian Arctic Seas, vol. 2 (Alaska Sea Grant,
+  https://repository.library.noaa.gov/view/noaa/45707): p. 1 leeches included because "also found unattached"; the commensal nemertean
+  *Malacobdella grossa* is in the key too. Sirenko 2001 (the species list) and Piepenburg et al. 2011: no definition or parasite rule found.
+- `Filters/taxon_removals_manual.xlsx`: 24 new rules; Piscicolidae (1 rule, 26 covered) and Myzostomatidae (1 rule, 1 covered) moved to
+  `not_removed`; 10 taxa kept although WoRMS marks them parasitic added there; reason of Glossiphoniidae now "not marine (freshwater
+  leeches)". Myzostomatidae follows from the definition (sources disagree; Asteriomyzostomidae and Myzostomida were kept already).
+- `Filters/host_associated_taxa_manual.xlsx`: 62 decisions = the suggestions. `Filters/taxon_filter_manual.xlsx`: 28 leech decisions to
+  keep, 57 new rows remove, Giselina keep (its exception of 2026-12-16).
+- Tested on scratch copies, not run: step 12 passes; `taxa_decisions.py` nothing undecided; rule cell of step 13 on the merge: 762 records
+  (87 taxa) more removed, 489 come back (463 Piscicolidae, 26 Myzostomatidae). The sibling repo reads the same rule file.
+- Open (corrected the same day; first noted as 22 records removed by the rule order Siphonostomatoida): the parasites that WoRMS marks are
+  mostly removed by `remove` = x in `Functional_groups/functional_groups_manual.xlsx`, before the rules, and that list was not looked at when the
+  five definitions were counted. By option 3 (temporary feeders and doubtful cases stay) these x are in question, records at the merge:
+  Eulimidae 4,144 (48 taxa), Pyramidellidae 3,050 (71 taxa), Artotrogidae 34, Asterocheridae 13. To bring them back: clear the x, and for
+  the copepods also an exception to the order rule.
+- The six families of Siphonostomatoida (67 records at the merge, OBIS and GBIF copies counted twice). WoRMS marks all as parasitic, citing Boxshall
+  & Halsey 2004 (not read). Artotrogidae: "may feed intermittently and ... spend part of their lives away from their hosts" (Zoological
+  Studies, Research Highlights 15, read). Asterocheridae: also "collected as free-living" (Ivanenko & Ferrari 2003, Proc. Biol. Soc. Wash. 116(3): 661,
+  read). Stay removed: Cancerillidae 12 (parasites of brittle stars; Carton 1968, title), Scottomyzontidae 4 (females in gall-like tissue
+  of starfish; Ivanenko et al. 2001, read), Megapontiidae 2 (deep-sea plankton, hosts unknown; Razouls et al., copepodes.obs-banyuls.fr, read),
+  Dirivultidae 2 (free-living, but the record is doubtful: OG-81, WO-8).
+- Snails: Eulimidae hold temporary and permanent parasites of echinoderms; Pyramidellidae feed on molluscs and worms with a stylet, one source calls
+  them permanent ectoparasites (search summaries; Fretter & Graham 1949 could not be downloaded).
+- Decided the same day (user): all four families come back. 140 x deleted in `functional_groups_manual.xlsx` (Eulimidae 49, Pyramidellidae 73,
+  Artotrogidae 12, Asterocheridae 6 taxa), two exceptions to the rule order Siphonostomatoida, four rows in `not_removed` and in
+  `Filters/host_associated_taxa_manual.xlsx`. Scratch test: 7,241 records come back at the merge (4,144 + 3,050 + 34 + 13), none lost; steps 11-12 pass.
+- Eulimidae include two taxa that WoRMS marks endoparasitic: *Enteroxenos oestergreni* (41 records at the merge) and *Entocolax* (3). They came back
+  with the family; by the definition they would be removed. Open.

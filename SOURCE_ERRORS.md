@@ -1298,6 +1298,26 @@ with a deleted AphiaID (found 2026-12-25).** (to check)
 - BENTH-MARC: no effect: 582948 before and after 2026-12-25.
 - Status: not reported.
 
+OG-80. **Environmental Monitoring database (MOD) DNV (GBIF bed78790-cbec-44af-82af-fe78e9692287, doi 10.15468/q8qykg): polychaete
+*Monticellina* given the AphiaID of a flatworm genus with the same name (found 2026-12-25).** (to check)
+- Records: 357 (GBIF harvest of 2026-12-18), verbatimScientificName "Monticellina", scientificNameID
+  urn:lsid:marinespecies.org:taxname:479441; all 357 are in the final file.
+- Error (suspected): 479441 is *Monticellina* Westblad, 1953 (Platyhelminthes, Umagillidae). The polychaete genus *Monticellina* Laubier,
+  1961 is 129247, a junior homonym, accepted as *Kirkegaardia* Blake, 2016 (884676, Cirratulidae) (WoRMS REST API, 2026-12-25).
+  Evidence: the same dataset has 86 records of *Kirkegaardia* and 217 of *Caulleriella serrata* (= *Kirkegaardia serrata*); umagillids are
+  symbionts of other invertebrates and not expected in this number in benthic monitoring.
+- BENTH-MARC: corrected to 884676 from the next merge on (user 2026-12-25; `Corrections/record_corrections_manual.xlsx`), also the 357
+  records of the OBIS copy (e2c4a839-89b5-484f-a63c-df89c2f9f974), which have the same id.
+- Status: not reported.
+
+OG-81. **NMNH Extant Specimen Records (GBIF 821cc27a-e3bb-4bc5-ac34-89ada245069d): a hydrothermal vent copepod from the White Sea at 15 m** (found 2026-12-27). (to check)
+- Records: 1 (*Aphotopontius mammillatus*, GBIF 1321778856, 66.52 N 33.12 E, 15 m, 1994-07-15) + its copy in OBIS (NMNH Invertebrate Zoology
+  89e23fc8-3f61-4480-9de3-358fe6eefe0b, 53d3493b-8868-4389-9fe4-d5e47db64d3f), which has 33.12 W: the sign error of OG-59.
+- Error (suspected): identification or locality. The family Dirivultidae is known only from deep-sea hydrothermal vents, with one exception
+  at 1,125 m (Gollner et al. 2010, doi 10.1371/journal.pone.0009801, abstract and discussion read).
+- BENTH-MARC: not in the final file (rule order Siphonostomatoida).
+- Status: not reported.
+
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 
 OS-1. **`acceptedNameUsageID` is the genus's AphiaID for four accepted species (found 2026-12-11).**
@@ -1381,6 +1401,37 @@ WO-4. ***Epomidiostomum* (1584794): status accepted, but no valid_AphiaID and no
   of `Filters/taxon_filter_check.py`, which take valid_name.
 - Status: not reported.
 
+WO-5. ***Clavelina lepadiformis* (103552): a sea squirt with the interaction "symbiotic > parasitic > ectoparasitic"** (found 2026-12-25). (to check)
+- Records: 9 in the final file.
+- Error (suspected): the species is a sea squirt attached to the sea floor. The source WoRMS cites (Costanzo 1969) is about *Lichomolgus canui*,
+  a copepod, so the sea squirt is probably its host (paper not read).
+- Evidence: WoRMS REST API, AphiaAttributesByAphiaID/103552, 2026-12-25 (stated for the species itself, status "trusted").
+- BENTH-MARC: kept (user 2026-12-27; `Filters/taxon_removals_manual.xlsx`, sheet not_removed).
+- Status: not reported.
+
+WO-6. ***Litoditis marina* (760681): a free-living nematode marked "symbiotic > parasitic"** (found 2026-12-25). (to check)
+- Records: 8 in the final file.
+- Error (suspected): the value is inherited from two old orders of vertebrate parasites, Strongylida and Spirurida (22820, 22825; source
+  Anderson 2000, Nematode parasites of vertebrates). The species eats bacteria on decaying seaweed (PMC3567977, search summary read).
+- Evidence: WoRMS REST API, AphiaAttributesByAphiaID/760681?include_inherited=true, 2026-12-27.
+- BENTH-MARC: kept (user 2026-12-27; `Filters/taxon_removals_manual.xlsx`, sheet not_removed).
+- Status: not reported.
+
+WO-7. ***Amphitrite cirrata* (131474): a tube-dwelling polychaete marked "symbiotic > parasitic > ectoparasitic"** (found 2026-12-25). (to check)
+- Records: 447 in the final file.
+- Error (suspected): the source WoRMS cites (Dvoretsky & Dvoretsky 2026, Animals 16(1): 78) is by its title a first record "in association
+  with" the red king crab; paper not read. The species normally lives in tubes on the sea floor (general knowledge, no source looked up).
+- Evidence: WoRMS REST API, AphiaAttributesByAphiaID/131474, 2026-12-27 (stated for the species itself, status "checked").
+- BENTH-MARC: kept (user 2026-12-27; `Filters/taxon_removals_manual.xlsx`, sheet not_removed).
+- Status: not reported.
+
+WO-8. **Dirivultidae (135519): the family is marked "symbiotic > parasitic"** (found 2026-12-27). (to check)
+- Error (suspected): "most dirivultids are not parasitic, but are free-living and bacterivorous"; only *Ceuthoecetes*, *Dirivultus* and *Nilva*
+  are thought to be parasites (Gollner et al. 2010, doi 10.1371/journal.pone.0009801, read). WoRMS cites Boxshall & Halsey 2004 (not read).
+- Evidence: WoRMS REST API, AphiaAttributesByAphiaID/135519, 2026-12-27.
+- BENTH-MARC: no effect on the final file (its only record is doubtful, OG-81).
+- Status: not reported.
+
 ## LME boundaries (PAME / CAFF; abds@caff.is, pame@pame.is)
 
 LM-1. **Names in the Arctic LME shapefiles of 2013/2014** (found 2026-12-17; Arctic Biodiversity Data Service record
@@ -1405,6 +1456,15 @@ GM-2. **Contradicting license** (found 2026-12-17). The download page says CC BY
 reserved" and forbids copying, modifying and transfer.
 - BENTH-MARC: layers downloaded by script, not redistributed.
 - Status: to check with GRID-Arendal (which of the two holds).
+
+GM-3. **Polygons with almost no area in `Shelf_Classification.shp`** (found 2026-12-25; same zip file as GM-1).
+- Records: 38 of 46,039 polygons (25 "high", 13 "medium") are smaller than 1e-9 square degrees (all below 1 m2); 28 lie north of 49 N.
+- Error: slivers, probably left over from processing (not confirmed). Examples (counted from 0, all "high"): 7305 (53.468 W, 54.444 N),
+  7940 (67.314 W, 62.100 N), 8016 (65.926 W, 62.955 N), 9222 (44.004 W, 83.200 N), each below 0.001 m2.
+- Evidence: the polygons' coordinates and their own `area_km2` (at most 8.3e-7 km2). Projected to north polar stereographic with
+  cartopy 0.26.0, these four turn inside out and cover the whole map.
+- BENTH-MARC: left out of the map in `Manuscript/manuscript_figures.ipynb` only; the layer and the geomorphology categories are unchanged.
+- Status: not reported.
 
 ## Publications (errata for the authors)
 

@@ -8,11 +8,11 @@ this file), a-b-h = `C:\Users\hamod4691\Code\arctic-benthic-hotspots`. Paths wit
   whole; parts are superseded: the code and the newest entry win.
 - REPLACE the state below when it changes. Finished work: one line here at most, details at the end of the archive.
 
-## Current state (2026-12-25)
+## Current state (2026-12-27)
 
 BENTH-MARC v2 (branch `v2`) carries the cleaning that a-b-h did after the fact; all migration steps are built. AU and GINR
-data must NOT be added to a-b-b. Committed up to 3a7a7a3 (2026-12-25 11:16:
-the warning for disappearing flags). NOT committed: the outputs of the run below and the notes on it.
+data must NOT be added to a-b-b. Committed up to ab72c22 (2026-12-25, the run below).
+Parasite rules (2026-12-27) and *Monticellina*: committed after it, in the run from step 9 of 2026-12-27.
 
 - `Final/` = run of 2026-12-25 from step 8 (steps 3-7: run of 2026-12-23) on the harvests of 2026-12-18 (`HARVEST.md`; logs
   `logs/pipeline/2026-12-25_1116`): 2,801,154 records, 641 datasets, 76 columns. Results: archive, end.
@@ -24,8 +24,8 @@ the warning for disappearing flags). NOT committed: the outputs of the run below
 3. Manuscript revision: text in `Manuscript/data_paper_manuscript.ipynb`, numbers in `Manuscript/manuscript_figures.ipynb` (run it
    first); changes for the editor in `Manuscript/manuscript_change_log.xlsx`. `BENTH-MARC_original_version.docx`: never edit.
    REMIND the user of the usage notes on `flaggedComment` + `flagCategories` (row 72). Open: Methods on deduplication
-   (`Manuscript/draft_methods_deduplication.md`), `draft_counts_density_biomass.md`, taxon-filter rates (row 74: user does the
-   blind audit `Filters/taxon_filter_audit_manual.xlsx`, then `draft_reply_taxon_filter_rates.md`); the rest: change log.
+   (`Manuscript/draft_methods_deduplication.md`), `draft_counts_density_biomass.md`, taxon filter (row 74: no error rates;
+   `draft_reply_taxon_filter_rates.md`, numbers after the next run); the rest: change log.
 4. The open items below.
 
 ## Decisions in force (user)
@@ -36,8 +36,11 @@ Dates and reasons: archive, "Moved from MIGRATION.md (2026-12-23)" and later ent
   `dredge/sledge` is one category.
 - Taxa: metazoans only (Foraminifera removed, user 2026-12-25); subspecies keep their rank; `specificEpithet` at species rank and
   below only; species complexes -> genus. Phylum/class-only
-  records (Arthropoda, Mollusca, Annelida, Cnidaria, Chordata, Tardigrada, Copepoda) only from accepted datasets. Parasites removed,
-  also Piscicolidae; not by rule: Benthimermithidae, Mermithidae, Pasiphaeidae, Gennadas (functional groups follow WoRMS).
+  records (Arthropoda, Mollusca, Annelida, Cnidaria, Chordata, Tardigrada, Copepoda) only from accepted datasets. Parasites (user
+  2026-12-27, "option 3"): removed when the adults live permanently in or on a living host and published sources call the group parasitic;
+  also animals on pelagic hosts or floating objects. Kept: parasitic only when young, temporary feeders (fish leeches, Aegidae, all
+  Pycnogonida), commensals on benthic hosts (Myzostomida), doubtful cases
+  (snails Eulimidae and Pyramidellidae). Not by rule: Pasiphaeidae, Gennadas (functional groups follow WoRMS).
 - Medusae: Scyphozoa/Cubozoa recorded mainly as medusae removed, polyp names kept. Medusa-dominated hydrozoan genera by ORIGINAL
   name (`Filters/hydroid_names_manual.xlsx`, step 17): medusa removed from plankton-type datasets and trawls.
 - Absences removed with a log; biomass 0 is never an absence; colonial taxa with a zero in every record of a dataset kept; kept zeros flagged.
@@ -112,6 +115,8 @@ User decides:
   first); keep `OBIS/harvest_2026-12-12/` until the next harvest. Three more not decided (archive).
 
 To do or remember:
+- User decides: *Enteroxenos oestergreni* (41 records at the merge) and *Entocolax* (3), snails that live inside sea cucumbers, came back with their
+  family Eulimidae; by option 3 they would be removed. Archive, "Parasites: option 3".
 - Syomin multicorer tube area: ask Syomin / Dannheim / Piepenburg. Report `SOURCE_ERRORS.md` to the data holders.
 - Recovery questions to IMR, BIOICE, ICES, RBINS (`troubleshoot.md`, "Review of Recovery").
 - OGSL server answered 503 on 2026-12-21: the new download in `OGSL/OGSL.ipynb` was tested with local zips only; test it online.
