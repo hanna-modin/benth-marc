@@ -25,14 +25,17 @@ data must NOT be added to a-b-b. The run below is committed.
 ## Next
 
 1. User looks over `Final/flag_categories_manual.xlsx` (37 rows: 36 decided_by claude, 1 auto).
-2. `workflow.xlsx`: user looks over sheet `Overview`; records and minutes are those of 2026-12-27 (none yet for step 19): update after a release run. Edit cell by cell.
+2. `workflow.xlsx`: user looks over sheet `Overview`; records and minutes are those of 2026-12-27 (none yet for step 19): update after a release run. Edit cell by cell. Its phase
+   names are older than those the user gave the flowchart ("Filter taxa"; "Complete, clean and deduplicate records"): ask whether to change them.
 3. Manuscript revision: text in `Manuscript/data_paper_manuscript.ipynb`, numbers in `Manuscript/manuscript_figures.ipynb` (run it
    first), number of source errors live from `SOURCE_ERRORS.md` (`Manuscript/source_errors.py`); changes for the editor in `Manuscript/manuscript_change_log.xlsx`. `BENTH-MARC_original_version.docx`: never edit.
    REMIND the user of the usage notes on `flaggedComment` + `flagCategories` (row 72); section "Adding spatial context and removing stations on land": the check now
    comes before the deduplication, with the country check. Open: the three drafts `Manuscript/draft_*.md`
    (deduplication, counts/density/biomass, taxon filter = row 74), all with the numbers of 2026-12-27; Data filtering still says ">0.01 degrees"
    (now 0.0898 degrees = 10 km, `coordinatePrecision`); export again for the new flowchart (after the next run first
-   `python Manuscript/pipeline_flowchart.py`: it reads the records left after each step from the data files; box 19 has no number yet); the rest: change log.
+   `python Manuscript/pipeline_flowchart.py`: it reads the records left after each step from the data files; box 19 has no number yet);
+   caption: add "Numbers in the lower right corners (n) are the records obtained from each source or left after each step; boxes without a number do not
+   remove records."; the filtering section names the 28 groups left out for GBIF only: they are also removed from OBIS, right after the download; the rest: change log.
 4. The open items below.
 
 ## Decisions in force (user)

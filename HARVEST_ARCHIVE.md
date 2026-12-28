@@ -1055,3 +1055,16 @@ With COL XR the exclusion keys of the request (pred_not) must be translated too 
   aquaticus remove, freshwater). GBIF names: one left for the user, Ceritellopsis parvula removed (extinct). Gear "none specified" = not a gear.
 - Bug fixed: `Filters/low_resolution_review.py` read `acceptedScientificName` from the final file (renamed acceptedNameUsage). It and
   `medusa_review.py` now keep the rows of decided datasets that are absent from a harvest.
+
+## Is a new harvest needed? Live counts of 2026-12-27 against the harvest of 2026-12-18
+
+- Own side: the same 28 groups left out, the same study area, the same 10 km precision limit; only the fossil filter is new (it only removes records).
+- GBIF, harvest query as a count: 3,233,515 -> 3,244,246 (west 678,621, east 2,565,625); kept datasets 2,694,345 -> 2,702,128. 998 of 1,038 datasets
+  unchanged. Largest in kept datasets: Invertebrate collections, UiB +3,624; Monitoring Invertebrate Collection of Russia's Arctic Seas +3,265; Arctic Ocean
+  Diversity +558.
+- OBIS, before filters: 7,882,392 -> 7,884,505; Invertebrate collections, UiB +3,193; one new dataset (1cb3bf76, North Pacific Haploniscidae and
+  Macrostylidae, 11 records); 52076a40 (Mackerel eggs, decided remove) is gone.
+- Counts only: corrections inside existing records do not show.
+- How: GBIF occurrence search with facet datasetKey = phyla minus groups left out plus exceptions, each with checklistKey; OBIS `/v3/statistics` and `/v3/dataset`.
+  Pitfalls: GBIF gave 400 for addresses of about 4,500 characters (worked at 3,650: points along 90 N left out, 4 decimals), at most 1,000 datasets per
+  answer (facetOffset), 429 when several requests run at once.
