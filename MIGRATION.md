@@ -8,32 +8,29 @@ this file), a-b-h = `C:\Users\hamod4691\Code\arctic-benthic-hotspots`. Paths wit
   whole; parts are superseded: the code and the newest entry win.
 - REPLACE the state below when it changes. Finished work: one line here at most, details at the end of the archive.
 
-## Current state (2026-12-27)
+## Current state (2026-12-28)
 
 BENTH-MARC v2 (branch `v2`) carries the cleaning that a-b-h did after the fact; all migration steps are built. AU and GINR
-data must NOT be added to a-b-b. The run below is committed.
+data must NOT be added to a-b-b. The run below is NOT committed yet.
 
-- `Final/` = run of 2026-12-27, afternoon, from step 9 (steps 3-8: runs of 2026-12-23 and 12-25) on the harvests of 2026-12-18 (`HARVEST.md`):
-  2,763,927 records, 636 datasets, 76 columns; first run with the record stage. Results: archive, end.
+- `Final/` = run of 2026-12-28, from step 6 (steps 3-5: run of 2026-12-23) on the harvests of 2026-12-18 (`HARVEST.md`): 2,763,873 records,
+  636 datasets, 76 columns; first run with `Spatial_checks/` and the CRITTERBASE quantities of step 6. No run is waiting. Results: archive, end.
 - STEP NUMBERS: since 2026-12-27 step 19 = `Spatial_checks/` (country and land check together, before the deduplication); the old steps 19-23 are now
   20-24. Older notes, logs and the archives use the old numbers.
-- NEXT RUN, from step 6 (no hurry; together with the next decisions; from step 9 it stops at step 16, because step 6 now writes the CRITTERBASE
-  densities and biomass units, same values): takes out two fossils (OG-87) and 7 king crab absences, corrects 3 biomasses, keeps 20
-  biomass zeros of Vedenin et al 2018 (OG-4, CB-12), one depth for three datasets (OG-88, OG-89). It will stop at step 19: 4 new
-  positions (NTNU) to check for land. The wider fossil filter works from the next harvest.
+- The wider fossil filter works from the next harvest.
 
 ## Next
 
-1. User looks over `Final/flag_categories_manual.xlsx` (37 rows: 36 decided_by claude, 1 auto).
-2. `workflow.xlsx`: user looks over sheet `Overview`; records and minutes are those of 2026-12-27 (none yet for step 19): update after a release run. Edit cell by cell. Its phase
+1. User looks over `Final/flag_categories_manual.xlsx` (38 rows: 36 decided_by claude, 2 auto).
+2. `workflow.xlsx`: user looks over sheet `Overview`; records and minutes are those of 2026-12-27 (step 19 is empty; the run of 2026-12-28 has them): update after a release run. Edit cell by cell. Its phase
    names are older than those the user gave the flowchart ("Filter taxa"; "Complete, clean and deduplicate records"): ask whether to change them.
 3. Manuscript revision: text in `Manuscript/data_paper_manuscript.ipynb`, numbers in `Manuscript/manuscript_figures.ipynb` (run it
    first), number of source errors live from `SOURCE_ERRORS.md` (`Manuscript/source_errors.py`); changes for the editor in `Manuscript/manuscript_change_log.xlsx`. `BENTH-MARC_original_version.docx`: never edit.
    REMIND the user of the usage notes on `flaggedComment` + `flagCategories` (row 72); section "Adding spatial context and removing stations on land": the check now
    comes before the deduplication, with the country check. Open: the three drafts `Manuscript/draft_*.md`
    (deduplication, counts/density/biomass, taxon filter = row 74), all with the numbers of 2026-12-27; Data filtering still says ">0.01 degrees"
-   (now 0.0898 degrees = 10 km, `coordinatePrecision`); export again for the new flowchart (after the next run first
-   `python Manuscript/pipeline_flowchart.py`: it reads the records left after each step from the data files; box 19 has no number yet);
+   (now 0.0898 degrees = 10 km, `coordinatePrecision`); export again for the new flowchart (first
+   `python Manuscript/pipeline_flowchart.py`: it reads the records left after each step from the data files; not yet run on the data of 2026-12-28);
    caption: add "Numbers in the lower right corners (n) are the records obtained from each source or left after each step; boxes without a number do not
    remove records."; the filtering section names the 28 groups left out for GBIF only: they are also removed from OBIS, right after the download; the rest: change log.
 4. The open items below.
@@ -118,7 +115,6 @@ Dates and reasons: archive, "Moved from MIGRATION.md (2026-12-23)" and later ent
 ## Open items
 
 User decides:
-- Land check: 7 positions (52 records in the final file) marked as in the water lie less than 1 m from a position marked as land (archive, end).
 - Undetected duplicate datasets (user 2026-12-27): for now only the 92 high-confidence pairs count as duplicates. The other 254 (62 medium
   first) are undecided in `Deduplicate/shared_records_manual.xlsx`, with evidence and examples; decide any time, then run from step 20 (the
   Methods draft names their number).

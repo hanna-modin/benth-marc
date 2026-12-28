@@ -2620,3 +2620,19 @@ Step 19 (user: check positions on land and country together, own step and folder
   (`RECORDS_AFTER`, `SHOW_RECORDS` in `Manuscript/pipeline_flowchart.py`); warns when a file is missing or the files are not from one run.
   Source boxes: records downloaded or exported, before any filter (GBIF 3,233,515, OBIS 7,882,392, CRITTERBASE 245,499 without the Vedenin datasets, OGSL 2,334 =
   11,363,740). Of the 6,232,091 GBIF and OBIS records that the first box takes out, 5,990,902 are OBIS taxa left out at the harvest (birds, fish ...).
+
+## Run of 2026-12-28 (step 6 to 24): positions checked in step 19, CRITTERBASE quantities from step 6
+
+- 2,763,927 -> 2,763,873 records (-54), 636 datasets, 11,759 accepted names, 76 columns; no warnings. Logs `logs/pipeline/2026-12-28_2032` (6-19) and `_2137` (19-24).
+  About 47 minutes of computing (step 16: 15.8, step 20: 14.4, step 19: 0.8).
+- The 54: 45 records at the contradicting positions below, 2 fossils (OG-87), 7 king crab absences (OG-4).
+- Compared record by record with the final file of 2026-12-27 midday (2,806,662 records, before the record stage; the afternoon's file was overwritten without a copy): 49,320 gone,
+  of these 49,276 listed in `Final/duplicates.parquet`, 35 at the contradicting positions, 9 fossils and king crab absences; 6,531 new, all king crab (next point).
+  2,757,342 in both: no count, density, biomass, area, gear or year changed or emptied, only empty ones filled; depths changed in Schulz Bank, Greenland macrobenthos 2006 and
+  Young Sound 1996 only (OG-88, OG-89, OG-17); 7 longitudes (White Sea, OG-83).
+- Red king crab (Finnmark): the OBIS copy (fc916b68) is kept now, before the GBIF copy (b130cc5e). Without the absences both have 6,531 records, and OBIS wins a tie. Same counts,
+  same number of biomasses and depths; the records have other benthmarcIDs and no GBIF columns (issue, acceptedTaxonKey). A `keep` in sheet `titles` would bring the GBIF copy back.
+- Contradicting positions: 8 pairs in the whole of `unique_stations_manual.xlsx` (216,580 positions) less than 1 m apart, one version on land, the other in the water: the 7 known ones and
+  63.1017 N 8.572 E (no records in the final file). User 2026-12-28: all on land (x in 15 more rows; 2,366 -> 2,374 positions on land). GEBCO 2026: land at all 8 (9 to 481 m).
+  Evidence per pair: `Spatial_checks/land_water_pairs_to_check.xlsx` (gitignored, read by no code).
+- The 4 new NTNU positions (5 rows): in the water (user; GEBCO -36 to -200 m).

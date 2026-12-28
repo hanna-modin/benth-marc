@@ -35264,6 +35264,17 @@
 }
 ]
 },
+"dctitle:Red king crab survey data from Finnmark (Northern Norway) from 1994": {
+"fetched": "2026-12-28",
+"value": [
+{
+"doi": "10.15468/8rpn4r",
+"publisher": "Norwegian Institute of Marine Research",
+"title": "Red king crab survey data from Finnmark (Northern Norway) from 1994",
+"type": "Dataset"
+}
+]
+},
 "dctitle:SCAR Biogeographic Atlas of the Southern Ocean - Tanaidacea - Data": {
 "fetched": "2026-12-11",
 "value": [
@@ -64956,7 +64967,7 @@
 }
 },
 "obis:fc916b68-c0ac-4bdc-ad5d-05bd4499b1f7": {
-"fetched": "2026-12-11",
+"fetched": "2026-12-28",
 "value": {
 "abstract": "\n    <p>The dataset contains records of red king crab from 1994 in the coastal area of Finnmark (Northern Norway). The data has been sampled with trawl and traps, and the sampling has been conducted mostly during the autumn.</p>\n  ",
 "citation": "Hjelset, Ann Merete; Institute of Marine Research (2025): Red king crab survey data from Finnmark (Northern Norway) from 1994. https://gbif.imr.no/ipt/resource?r=imr_kingcrab",
@@ -64975,6 +64986,7 @@
 ],
 "intellectualrights": "This work is licensed under a  Creative Commons Attribution (CC-BY) 4.0 License",
 "license": null,
+"owners": [],
 "published": "2026-04-16T11:48:21.000Z",
 "title": "Red king crab survey data from Finnmark (Northern Norway) from 1994",
 "url": "https://gbif.imr.no/ipt/resource?r=imr_kingcrab"
