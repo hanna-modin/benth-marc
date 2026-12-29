@@ -47,6 +47,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+import dedup_fill
+
 MIN_SUPPORTED_STATIONS = 10
 REL_TOLERANCE = 0.01          # counts, densities, biomass: equal within 1 %
 DEPTH_TOLERANCE_M = 1.0       # depth ranges must overlap within 1 m or 2 % of the depth (feet/fathoms, rounding)
@@ -247,7 +249,6 @@ def _fill_from_links(df, links):
     """fills EMPTY values of the kept records from their linked removed records (links: removed_row -> kept_row, values of
     df['record_row']), by the rules of the dataset stage (dedup_fill.fill_values). A kept record with several removed
     records is filled from them one after the other. df is changed in place. Returns {column: cells filled}."""
-    import dedup_fill
     groups = {g: [c for c in cols if c not in NOT_FILLED] for g, cols in dedup_fill.fill_groups(df.columns).items()}
     groups = {g: cols for g, cols in groups.items() if cols}
     at = pd.Series(df.index, index=df['record_row'].to_numpy())
@@ -350,19 +351,10 @@ def remove_station_duplicates(df, stations, links, manual):
     gone = cand[cand['result'].eq('removed')].set_index('station_id')
     R = R[R['station_id'].isin(set(gone.index))]
     new = _link_records(R, K, gone['confidence'])
-    links = links.assign(via=pd.Series(pd.NA, index=links.index, dtype='object'))
-    through = links['kept_row'].isin(set(new['removed_row']))   # duplicates of a record that is now removed itself
-    if through.any():
-        step = new.set_index('removed_row')
-        row = links.loc[through, 'kept_row']
-        ids_removed = _id(R)
-        ids_removed.index = R['record_row']
-        links.loc[through, 'via'] = ids_removed.reindex(row).to_numpy()
-        links.loc[through, 'confidence'] = (links.loc[through, 'confidence'] + '; then: '
-                                            + step['confidence'].reindex(row).to_numpy())
-        links.loc[through, 'kept_copy'] = step['kept_copy'].reindex(row).to_numpy()
-        links.loc[through, 'kept_row'] = step['kept_row'].reindex(row).to_numpy()
-    links = pd.concat([links, new.assign(via=pd.NA)], ignore_index=True)
+    ids_removed = _id(R)
+    ids_removed.index = R['record_row']
+    # duplicates of a record that is now removed itself follow it to its kept record
+    links = pd.concat([dedup_fill.follow_removed(links, new, ids_removed), new.assign(via=pd.NA)], ignore_index=True)
     # empty values of the kept records are filled from their removed duplicates, as in the dataset stage (user decision
     # 2026-12-18; before, the station stage filled nothing: e.g. 199 densities, 70 counts, 498 depths were lost in the run
     # of 2026-12-18). A density next to a count is a fill (two column groups), not a contradiction.
@@ -392,7 +384,9 @@ def add_duplicate_columns(kept, links, source):
                          f'{len(kept):,} kept + {len(links):,} removed, {len(source):,} in the input')
     removed = source.loc[links['removed_row']]
     links['removed'] = _id(removed).to_numpy()
+    # one duplicate per kept record and dataset; more only through the event stage (dedup_events.py: the dataset repeats itself)
     matched = links.dropna(subset=['kept_row'])
+    matched = matched[~matched['confidence'].str.contains('same event', regex=False, na=False)]
     per_dataset = pd.DataFrame({'kept_row': matched['kept_row'].to_numpy(),
                                 'copy': _copy(source.loc[matched['removed_row']]).to_numpy()})
     twice = per_dataset[per_dataset.duplicated()]

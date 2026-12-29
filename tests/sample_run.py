@@ -55,12 +55,13 @@ def copy_repository():
 
 def named_datasets():
     """GBIF/OBIS keys written in the code (notebooks, scripts), in the corrections file, in the curator's own copy pairs and (since 2026-12-27)
-    in the pairs decided "duplicate" for the record stage of step 20."""
+    in the pairs decided "duplicate" for the record stage of step 20, and (since 2026-12-29) in the datasets decided for its event stage."""
     corrections = pd.read_excel(ROOT / "Corrections" / "record_corrections_manual.xlsx", dtype=str)
     pairs = pd.read_excel(ROOT / "Deduplicate" / "duplicate_pairs_manual.xlsx", sheet_name="extra_pairs", dtype=str)
     shared = pd.read_excel(ROOT / "Deduplicate" / "shared_records_manual.xlsx", sheet_name="pairs", dtype=str)
     shared = shared.loc[shared["decision"].eq("duplicate"), ["copy_a", "copy_b"]]
-    keys = set(UUID.findall(corrections.to_csv() + pairs.to_csv() + shared.to_csv()))
+    events = pd.read_excel(ROOT / "Deduplicate" / "repeated_events_manual.xlsx", sheet_name="datasets", dtype=str)[["copy"]]
+    keys = set(UUID.findall(corrections.to_csv() + pairs.to_csv() + shared.to_csv() + events.to_csv()))
     for path in [*SAMPLE.rglob("*.py"), *SAMPLE.rglob("*.ipynb")]:
         text = path.read_text(encoding="utf-8")
         if path.suffix == ".ipynb":

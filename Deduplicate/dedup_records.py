@@ -358,21 +358,7 @@ def remove_shared_records(df, links, source, manual, not_duplicates=()):
     new = pd.DataFrame(new, columns=[*dedup_fill.LINK_COLUMNS, 'via'])
 
     # duplicates of a record that is now removed itself follow it to its kept record
-    links = links.copy()
-    if 'via' not in links.columns:
-        links['via'] = pd.NA
-    links['via'] = links['via'].astype('object')
-    step = new.set_index('removed_row')
-    through = links['kept_row'].isin(step.index)
-    if through.any():
-        row = links.loc[through, 'kept_row'].astype('int64')
-        passed = pd.Series(ids.loc[row].to_numpy(), index=row.index)
-        before = links.loc[through, 'via']
-        links.loc[through, 'via'] = np.where(before.isna(), passed, before.astype(str) + ' | ' + passed)
-        links.loc[through, 'confidence'] = links.loc[through, 'confidence'] + '; then: ' + step['confidence'].loc[row].to_numpy()
-        links.loc[through, 'kept_copy'] = step['kept_copy'].loc[row].to_numpy()
-        links.loc[through, 'kept_row'] = step['kept_row'].loc[row].to_numpy()
-    links = pd.concat([links, new], ignore_index=True)
+    links = pd.concat([dedup_fill.follow_removed(links, new, ids), new], ignore_index=True)
 
     # 5. fill the kept records from the removed ones, the largest copy first; in a table of the kept records only, written
     # back once (writing single comments into the whole table takes minutes)

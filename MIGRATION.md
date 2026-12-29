@@ -21,11 +21,11 @@ data must NOT be added to a-b-b. The run below is committed (ad8c466).
 
 ## Next
 
-0. Readiness check of 2026-12-28: NOT ready to publish. The user works through these points in a new chat (from 2026-12-29); evidence: archive, sections "Readiness check of the run of 2026-12-28"
-   and "Land rule and lakes". Decide first, then ONE run: from step 9 at the latest, from step 6 if the CRITTERBASE points change something there.
-   - Done, waits for the run: land rule (step 19; all 30 positions decided), two freshwater datasets and Gammarus lacustris set to remove. None of it is in `Final/` yet.
-   - a) MOD survey of 2021 published twice (66,747 records, OG-90) and b) Chukchi station means copied to three grabs (22,518, CB-8): step 20 or a removal list in step 9.
-   - c) Flag "density uncertain" on 58,059 records can go (CB-8; step 6/16). d) Mesh sizes x 100 (852 records, CB-21).
+0. Readiness check of 2026-12-28: NOT ready to publish. The user works through these points in a new chat (from 2026-12-29); evidence: archive, sections "Readiness check of the run of 2026-12-28",
+   "Land rule and lakes" and "Repeated events inside a dataset". Decide first, then ONE run: from step 9 at the latest, from step 6 if the CRITTERBASE points change something there.
+   - Done, waits for the run: land rule (step 19; all 30 positions decided), two freshwater datasets and Gammarus lacustris set to remove; a) and b) repeated events inside a dataset
+     (step 20, event stage, 2026-12-29: MOD 67,106 records, Chukchi grabs 22,548, Vannmiljø 205; OG-90, CB-8, OG-94). None of it is in `Final/` yet.
+   - c) Flag "density uncertain": can go for the 57,007 Chukchi grab records (unit confirmed with a paper, CB-8; step 6/16); the 1,051 of Archambault Cusson still to look at. d) Mesh sizes x 100 (852 records, CB-21).
    - e) ARMS-MBON (1,350 DNA records): out, or named in the text. f) Fossils: 51 by lifeStage / eventRemarks, 107 by place text ("m.o.h.", "subfossil"), 86 with lifeStage "Dead".
    - g) Single freshwater / brackish places: Canning River (11), Selawik Lake (34), Lón spring (2), Char Lake (1). h) Data licence (CC BY-NC or CC BY) and README, before the release.
 1. User looks over `Final/flag_categories_manual.xlsx` (38 rows: 36 decided_by claude, 2 auto).
@@ -64,6 +64,8 @@ Dates and reasons: archive, "Moved from MIGRATION.md (2026-12-23)" and later ent
 - Deduplication: the largest copy is kept and filled from the others (`filledFromDuplicate`); pairs matching < 90 % decided; a
   curator `keep` overrides. Stations: most records kept, paired one to one; contradicting and weakly supported undated stations
   stay until decided. Record stage (`Deduplicate/dedup_records.py`, 2026-12-27): only for pairs in its manual file.
+  Event stage (`Deduplicate/dedup_events.py`, 2026-12-29): the same sample more than once inside one dataset, decided per dataset; one event stays. It runs LAST: OBIS and
+  GBIF copies repeat the same events, and other datasets need both for their one-to-one match.
 - Dataset table: the dataset's own DOI (OBIS datasets never GBIF's); no DOI is accepted; license as SPDX; PANGAEA licence = GBIF's
   value (PG-4). Per record: `license` = the stricter of record and dataset (`Final/record_rights.py`).
 - PANGAEA: six fossil-ostracod datasets removed (PG-6); depths below 20 % of `gebcoDepth` (GEBCO deeper than 20 m) kept and

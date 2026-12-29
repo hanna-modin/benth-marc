@@ -2677,3 +2677,23 @@ Flowchart, figures, `workflow.xlsx` and the three drafts updated to this run fir
   the readiness check; `is_fossil()` does not read locality or habitat.
 - Test of the freshwater removals: sample run of steps 3-24, 686,952 -> 686,933 records, exactly the 19 expected ones gone (Mysis relicta dataset 9, Gammarus lacustris 10), all other records identical in
   all columns. The sample had no final records of NINA Vanndata. Step 12 also passed on the full data (scratch folder).
+
+## Repeated events inside a dataset (2026-12-29)
+
+Points a) and b) of the readiness check. New last stage of step 20: `Deduplicate/dedup_events.py`, decisions in `Deduplicate/repeated_events_manual.xlsx` (user 2026-12-29: duplicate for all three
+datasets), log `Deduplicate/repeated_events_log.csv`. Not yet in `Final/`.
+
+- Found: MOD (DNV) 1,626 events, 67,106 records; Chukchi grabs (Blanchard) 397, 22,548; Vannmiljø 2, 205. Evidence: SOURCE_ERRORS OG-90, CB-8, OG-94. No other dataset fits the rule.
+- MOD 2021: field, station and grab number (GBIF `locality`, `locationRemarks`, `eventRemarks`) are the same in both events of all 1,607 pairs. 2000 and 2006: stations HEI-27A = REG6-10-00 and
+  NOSW-RefA = REG6-01-00; "Offshore reference stations, Norwegian/Barents Sea" (GBIF b92ae968) has REG6-01-00 twice too (149 of 149 records are in its other station at 66.0 N 8.25 E).
+- Chukchi: Blanchard et al. 2013 (`Recovery/Evidence/blanchard.pdf`): three 0.1 m2 grabs per station; its Table 3 confirms ind/m2 and g/m2 (our densities 71-87 %, biomass 87-113 %) and has fewer taxa per
+  sample than our grabs. That the values are station means is concluded from the data.
+- Events with only counts of 1 need 20 taxa: without values, identical lists of real samples go up to 15 taxa, and two Vannmiljø shore observations with the same four species would have been
+  joined. Price: two repeated events of MOD 2021 (4 and 7 taxa, 11 records) stay.
+- Order: first built right after the dataset stage; then 164 records of other datasets, matched one to one with the second MOD copy until now, had no counterpart and stayed. So it is the last stage.
+- Test on the full data (scratch folder, input of the run of 2026-12-28): 2,764,279 -> 2,674,420 records, exactly the 89,859 of the removed events gone, none new; other changes: 11,099 Chukchi records
+  with the flag "station mean", 22 MOD records with gear and area filled from their repeated event, `duplicateRecords`. All links lead to records that are there.
+- Also changed: `dedup_fill.follow_removed` (one function instead of the same code in two stages), the check for two duplicates from one dataset leaves repeated events out, `Final/duplicates.py`
+  ("repeated events of this dataset"), `Final/flag_categories_manual.xlsx` (row "station mean"), `tests/sample_run.py`, README, glossary, `workflow.xlsx`, draft of the Methods.
+- Sample run of steps 3-24: passed twice, with the event stage early and last; both final files are identical (661,989 records), so the sample does not contain the 164 records that the order
+  matters for: only the test on the full data shows them.

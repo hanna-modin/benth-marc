@@ -2,7 +2,7 @@
 
 Proposed replacement for the deduplication paragraph in the Methods (`Manuscript/data_paper_manuscript.ipynb`, the paragraph that starts
 "CRITTERBASE, GBIF and OBIS have considerable data overlap" and ends "...that had not been identified programmatically."). The submitted text
-describes the old rule (coverage first, stations on the taxon list alone, a manual audit at the end). Claude's draft of 2026-12-21, third stage 2026-12-27, numbers of the run of 2026-12-28; nothing in
+describes the old rule (coverage first, stations on the taxon list alone, a manual audit at the end). Claude's draft of 2026-12-21, third stage 2026-12-27, numbers of the run of 2026-12-28, fourth stage 2026-12-29 with the numbers of a test on the same input (not yet in `Final/`); nothing in
 the Word files or the notebook was changed.
 
 Numbers: deduplication step of the run of 2026-12-28 (log `logs/pipeline/2026-12-28_2137/20_deduplicate.log`, `Deduplicate/duplicates.parquet`,
@@ -14,7 +14,7 @@ The first sentence of the old paragraph about the eMoF files is replaced by the 
 ## Methods: replaces the deduplication paragraph
 
 CRITTERBASE, GBIF and OBIS overlap considerably, and different copies of the same record often carry different amounts of associated
-information, such as abundance, biomass and gear. Duplicates were removed in three stages (1,494,708 records in total), and every removed record is documented.
+information, such as abundance, biomass and gear. Duplicates were removed in four stages (1,584,567 records in total), and every removed record is documented.
 
 The first stage targeted copies of whole datasets. Two datasets were treated as candidate copies when they shared a dataset title or a
 record-level datasetName, or when they had been paired manually because they were published under different names (e.g. the OBIS and GBIF
@@ -51,6 +51,18 @@ one, and its empty values were filled from its counterpart. In total, 42,696 rec
 biomass, 15,333 with the same catalogue number, 898 with the same occurrenceID, and 3,764 without a value to compare. The other 254 pairs
 were left unchanged, so some duplicates remain: 62 of these pairs probably overlap (about 34,000 records).
 
+The fourth stage targeted samples that a single dataset contained more than once, which comparisons between datasets cannot detect. Two sampling
+events of one dataset were candidates when they had the same position and date, both had at least five taxa with a count, density or biomass, and at
+least 90% of their rows (taxon, count, density and biomass) were equal. Events with no values other than counts of one, which may only indicate
+presence, needed at least 20 taxa. In datasets with such events, events with three or four taxa were also included when all rows were equal.
+Candidates were found in three datasets and all were judged to be repeated. One event of each set was kept and 2,025 events (89,859 records) were
+removed. Of these, 1,626 (67,106 records) were in the Environmental Monitoring database (MOD) of DNV, mostly a survey from 2021 that had been
+published twice with the same field, station and grab numbers. Another 397 (22,548 records) were van Veen grabs taken in the Chukchi Sea in
+2008–2010, for which the source repeats the same values for each of the replicate grabs at a station. These values appear to be station means, because
+they correspond to whole numbers of individuals in the combined area of the three 0.1 m2 grabs taken per station (Blanchard et al., 2013); the
+grab that was kept is flagged accordingly. The remaining two events (205 records) were identical species lists registered under two station numbers
+in the Norwegian database Vannmiljø.
+
 Each kept record lists the records removed in its place (column duplicateRecords). A separate table gives, for every removed record, the
 record kept in its place, the stage, the fields it was matched on and the basis of the match (e.g. "same occurrence ID", "same station,
 date and taxa", "same station and taxa, no date" or "same record: catalogue number"), so users can review or reverse these decisions.
@@ -67,6 +79,9 @@ date and taxa", "same station and taxa, no date" or "same record: catalogue numb
 - The tie-break by dataset title is arbitrary. It decided 5,290 of the 7,224 removed stations. It only decides which dataset is credited for
   the kept records, because both stations have the same taxa and records with the same kinds of values. Say so in the paper only if a
   reviewer asks.
+- Fourth stage: no publisher was asked. Vannmiljø is the least certain case (all counts are 1; stations 102285 / 102916 and 116231 / 116353 can be looked up). New reference:
+  Blanchard, A. L., Parris, C. L., Knowlton, A. L., & Wade, N. R. (2013), Continental Shelf Research 67, 52-66, https://doi.org/10.1016/j.csr.2013.04.021. It gives three replicate
+  grabs per station but does not say that the published data are means.
 - Third stage: no publisher was asked whether two datasets overlap; the evidence is per pair in `Deduplicate/shared_records_manual.xlsx`. The step does
   not search for new pairs: repeat the search of 2026-12-27 after a new harvest. The number for the 62 undecided pairs (34,407 records, about 1.2 % of
   the database) is an estimate from that search.

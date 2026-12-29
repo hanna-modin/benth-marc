@@ -90,11 +90,19 @@ CB-8. **Blanchard beam trawls (Benthos Chukchi Sea Blanchard): Abundance per 100
 - Also: Blanchard 2008-2010 grabs repeat identical values for grabs 1-3 of a station (station means copied: 3 x
   duplicates). Counted 2026-12-28 in the final file: 33,647 grab records of 2008-2010, 11,084 of the 11,099 combinations of station and taxon
   that occur in several grabs have the same density and biomass in all of them; 22,518 records are surplus. 2011-2014: 148, as expected from chance.
+  Checked again 2026-12-29: a taxon found at a station in 2008-2010 is in ALL its grabs in 99.9 % of the cases (2011-2014: 22-28 %). 179 of the 195 stations have fully identical grabs,
+  in the other 16 one or two rows differ between the grabs (e.g. *Lyonsia arenosa* 10, 7 and 3 ind/m2 at 71.13395 N 162.64565 W). With one grab per station 11,099 records stay and
+  22,548 are surplus. PANGAEA.964363 has the same copies (15 of 11,099 combinations differ). Four stations of 2008 have five grabs, their values are also whole numbers / 0.3 m2.
+  Publication (2026-12-29): Blanchard et al. 2013, Cont. Shelf Res. 67: 52-66 (https://doi.org/10.1016/j.csr.2013.04.021), section 3.1: three replicate 0.1 m2 van Veen grabs per
+  station (also CSESP 2008-2011 final report, p. 37 of the pdf). It does not say that the published data are station means, but its Table 3 (10 combinations of study area and year)
+  gives 33-63 taxa per sample; the grabs in PANGAEA.964363 have 13-39 % MORE, although taxa above genus are missing there: each grab has the taxon list of the whole station.
 - Unit of the van Veen grabs (57,007 densities, ReferenceArea 0.1 m2; 2026-12-28): the values are individuals per m2, not per 0.1 m2 as the PANGAEA
   parameter text says ("per reference area", PANGAEA.964363). 2008-2010: 99.1-99.7 % are a whole number / 0.3 m2, rounded (3, 7, 10, 13, 17, 20 ...:
   the mean of three 0.1 m2 grabs; random whole numbers would fit in 29 %). 2011-2014: 99.6-100 % are multiples of 10 (one 0.1 m2 grab). 1 and 2 never occur.
-  Calculated from the values only; no publication consulted.
-- BENTH-MARC: stored as ind/m2, but still flagged "density uncertain"; the copied station means are still in the final file (user to decide).
+  Confirmed 2026-12-29 with Table 3 of Blanchard et al. 2013 (individuals per m2, g per m2): summed per station and averaged per study area and year, the densities are 71-87 % of the
+  published ones and the biomass 87-113 %; read per 0.1 m2 they would be ten times too high. The lower densities fit the taxa above genus that are missing (e.g. Ostracoda, Cirratulidae).
+- BENTH-MARC: stored as ind/m2, but still flagged "density uncertain". From the next run on one grab per station of 2008-2010 is kept, flagged as station mean (step 20,
+  `Deduplicate/repeated_events_manual.xlsx`, user 2026-12-29).
 - Status: not reported.
 
 CB-9. **Syomin multicorer: SampledArea 1.0 m2.**
@@ -1471,14 +1479,19 @@ Sound, 1996 (OBIS 2f6e3dbd-64b0-4371-9a67-6e98305a32e0, GBIF 78fb84f9-b5e1-4067-
 
 OG-90. **Environmental Monitoring database (MOD) DNV (GBIF bed78790-cbec-44af-82af-fe78e9692287, doi 10.15468/q8qykg; OBIS
 e2c4a839-89b5-484f-a63c-df89c2f9f974): the survey of 2021 is published twice** (found 2026-12-28).
-- Records: 1,605 of the 3,214 events of 2021 (eventDate 2021-05/2021-06), 66,204 of 132,422 records; also 7 events of 2000 (271 records), 5 of 2006 (247)
-  and 1 of 2014 (25). Together 1,618 surplus events with 66,747 records, 8.3 % of the dataset in the final file.
+- Records: 2021 (eventDate 2021-05/2021-06): all 3,214 events form 1,607 pairs, 66,211 of 132,422 records are surplus. Also 10 pairs of 2000, 10 of 2006 and 1 of 2014.
+  Together 1,628 surplus events with 67,117 records, 8.4 % of the dataset in the final file (counted again 2026-12-29; before: 1,618 events with at least 5 taxa and no difference at all).
 - Error: each of these events is there twice, with another eventID and other occurrenceIDs, but the same position, date, species list and counts.
   Example: events 47be2591-8cf7-4f0a-81d5-79e58ab06219 and f24b1b9a-bbf3-4625-bf5b-379144cb44f5 (field "Ærfugl G-1H", 44 records each), e.g. *Abra
   longicallus* gbifID 3989764303 and 3989698507.
 - Evidence: events with at least 5 taxa compared in pairs at the same position and date (46,160 pairs): real replicates share 0-20 % of their taxon + count
   combinations, almost none share 20-90 %, and 1,618 pairs share all. The example is unchanged in GBIF (API, 2026-12-28).
-- BENTH-MARC: not removed yet. The deduplication compares datasets with each other, not events inside one dataset (user to decide).
+- Evidence 2026-12-29: both events of each pair of 2021 have the same field, station AND grab number (`locality`, `locationRemarks`, `eventRemarks`, e.g. "Natalia, station NAT09, grab 2");
+  in no other year do two events share all three. The OBIS copy has the same event IDs, so the same pairs.
+- 2000 and 2006 are another error: two reference stations are published under two field names each, grab by grab (Heidrun HEI-27A = Regional06 REG6-10-00; Norne-SW NOSW-RefA = Regional06
+  REG6-01-00); 8 of these 20 pairs differ in one or two rows. 2014: grabs 4 and 5 of Goliat Eye1 station EY1-3 have the same 25 records (one of the two is probably overwritten).
+- BENTH-MARC: from the next run on one event of each pair is kept (step 20, `Deduplicate/dedup_events.py`, user 2026-12-29). Two pairs of 2021 (11 surplus records) stay: 4 and 7 taxa with
+  only counts of 1, too little to tell them from real replicates by a rule.
 - Status: not reported (to DNV / the GBIF dataset contacts).
 
 OG-91. **Offshore reference stations (Finnmark) (GBIF e456656a-43b1-4bdf-a6dc-64da6a6370ad, doi 10.15468/qpsewz): one position far from the others**
@@ -1512,6 +1525,15 @@ OG-93. **Positions on land that do not fit the place name or the depth of the sa
   sea level, possibly a saltwater lake, then not an error. Source: height service of Kartverket (ws.geonorge.no/hoydedata), 2026-12-29.
 - Evidence: GEBCO 2026 and GSHHG 2.3.7 have all of them more than 2 km inland. No publication was consulted.
 - BENTH-MARC: decided in `Spatial_checks/inland_positions_manual.xlsx` (2026-12-29): removed, except Indre Visten (kept).
+- Status: not reported.
+
+OG-94. **Vannmiljø - artsforekomster (GBIF 46293000-ddd1-4c32-a1e7-b5e793223ecd): the same sample under two station numbers (found 2026-12-29).** (to check)
+- Records: events 102285-20200929000000 and 102916-20200929000000 (64.82125 N 10.94902 E, 66 records each, all equal); 116231-20230118000000 and 116353-20230118000000 (66.81985 N 13.2646 E,
+  139 records each, 138 equal). 205 records are surplus.
+- Error (suspected): one sample registered for two stations (VannlokalitetID) with the same position and date.
+- Evidence: identical species lists; all counts are 1, so only the lists can be compared, but identical lists of real samples have at most 15 species in the data. The stations
+  were not looked up in Vannmiljø.
+- BENTH-MARC: from the next run on one event of each pair is kept (step 20, `Deduplicate/repeated_events_manual.xlsx`, user 2026-12-29).
 - Status: not reported.
 
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)

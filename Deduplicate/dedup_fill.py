@@ -208,6 +208,27 @@ def link_confidence(method):
     return 'copy of the dataset, matched on content' if method else 'copy of the dataset, no matching record'
 
 
+def follow_removed(links, new, ids):
+    """links with the duplicates of a record that is now removed itself (new: removed_row -> kept_row, kept_copy, confidence)
+    following it to its kept record: column via gets the record in between (ids: record_row -> its identifier), confidence
+    "...; then: ...". Used by the stages after the dataset stage."""
+    links = links.copy()
+    if 'via' not in links.columns:
+        links['via'] = pd.NA
+    links['via'] = links['via'].astype('object')
+    step = new.set_index('removed_row')
+    through = links['kept_row'].isin(step.index)
+    if through.any():
+        row = links.loc[through, 'kept_row'].astype('int64')
+        passed = pd.Series(ids.loc[row].to_numpy(), index=row.index)
+        before = links.loc[through, 'via']
+        links.loc[through, 'via'] = np.where(before.isna(), passed, before.astype(str) + ' | ' + passed)
+        links.loc[through, 'confidence'] = links.loc[through, 'confidence'] + '; then: ' + step['confidence'].loc[row].to_numpy()
+        links.loc[through, 'kept_copy'] = step['kept_copy'].loc[row].to_numpy()
+        links.loc[through, 'kept_row'] = step['kept_row'].loc[row].to_numpy()
+    return links
+
+
 def _comment_parts(text):
     """the comments of a flaggedComment: "; " separates them (as in Final/flag_categories.py); a ";" without a space
     belongs to a comment (e.g. a quoted gear string)"""
