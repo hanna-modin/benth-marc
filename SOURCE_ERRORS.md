@@ -1495,7 +1495,23 @@ OG-92. **Positions on land whose longitude has the same digits as the latitude (
   0214a6a7-898f-4ee8-b888-0be60ecde81f), 1 at 66.483333 N 66.483333 W, 568 m.
 - Error (suspected): the latitude was typed or copied into the longitude. GEBCO 2026 has land at all four (7, 961, 961 and 494 m above the sea).
 - Other records with equal digits lie in the sea and fit their depth; they are probably right.
-- BENTH-MARC: kept; listed in `Spatial_checks/inland_positions_to_check.xlsx`.
+- BENTH-MARC: removed from the next run of step 19 on (more than 2 km inland in GEBCO and GSHHG, rule of 2026-12-29).
+- Status: not reported.
+
+OG-93. **Positions on land that do not fit the place name or the depth of the same record (found 2026-12-29).** (to check)
+- Gastropoda collection (TSZG) The Arctic University Museum (OBIS 4fe9ae81-84f2-4807-adbf-4ddaa2045b21, GBIF 7d3fbc21-38f9-43b5-98d4-1ed7c65f7103), *Bela*, 1938, one
+  record in each copy: 70.1167 N 22.7367 E, locality "Spildra - Jøkelfjorden". Suspected: longitude, the island Spildra lies about 1 degree further west (from
+  memory, not looked up).
+- Invertebrates Collection of the Swedish Museum of Natural History (GBIF 56aa0680-0c60-11dd-84cd-b8a03c50a862), 8 records of 1898: 78.06666 N 14.88333 E, on
+  Spitsbergen, but the locality is "West Spitsbergen, 12 miles S off Prins Karls Foreland" and the depth 240 m.
+- UAM Invertebrate Collection (Arctos) (GBIF 80ebe7f9-00ee-4fe3-80f6-303729cf5bac), 3 records of 1980 at 69.85 N 174.2 E, depth 17 m: named "Chukchi Sea" twice and "East Siberian
+  Sea, New Siberian Islands, Kotelny Island" once (gbifID 1837259129).
+- CRITTERBASE "Polychaeta ArcOD Beaufort Sea Carey", 17 records of 1976 at 71.22 N 156.22 W, depth 16 m: 3.6 km inland near Point Barrow.
+- Marine invertebrate collection NTNU University Museum, two places with marine species: 65.0811 N 11.5956 E, "Lekafjorden Leka" (256 records before the deduplication, 1927-1979, stated
+  uncertainty 100 m): open land, 166 m above sea level; 65.6043 N 12.7843 E and 65.6008 N 12.7955 E, "Indre Visten Lakselvvatnet" (474 + 16 records, 1982-1983, 5-25 m): a lake, 1 m above
+  sea level, possibly a saltwater lake, then not an error. Source: height service of Kartverket (ws.geonorge.no/hoydedata), 2026-12-29.
+- Evidence: GEBCO 2026 and GSHHG 2.3.7 have all of them more than 2 km inland. No publication was consulted.
+- BENTH-MARC: decided in `Spatial_checks/inland_positions_manual.xlsx` (2026-12-29): removed, except Indre Visten (kept).
 - Status: not reported.
 
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)

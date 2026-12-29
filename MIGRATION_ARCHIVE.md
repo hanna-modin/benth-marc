@@ -2656,3 +2656,24 @@ Flowchart, figures, `workflow.xlsx` and the three drafts updated to this run fir
 - Mesh sizes x 100: CB-21. Suspected positions: OG-91, OG-92.
 - Text: README is still version 1 (2,812,548 records, 684 datasets, harvest of May 2026); licence CC BY-NC 4.0 in README and "Data records", CC BY 4.0 in "Data availability" (103,070 records are
   NC); the manuscript says molecular data and fossils were removed, still has the old deduplication text, 67 columns and GEBCO 2025.
+
+## Land rule and lakes (2026-12-29)
+
+- Rule in step 19 instead of a hand check: more than 2 km inland in both GEBCO 2026 and GSHHG 2.3.7 = on land; exceptions in `Spatial_checks/inland_positions_manual.xlsx`. Tested on scratch copies: 5,375
+  records removed by the rule at step 19, all other records unchanged in all 81 columns; 4,513 records of the final file of 2026-12-28 (with the first suggestions for the 30 positions).
+  `tests/sample_run.py` passed (686,952 records). Side effect: 5 OBIS copies stay because their coordinates are rounded slightly differently from the removed GBIF copies.
+- User 2026-12-29: only marine records are ok, lakes are not. All 30 positions decided the same day: 24 remove (202 records of the final file), 6 keep (260): Indre Visten and Indre Visten Sandan
+  (marine species), Vannmiljø 63.0387 N, 64.5833 N 173.2167 W, 72.6333 N 78.0 W, off Cape Raper. Expected effect of the rule with these decisions: 4,658 records of the final file. Suggestions corrected with the height service of Kartverket: Indre Visten = lake at 1 m
+  (all species marine), Leka = land at 166 m, Vannmiljø 63.0387 N = sea. Krusenstern Lagoon: low salinity all year, outlet 14 km away (monitoring reports of the Wildlife Conservation Society, read
+  only as a search summary).
+- The rule does not find lakes less than 2 km from the sea. Final file, 1,815 Norwegian positions on GEBCO land asked: 98 in lakes or rivers (496 records, 443 left after the rule), most of them marine species with a
+  rough position. Outside Norway: 63 positions in GSHHG lakes (447 records, 364 left), most of them in Lac Tasiujaq (Richmond Gulf), marine species.
+- No automatic lake check: names and polygons of "lakes" are often salt water (Lake Melville, Husky / Eskimo Lakes, Lac Tasiujaq; Nuwuk Pond: Mohr, Reish & Barnard 1961, Arctic 14(4): 210-223, "The marine
+  nature of Nuwuk Lake").
+- Real freshwater samples, removed by decision of the user (2026-12-29; `Datasets/datasets_GBIF_OBIS_manual.xlsx` keep -> remove, `Filters/taxon_removals_manual.xlsx` new rule, confirmed in `Filters/taxon_filter_manual.xlsx` because WoRMS calls the species benthic and brackish; not yet in the data): datasets NINA Vanndata øvrige arter (120; 10.15468/s6zhid) and Data on the distribution of an opossum shrimp Mysis relicta in Russia (12;
+  10.15468/z6jbu9; two of its samples are from a river mouth / estuary), taxon Gammarus lacustris (142, 60 of them outside the two datasets); together 192, 136 left after the rule. Mysis relicta itself stays: also
+  recorded in the sea and in Nuwuk Pond. Left to look at one by one: Canning River (11), Selawik Lake (34), Lón spring Iceland (2), Char Lake (1).
+- Found on the way: 107 records whose place text says metres above sea level ("m.o.h.", 70) or fossil / subfossil (39): NTNU University Museum 93, Swedish Museum of Natural History 14. They add to the 51 of
+  the readiness check; `is_fossil()` does not read locality or habitat.
+- Test of the freshwater removals: sample run of steps 3-24, 686,952 -> 686,933 records, exactly the 19 expected ones gone (Mysis relicta dataset 9, Gammarus lacustris 10), all other records identical in
+  all columns. The sample had no final records of NINA Vanndata. Step 12 also passed on the full data (scratch folder).

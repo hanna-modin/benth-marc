@@ -30,9 +30,10 @@ gear strings or count/density candidates need a curator's decision. API caches a
   `*.xlsx` is in `.gitignore` too, but 19 manual xlsx files are tracked anyway. New ones (e.g.
   `Filters/low_resolution_manual.xlsx`) need `git add -f` if the user wants them in git.
 - LME boundaries: not in git since 2026-12-17 (no license); `LME_boundaries_2014/lme_download.py` downloads and builds them, run by the runner before steps 6, 19 and 21 when missing.
+- GSHHG coastline (land check): not in git; `Spatial_checks/coastline_download.py`, run by the runner before step 19 when missing.
 - Geomorphology layers: not in git (license unclear); `Geo/geo_download.py` downloads ten layers (nine for the categories, `Abyss` for the manuscript map) and repairs `Shelf_Classification`, run by the runner before step 23 when missing.
 - **User rule 2026-12-17: as automatic as possible.** A step adds new cases to its manual file itself, goes on when nothing is undecided, else stops
-  with instructions (`review_stop.py`; the runner shows them; `warn()` for what does not stop, shown too, since 2026-12-25). Exception: new land positions stay in `Spatial_checks/unique_stations_unreviewed.xlsx` (those less than 1 m from checked ones take their result by themselves, user 2026-12-27).
+  with instructions (`review_stop.py`; the runner shows them; `warn()` for what does not stop, shown too, since 2026-12-25). New land positions need no decision since 2026-12-29 (rule in step 19).
 - Since 2026-12-17 every step reads the previous step's file and saves its own once, at the end; rerun whole steps, not single cells. Shared column list
   of the sources: `source_columns.py`. After changing code: `python tests/sample_run.py` (15 min, writes only to `logs/sample_run/`), and
   `tests/compare_parquet.py old new` for changes that should not change the data. `Final/dataset_counts.py` (after step 24) writes
@@ -66,8 +67,8 @@ filters (`Filters/low_resolution_manual.xlsx`, `Filters/medusa_manual.xlsx`, ori
 the reviews read `Gear/gear_review_input.parquet` with this run's gear) → `Gear/merged_all_gear.parquet`) →
 `Filters/absences.ipynb` (→ `Filters/merged_all_no_absences.parquet`) → `Spatial_checks/spatial_checks.ipynb` (since 2026-12-27 its own step: GBIF records whose country does not
 fit their position (`country_mismatch.py`, `country_mismatch_manual.xlsx`; before: end of filters.ipynb) and positions on land (`land_positions.py`,
-`unique_stations_manual.xlsx`; before: end of lme.ipynb); both lists are filled in one run, then it stops; only positions inside the LMEs are asked for,
-not those less than 1 m from checked ones that agree (`logs/positions_settled.csv`);
+`unique_stations_manual.xlsx` = the marks made by hand until 2026-12-28; before: end of lme.ipynb); since 2026-12-29 a rule instead of a hand check of new
+positions: > 2 km inland in both GEBCO and GSHHG = on land, exceptions `inland_positions_manual.xlsx` (`decision` keep / remove, stops while empty; no rows added);
 → `Spatial_checks/merged_all_positions_checked.parquet`) → `Deduplicate/deduplicate.ipynb` (since
 2026-12-12: copies of one dataset (since 2026-12-13 found by a shared dataset title OR record-level `datasetName`, a new
 column written by OBIS.ipynb/GBIF.ipynb; OBIS datasetTitle = the dataset list's title): matched per pair, joined into

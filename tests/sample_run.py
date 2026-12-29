@@ -38,7 +38,7 @@ SMALL, LARGE, SHARE = 200, 35_000, 0.05
 UUID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 NOT_COPIED = ("Manuscript/", "Figures/", "OBIS/harvest_", "GBIF/harvest_2", "Version1/", "Zenodo", "logs/")
 # inputs that are not in git
-EXTRA = ["OGSL/DwC_ulaval_biome_amd_v1/*.csv", "GEBCO/gebco_merged.tif*", "LME_boundaries_2014/LME_2013_*", "Geo/*.shp", "Geo/*.shx",
+EXTRA = ["OGSL/DwC_ulaval_biome_amd_v1/*.csv", "GEBCO/gebco_merged.tif*", "Spatial_checks/coastline_GSHHG.parquet", "LME_boundaries_2014/LME_2013_*", "Geo/*.shp", "Geo/*.shx",
          "Geo/*.dbf", "Geo/*.prj", "Geo/*.cpg", "GBIF/datasets_GBIF.parquet", "OBIS/datasets_OBIS.parquet", "Validate_nomenclature/*.rds"]
 
 

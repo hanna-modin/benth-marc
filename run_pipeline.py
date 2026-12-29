@@ -9,6 +9,7 @@ GBIF_PWD / GBIF_EMAIL, and the inputs that cannot be downloaded by a script (CRI
 README). OGSL/OGSL.ipynb downloads the OGSL Darwin Core archive when its folder is missing;
 GEBCO/gebco_download.py downloads the GEBCO grid of the study area (OPeNDAP, CEDA) when it is missing or of another release;
 LME_boundaries_2014/lme_download.py downloads the LME boundaries when they are missing (before steps 6, 19 and 21);
+Spatial_checks/coastline_download.py downloads the GSHHG coastline when it is missing (before step 19);
 Geo/geo_download.py downloads the seafloor geomorphology layers when they are missing (before step 23).
 
 Usage (from the repository root):
@@ -24,8 +25,8 @@ observedindividualcount datasets, table datasets in absences: the step's own mes
 appended to Datasets/datasets_GBIF_OBIS_manual.xlsx and step 3 stops until each is marked keep or remove. Step 6 stops on new
 CRITTERBASE datasets whose Abundance may not be per m2 (Recovery/count_density_manual.xlsx, sheet critterbase). Step 8 stops on
 publisher's names that WoRMS does not settle (GBIF/publisher_names_manual.xlsx). Step 19 stops on
-GBIF records whose country contradicts their position (Spatial_checks/country_mismatch_manual.xlsx) and on positions not yet checked for
-land (Spatial_checks/unique_stations_unreviewed.xlsx). Step 16 stops on GBIF records whose
+GBIF records whose country contradicts their position (Spatial_checks/country_mismatch_manual.xlsx) and on exceptions to the
+land rule without a decision (Spatial_checks/inland_positions_manual.xlsx). Step 16 stops on GBIF records whose
 coordinates GBIF negated and whose position cannot be checked (GBIF/negated_coordinates_manual.xlsx). The stop message is shown on screen.
 Fill the file, then rerun with --from <that step> (see "Rerunning with new data" in README.md).
 Some steps also give WARNINGS that do not stop the run (since 2026-12-25; e.g. step 24: flag comments that records had in the
@@ -79,7 +80,7 @@ STEPS = [
     ("Recovery/recovery.ipynb", "counts, densities, biomass, areas, gear from the sources"),
     ("Gear/gear.ipynb", "gear categories, uncertain flags, gear removals, low-resolution and medusa filters"),
     ("Filters/absences.ipynb", "remove absences"),
-    ("Spatial_checks/spatial_checks.ipynb", "remove wrong positions: country does not fit, on land (stops on undecided records and new positions)"),
+    ("Spatial_checks/spatial_checks.ipynb", "remove wrong positions: country does not fit, on land (stops on undecided records)"),
     ("Deduplicate/deduplicate.ipynb", "remove duplicate datasets, stations and records"),
     ("LME_boundaries_2014/lme.ipynb", "LMEs; removes records outside them"),
     ("GEBCO/GEBCO.ipynb", "GEBCO depth of every record (overwrites gebcoDepth)"),
@@ -91,10 +92,12 @@ STEPS = [
 TAXA = "Validate_nomenclature/taxa_decisions.py"
 # LME boundaries: downloaded before the steps that read them (skipped when they are there; not in git, no license)
 LME = ["LME_boundaries_2014/lme_download.py"]
-BEFORE = {"GBIF/GBIFharvest.R": ["GBIF/gbif_taxon_keys.py"], "CB/CB.ipynb": LME, "Spatial_checks/spatial_checks.ipynb": LME, "LME_boundaries_2014/lme.ipynb": LME,
-          "Geo/geo.ipynb": ["Geo/geo_download.py"],   # geomorphology layers, skipped when they are there
-          "Filters/taxon_filter_check.py": [TAXA, "check"],
-          "Filters/filters.ipynb": [TAXA, "check"]}
+COASTLINE = ["Spatial_checks/coastline_download.py"]   # GSHHG, for the land check; skipped when it is there
+BEFORE = {"GBIF/GBIFharvest.R": [["GBIF/gbif_taxon_keys.py"]], "CB/CB.ipynb": [LME], "Spatial_checks/spatial_checks.ipynb": [LME, COASTLINE],
+          "LME_boundaries_2014/lme.ipynb": [LME],
+          "Geo/geo.ipynb": [["Geo/geo_download.py"]],   # geomorphology layers, skipped when they are there
+          "Filters/taxon_filter_check.py": [[TAXA, "check"]],
+          "Filters/filters.ipynb": [[TAXA, "check"]]}
 AFTER = {"Validate_nomenclature/validate_nomenclature.r": [TAXA, "add-taxa"],
          "Functional_groups/functional_groups.r": [TAXA, "add-groups"],
          "Final/final.ipynb": ["Final/dataset_counts.py"]}   # records per dataset after every step
@@ -256,7 +259,7 @@ def main():
         note(f"START {number:>2} {step}")
         started = time.time()
         with open(log, "w", encoding="utf-8") as handle:
-            for part in [p for p in (BEFORE.get(step), [step], AFTER.get(step)) if p]:
+            for part in [p for p in (*BEFORE.get(step, []), [step], AFTER.get(step)) if p]:
                 result = subprocess.run(command(*part), cwd=ROOT, stdout=handle, stderr=subprocess.STDOUT, env=env)
                 if result.returncode != 0:
                     break
