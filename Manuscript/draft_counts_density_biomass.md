@@ -1,6 +1,6 @@
 # Draft text: counts, densities and biomass (for version 2 of the data paper)
 
-Proposed replacements for the passages in `BENTH-MARC.docx` that describe quantities. Numbers: final file of 2026-12-27 (2,763,927 records); recount at the release.
+Proposed replacements for the passages in `BENTH-MARC.docx` that describe quantities. Numbers: final file of 2026-12-28 (2,763,873 records); recount at the release.
 Claude's draft of 2026-12-09; nothing in the Word files was changed.
 
 ## Methods: replaces "To preserve as much of the desired information as possible, selected columns were keyed in from the eMoF files prior to the deduplication process."
@@ -41,14 +41,14 @@ Tell all users to look at flaggedComment. Draft sentence: "Records marked as fla
 
 ## Note: many counts without a sampled area (2026-12-16) - to mention in the manuscript
 
-Numbers from the final file of 2026-12-27 (2,763,927 records); update after a new run.
+Numbers from the final file of 2026-12-28 (2,763,873 records); update after a new run.
 
-- 2,055,922 records (74.4 % of all, 97.6 % of the records with a count) have an individualCount but neither areaSampled nor a
+- 2,055,900 records (74.4 % of all, 97.6 % of the records with a count) have an individualCount but neither areaSampled nor a
   density. They cannot be standardized per area.
 - The manuscript counts a record as "count or density" only with a density with a known reference area, or a count with a
   known sampled area (user, 2026-12-16): 303,347 records (11.0 %). The others are shown as "Presence" in the occurrence
   metrics figure although they have a count: say so in the text or the caption.
-- 1,440,792 of them (70.1 %) have a count of exactly 1. Of these, 824,170 are all records of Vannmiljø - artsforekomster
+- 1,440,787 of them (70.1 %) have a count of exactly 1. Of these, 824,170 are all records of Vannmiljø - artsforekomster
   (GBIF, doi 10.15468/u35j52), where 1 probably means "present" (not confirmed, SOURCE_ERRORS OG-30).
 
 Draft sentence (Usage notes): "A further 74.4% of the records have an individual count but no information about the sampled

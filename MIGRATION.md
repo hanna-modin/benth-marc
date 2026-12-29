@@ -11,7 +11,7 @@ this file), a-b-h = `C:\Users\hamod4691\Code\arctic-benthic-hotspots`. Paths wit
 ## Current state (2026-12-28)
 
 BENTH-MARC v2 (branch `v2`) carries the cleaning that a-b-h did after the fact; all migration steps are built. AU and GINR
-data must NOT be added to a-b-b. The run below is NOT committed yet.
+data must NOT be added to a-b-b. The run below is committed (ad8c466).
 
 - `Final/` = run of 2026-12-28, from step 6 (steps 3-5: run of 2026-12-23) on the harvests of 2026-12-18 (`HARVEST.md`): 2,763,873 records,
   636 datasets, 76 columns; first run with `Spatial_checks/` and the CRITTERBASE quantities of step 6. No run is waiting. Results: archive, end.
@@ -21,16 +21,19 @@ data must NOT be added to a-b-b. The run below is NOT committed yet.
 
 ## Next
 
+0. Readiness check of 2026-12-28 (archive, end): NOT ready to publish. User decides, then a run from the step named: the MOD survey of 2021 published twice (66,747
+   records, OG-90) and the Chukchi station means copied to three grabs (22,518, CB-8), both step 20 or a removal list in step 9; the flag "density uncertain" on
+   58,059 records can go (CB-8; step 6/16); mesh sizes x 100 (CB-21); ARMS-MBON (1,350 DNA records) out or named in the text; 51 fossil / subfossil
+   records; inland positions (`Spatial_checks/inland_positions_to_check.xlsx`, 632). README and data licence before the release.
 1. User looks over `Final/flag_categories_manual.xlsx` (38 rows: 36 decided_by claude, 2 auto).
-2. `workflow.xlsx`: user looks over sheet `Overview`; records and minutes are those of 2026-12-27 (step 19 is empty; the run of 2026-12-28 has them): update after a release run. Edit cell by cell. Its phase
+2. `workflow.xlsx`: user looks over sheet `Overview`; records and minutes are those of 2026-12-28: update after a release run. Edit cell by cell. Its phase
    names are older than those the user gave the flowchart ("Filter taxa"; "Complete, clean and deduplicate records"): ask whether to change them.
 3. Manuscript revision: text in `Manuscript/data_paper_manuscript.ipynb`, numbers in `Manuscript/manuscript_figures.ipynb` (run it
    first), number of source errors live from `SOURCE_ERRORS.md` (`Manuscript/source_errors.py`); changes for the editor in `Manuscript/manuscript_change_log.xlsx`. `BENTH-MARC_original_version.docx`: never edit.
    REMIND the user of the usage notes on `flaggedComment` + `flagCategories` (row 72); section "Adding spatial context and removing stations on land": the check now
    comes before the deduplication, with the country check. Open: the three drafts `Manuscript/draft_*.md`
-   (deduplication, counts/density/biomass, taxon filter = row 74), all with the numbers of 2026-12-27; Data filtering still says ">0.01 degrees"
-   (now 0.0898 degrees = 10 km, `coordinatePrecision`); export again for the new flowchart (first
-   `python Manuscript/pipeline_flowchart.py`: it reads the records left after each step from the data files; not yet run on the data of 2026-12-28);
+   (deduplication, counts/density/biomass, taxon filter = row 74), all with the numbers of 2026-12-28; Data filtering still says ">0.01 degrees"
+   (now 0.0898 degrees = 10 km, `coordinatePrecision`); export again for the new flowchart (drawn 2026-12-28; `python Manuscript/pipeline_flowchart.py` again after a new run);
    caption: add "Numbers in the lower right corners (n) are the records obtained from each source or left after each step; boxes without a number do not
    remove records."; the filtering section names the 28 groups left out for GBIF only: they are also removed from OBIS, right after the download; the rest: change log.
 4. The open items below.

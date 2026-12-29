@@ -88,7 +88,13 @@ CB-8. **Blanchard beam trawls (Benthos Chukchi Sea Blanchard): Abundance per 100
 - ~1,780 records. ReferenceArea is the haul's swept area (117-974 m2), but Abundance and SumWet are per 1000 m2
   (Blanchard & Knowlton 2013, CSESP 2008-2011 final report, p. 88, Table 3-5; data PANGAEA.964363).
 - Also: Blanchard 2008-2010 grabs repeat identical values for grabs 1-3 of a station (station means copied: 3 x
-  duplicates).
+  duplicates). Counted 2026-12-28 in the final file: 33,647 grab records of 2008-2010, 11,084 of the 11,099 combinations of station and taxon
+  that occur in several grabs have the same density and biomass in all of them; 22,518 records are surplus. 2011-2014: 148, as expected from chance.
+- Unit of the van Veen grabs (57,007 densities, ReferenceArea 0.1 m2; 2026-12-28): the values are individuals per m2, not per 0.1 m2 as the PANGAEA
+  parameter text says ("per reference area", PANGAEA.964363). 2008-2010: 99.1-99.7 % are a whole number / 0.3 m2, rounded (3, 7, 10, 13, 17, 20 ...:
+  the mean of three 0.1 m2 grabs; random whole numbers would fit in 29 %). 2011-2014: 99.6-100 % are multiples of 10 (one 0.1 m2 grab). 1 and 2 never occur.
+  Calculated from the values only; no publication consulted.
+- BENTH-MARC: stored as ind/m2, but still flagged "density uncertain"; the copied station means are still in the final file (user to decide).
 - Status: not reported.
 
 CB-9. **Syomin multicorer: SampledArea 1.0 m2.**
@@ -204,6 +210,16 @@ CB-20. **AphiaIDs of a name that another author gave to another animal (homonyms
 - Also "Musculus" as *Tellina* (138533) in Laptev Sea Transdrift II (Syomin), 3; see OG-61.
 - BENTH-MARC: from the next run on corrected to 110414 and 140584 (`Corrections/record_corrections_manual.xlsx`, 2026-12-20; 41 and 10 records at
   the merge), *Musculus* to 138225 (user 2026-12-20: apply).
+- Status: not reported.
+
+CB-21. **Mesh sizes of the 83-112 Eastern otter trawl 100 times too large (found 2026-12-28).** (to check)
+- Records: sheet Gear of the export, "lined 83-112 Eastern otter trawl net" MeshSize 3800 and "unlined ..." 8890; all other gears are in mm (0.3 to 40).
+  In the final file `meshSize_mm` is 3,800 in 480 and 8,890 in 372 records (BOEM Beaufort Sea 2008, OBIS f9ad999f-6460-404f-a594-189bafe3b52d, 823,
+  filled from the CRITTERBASE copy; global ophiuroid dataset, OBIS c80e637a-8cf3-484a-b6b0-587b1a7893e9, 29).
+- Error: 3800 stands for 38 mm (3.8 cm) and 8890 most likely for 88.9 mm (3.5 inch).
+- Evidence: Rand & Logerwell, the paper on this 2008 survey, gives a liner of 3.8 cm mesh for trawls 1-13 (https://www.vliz.be/imisdocs/publications/ocrd/273198.pdf;
+  read only as a search result, not in full). No source found for 88.9 mm.
+- BENTH-MARC: not corrected yet.
 - Status: not reported.
 
 ## PANGAEA
@@ -1451,6 +1467,35 @@ Sound, 1996 (OBIS 2f6e3dbd-64b0-4371-9a67-6e98305a32e0, GBIF 78fb84f9-b5e1-4067-
   suspected there from the same pattern.
 - BENTH-MARC: until the run of 2026-12-27 2006 was swapped and flagged, so 1-956 m etc., and Young Sound (GBIF copy) had 1-85 m etc., not flagged. From
   the next run of step 9 on (user 2026-12-27) both depths = the station's depth in all four copies, flagged (`ONE_DEPTH_BY_DATASET`, as OG-88).
+- Status: not reported.
+
+OG-90. **Environmental Monitoring database (MOD) DNV (GBIF bed78790-cbec-44af-82af-fe78e9692287, doi 10.15468/q8qykg; OBIS
+e2c4a839-89b5-484f-a63c-df89c2f9f974): the survey of 2021 is published twice** (found 2026-12-28).
+- Records: 1,605 of the 3,214 events of 2021 (eventDate 2021-05/2021-06), 66,204 of 132,422 records; also 7 events of 2000 (271 records), 5 of 2006 (247)
+  and 1 of 2014 (25). Together 1,618 surplus events with 66,747 records, 8.3 % of the dataset in the final file.
+- Error: each of these events is there twice, with another eventID and other occurrenceIDs, but the same position, date, species list and counts.
+  Example: events 47be2591-8cf7-4f0a-81d5-79e58ab06219 and f24b1b9a-bbf3-4625-bf5b-379144cb44f5 (field "Ærfugl G-1H", 44 records each), e.g. *Abra
+  longicallus* gbifID 3989764303 and 3989698507.
+- Evidence: events with at least 5 taxa compared in pairs at the same position and date (46,160 pairs): real replicates share 0-20 % of their taxon + count
+  combinations, almost none share 20-90 %, and 1,618 pairs share all. The example is unchanged in GBIF (API, 2026-12-28).
+- BENTH-MARC: not removed yet. The deduplication compares datasets with each other, not events inside one dataset (user to decide).
+- Status: not reported (to DNV / the GBIF dataset contacts).
+
+OG-91. **Offshore reference stations (Finnmark) (GBIF e456656a-43b1-4bdf-a6dc-64da6a6370ad, doi 10.15468/qpsewz): one position far from the others**
+(found 2026-12-28). (to check)
+- Records: 178 of June 1998 at 71.326763 N 8.327241 E, depth 316 m.
+- Error (suspected): the longitude. GEBCO 2026 has 2,772 m there; the other stations of 1998 lie at 18-24 E, and their depths fit GEBCO (mostly within 7 m).
+- BENTH-MARC: kept as published, position not corrected.
+- Status: not reported.
+
+OG-92. **Positions on land whose longitude has the same digits as the latitude (found 2026-12-28).** (to check)
+- Records: Monitoring Invertebrate Collection of Russia's Arctic Seas (GBIF dbd8a5e8-88d3-45e5-94cb-cb87f9a49ced), 15 of 2022-08-25 at 71.7201 N
+  71.7201 E; LACM Echinoderms (GBIF fe1cedbd-3171-4370-b5b1-1323fc8492c7), 3 of 1978-09-01 at 70.1008 N 70.1008 W, 42 m; UAM Invertebrate Collection
+  (GBIF 80ebe7f9-00ee-4fe3-80f6-303729cf5bac), 1 of 1980-09-08 at 70.102222 N 70.102222 W, 40 m; molluscs of the MNHN (GBIF
+  0214a6a7-898f-4ee8-b888-0be60ecde81f), 1 at 66.483333 N 66.483333 W, 568 m.
+- Error (suspected): the latitude was typed or copied into the longitude. GEBCO 2026 has land at all four (7, 961, 961 and 494 m above the sea).
+- Other records with equal digits lie in the sea and fit their depth; they are probably right.
+- BENTH-MARC: kept; listed in `Spatial_checks/inland_positions_to_check.xlsx`.
 - Status: not reported.
 
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)

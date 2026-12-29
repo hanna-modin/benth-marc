@@ -6,7 +6,7 @@ taxonomic filtering?"
 No error rates are given, and the blind audit is dropped (user 2026-12-25): there is no ground truth independent of WoRMS, which the
 filter already uses. The reply reports agreement with WoRMS instead.
 
-Numbers: run of 2026-12-27, afternoon (2,763,927 records, after the removal of single shared records in step 19), calculated with `comparison()` in `Filters/taxon_filter_audit.py`. `Manuscript/manuscript_numbers.json` has the same
+Numbers: run of 2026-12-28 (2,763,873 records), calculated with `comparison()` in `Filters/taxon_filter_audit.py`. `Manuscript/manuscript_numbers.json` has the same
 numbers (keys `taxfilter_*`, written by `manuscript_figures.ipynb`). Recount at the release.
 
 **Changed on 2026-12-27.** The 15,016 records kept although WoRMS suggests removal were 63 in the draft of 2026-12-25: since then the column
@@ -33,7 +33,7 @@ parasites and not because of an error, so the reply keeps 44.
 > also used in the filtering, so a comparison with it measures agreement and not error. We therefore report this agreement for every
 > taxon, and reviewed the disagreements, singly or as a group.
 >
-> Of the 2,763,927 records in the final database, 96.8 % belong to taxa that WoRMS classifies as marine or brackish and
+> Of the 2,763,873 records in the final database, 96.8 % belong to taxa that WoRMS classifies as marine or brackish and
 > benthic, and 2.7 % (73,338 records; 732 taxa) to taxa without habitat information in WoRMS (mainly gammaridean
 > amphipods, myodocopid ostracods, nematodes, and coarse names such as Amphipoda or Hydrozoa). The remaining 0.5 %
 > (15,016 records; 319 taxa) belong to taxa for which WoRMS suggests exclusion, in nearly all cases because it lists them as parasitic. They

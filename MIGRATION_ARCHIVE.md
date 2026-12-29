@@ -2636,3 +2636,23 @@ Step 19 (user: check positions on land and country together, own step and folder
   63.1017 N 8.572 E (no records in the final file). User 2026-12-28: all on land (x in 15 more rows; 2,366 -> 2,374 positions on land). GEBCO 2026: land at all 8 (9 to 481 m).
   Evidence per pair: `Spatial_checks/land_water_pairs_to_check.xlsx` (gitignored, read by no code).
 - The 4 new NTNU positions (5 rows): in the water (user; GEBCO -36 to -200 m).
+
+## Readiness check of the run of 2026-12-28
+
+Flowchart, figures, `workflow.xlsx` and the three drafts updated to this run first (not committed). Then the final file was checked; nothing in the data or in a manual file was changed.
+
+- Passed: benthmarcID unique; dataset table and records fit (636, sums equal); 18 LME csv files with 76 columns, sum 2,763,873; every record has licence, citation, position, LME and
+  taxon; min <= max depth; no future dates; glossary = columns. 200 random records against the live APIs (140 GBIF, 60 OBIS): positions, years, counts and depths equal, or changed
+  by a flagged correction.
+- Copies INSIDE a dataset (the deduplication does not look for them): MOD (DNV) 1,618 events, 66,747 records (OG-90); Blanchard Chukchi grabs 2008-2010, 22,518 records (CB-8). Together 3.2 % of the
+  file. Method: events with >= 5 taxa, same position and date, identical taxon + value lists. No other dataset had such events; with >= 10 taxa and values ignored: Norwegian Sea fjords
+  ada76241 24 sets (values differ), Vannmiljø 1.
+- Densities "uncertain" (58,059): individuals per m2. Blanchard: see CB-8. Archambault Cusson (1,051): every value is a multiple of the rounded 1 / area (14, 11, 4, 3, 3).
+- Positions kept although GEBCO 2026 and GSHHG 2.3.7 (full resolution) both have them > 2 km inland: 632, 4,918 records; > 5 km 203 / 1,323; > 10 km 50 / 233. All are in
+  `unique_stations_manual.xlsx` without x. Share marked x by distance to the sea in GEBCO: 2-5 km 35 %, 5-10 km 67 %, > 10 km 95 %. List: `Spatial_checks/inland_positions_to_check.xlsx` (gitignored,
+  read by no code).
+- ARMS-MBON 18S (912) and COI (438) are metabarcoding, decision keep; the DFO, Tara and GRDI ones were removed. None of the 1,350 has a flag that says so.
+- Fossils: lifeStage "Fossil" 29 (Cold water corals), eventRemarks "subfossil" 22 (Molltax 21, Luomus 1); 86 more have lifeStage "Dead". `is_fossil()` does not read these columns.
+- Mesh sizes x 100: CB-21. Suspected positions: OG-91, OG-92.
+- Text: README is still version 1 (2,812,548 records, 684 datasets, harvest of May 2026); licence CC BY-NC 4.0 in README and "Data records", CC BY 4.0 in "Data availability" (103,070 records are
+  NC); the manuscript says molecular data and fossils were removed, still has the old deduplication text, 67 columns and GEBCO 2025.
