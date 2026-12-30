@@ -525,12 +525,16 @@ OG-19. **Depths 10 times too large: Zoobenthos data from the Southern Beaufort S
   67 m. One 75-572 record has the right position. (b) The three 1975 dredge hauls (gear "dredge", 134 records) hold
   the number and dry weight per haul (Tables 109-111, "No.", "Dry Wt. (g)"), while the grab records hold values per m2
   (Tables 8-108), in the same observedindividualcount / ObservedWeight fields without saying so.
+  (c) Found 2026-12-30: the depths of stations 74-548 to 74-552 are shifted by one row, each has the depth of the station before it in Table 2 (data 56, 44, 24, 58, 42 m; printed 44, 24, 58, 42, 40 m; 170 records in OBIS,
+  168 in GBIF). (d) Station 74-550 is 3 degrees too far west: 139.61 W, printed 136 deg 36.3' W (Table 1; 47 records in each copy). The other 34 stations of 1971-1974 have the printed position and depth. A few single records of
+  July 1975 (4 stations, 5 records) are 3 to 5 m shallower than in OBIS 8dbd0669: to check.
 - BENTH-MARC: depths of both copies divided by 10 and flagged (user decision 2026-12-12; `DEPTH_FACTOR_BY_DATASET` in
   All_data/merge_all.ipynb). Dredge records: count per haul, biomass g dry weight per haul and the area dredged (803 /
   988 m2, Table 3) set in Recovery (`PER_HAUL_RECORDS`, user decision 2026-12-12). Swapped longitudes (a):
   corrected to the report's values (130.40 W -> 132.55 W for 75-572, 132.55 W -> 130.40 W for 75-573; 141 OBIS + 140 GBIF
-  records, flagged; four rows in Corrections/record_corrections_manual.xlsx, user decision 2026-12-12). Not yet run
-  for real.
+  records, flagged; four rows in Corrections/record_corrections_manual.xlsx, user decision 2026-12-12).
+  (c) and (d): corrected to the report's values in both copies (user 2026-12-30; seventeen rows in the same file, step merge: the GBIF copy has minimum and maximum depth; 170 + 168 records). 142 more records are found to be duplicates of CRITTERBASE Archambault Cusson.
+  Three records of Ophiocten sericeum in the global ophiuroid dataset (OBIS c80e637a-8cf3-484a-b6b0-587b1a7893e9; stations 74-548, 74-550, 74-551) have taken over the same wrong depths and longitude: corrected too (user 2026-12-30; seven rows).
 - Status: to report to the OBIS/GBIF publisher, not reported.
 
 OG-20. **Longitude sign wrong: Morris Jesup Rise station 41, Comparative study of the meiobenthos in the Arctic region
@@ -1554,6 +1558,19 @@ OG-94. **Vannmiljø - artsforekomster (GBIF 46293000-ddd1-4c32-a1e7-b5e793223ecd
 - Evidence: identical species lists; all counts are 1, so only the lists can be compared, but identical lists of real samples have at most 15 species in the data. The stations
   were not looked up in Vannmiljø.
 - BENTH-MARC: from the next run on one event of each pair is kept (step 20, `Deduplicate/repeated_events_manual.xlsx`, user 2026-12-29).
+- Status: not reported.
+
+OG-95. **Biodiversity of benthic assemblages on the Arctic continental shelf: historical data from Canada (OBIS 8dbd0669-92d1-41ef-a5db-527bc6aa1ec9, GBIF c6ba3acf-b013-44c1-bedc-92e6d53453c4), also in CRITTERBASE (Archambault Cusson, PANGAEA.964260): decimal minutes read as seconds (found 2026-12-30).**
+- Records: the whole dataset (checked 2026-12-30): 100 of 212 positions, 5,367 records in OBIS and 5,311 in GBIF; in CRITTERBASE 123 of 235 events, 4,937 records (51 of them right again by the rounding). The other positions are whole minutes and not affected.
+- Error: 53 deg 49.1' became 53 deg 49'01". The positions are up to 0.0125 degrees off in latitude and in longitude (up to about 1.4 km north-south). CRITTERBASE has the same positions rounded to 2 decimals.
+- Evidence: Wacasey et al. 1976, Tech. Rep. 661, Table 1 (`Recovery/Evidence/wacasey.pdf`): all 11 stations of 1974 that have records are in OBIS exactly at the position read as seconds, none at the right one. Wacasey et al. 1979, Data Rep. 164,
+  Table 2: stations 5c, 5d, 5e, 5f the same way (5f: 63 deg 39.8' N, in OBIS 63.65222 = 63 deg 39'08").
+  All 212 positions have 0 to 9 seconds, none 10 to 59 (true seconds would): the "seconds" are the tenths of a minute. Read back like that (degrees + (minutes + seconds / 10) / 60) they are exactly the printed positions at all 44 stations compared: 22
+  (Data Rep. 205 Table 1: 5; Data Rep. 164 Table 2: 6; Tech. Rep. 661 Table 1: 11) and at the 22 stations of 1971-1974 with tenths in Data Rep. 41 (Wacasey et al. 1977, Table 1), where none of the published positions is right. The positions are off by 0.8 km (median), at most 1.5 km. No other of the 925 datasets shows this pattern.
+  Another OBIS dataset (1febfcdd-3e1b-46db-b73d-1bbe81ce22a6) has records of the same day at the right positions of 5c and 5f (63.65, -68.431667; 63.663333, -68.435).
+- BENTH-MARC: stations 5c and 5f corrected to the report's positions in all three copies (user 2026-12-30; twelve rows, with the stop positions of CRITTERBASE, in `Corrections/record_corrections_manual.xlsx`, step merge; 883 records). They were too far from their copies in
+  GBIF 31c8db7d (OG-45), so that 265 records were in the data twice. The other stations are corrected by rule (user 2026-12-30; sheet `position_rules` of the same file, step 9):
+  OBIS and GBIF by the formula, CRITTERBASE takes the position of the OBIS station with the same date, depth and place.
 - Status: not reported.
 
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)

@@ -2746,3 +2746,30 @@ User 2026-12-30: "go ahead with all your suggestions". All decisions of `Correct
 - Mesh sizes: `CB/CB.ipynb`, cell 19 (`MESH_SIZES_CORRECTED`), only while CRITTERBASE still gives 3800 and 8890. The dates agree with the paper: 3800 on 6-13 August 2008 (trawls 1-13, lined), 8890 on 14-21 August.
 - ARMS-MBON: four keys remove in `Datasets/datasets_GBIF_OBIS_manual.xlsx`.
 - `Deduplicate/shared_records_manual.xlsx`: pair 37 keep CRITTERBASE, pair 190 duplicate (keep ad96e7c9), new pair 354 CRITTERBASE Archambault Cusson x GBIF 31c8db7d (keep CRITTERBASE): 95 duplicate, 252 open.
+
+- Sample run of 2026-12-30 with all of this: PASSED, 662,828 -> 660,872 records. 18 removed by decision (the sample has only part of them), 8,897 now duplicates (OBIS 8dbd0669 7,026, GBIF 31c8db7d 1,864, 7 others), 6,863 CRITTERBASE records back as
+  the kept copy. 99 records flagged `dead`; mesh sizes 38 (480) and 88.9 (372); CB-22 values right in all kept copies; no density unit without a density. Of 86 dead corals one goes in step 19 (land rule).
+- Found in this check: OG-95, decimal minutes read as seconds. With stations 5c and 5f at the report's positions CRITTERBASE x GBIF 31c8db7d matches 2,129 instead of 1,864 (contradicting 24 instead of 140), CRITTERBASE x OBIS 8dbd0669 6,912 as before.
+  Entered the same day (user): nine rows, step merge. Test on all merged records in memory: 883 records change (CRITTERBASE 282, OBIS 301, GBIF c6ba3acf 300), a second run changes nothing; the other pairs of these datasets match as before.
+  The latitude row of 5f comes before its longitude row, which is keyed at the new latitude: keep this order.
+  Three more rows for the stop positions of the CRITTERBASE copy (stored equal to the start; user the same day): tested, start and stop agree again.
+- Whole dataset by rule (OG-95, user 2026-12-30), built: sheet `position_rules` (three rows), `apply_position_rules()`, called after the single rows in the last cell of `All_data/merge_all.ipynb`. OBIS and GBIF by the formula (5,066 and 5,011 records besides
+  5c and 5f); CRITTERBASE is rounded (2 decimals, whole metres), each event takes the position of the OBIS station with the same date, depth (0.5 m) and place: all 235 events have exactly one, 4,604 records of 119 events change, start and stop.
+  It stops when a position has other than 0 to 9 seconds (publisher has changed them) and warns about events without exactly one station. 44 of 44 printed positions right; a second run changes nothing.
+  Matches (contradicting) before -> after: 8dbd0669 x ad96e7c9 1,392 (0) -> 1,718 (119); CRITTERBASE x ad96e7c9 1,527 (97) -> 1,544 (128); CRITTERBASE x 8dbd0669 6,912 as before.
+- The contradictions are depths: OG-19 (c), depths of 74-548 to 74-552 shifted by one row in ad96e7c9 / f2fefe8b, and (d) 74-550 3 degrees too far west (Data Rep. 41, Tables 1 and 2). With seventeen rows (entered, user 2026-12-30; the GBIF copy has minimum and maximum depth):
+  8dbd0669 x ad96e7c9 1,874 (5), CRITTERBASE x ad96e7c9 1,686 (24).
+- Sample run of 2026-12-30 18:15 with all of it: PASSED, 660,872 -> 660,387 records. 490 are now duplicates (GBIF 31c8db7d 265, OBIS ad96e7c9 165, OBIS 8dbd0669 60), 5 CRITTERBASE records are now the kept copy; positions change only in these datasets.
+  (The run before stopped in step 24: only the maximum depth of f2fefe8b had been corrected. Correct both depth columns; OBIS ad96e7c9 has the maximum only.) GEBCO does not prove or disprove the rule: median difference to the depth 4 m
+  before and after, 47 stations closer, 40 further; records with GEBCO on land 880 -> 772.
+- Found in this check: three records of OBIS c80e637a have taken over the errors of OG-19 (c) and (d); since their source is corrected they no longer match it and stay as records of their own. Corrected with seven rows (user 2026-12-30), tested in memory: c80e637a x ad96e7c9 13 (0) instead of 10 (2).
+
+## Two licence versions (user 2026-12-30)
+
+User: one version licensed CC BY-NC with all datasets, one licensed CC BY with only the datasets that have a freer licence; both go to Zenodo. Numbers of `Final/` (run of 2026-12-28):
+
+- Per record: CC-BY-4.0 2,502,221; CC0 130,073; CC-BY-NC 103,070 (71 datasets); OGL-Canada-2.0 23,654; CC-BY-3.0 4,855; none without a licence, none share-alike. OGL-Canada asks only for attribution, so it can stay in the CC BY version.
+- Leaving out the records with an NC `license` at the end is not enough: 14,542 records with a freer licence hold values filled from an NC dataset (`filledFromDuplicate`; 14,012 of them in GBIF bed78790), and 14,087 NC records have a removed copy
+  in another source or dataset, at least 1,740 of these CC BY or CC0 (1,598 CRITTERBASE, Kokorin et al. 2024), which would be lost; for 12,195 copies the licence is not in `Final/datasets.xlsx` (their datasets have no record left).
+- Suggested: records with an NC licence out before the deduplication, then steps 20-24 again into another folder. Open: the licence is worked out in step 24 only (`Final/record_rights.py`: stricter of record and dataset), so it is needed earlier, also
+  for the datasets that the deduplication removes; Recovery (step 16) copies values between copies too (`CB_BIOMASS_FROM_COPY`): check their licences. One licence per Zenodo record: two records that link to each other.

@@ -23,10 +23,14 @@ data must NOT be added to a-b-b. The run below is committed (ad8c466).
 
 0. ONE RUN FROM STEP 6 is next (user starts or approves it). Every open point of the readiness check of 2026-12-28 is decided (user 2026-12-30) and entered in the files the steps read; nothing of it is in `Final/` yet.
    Evidence: archive, sections "Land rule and lakes", "Repeated events inside a dataset", "Density flags and open decisions", "Decisions entered". After the run: recount the numbers in the manuscript drafts.
-   - Before: the user commits and pushes (changes since cc94629 are uncommitted) and closes all xlsx files in Excel. Command: `python run_pipeline.py --from 6` (kernel and PATH: `CLAUDE.md`, Environment).
-   - Test: sample run of 2026-12-30 with all decisions: RUNNING, steps 3-18 passed (`logs/sample_run/`; a total different from the sample before is expected: the sample takes the datasets of decided pairs).
-   - Check after the run: no record of a `remove` row left; 199 rows flagged `dead` (fewer records after the deduplication); mesh sizes 38 and 88.9; ARMS-MBON gone; pairs 37, 190, 354 joined; `Final/flag_comments_disappeared.csv`.
-   - Licence of BENTH-MARC: still open (CC BY-NC 4.0 suggested; "Data availability" says CC BY 4.0), only text. README is still version 1.
+   - Before: the user commits and pushes (changed after 508149e: `Corrections/`, `All_data/merge_all.ipynb`, README, notes) and closes all xlsx files in Excel. Command: `python run_pipeline.py --from 6` (kernel and PATH: `CLAUDE.md`, Environment).
+   - Test: sample run of 2026-12-30 18:15 (steps 3-24, 16 min) with everything below PASSED and checked: 660,387 records; every record that went is removed by decision or listed as a duplicate.
+   - Last corrections (user 2026-12-30), all in that sample run: OG-95 (decimal minutes read as seconds): the whole dataset is corrected by rule in step 9 (`apply_position_rules()` in `Corrections/record_corrections.py`, new sheet
+     `position_rules` in its manual file; stations 5c and 5f have twelve single rows). OG-19 (c) and (d): depths of five stations and one longitude of OBIS ad96e7c9 / GBIF f2fefe8b, seventeen rows.
+     Added after the sample run, tested in memory only: the same errors in three records of OBIS c80e637a (seven rows). Check after the run that they are listed as duplicates (Ophiocten sericeum, stations 74-548, 74-550, 74-551).
+   - Check after the run: no record of a `remove` row left; records flagged `dead` (199 rows, copies included; one dead coral, OBIS 90f94cc0, goes by the land rule); mesh sizes 38 and 88.9; ARMS-MBON gone; pairs 37, 190, 354 joined; `Final/flag_comments_disappeared.csv`.
+   - TWO VERSIONS (user 2026-12-30), both on Zenodo: CC BY-NC with all datasets, and CC BY with only the datasets of a freer licence. NOT BUILT. Do not just filter the final file by `license` (archive, "Two licence versions"):
+     suggested: take the NC records out BEFORE step 20 and run steps 20-24 a second time. Then: README (still version 1), "Data records" and "Data availability" in the manuscript, `CITATION.cff`, release checklist.
 1. User looks over `Final/flag_categories_manual.xlsx` (new category `dead` since 2026-12-30: dead coral, empty shells, possibly subfossil).
 2. `workflow.xlsx`: user looks over sheet `Overview`; records and minutes are those of 2026-12-28: update after a release run. Edit cell by cell. Its phase
    names are older than those the user gave the flowchart ("Filter taxa"; "Complete, clean and deduplicate records"): ask whether to change them.

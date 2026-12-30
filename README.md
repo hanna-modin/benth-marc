@@ -164,7 +164,7 @@ Prefer rules for whole groups. Sheet `covered` is a record only: rules that a ru
 
 Record errors found in the source data in `SOURCE_ERRORS.md`. Position and depth corrections go in
 `Corrections/record_corrections_manual.xlsx` (applied in steps 9 and 17), and so do wrong AphiaIDs of one name in a dataset
-(column `verbatimScientificName`) and densities that are really the number in the sample (column `density`, `new_value` = `individualCount`). Single records that must be removed go in
+(column `verbatimScientificName`) and densities that are really the number in the sample (column `density`, `new_value` = `individualCount`). One error in all positions of a dataset (decimal minutes read as seconds) has one row per dataset in its sheet `position_rules`. Single records that must be removed go in
 `Corrections/record_removals_manual.xlsx`, one row per record with `decision` = `remove`, or `flag` to keep the record with a flag (applied in step 9). A record that is in both GBIF and OBIS
 needs a row for each, because otherwise the copy takes its place. Step 9 stops when a listed record has got another position in the source.
 

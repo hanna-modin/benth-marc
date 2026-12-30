@@ -29,7 +29,17 @@ closer together than the tolerance can each have a row. Optional column `occurre
 Optional column `verbatimScientificName` (since 2026-12-20): only records with this name as the source wrote it, e.g. a wrong aphiaID for one
 name of a dataset. Optional column `sourceID` (since 2026-12-30): only that record, e.g. when a grab and a dredge found the same species at one
 station. A row needs an eventID, a position, an occurrenceID, a sourceID or a verbatimScientificName. OBIS and GBIF copies need a row each.
+
+One error in all positions of a dataset (since 2026-12-30, SOURCE_ERRORS OG-95): sheet `position_rules`, one row per dataset, used by
+apply_position_rules() at the end of All_data/merge_all.ipynb, after the single rows. Column `rule`:
+- `tenths read as seconds`: 53 deg 49.1' became 53 deg 49'01". Every position of the dataset must then have 0 to 9 whole seconds; the right one is
+  degrees + (minutes + seconds / 10) / 60. The step stops when a position has other seconds: the publisher has changed the positions.
+- `station of reference`: the same samples with rounded positions, which the formula cannot correct. An event gets the position of the
+  station in the dataset of column `reference` (source|datasetKey, which needs a row of its own) with the same date and the same depth
+  and position within the rounding, if that station's position was wrong. Events without exactly one such station stay as they are, with a warning.
+A record whose position a row of sheet `corrections` has corrected is left alone. Flags and log are the same as for the single rows.
 """
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -44,6 +54,8 @@ STEPS = ("merge", "gear")
 MATCH_COLUMNS = KEY_COLUMNS + ["latitude", "longitude", "occurrenceID", "verbatimScientificName", "sourceID"]
 # corrected columns that are also the match position: on a rerun the records are found at the new value
 POSITION_COLUMNS = {"decimalLatitudeStart": "latitude", "decimalLongitudeStart": "longitude"}
+TENTHS, STATION = "tenths read as seconds", "station of reference"      # the rules of sheet position_rules
+ROUNDED_DEGREES, ROUNDED_DEPTH_M = 0.0051, 0.5      # station of reference: positions with 2 decimals, depths in whole metres
 
 
 def _near(data, latitude, longitude):
@@ -234,6 +246,11 @@ def apply_record_corrections(data, path=MANUAL_PATH, log_path=LOG_PATH, step="me
         data.loc[has_old, "flagged"] = True
         print(f"corrected {int(has_old.sum())} records: {row['datasetKey']} {where(row)} {column} "
               f"{row['old_value']} -> {'(empty)' if _empties(row) else row['new_value']}")
+    _write_log(log, log_path)
+    return data
+
+
+def _write_log(log, log_path):
     log = pd.concat(log, ignore_index=True) if log else pd.DataFrame(
         columns=KEY_COLUMNS + ["sourceID", "column", "old", "new", "reason", "source"])
     if log_path is not None and len(log):
@@ -242,4 +259,142 @@ def apply_record_corrections(data, path=MANUAL_PATH, log_path=LOG_PATH, step="me
             log = pd.concat([pd.read_csv(log_path, dtype=str), log.astype(str)], ignore_index=True).drop_duplicates()
         log.to_csv(log_path, index=False)
         print(f"log: {log_path} ({len(log)} rows)")
+
+
+def _seconds(degrees):
+    """(whole seconds 0-59, distance to whole seconds) of decimal degrees"""
+    total = np.abs(np.asarray(degrees, dtype="float64")) * 3600
+    whole = np.round(total)
+    return whole % 60, np.abs(total - whole)
+
+
+def _tenths(degrees):
+    """The position when the seconds are the tenths of a minute, 5 decimals."""
+    degrees = np.asarray(degrees, dtype="float64")
+    total = np.round(np.abs(degrees) * 3600)
+    minutes = (total % 3600) // 60 + (total % 60) / 10
+    return np.round(np.sign(degrees) * (total // 3600 + minutes / 60), 5)
+
+
+def read_position_rules(path=MANUAL_PATH):
+    with pd.ExcelFile(path) as book:
+        if "position_rules" not in book.sheet_names:
+            return pd.DataFrame(columns=["sourceDatabase", "datasetKey", "rule", "reference", "decision", "reason", "source"])
+        table = book.parse("position_rules", dtype=object)
+    for column in ["sourceDatabase", "datasetKey", "rule", "reference", "decision", "reason", "source"]:
+        if column not in table.columns:
+            raise ValueError(f"{path}: sheet 'position_rules' lacks column {column}")
+        table[column] = table[column].map(_text)
+    table = table.dropna(subset=["datasetKey"])
+    table["decision"] = table["decision"].str.lower()
+    bad = sorted(set(table["decision"].dropna()) - {"apply", "skip"})
+    if bad:
+        raise ValueError(f"{path}: sheet position_rules, decision holds {bad}; use apply or skip (or leave it empty = skip)")
+    table = table[table["decision"].eq("apply").fillna(False)]
+    if table["rule"].isna().any() or set(table["rule"]) - {TENTHS, STATION}:
+        raise ValueError(f"{path}: sheet position_rules, rule must be '{TENTHS}' or '{STATION}'")
+    if table.duplicated(["sourceDatabase", "datasetKey"]).any():
+        raise ValueError(f"{path}: sheet position_rules has more than one 'apply' row for a dataset")
+    keys = set(table.loc[table["rule"].eq(TENTHS), "sourceDatabase"] + "|" + table.loc[table["rule"].eq(TENTHS), "datasetKey"])
+    lost = [r for r in table.loc[table["rule"].eq(STATION), "reference"] if pd.isna(r) or r not in keys]
+    if lost:
+        raise ValueError(f"{path}: sheet position_rules, reference {lost} has no 'apply' row with the rule '{TENTHS}'")
+    return table
+
+
+def apply_position_rules(data, path=MANUAL_PATH, log_path=LOG_PATH):
+    """Correct one error in all positions of a dataset (sheet position_rules); after apply_record_corrections(step="merge").
+    data is changed in place and returned."""
+    rules = read_position_rules(path)
+    if rules.empty:
+        return data
+    if not data.index.is_unique:
+        raise ValueError("data needs a unique index (reset_index)")
+    start, stop = ["decimalLatitudeStart", "decimalLongitudeStart"], ["decimalLatitudeStop", "decimalLongitudeStop"]
+    data["flagged"] = data["flagged"].astype("boolean")
+    data["flaggedComment"] = data["flaggedComment"].astype("string")
+    copy = data["sourceDatabase"].astype("string").str.strip() + "|" + data["datasetKey"].astype("string").str.strip()
+    log, stations = [], {}
+
+    def of(name):
+        rows = data.loc[copy.eq(name).fillna(False)]
+        if rows.empty:
+            raise ValueError(f"{path}: sheet position_rules, {name} has no records")
+        # corrected by a row of sheet corrections, or by this rule in an earlier run
+        done = rows["flaggedComment"].str.contains(r"decimal(?:Latitude|Longitude)Start corrected from", regex=True).fillna(False)
+        return rows[~done], int(done.sum())
+
+    def correct(index, columns, new, rule):
+        """new: values for index x columns; writes values, flags and log where they differ"""
+        for column, values in zip(columns, new):
+            values = pd.Series(values, index=index)
+            old = data.loc[index, column].astype("float64")
+            change = (old - values).abs().gt(NUMERIC_TOLERANCE)
+            if not change.any():
+                continue
+            old, values = old[change], values[change]
+            comment = pd.Series([correction_comment({"column": column, "old_value": round(float(a), 6), "new_value": float(b),
+                                                     "source": rule["source"]}) for a, b in zip(old, values)], index=old.index, dtype="string")
+            before = data.loc[old.index, "flaggedComment"].str.strip().replace("", pd.NA)
+            log.append(data.loc[old.index, KEY_COLUMNS + (["sourceID"] if "sourceID" in data.columns else [])]
+                       .assign(column=column, old=old.round(6).astype(str), new=values.astype(str), reason=rule["reason"], source=rule["source"]))
+            data.loc[old.index, column] = values
+            data.loc[old.index, "flaggedComment"] = (before + "; " + comment).fillna(comment)
+            data.loc[old.index, "flagged"] = True
+
+    for _, rule in rules[rules["rule"].eq(TENTHS)].iterrows():
+        name = f"{rule['sourceDatabase']}|{rule['datasetKey']}"
+        rows, done = of(name)
+        rows = rows.dropna(subset=start)
+        checks = [_seconds(rows[c]) for c in start]
+        other = np.any([(s > 9) | (off > 0.1) for s, off in checks], axis=0)
+        if other.any():
+            raise ValueError(f"{name}: {int(other.sum())} records have positions with other than 0 to 9 whole seconds, e.g. "
+                             f"{rows.loc[other, start].drop_duplicates().head(3).to_numpy().tolist()}. The publisher has changed the positions: "
+                             f"compare them with the report, and set the rows of the dataset in sheet position_rules of {Path(path).as_posix()} "
+                             f"to skip if they are right now.")
+        right = [_tenths(rows[c]) for c in start]
+        wrong = np.any([s > 0 for s, _ in checks], axis=0)
+        stations[name] = pd.DataFrame({"date": rows["verbatimDate"].astype("string").str[:10], "depth": rows["minimumDepthInMeters"].astype("float64"),
+                                       "lat": rows[start[0]].astype("float64"), "lon": rows[start[1]].astype("float64"),
+                                       "new_lat": right[0], "new_lon": right[1], "wrong": wrong}).drop_duplicates()
+        correct(rows.index[wrong], start, [r[wrong] for r in right], rule)
+        print(f"{name}: {int(wrong.sum())} records corrected ({TENTHS}), {int((~wrong).sum())} at whole minutes, {done} corrected before")
+
+    for _, rule in rules[rules["rule"].eq(STATION)].iterrows():
+        name = f"{rule['sourceDatabase']}|{rule['datasetKey']}"
+        rows, done = of(name)
+        if rows.empty:
+            print(f"{name}: all {done} records corrected before")
+            continue
+        events = pd.DataFrame({"eventID": rows["eventID"].astype("string"), "date": rows["verbatimDate"].astype("string").str[:10],
+                               "depth": rows["minimumDepthInMeters"].astype("float64"), "lat": rows[start[0]].astype("float64"),
+                               "lon": rows[start[1]].astype("float64")})
+        key = list(events.columns)
+        near = events.drop_duplicates().merge(stations[rule["reference"]], on="date", suffixes=("", "_ref"))
+        near = near[(near["lat"] - near["lat_ref"]).abs().le(ROUNDED_DEGREES) & (near["lon"] - near["lon_ref"]).abs().le(ROUNDED_DEGREES)
+                    & ((near["depth"] - near["depth_ref"]).abs().le(ROUNDED_DEPTH_M + 1e-9) | (near["depth"].isna() & near["depth_ref"].isna()))]
+        near = near.drop_duplicates(key + ["new_lat", "new_lon"])
+        near = near[~near.duplicated(key, keep=False)]
+        found = events.merge(near[key + ["new_lat", "new_lon", "wrong"]], on=key, how="left").set_axis(rows.index)
+        open_ = found["wrong"].isna()
+        take = found[found["wrong"].eq(True)]
+        same = {a: data.loc[take.index, a].astype("float64").eq(data.loc[take.index, b].astype("float64")) for a, b in zip(start, stop)}
+        both = same[start[0]] & same[start[1]]       # a stop position equal to the start is the same position
+        right = ((take["new_lat"] - data.loc[take.index, start[0]]).abs().le(NUMERIC_TOLERANCE)
+                 & (take["new_lon"] - data.loc[take.index, start[1]]).abs().le(NUMERIC_TOLERANCE))     # by the rounding
+        correct(take.index, start, [take["new_lat"].to_numpy(), take["new_lon"].to_numpy()], rule)
+        correct(take.index[both], stop, [take.loc[both, "new_lat"].to_numpy(), take.loc[both, "new_lon"].to_numpy()], rule)
+        if (~both).any() and data.loc[take.index[~both], stop].notna().any(axis=None):
+            print(f"{name}: {int((~both).sum())} records have a stop position of their own, not corrected")
+        print(f"{name}: {int((~right).sum())} records of {events.loc[take.index[~right], 'eventID'].nunique()} events corrected ({STATION}), "
+              f"{int(found['wrong'].eq(False).sum() + right.sum())} already at the right position, {done} corrected before")
+        if open_.any():
+            sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+            from review_stop import warn
+            left = events[open_.to_numpy()].drop_duplicates()
+            warn(f"{len(left)} events of {name} ({int(open_.sum())} records) have not exactly one station in {rule['reference']}: their positions are "
+                 f"not corrected.", Path(path).as_posix(), "Correct them with rows of their own in sheet corrections, if their position is wrong.", 9,
+                 left.head(10).to_string(index=False))
+    _write_log(log, log_path)
     return data
