@@ -28,7 +28,7 @@ Sources report quantities in different ways: as numbers of animals in a sample, 
 - `areaSampled` and `volumeSampled_m3` hold the area or volume actually sampled, never the reference area of a density.
 - `biomass` with `biomassUnit` keeps the unit of the source, e.g. `g`, `mg`, `g/m2`, `mg/m2` or `g/1000 m2`; `biomassType` gives the weight basis (`wet`, `dry` or `AFDM`, ash-free dry mass) where the source, its publication or the unit states it, and is empty otherwise. A unit without an area (`g`, `mg`) means the biomass in the whole sample, not per m2; `areaSampled` gives the size of the sample where it is known. Units that the data do not state were taken from the dataset's publication. A biomass of 0 is kept: it means below weighing precision, not absence.
 - Whether a value is a count or a density was decided per dataset, using the dataset's publication where one could be found, in `Recovery/observedindividualcount_manual.xlsx` and `Recovery/count_density_manual.xlsx`. Each decision lists the publication and the evidence.
-- Records whose value rests on an assumption or an uncertain reading get `flagged` = True. `flaggedComment` gives the reason, and several reasons are separated by "; ". `flagCategories` says what the flags are about (position, depth, date, gear, taxonomy, abundance, biomass, area), so records can be filtered by the kind of doubt; the patterns that assign them are in `Final/flag_categories_manual.xlsx`. `Recovery/recovered_values.parquet` logs every filled or changed value with its source.
+- Records whose value rests on an assumption or an uncertain reading get `flagged` = True. `flaggedComment` gives the reason, and several reasons are separated by "; ". `flagCategories` says what the flags are about (position, depth, date, gear, taxonomy, abundance, biomass, area, dead), so records can be filtered by the kind of doubt; the patterns that assign them are in `Final/flag_categories_manual.xlsx`. `Recovery/recovered_values.parquet` logs every filled or changed value with its source.
 
 # Running the pipeline
 
@@ -164,7 +164,7 @@ Prefer rules for whole groups. Sheet `covered` is a record only: rules that a ru
 
 Record errors found in the source data in `SOURCE_ERRORS.md`. Position and depth corrections go in
 `Corrections/record_corrections_manual.xlsx` (applied in steps 9 and 17), and so do wrong AphiaIDs of one name in a dataset
-(column `verbatimScientificName`). Single records that must be removed go in
+(column `verbatimScientificName`) and densities that are really the number in the sample (column `density`, `new_value` = `individualCount`). Single records that must be removed go in
 `Corrections/record_removals_manual.xlsx`, one row per record with `decision` = `remove`, or `flag` to keep the record with a flag (applied in step 9). A record that is in both GBIF and OBIS
 needs a row for each, because otherwise the copy takes its place. Step 9 stops when a listed record has got another position in the source.
 

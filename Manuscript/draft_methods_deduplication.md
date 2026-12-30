@@ -79,6 +79,7 @@ date and taxa", "same station and taxa, no date" or "same record: catalogue numb
 - The tie-break by dataset title is arbitrary. It decided 5,290 of the 7,224 removed stations. It only decides which dataset is credited for
   the kept records, because both stations have the same taxa and records with the same kinds of values. Say so in the paper only if a
   reviewer asks.
+- Third stage: pair 37 (Archambault Cusson / OBIS 8dbd0669, same data) was decided duplicate on 2026-12-29, pairs 190 and 354 (new, GBIF 31c8db7d) on 2026-12-30: 95 of 347 pairs, 252 open. The numbers in the text are still those of 92 pairs: recount after the run.
 - Fourth stage: no publisher was asked. Vannmiljø is the least certain case (all counts are 1; stations 102285 / 102916 and 116231 / 116353 can be looked up). New reference:
   Blanchard, A. L., Parris, C. L., Knowlton, A. L., & Wade, N. R. (2013), Continental Shelf Research 67, 52-66, https://doi.org/10.1016/j.csr.2013.04.021. It gives three replicate
   grabs per station but does not say that the published data are means.

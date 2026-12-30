@@ -220,14 +220,31 @@ CB-20. **AphiaIDs of a name that another author gave to another animal (homonyms
   the merge), *Musculus* to 138225 (user 2026-12-20: apply).
 - Status: not reported.
 
-CB-21. **Mesh sizes of the 83-112 Eastern otter trawl 100 times too large (found 2026-12-28).** (to check)
+CB-21. **Mesh sizes of the 83-112 Eastern otter trawl 100 times too large (found 2026-12-28).**
 - Records: sheet Gear of the export, "lined 83-112 Eastern otter trawl net" MeshSize 3800 and "unlined ..." 8890; all other gears are in mm (0.3 to 40).
   In the final file `meshSize_mm` is 3,800 in 480 and 8,890 in 372 records (BOEM Beaufort Sea 2008, OBIS f9ad999f-6460-404f-a594-189bafe3b52d, 823,
   filled from the CRITTERBASE copy; global ophiuroid dataset, OBIS c80e637a-8cf3-484a-b6b0-587b1a7893e9, 29).
-- Error: 3800 stands for 38 mm (3.8 cm) and 8890 most likely for 88.9 mm (3.5 inch).
-- Evidence: Rand & Logerwell, the paper on this 2008 survey, gives a liner of 3.8 cm mesh for trawls 1-13 (https://www.vliz.be/imisdocs/publications/ocrd/273198.pdf;
-  read only as a search result, not in full). No source found for 88.9 mm.
-- BENTH-MARC: not corrected yet.
+- Error: 3800 stands for 38 mm (3.8 cm) and 8890 for 88.9 mm (8.89 cm, 3.5 inch).
+- Evidence: CRITTERBASE's own description of both nets (sheet Gear): "10.16 cm mesh in wings and body and 8.89 cm mesh in intermediate and codend". Rand & Logerwell 2011, the paper on this survey: "The mesh
+  liner was 3.8 cm" for trawls 1-13, unlined nets in trawls 14-26 (doi 10.1007/s00300-010-0900-2, `Recovery/Evidence/`).
+- BENTH-MARC: corrected to 38 and 88.9 mm in step 6 (`CB/CB.ipynb`, user 2026-12-30), from the next run on.
+- Status: not reported.
+
+CB-22. **Macrobenthos Canadian Arctic Archipelago Archambault Cusson (PANGAEA.964260): numbers per sample and "present" among the densities per m2, and one wrong area (found 2026-12-29).**
+- Records: 19 of 6,718 abundances. Printed with * ("sample values used") in the reports: Ctenodiscus 74-557 (1), Urasterias 75-572 (7), Psolus 68-5-4 and 68-5a4 (2 each), Heliometra 69-5c (1), Saduria 70-5b2 (10), Buccinum 73-5b2 (1), Rossia 70-5b2 (1, not in BENTH-MARC).
+  Printed as X (present, not counted), given as 1: Halecium and Phakellia 74-555, Galathealinum 75-569. Report 661: Strongylocentrotus 74-742 and 74-745 (1* each), Halichondria 74-748 (X). Station 59-8: a list of specimens without an area (Bylgides,
+  Clymenura, Nephtys, Scoloplos 1 each, Cistenides 4); Mytilus "(2)" = empty shells only, no living animal (also a normal record in OBIS 8dbd0669 and GBIF c6ba3acf, without a number). ReferenceArea 1.0 for the sample of 10 Dec 1967 (136 records).
+- Error: these are the numbers in the sample (or presences), all other values are per m2. The area of 10 Dec 1967 is 0.39 m2. The PANGAEA page calls all abundances "Total number of individuals per taxon per
+  reference area". Copies with the same * values as densities, without a note: OBIS ad96e7c9 / GBIF f2fefe8b (Ctenodiscus, Urasterias, Holothuroidea 75-568) and GBIF 31c8db7d (Psolus twice, Heliometra); for
+  these animals the biomass is per sample too.
+- Evidence: Wacasey et al. 1977, Fish. Mar. Serv. Data Rep. 41 (https://waves-vagues.dfo-mpo.gc.ca/library-bibliotheque/14239.pdf), p. 98, 101, 109, 112, 115; Wacasey et al. 1979, Can. Data Rep. Fish. Aquat. Sci.
+  164 (https://waves-vagues.dfo-mpo.gc.ca/Library/24767.pdf), p. 3-4, 26, 44, 65 and Table 3. Method: values that are no multiple of the sample's factor (1 / area, rounded to 0.5).
+- Report 661: Wacasey et al. 1976, Fish. Mar. Serv. Res. Dev. Tech. Rep. 661 (`Recovery/Evidence/wacasey.pdf`), p. 3, 27, 43-44, 47, 50; 241 of 243 values of 1974 equal; typing error: Aricidea suecica 74-743 1358, printed 1384 (p. 45;
+  the printed total fits 1384).
+- Typing errors against report 205 (Wacasey et al. 1980, Can. Data Rep. Fish. Aquat. Sci. 205, https://publications.gc.ca/collections/collection_2013/mpo-dfo/Fs97-13-205-eng.pdf; all 915 values compared, 911 equal): Aceroides latipes 73-5b1 24, printed 4 (p. 17);
+  Priapulus caudatus 73-26 186, printed 168 (p. 33); Eteone barbata one date too early: 12.5 is of 3 Sep 1969, not 29 Jul; 4 is of 9 Jan 1970, not 3 Sep (p. 15).
+- BENTH-MARC: numbers per sample moved to `individualCount` (biomass of the copies: g), densities of X and of the shells emptied, shells flagged (user 2026-12-30; `Corrections/record_corrections_manual.xlsx`, step gear, and
+  `record_removals_manual.xlsx`), from the next run on. The typing errors and Eteone barbata are left as they are.
 - Status: not reported.
 
 ## PANGAEA
@@ -832,8 +849,11 @@ OG-45. **DFO Zoobenthos data from upper Frobisher Bay, 1967 to 1973 (GBIF 31c8db
   `verbatim.txt` of the GBIF download, 1,314 records in the final file, values 2.5, 7.5, 12.5, ...); GBIF drops them as INDIVIDUAL_COUNT_INVALID
   because a count must be a whole number (see OG-67). So only the first part (density as `individualCount`) is the publisher's error.
 - Evidence: the description of the dataset and the records. The data report (Wacasey, Atkinson & Glasspoole 1979, Can. Data Rep. Fish. Aquat. Sci. 164,
-  https://waves-vagues.dfo-mpo.gc.ca/Library/24767.pdf, scanned) was not read: the missing numbers may be in it.
-- BENTH-MARC: read as density (ind/m2) and biomass (g dry weight per m2) from the next run on (`SAMPLE_SIZE_DENSITY` in Recovery).
+  https://waves-vagues.dfo-mpo.gc.ca/Library/24767.pdf, scanned) was read 2026-12-29.
+- Positions (found 2026-12-29): every longitude is 0.04 degrees (2 km) too far east: all six positions compared with Table 2 of the report (p. 19), e.g. station 5a -68.405, printed 68 deg 26.7' W = -68.445. Typing errors in the numbers: Harmothoe extenuata
+  (R164_397) 3.5, in Table 5 35.0; Pholoe minuta (R164_301) 375.5, in Table 5 357.5. The same report confirms "Data are
+  presented on a m2 basis" (p. 3; now read). Its grab records are also in CRITTERBASE (Archambault Cusson: 2,123 with the same taxon, date and density); the positions kept the pair from being found.
+- BENTH-MARC: read as density (ind/m2) and biomass (g dry weight per m2) (`SAMPLE_SIZE_DENSITY` in Recovery); longitudes corrected in step 9 and the pair with CRITTERBASE joined in step 20 (user 2026-12-30), from the next run on.
 - Status: not reported.
 
 OG-46. **MAREANO grab, beam trawl and RP-sledge (OBIS d556b9d4-7625-4aa2-894d-441eabae47f7, 14fa3c3e-259c-4af9-9314-eee1dc3a119b, 152259dc-9c20-4c1a-9644-8e4b509d4f73; IMR): wet weight with the code for dry weight (found 2026-12-17).** (sledge: to check)

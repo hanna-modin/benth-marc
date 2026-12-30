@@ -50,6 +50,7 @@ CATEGORIES = {
                  "zero counts kept; percentages",
     "biomass": "biomass value, unit or type uncertain, recovered or doubtful; zero biomass kept",
     "area": "areaSampled assumed, removed, uncertain or without unit",
+    "dead": "no living animal, or perhaps none: dead coral, empty shells, possibly subfossil",
 }
 # words that point to a category, for comments the file does not know yet (auto rows)
 KEYWORDS = {
@@ -61,6 +62,7 @@ KEYWORDS = {
     "abundance": r"individualCount|\bcount|density|densities|abundance|percentage|individuals",
     "biomass": r"biomass|weight",
     "area": r"areaSampled|area sampled|sampled area",
+    "dead": r"\bdead\b|fossil",
 }
 COLUMNS = ["pattern", "category", "decided_by", "records", "example", "note"]
 

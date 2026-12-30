@@ -21,14 +21,13 @@ data must NOT be added to a-b-b. The run below is committed (ad8c466).
 
 ## Next
 
-0. Readiness check of 2026-12-28: NOT ready to publish. The user works through these points in a new chat (from 2026-12-29); evidence: archive, sections "Readiness check of the run of 2026-12-28",
-   "Land rule and lakes" and "Repeated events inside a dataset". Decide first, then ONE run: from step 9 at the latest, from step 6 if the CRITTERBASE points change something there.
-   - Done, waits for the run: land rule (step 19; all 30 positions decided), two freshwater datasets and Gammarus lacustris set to remove; a) and b) repeated events inside a dataset
-     (step 20, event stage, 2026-12-29: MOD 67,106 records, Chukchi grabs 22,548, Vannmiljø 205; OG-90, CB-8, OG-94). None of it is in `Final/` yet.
-   - c) Flag "density uncertain": can go for the 57,007 Chukchi grab records (unit confirmed with a paper, CB-8; step 6/16); the 1,051 of Archambault Cusson still to look at. d) Mesh sizes x 100 (852 records, CB-21).
-   - e) ARMS-MBON (1,350 DNA records): out, or named in the text. f) Fossils: 51 by lifeStage / eventRemarks, 107 by place text ("m.o.h.", "subfossil"), 86 with lifeStage "Dead".
-   - g) Single freshwater / brackish places: Canning River (11), Selawik Lake (34), Lón spring (2), Char Lake (1). h) Data licence (CC BY-NC or CC BY) and README, before the release.
-1. User looks over `Final/flag_categories_manual.xlsx` (38 rows: 36 decided_by claude, 2 auto).
+0. ONE RUN FROM STEP 6 is next (user starts or approves it). Every open point of the readiness check of 2026-12-28 is decided (user 2026-12-30) and entered in the files the steps read; nothing of it is in `Final/` yet.
+   Evidence: archive, sections "Land rule and lakes", "Repeated events inside a dataset", "Density flags and open decisions", "Decisions entered". After the run: recount the numbers in the manuscript drafts.
+   - Before: the user commits and pushes (changes since cc94629 are uncommitted) and closes all xlsx files in Excel. Command: `python run_pipeline.py --from 6` (kernel and PATH: `CLAUDE.md`, Environment).
+   - Test: sample run of 2026-12-30 with all decisions: RUNNING, steps 3-18 passed (`logs/sample_run/`; a total different from the sample before is expected: the sample takes the datasets of decided pairs).
+   - Check after the run: no record of a `remove` row left; 199 rows flagged `dead` (fewer records after the deduplication); mesh sizes 38 and 88.9; ARMS-MBON gone; pairs 37, 190, 354 joined; `Final/flag_comments_disappeared.csv`.
+   - Licence of BENTH-MARC: still open (CC BY-NC 4.0 suggested; "Data availability" says CC BY 4.0), only text. README is still version 1.
+1. User looks over `Final/flag_categories_manual.xlsx` (new category `dead` since 2026-12-30: dead coral, empty shells, possibly subfossil).
 2. `workflow.xlsx`: user looks over sheet `Overview`; records and minutes are those of 2026-12-28: update after a release run. Edit cell by cell. Its phase
    names are older than those the user gave the flowchart ("Filter taxa"; "Complete, clean and deduplicate records"): ask whether to change them.
 3. Manuscript revision: text in `Manuscript/data_paper_manuscript.ipynb`, numbers in `Manuscript/manuscript_figures.ipynb` (run it
@@ -125,7 +124,7 @@ Dates and reasons: archive, "Moved from MIGRATION.md (2026-12-23)" and later ent
 ## Open items
 
 User decides:
-- Undetected duplicate datasets (user 2026-12-27): for now only the 92 high-confidence pairs count as duplicates. The other 254 (62 medium
+- Undetected duplicate datasets (user 2026-12-27): the 92 high-confidence pairs, 37, 190 and the new 354 count as duplicates. The other 252 (medium
   first) are undecided in `Deduplicate/shared_records_manual.xlsx`, with evidence and examples; decide any time, then run from step 20 (the
   Methods draft names their number).
 - Dataset metadata look-ups in `Final/datasets_metadata_manual.xlsx` (`MANUAL_LOOKUPS_2026-12-14.md`): licence conflicts first,

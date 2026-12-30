@@ -2697,3 +2697,52 @@ datasets), log `Deduplicate/repeated_events_log.csv`. Not yet in `Final/`.
   ("repeated events of this dataset"), `Final/flag_categories_manual.xlsx` (row "station mean"), `tests/sample_run.py`, README, glossary, `workflow.xlsx`, draft of the Methods.
 - Sample run of steps 3-24: passed twice, with the event stage early and last; both final files are identical (661,989 records), so the sample does not contain the 164 records that the order
   matters for: only the test on the full data shows them.
+
+## Density flags and open decisions (2026-12-29, night)
+
+Points c) to h) of the readiness check. User 2026-12-29: take the flag off, enter `duplicate` for pair 37, list the values per sample. Everything else below is a suggestion.
+
+- c) Archambault Cusson, flagged areas 0.07, 0.09, 0.26, 0.32, 0.33 m2 (1,056 in the export, 1,051 in `Final/`): individuals per m2. Every value is a multiple of 14, 11, 4, 3, 3 = one animal in the sample; the source reports
+  say "Data are presented on a m2 basis", factor rounded to 0.5: Wacasey et al. 1977 (Data Rep. 41, 422 records; densities of stations C, D, E, G identical to its Table 5, the others lower because CRITTERBASE has no groups
+  above genus) and 1979 (Data Rep. 164, 76 records). 475 (Frobisher Bay inshore, Data Rep. 205) and 78 (James Bay, Tech. Rep. 661) only by the values: 205 was not downloadable (the link gives a web page), 661 not found.
+  244 are also in OBIS ad96e7c9, all equal. Still flagged in the sheet: HLY1601 TRAWL, Megabenthos Bluhm and Iken, Blanchard beam trawls.
+- Values per sample or X (present): CB-22; 29 rows with the OBIS and GBIF copies. `Corrections/record_corrections.py` cannot fill an EMPTY individualCount yet (old_value must hold something): small extension needed. OBIS / GBIF
+  rows need step `gear` (their density comes from Recovery), CRITTERBASE rows step `merge`. Correct ALL copies, else the deduplication fills the emptied density from a copy.
+- Pair 37, tested with step 20 on the five datasets concerned: 6,874 of 7,115 CRITTERBASE records joined, 11,616 records and 9,426 densities left whichever copy stays. Empty `keep` = OBIS 8dbd0669 stays (more records), which has no DOI
+  and no density of its own; suggested keep = CRITTERBASE.
+- Pair 190 (8dbd0669 x ad96e7c9) on top: 167 fewer. GBIF 31c8db7d (DFO, Frobisher Bay, report 164) x Archambault Cusson, not in the list of pairs because all GBIF longitudes are 0.04 degrees off (OG-45): with the correction 1,864 of
+  2,333 grab records joined, 140 contradict, 1,856 CRITTERBASE records get a biomass. Needs a longitude correction in `Corrections/record_corrections_manual.xlsx` and a new row in `shared_records_manual.xlsx`.
+- d) Mesh: CB-21, evidence complete. 852 records in two datasets, filled from the CRITTERBASE copy.
+- e) ARMS-MBON: the only DNA datasets left (1,350 records, basisOfRecord MaterialSample); about 25 others are `remove`, and the manuscript says molecular datasets were removed. Suggested: remove.
+- f) Fossils: 155 records found by lifeStage, habitat, eventRemarks and occurrenceRemarks (138 remove, 14 flag, 3 keep suggested). "m.o.h." at NTNU = dry shells from raised seabed 2 to 80 m above the sea. "skalgrus" / "skjellbanke" = shell
+  gravel, a sediment: no fossils. `is_fossil()` (Filters/harvest_exclusions.R) reads only basisOfRecord and preparations. 86 corals with lifeStage Dead: flag suggested; dead animals of other datasets (e.g. "død" in Molltax) are
+  in the data without a flag.
+- g) Freshwater: Canning River 11, Lón spring 2 ("Limnocrene spring"), Char Lake 1 ("freshwater"), Selawik Lake 34. Suggested: remove; uncertain for
+  Selawik Lake: open to Kotzebue Sound, 0 to 31 psu in the inlet and lake together (thesis N. J. Smith, https://scholarworks.alaska.edu/uaf_grad_fisheries/13/, search result only), 27 of its records are Neomysis awatschensis (marine and brackish). The ten records "1 mi NE of
+  outlet of Char Lake, Richmond Gulf" are marine: stay.
+- h) Licence: 103,070 records (3.7 %) of 71 datasets are CC BY-NC, five datasets have 77 % of them; no share-alike. The manuscript has the format of Scientific Data; its repository guidance (https://www.nature.com/sdata/policies/repositories,
+  known from a search result only, the page could not be opened) does not allow -NC, except for data derived from others' datasets whose terms must be kept. So CC BY-NC for the whole file seems possible, CC BY only without those
+  records. "Data records" says CC BY-NC 4.0, "Data availability" CC BY 4.0: make them equal after the decision.
+- Sample run of 2026-12-29 (steps 3-24, 15 min) with the flags off and pair 37 = duplicate: PASSED, 662,828 records (sample before: 661,989). NOT comparable by the total: the sample takes the datasets of all pairs decided
+  duplicate, so OBIS 8dbd0669 is new in it (+7,702) and 6,863 Archambault Cusson records are joined to it (-6,863), all listed in `duplicates.parquet`; all 6,597 densities of the dataset kept. 34,459 Chukchi, 37 Archambault and one
+  ophiuroid record (filled from Archambault) lost "density uncertain", no record got a new comment. "density uncertain" left for CRITTERBASE: HLY1601 TRAWL (129). Megabenthos Bluhm and Iken (595) and 102 Blanchard beam trawl records have no density: their flag is
+  "biomass unit uncertain".
+- 2026-12-30: Data Rep. 205 read (https://publications.gc.ca/collections/collection_2013/mpo-dfo/Fs97-13-205-eng.pdf; the first page is only a notice, "Continue to publication" gives the PDF). "Data are presented on a m2 basis" (p. 3), so the 475 Frobisher Bay
+  records of 1973 and 1976 are confirmed by the report, no longer only by their values: 911 of 915 CRITTERBASE values of stations 5b and 25-28 are the printed ones; the four others are typing errors (CB-22). Saduria 70-5b2 and
+  Buccinum 73-5b2 are printed with *, Eteone barbata 69-5b2 is a wrong value. Only Tech. Rep. 661 (James Bay: 9 rows, and the 78 records of 0.09 m2) is still not read: not at publications.gc.ca (2011-2017) or in searches.
+- 2026-12-30: Tech. Rep. 661 (James Bay; the user found it, `Recovery/Evidence/wacasey.pdf`) read: 1974 values "expressed as density and biomass on a m2 basis" (p. 3), so the 78 records of 0.09 m2 are confirmed; 241 of 243 equal
+  (Halichondria X, Aricidea typing error). All 1,051 records whose flag was taken off now rest on a report. All nine open rows certain: two sea urchins 1*, sponge X, station 59-8 = numbers of specimens, no area given; Mytilus there = shells only.
+
+## Decisions entered (2026-12-30)
+
+User 2026-12-30: "go ahead with all your suggestions". All decisions of `Corrections/open_decisions_2026-12-29.xlsx` are now in the files that the steps read:
+
+- `Corrections/record_removals_manual.xlsx`, 494 rows (each record AND every copy of it in OBIS and GBIF, found through `Final/duplicates.parquet`): 294 remove (fossils 141 + 94 copies, freshwater 48 + 11), 199 flag (dead corals 86 + 95,
+  fossils 13 + 2, shells of Mytilus at 59-8 with two copies), 1 keep. The user changed five suggestions: three fossil rows remove instead of flag, two "Live+Fossil" corals flag instead of keep.
+- `Corrections/record_corrections_manual.xlsx`, 42 rows: 23 densities -> individualCount, 9 biomassUnit g/m2 -> g, 5 densities emptied (step gear), 5 longitudes of GBIF 31c8db7d (step merge).
+- `Corrections/record_corrections.py`: new_value = `individualCount` for column density (moves the value, empties densityUnit); emptying a density empties densityUnit; a row that corrects a position takes only records with exactly its
+  old value (stations 5, 5d and 5e are closer than the tolerance); optional key `sourceID` (Urasterias at 75-572 has a grab and a dredge record: without the key the dredge's biomass unit would have changed too).
+- New flag category `dead` (`Final/flag_categories.py`, README, glossary): no other category fits "no living animal".
+- Mesh sizes: `CB/CB.ipynb`, cell 19 (`MESH_SIZES_CORRECTED`), only while CRITTERBASE still gives 3800 and 8890. The dates agree with the paper: 3800 on 6-13 August 2008 (trawls 1-13, lined), 8890 on 14-21 August.
+- ARMS-MBON: four keys remove in `Datasets/datasets_GBIF_OBIS_manual.xlsx`.
+- `Deduplicate/shared_records_manual.xlsx`: pair 37 keep CRITTERBASE, pair 190 duplicate (keep ad96e7c9), new pair 354 CRITTERBASE Archambault Cusson x GBIF 31c8db7d (keep CRITTERBASE): 95 duplicate, 252 open.
