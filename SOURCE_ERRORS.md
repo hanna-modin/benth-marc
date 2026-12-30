@@ -247,6 +247,14 @@ CB-22. **Macrobenthos Canadian Arctic Archipelago Archambault Cusson (PANGAEA.96
   `record_removals_manual.xlsx`), from the next run on. The typing errors and Eteone barbata are left as they are.
 - Status: not reported.
 
+CB-23. **Benthos Barents and Pechora Seas Renaud: one area, two dates and one event differ from the source table; taxa above family level are missing (found 2026-12-30).** (to check)
+- Records: event 7544 (72.7 N 80.2 E, 1994-09-11, 8 records): sampled area 0.5 m2, the source table has one grab of 0.1 m2 (Arctic_sta159; the neighbouring stations have five). The counts are equal, so either the area and
+  the density or the number of grabs is wrong. Event 7517: 1992-07-21, source 1992-07-22; event 7589: 1993-09-15, source 1993-09-16. Event 7628 (73.7 N 54.3 E, 2003-08-01, 71 records) is not in the source table.
+- Also: about 212 station x taxon pairs of the source table, mostly "indeterminata" at family level or above (198 of them at the 15 Pechora Sea stations), are not in CRITTERBASE; the OBIS/GBIF copies (OG-97, OG-98) have them.
+- Evidence: Andrade et al. 2017, https://doi.org/10.1594/PANGAEA.877932 (136 of 137 events linked by position and counts; density x area equals the source count in 10,714 of 10,715 records).
+- BENTH-MARC: values kept as in CRITTERBASE.
+- Status: not reported (to CRITTERBASE / AWI and Akvaplan-niva).
+
 ## PANGAEA
 
 PG-1. **PANGAEA.890149 / 890150 (Vedenin et al. 2018, macrobenthos, three expeditions to the Central Arctic):
@@ -465,6 +473,8 @@ OG-16. **Licence conflicts between a dataset's own statements (found 2026-12-11,
   1de8cca0-cd2f-4a31-aaf5-fac570f8cee5, doi 10.15468/kjxws5): GBIF CC0-1.0, DataCite CC-BY-4.0.
 - TUNU 2015 & 2017 (Zenodo 10.5281/zenodo.10716116, CRITTERBASE): DataCite lists CC-BY-4.0 and CC-BY-SA-4.0, the
   Zenodo record CC-BY-4.0. User decision 2026-12-15: CC-BY-4.0.
+- Malacology Collection at the Academy of Natural Sciences of Philadelphia (found 2026-12-30): OBIS 8ea620e9-37d5-4ff6-9a02-0bc94356c2d5
+  rights statement CC0-1.0, GBIF 86b50d88-f762-11e1-a439-00145eb45e9a CC-BY-NC-4.0 (GBIF API 2026-12-30). BENTH-MARC keeps the GBIF copy, CC-BY-NC-4.0.
 - Licence in the records differs from the licence of the dataset (found 2026-12-15, records in the final file; left =
   records, right = `Final/datasets.xlsx`): Natural History Museum Rotterdam - Specimens (GBIF
   a307e4d7-1de2-4adc-95d5-a0a8d5f57236, 1,572 records) CC-BY-4.0 / CC-BY-NC-4.0; CAISN four ports (GBIF ac6fd346, 713)
@@ -1572,6 +1582,34 @@ OG-95. **Biodiversity of benthic assemblages on the Arctic continental shelf: hi
   GBIF 31c8db7d (OG-45), so that 265 records were in the data twice. The other stations are corrected by rule (user 2026-12-30; sheet `position_rules` of the same file, step 9):
   OBIS and GBIF by the formula, CRITTERBASE takes the position of the OBIS station with the same date, depth and place.
 - Status: not reported.
+
+OG-96. **Environmental Monitoring database (MOD) DNV (GBIF bed78790-cbec-44af-82af-fe78e9692287, doi 10.15468/q8qykg; OBIS
+e2c4a839-89b5-484f-a63c-df89c2f9f974): some samples are probably several grabs pooled, published as "grab 1"** (found 2026-12-30, to check).
+- Records: 131 of 18,909 events (8,591 records) of 1994-1998, 2003 and 2004 are the only grab number at their station (Draugen, Heidrun, Norne-SW, Åsgard, Njord, Voring,
+  Ellida, Ormen Lange, Regional07); all 80 events of 1994-1996 are among them. 3,293 of 3,551 stations have five grab numbers.
+- Evidence: these events have a median of 64 taxa and 281 animals, grabs of stations with four or five numbers 41 and 105; in the same fields the ratio is 2.0 for taxa and 2.8 for
+  animals (117 events). The dataset does not say that samples are pooled; no publication or publisher was consulted.
+- Also: 1,246 records of 27 of these events are in Offshore reference stations (Finnmark) / Norwegian/Barents Sea (GBIF e456656a-43b1-4bdf-a6dc-64da6a6370ad,
+  b92ae968-1714-401e-aff5-f08a7ded369b) with "SampleSize=0.1 m²". If the samples are pooled, that area is too small there too.
+- Missing: gear and area are not given per record, only in the dataset's description (GBIF API, 2026-12-30): "Biology samples are taken with a van Veen grab and from a
+  surface area of 0.5 m^2 ... Approximately five grabs are made at each station".
+- BENTH-MARC: from the next run on (step 16) all records get the gear, and records of stations with two or more grab numbers 0.1 m2 per grab, both flagged; the 131 events get no area.
+- Status: not reported (to DNV / the GBIF dataset contacts).
+
+OG-97. **Benthic Fauna in the Barents Sea (OBIS 877a23ca-4950-4237-a405-be49217cfc94, GBIF 0c245bb7-5de8-4abe-89c5-de60aa764ec4) and Benthic fauna around Franz Josef Land
+(GBIF 92ad30f5-171f-41d3-9436-99fe7d5d4b56): the month is wrong** (found 2026-12-30).
+- Records: 1,399 and 1,712 records, all with eventDate 1992-06. The description of the first one says July 1992.
+- Evidence: Andrade et al. 2017, Akvaplan-niva report 6770-001 (https://epic.awi.de/id/eprint/45284/), sections 2.1 (Polar Front 1992, 3-16 August 1992, RV Johan Ruud) and 2.3 (Franz Josef Land, August 1992, "Pomor").
+  The same samples in CRITTERBASE "Benthos Barents and Pechora Seas Renaud" have 8-13 August and 17-29 August 1992: all 10 and all 9 stations at the same position (0.1 degree), 646 of 653 and 742 of 755 station x taxon pairs in both.
+- BENTH-MARC: from the next run on both are removed as duplicates of that CRITTERBASE dataset, which has the right dates (user 2026-12-30). The wrong month is one reason why they were not found before.
+- Status: not reported (to VLIZ/EurOBIS and Akvaplan-niva).
+
+OG-98. **Benthic fauna in the Pechora Sea (OBIS f7328e9a-79f6-40e1-8805-530c1e61a181): SampleSize 0.1 m2, but the counts are station totals of five or six grabs** (found 2026-12-30).
+- Records: all 1,297 (1,264 in BENTH-MARC): 1,240 of 1,252 station x taxon pairs have one record. The sister datasets of the same institute (OG-97) have up to six records, one per grab.
+- Evidence: the source table (Andrade et al. 2017, https://doi.org/10.1594/PANGAEA.877932) gives counts per station for 5 or 6 grabs of 0.1 m2; 937 of the 1,026 station x taxon pairs found in both have the same number.
+  Densities from count / 0.1 m2 are therefore about five times too high.
+- BENTH-MARC: from the next run on removed as a duplicate of CRITTERBASE "Benthos Barents and Pechora Seas Renaud", which has the right area (user 2026-12-30; GBIF copy adb5e2ad-e660-4143-ac81-688dfd7221f6 too).
+- Status: not reported (to VLIZ/EurOBIS and Akvaplan-niva).
 
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 

@@ -12,6 +12,9 @@ title (Deduplicate/dataset_deduplication_manual.xlsx, no longer read). User deci
   Copies whose dataset titles AND record names differ (e.g. the OBIS and GBIF versions of the MAREANO grab, beam trawl
   and RP-sledge data) are named by the curator in sheet `extra_pairs` of Deduplicate/duplicate_pairs_manual.xlsx (user
   decision 2026-12-15; before, Final/final.ipynb removed them by hand). They are matched and decided like the others.
+  Column match = "station totals" (since 2026-12-30): one copy has a row per grab, the other one row per station, often with rounded
+  positions or another day. Then every record of the smaller copy is matched with the record of the same taxon at the station
+  that fits best (match_station_totals); several records can share one kept record, and nothing is filled.
 - Each pair is matched record by record, the smaller copy (donor) against the larger (occurrenceID, then
   content keys, see LEVELS). Matched share (matched donor records / donor records) >= MIN_MATCH_SHARE (0.9): a copy.
   Below it the curator decides per pair in Deduplicate/duplicate_pairs_manual.xlsx (decision "duplicate" / "not a duplicate", keyed
@@ -20,11 +23,13 @@ title (Deduplicate/dataset_deduplication_manual.xlsx, no longer read). User deci
   (unrelated datasets of one project; 253 pairs in the 2026-12 harvest, all <= 3.3 %), listed in the log only.
 - Copies joined by "duplicate" pairs form a group (a pair inside a group needs no decision; a pair decided "not a duplicate"
   inside a group stops the step). Per group the copy with the MOST records is kept (tie: OBIS, GBIF, CRITTERBASE,
-  OGSL), unless the curator names the copy to keep in sheet `titles` (column keep, with the reason in keep_why; user
+  OGSL), unless that copy has a non-commercial licence and another one of the group a freer licence: then the largest of the freer
+  ones (user decision 2026-12-30, dataset_licenses.py), or the curator names the copy to keep in sheet `titles` (column keep, with the reason in keep_why; user
   decision 2026-12-12). Column kept_because (sheet titles and the log) says why. Every other copy of the group (donor,
   largest first) is matched with the kept copy and filled into it.
 - Copy: matched donor records fill EMPTY values of the kept record, per column group (GROUPS), only where the kept
   record's filled members of the group agree with the donor; column filledFromDuplicate names the donor copy and the columns.
+  A record of a freer dataset is never filled from a dataset with a non-commercial licence (user decision 2026-12-30; all stages).
   Donor flaggedComment parts whose words match a filled group (TOPIC_WORDS) are appended to the kept record's
   flaggedComment and the record is flagged. ALL records of the donor copy are then removed (matched or not), as the
   old method did.
@@ -40,6 +45,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from dataset_licenses import prefer_free
+
 MIN_MATCH_SHARE = 0.9
 NAME_ONLY_MIN_SHARE = 0.05   # pairs linked only by a record datasetName and matching less: not a duplicate, no decision
 SOURCE_ORDER = {'OBIS': 0, 'GBIF': 1, 'CRITTERBASE': 2, 'OGSL': 3}
@@ -51,6 +58,12 @@ MANUAL_COLUMNS = ['datasetTitle', 'linked_by', 'copy_a', 'copy_b', 'larger', 'la
                   'also_copies', 'matched',
                   'match_share', 'donor_unmatched_no_counterpart', 'suggestion', 'decision', 'note']
 EXTRA_COLUMNS = ['copy_a', 'copy_b', 'why']   # sheet extra_pairs: copies whose names differ, named by the curator
+EXTRA_MATCH = 'match'   # optional column of sheet extra_pairs: empty = record by record, or STATION_TOTALS
+STATION_TOTALS = 'station totals'
+STATION_METHOD = 'taxon at the same station (station totals)'
+# largest difference between the positions of one station in the two copies: one of them may be rounded to 0.1 degree
+STATION_LATITUDE, STATION_LONGITUDE = 0.06, 0.11
+STATION_MIN_SHARE = 0.5   # share of the taxa of a station that the best station of the other copy must have
 TITLE_COLUMNS = ['datasetTitle', 'copies', 'kept_by_rule', 'keep', 'keep_why', 'kept', 'kept_because',
                  'previous_choice', 'note']
 TITLE_KEPT = ['keep', 'keep_why', 'previous_choice', 'note']   # curator / one-off columns kept on rebuild
@@ -198,6 +211,44 @@ def match_copies(K, D, fill_cols):
     return match, method
 
 
+def match_station_totals(K, D):
+    """For copies with a row per grab (D) and station totals (K): kept index (repeated when several records of D belong to it) ->
+    donor index (Series). A station of D (position, year) belongs to the event of K (eventID, else position, date and area sampled) within
+    STATION_LATITUDE / STATION_LONGITUDE in the same year with the most taxa whose summed count is equal, then with the most
+    similar taxon list, if it has at least STATION_MIN_SHARE of the taxa. Its records are matched on the taxon; the others stay unmatched."""
+    def sample(f):
+        place = make_key(f, ['date']) + '|' + _num(f['decimalLatitudeStart'], 5) + '|' + _num(f['decimalLongitudeStart'], 5)
+        return place + '|' + _num(f['areaSampled'], 5)
+    event = K['eventID'].astype('string') if 'eventID' in K.columns else pd.Series(pd.NA, index=K.index, dtype='string')
+    events = []
+    for _, g in K.groupby(event.fillna(sample(K)), sort=True):
+        g = g[g['acceptedAphiaID'].notna()]
+        if len(g):
+            events.append((float(g['decimalLatitudeStart'].iloc[0]), float(g['decimalLongitudeStart'].iloc[0]), g['year'].iloc[0],
+                           g.groupby('acceptedAphiaID')['individualCount'].sum(min_count=1),
+                           pd.Series(g.index, index=g['acceptedAphiaID']).groupby(level=0).first()))
+    kept, donor = [], []
+    for (lat, lon, year), g in D.groupby(['decimalLatitudeStart', 'decimalLongitudeStart', 'year']):
+        g = g[g['acceptedAphiaID'].notna()]
+        counts = g.groupby('acceptedAphiaID')['individualCount'].sum(min_count=1)
+        best = None
+        for la, lo, y, totals, rows in events:
+            if y != year or abs(la - lat) > STATION_LATITUDE or abs(lo - lon) > STATION_LONGITUDE:
+                continue
+            both = counts.index.intersection(totals.index)
+            if len(both) < STATION_MIN_SHARE * len(counts):
+                continue
+            equal = int((counts[both] - totals[both]).abs().le(0.5).sum())
+            score = (equal, len(both) / len(counts.index.union(totals.index)))
+            if best is None or score > best[0]:
+                best = (score, rows)
+        if best is not None:
+            row = g['acceptedAphiaID'].map(best[1]).dropna()
+            kept += list(row)
+            donor += list(row.index)
+    return pd.Series(donor, index=kept, dtype='object')
+
+
 LINK_COLUMNS = ['removed_row', 'kept_row', 'kept_copy', 'stage', 'matchedOn', 'confidence']
 
 
@@ -205,6 +256,8 @@ def link_confidence(method):
     """confidence label of a donor record (station labels: Deduplicate/dedup_stations.py)"""
     if method == 'occurrenceID':
         return 'same occurrence ID'
+    if method == STATION_METHOD:
+        return 'copy of the dataset, part of the station total'
     return 'copy of the dataset, matched on content' if method else 'copy of the dataset, no matching record'
 
 
@@ -324,7 +377,10 @@ def read_decisions(path):
     if no_why.any():
         raise ValueError(f"{path} (sheet titles): keep_why must say why the curator keeps that copy:\n"
                          f"{titles.loc[no_why, ['datasetTitle', 'keep']].to_string()}")
-    extra = sheets.get('extra_pairs', out['extra_pairs']).reindex(columns=EXTRA_COLUMNS).dropna(how='all')
+    extra = sheets.get('extra_pairs', out['extra_pairs']).reindex(columns=[*EXTRA_COLUMNS, EXTRA_MATCH]).dropna(how='all')
+    extra[EXTRA_MATCH] = extra[EXTRA_MATCH].astype('string').str.strip().str.lower()
+    if not extra[EXTRA_MATCH].dropna().eq(STATION_TOTALS).all():
+        raise ValueError(f"{path} (sheet extra_pairs): match must be empty or '{STATION_TOTALS}':\n{extra[['copy_a', 'copy_b', EXTRA_MATCH]].to_string()}")
     if extra[EXTRA_COLUMNS].isna().any(axis=None):
         raise ValueError(f"{path} (sheet extra_pairs): every row needs copy_a, copy_b and why:\n{extra.to_string()}")
     unmatched = sheets.get('unmatched', out['unmatched']).reindex(columns=UNMATCHED_COLUMNS)
@@ -376,9 +432,10 @@ def _fmt_copies(cg):
     return '\n'.join(f"{c} ({n:,})" for c, n in zip(cg['copy'], cg['n']))
 
 
-def choose_kept(sizes, titles):
+def choose_kept(sizes, titles, noncommercial=None):
     """Kept copy per group (column title = the group's label): the curator's keep (sheet titles), else the most records
-    (tie: SOURCE_ORDER). keep may be a full copy (sourceDatabase|datasetKey): it applies to the group that holds that
+    (tie: SOURCE_ORDER), but not a non-commercial copy when there is a freer one (noncommercial:
+    dataset_licenses.noncommercial_copies()). keep may be a full copy (sourceDatabase|datasetKey): it applies to the group that holds that
     copy, whatever the group's label; or a sourceDatabase that has one copy in the group (matched by the label).
     Returns a table with TITLE_COLUMNS (without the curator columns' old values) and stops on invalid keeps."""
     by_label, by_copy = {}, {}
@@ -398,6 +455,11 @@ def choose_kept(sizes, titles):
             because = f"most records ({n1:,} vs {n2:,} in {cg.iloc[1]['copy']})"
         else:
             because = f"tie in records ({n1:,}): source order OBIS, GBIF, CRITTERBASE, OGSL"
+        freer = prefer_free(list(cg['copy']), noncommercial or {})
+        if freer != rule:
+            n = dict(zip(cg['copy'], cg['n']))
+            because = f"freer licence ({n[freer]:,} records; {rule} with {n1:,} records is non-commercial)"
+            rule = freer
         kept = rule
         chosen = [by_copy[c] for c in cg['copy'] if c in by_copy] or ([by_label[t]] if t in by_label else [])
         if len(chosen) > 1:
@@ -425,12 +487,19 @@ def fill_groups(columns):
     return {g: (c if c is not None else [x for x in columns if x.startswith('sieveFraction')]) for g, c in GROUPS.items()}
 
 
-def fill_values(df, donor, groups, label):
+def fill_values(df, donor, groups, label, noncommercial=None):
     """Fills EMPTY values of the kept records df.loc[donor.index] from donor (one donor record per kept record, same
     index), per column group, only where the kept record's filled members of the group agree with the donor; donor
     flaggedComment parts about a filled group (TOPIC_WORDS) are appended and the record flagged; filledFromDuplicate gets
-    "<label>: <columns>". df is changed in place. Used by both stages (dedup_stations.py since 2026-12-18).
+    "<label>: <columns>". df is changed in place. Used by all stages (dedup_stations.py since 2026-12-18).
+    noncommercial (dataset_licenses.noncommercial_copies()): a kept record that is not non-commercial itself takes nothing from a
+    non-commercial donor (user decision 2026-12-30).
     Returns (bool Series: kept record filled, cells filled, records with a carried comment)."""
+    if noncommercial:
+        nc = lambda t: (t['sourceDatabase'].astype(str) + '|' + t['datasetKey'].astype(str)).map(noncommercial).eq(True).to_numpy()
+        donor = donor[~(nc(donor) & ~nc(df.loc[donor.index, ['sourceDatabase', 'datasetKey']]))]
+    if donor.empty:
+        return pd.Series(False, index=donor.index), 0, 0
     filled_note = pd.Series('', index=donor.index)
     n_cells = carried = 0
     for grp, cols in groups.items():
@@ -468,8 +537,8 @@ def fill_values(df, donor, groups, label):
     return has, n_cells, carried
 
 
-def deduplicate_titles(df, decisions):
-    """decisions: read_decisions() of duplicate_pairs_manual.xlsx. Returns (deduplicated df with filledFromDuplicate, pair table
+def deduplicate_titles(df, decisions, noncommercial=None):
+    """decisions: read_decisions() of duplicate_pairs_manual.xlsx; noncommercial: dataset_licenses.noncommercial_copies(). Returns (deduplicated df with filledFromDuplicate, pair table
     of every candidate pair and every filled donor, removed-records table, undecided pairs table, titles table (one row
     per group of copies: kept copy and why))."""
     if isinstance(decisions, pd.DataFrame):
@@ -506,13 +575,22 @@ def deduplicate_titles(df, decisions):
 
     # 1. every candidate pair: matched with the larger copy as the kept side
     links = candidate_pairs(df, copy, extra_pairs)
+    totals = ({pair_key(r['copy_a'], r['copy_b']) for _, r in extra_pairs.iterrows() if r.get(EXTRA_MATCH) == STATION_TOTALS}
+              if extra_pairs is not None and EXTRA_MATCH in extra_pairs else set())
+
+    def match_pair(k, d):
+        """matched records of two copies: kept index -> donor index, and how (list)"""
+        if pair_key(k, d) in totals:
+            found = match_station_totals(df.loc[idx_of[k]], df.loc[idx_of[d]])
+            return found, [STATION_METHOD] * len(found)
+        match, method = match_copies(df.loc[idx_of[k]], df.loc[idx_of[d]], fill_cols)
+        found = match.dropna()
+        return found, list(method[found.index])
     rows, matches = [], {}
     for (a, b), ls in sorted(links.items()):
         k_copy, d_copy = sorted([a, b], key=order)
         K, D = df.loc[idx_of[k_copy]], df.loc[idx_of[d_copy]]
-        match, method = match_copies(K, D, fill_cols)
-        m = match.dropna()
-        matches[(k_copy, d_copy)] = (m, method[m.index])
+        m, method = matches[(k_copy, d_copy)] = match_pair(k_copy, d_copy)
         share = len(set(m.values)) / len(D)
         Du = D.loc[~D.index.isin(set(m.values))]
         in_kept = (Du['occurrenceID'].astype('string').isin(set(K['occurrenceID'].dropna().astype('string'))).fillna(False)
@@ -606,7 +684,7 @@ def deduplicate_titles(df, decisions):
         labels[tuple(mem)] = lab if used[lab] == 1 else f'{lab} [{mem[0]}]'
     sizes = pd.DataFrame([{'title': labels[tuple(mem)], 'copy': c, 'n': size[c]} for mem in members for c in mem],
                          columns=['title', 'copy', 'n'])
-    titles = choose_kept(sizes, titles_manual)
+    titles = choose_kept(sizes, titles_manual, noncommercial)
     kept_of = dict(zip(titles['datasetTitle'], titles['kept']))
     because_of = dict(zip(titles['datasetTitle'], titles['kept_because']))
 
@@ -624,20 +702,21 @@ def deduplicate_titles(df, decisions):
             K, D = df.loc[k_idx], df.loc[d_idx]
             m, method = matches.get((kept_copy, d_copy), (None, None))
             if m is None:   # the pair was matched the other way round, or is joined only through other copies
-                match, method = match_copies(K, D, fill_cols)
-                m = match.dropna()
-                method = method[m.index]
+                m, method = match_pair(kept_copy, d_copy)
             unmatched = d_idx[~d_idx.isin(set(m.values))]
             keep_these = d_copy in keep_unmatched
             gone_idx = d_idx[d_idx.isin(set(m.values))] if keep_these else d_idx
-            how = pd.Series(method.values, index=m.values).reindex(gone_idx)
+            how = pd.Series(method, index=m.values, dtype='object').reindex(gone_idx)
             links_out.append(pd.DataFrame({
                 'removed_row': gone_idx, 'kept_row': pd.Series(m.index, index=m.values).reindex(gone_idx).values,
                 'kept_copy': kept_copy, 'stage': 'copy of a dataset', 'matchedOn': how.values,
                 'confidence': [link_confidence(h if isinstance(h, str) else '') for h in how]}))
             Dm = D.loc[m.values]; Dm.index = m.index
             src, key = d_copy.split('|', 1)
-            has, n_cells, carried = fill_values(df, Dm, groups, f'{src} copy {key}')
+            if pair_key(kept_copy, d_copy) in totals:   # several records per kept record: nothing is filled
+                has, n_cells, carried = pd.Series(dtype=bool), 0, 0
+            else:
+                has, n_cells, carried = fill_values(df, Dm, groups, f'{src} copy {key}', noncommercial)
             remove.loc[gone_idx] = True     # every donor record (user decision 2026-12-12: drop, as before), except below
             remove_reason.loc[gone_idx] = f'copy of {kept_copy}'
             fills.append({'group': lab, 'kept': kept_copy, 'kept_because': because_of[lab], 'donor': d_copy,
@@ -736,9 +815,9 @@ def update_manual(path, log, titles, suggestions=None, previous=None):
         return False
 
     readme = pd.DataFrame({'sheet': ['pairs'] * len(MANUAL_COLUMNS) + ['titles'] * len(TITLE_COLUMNS)
-                                    + ['extra_pairs'] * len(EXTRA_COLUMNS) + ['unmatched'] * len(UNMATCHED_COLUMNS)
+                                    + ['extra_pairs'] * (len(EXTRA_COLUMNS) + 1) + ['unmatched'] * len(UNMATCHED_COLUMNS)
                                     + ['not_current'],
-                           'column': MANUAL_COLUMNS + TITLE_COLUMNS + EXTRA_COLUMNS + UNMATCHED_COLUMNS + [''], 'meaning': [
+                           'column': MANUAL_COLUMNS + TITLE_COLUMNS + EXTRA_COLUMNS + [EXTRA_MATCH] + UNMATCHED_COLUMNS + [''], 'meaning': [
         'Names the two copies share: the dataset title (from Datasets/datasets_GBIF_OBIS.xlsx) and/or the record-level '
         'datasetName (a sub-collection or project name some publishers give each record).',
         'Which name links the pair: dataset title, datasetName or both; curator = named in sheet extra_pairs. Pairs linked only by a datasetName and matching '
@@ -766,12 +845,13 @@ def update_manual(path, log, titles, suggestions=None, previous=None):
         'Group of copies (pairs that match >= 90 % or are decided "duplicate", joined): labelled with the dataset title of '
         'its largest copy.',
         'Its copies (sourceDatabase|datasetKey) with their records in the input of Deduplicate.',
-        'Copy the rule keeps: most records (tie: OBIS, GBIF, CRITTERBASE, OGSL).',
+        'Copy the rule keeps: most records (tie: OBIS, GBIF, CRITTERBASE, OGSL); a copy with a non-commercial licence only when no '
+        'other copy has a freer one.',
         'CURATOR: copy to keep instead of the rule (a copy as in column copies, without the record count, or just its '
         'sourceDatabase if the title has one copy from it). Empty = the rule. The other copies are filled into it.',
         'CURATOR: why that copy is kept (required when keep is filled; written into kept_because).',
         'Copy kept in this run.',
-        "Why it is kept: the rule (record counts) or the curator's choice with keep_why.",
+        "Why it is kept: the rule (record counts, freer licence) or the curator's choice with keep_why.",
         'Source chosen per title by the old method (Deduplicate/dataset_deduplication_manual.xlsx, retired '
         '2026-12-12; information only).',
         'CURATOR: free note.',
@@ -779,6 +859,9 @@ def update_manual(path, log, titles, suggestions=None, previous=None):
         'One copy (sourceDatabase|datasetKey). The pair is then matched and decided like the others (>= 90 % = duplicate).',
         'CURATOR: the other copy.',
         'CURATOR: why they are the same dataset (required).',
+        f'CURATOR, optional: "{STATION_TOTALS}" when one copy has a row per grab and the other one row per station (positions may be rounded, '
+        'days may differ): each record is matched with the record of the same taxon at the best-fitting station, several records can belong to one '
+        'kept record, and nothing is filled. Empty = matched record by record.',
         'Group of copies (as in sheet titles).',
         'A copy that is removed (sourceDatabase|datasetKey): its matched records are removed and fill the kept copy.',
         'The copy that is kept.',

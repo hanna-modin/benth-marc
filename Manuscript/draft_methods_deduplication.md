@@ -19,10 +19,14 @@ information, such as abundance, biomass and gear. Duplicates were removed in fou
 The first stage targeted copies of whole datasets. Two datasets were treated as candidate copies when they shared a dataset title or a
 record-level datasetName, or when they had been paired manually because they were published under different names (e.g. the OBIS and GBIF
 versions of the MAREANO data). Each candidate pair was matched record by record, by occurrenceID where both datasets used the same one and
-otherwise by taxon, date, position, depth and quantities. A pair was considered a copy when at least 90% of the records of the smaller dataset
+otherwise by taxon, date, position, depth and quantities. Where one copy had a row per grab and the other one row per station (six copies of
+the Barents and Pechora Seas data of Andrade et al. 2017, https://doi.org/10.1594/PANGAEA.877932), records were matched by taxon at the
+best-fitting station, and no values were filled. A pair was considered a copy when at least 90% of the records of the smaller dataset
 had a match in the larger one. Pairs below this threshold (32 in this version) were decided manually, except pairs that shared only a
 datasetName and matched less than 5%, which were treated as unrelated. Copies were then joined into groups (200). In each group the copy
-with the most records was kept, unless a curator chose another copy because it carried more information (two groups). Before the other copies
+with the most records was kept, unless a curator chose another copy because it carried more information (two groups). A copy under a
+non-commercial licence was kept only when no other copy had a freer licence; the same applied to stations and single records in the next
+stages. Values from datasets under a non-commercial licence were never filled into records under a freer licence. Before the other copies
 were removed (1,432,689 records), their values were used to fill empty fields of the matching kept records where the values agreed
 (131,013 records; column filledFromDuplicate).
 

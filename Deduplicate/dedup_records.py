@@ -29,7 +29,8 @@ Records without a counterpart stay in the data, and so do those that contradict 
 
 Records matched through several pairs form one group, never with two records of one dataset (records that the earlier
 stages removed count too), and never with two copies decided "not a duplicate". One record of the group is kept: that of
-the copy the curator names in `keep`, else of the copy with the most records. Its EMPTY values are filled from the others by
+the copy the curator names in `keep`, else of the copy with the most records; a copy with a non-commercial licence only when no other
+one in the group has a freer licence (user decision 2026-12-30, dataset_licenses.py). Its EMPTY values are filled from the others by
 the rules of the dataset stage (dedup_fill.fill_values), except the publisher's own text (verbatimDepth, verbatimDate), a
 depth of 0 m, a date of 1 January, and the identificationQualifier of a record with another accepted taxon. The removed records are added to the links (stage "same record").
 """
@@ -39,6 +40,7 @@ import numpy as np
 import pandas as pd
 
 import dedup_fill
+from dataset_licenses import prefer_free
 from dedup_stations import DEPTH_TOLERANCE_M, DEPTH_TOLERANCE_REL, NOT_FILLED, REL_TOLERANCE, _copy, _id
 
 STAGE = 'same record'
@@ -274,10 +276,10 @@ def _groups(edges, members, apart):
     return {x: find(x) for x in list(parent)}, np.array(used, dtype=bool)
 
 
-def remove_shared_records(df, links, source, manual, not_duplicates=()):
+def remove_shared_records(df, links, source, manual, not_duplicates=(), noncommercial=None):
     """df: records after the station stage (column record_row); links: their table of removed records; source: identifiers of
     the input of Deduplicate (index = record_row); manual: read_manual(); not_duplicates: more pairs (copy, copy) decided
-    "not a duplicate". Returns (records kept, all links, log with one row per pair, rows of manual whose copies have no
+    "not a duplicate"; noncommercial: dataset_licenses.noncommercial_copies(). Returns (records kept, all links, log with one row per pair, rows of manual whose copies have no
     records here)."""
     decided = manual[manual['decision'].eq('duplicate')]
     copy = _copy(df)
@@ -321,7 +323,7 @@ def remove_shared_records(df, links, source, manual, not_duplicates=()):
     if edges.empty:
         return df, links, log.assign(removed_a=0, removed_b=0)[LOG_COLUMNS], gone
 
-    # 3. the record that is kept: the curator's choice, else the copy with the most records
+    # 3. the record that is kept: the curator's choice, else the copy with the most records (no non-commercial one if there is a freer one)
     loses = {}
     for a, b, keep in zip(decided['copy_a'], decided['copy_b'], decided['keep']):
         if pd.notna(keep):
@@ -337,7 +339,7 @@ def remove_shared_records(df, links, source, manual, not_duplicates=()):
         free = [c for c in own if c not in beaten]
         if not free:
             raise ValueError('shared_records_manual.xlsx: the choices in keep contradict each other for ' + ', '.join(sorted(own)))
-        kept_for[own[min(free, key=order.get)]] = group
+        kept_for[own[prefer_free(sorted(free, key=order.get), noncommercial or {})]] = group
 
     # 4. links: a record that was not matched with the kept one itself gets the record in between in via
     neighbours = {}
@@ -378,7 +380,7 @@ def remove_shared_records(df, links, source, manual, not_duplicates=()):
         donor.loc[no_depth, ['minimumDepthInMeters', 'maximumDepthInMeters']] = np.nan
         donor.loc[donor['startDayOfYear'].eq(1).fillna(False), ['startMonthOfYear', 'startDayOfYear']] = pd.NA
         donor.loc[donor['acceptedAphiaID'].ne(kept.loc[donor.index, 'acceptedAphiaID']).fillna(True), 'identificationQualifier'] = pd.NA
-        dedup_fill.fill_values(kept, donor, fields, f"{c.replace('|', ' dataset ', 1)} (same record)")
+        dedup_fill.fill_values(kept, donor, fields, f"{c.replace('|', ' dataset ', 1)} (same record)", noncommercial)
     after = kept[columns].notna()
     changed = [c for c in columns if (after[c] & ~before[c]).any()] + ['flagged', 'flaggedComment', 'filledFromDuplicate']
     for c in changed:

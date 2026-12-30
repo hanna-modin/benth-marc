@@ -2773,3 +2773,33 @@ User: one version licensed CC BY-NC with all datasets, one licensed CC BY with o
   in another source or dataset, at least 1,740 of these CC BY or CC0 (1,598 CRITTERBASE, Kokorin et al. 2024), which would be lost; for 12,195 copies the licence is not in `Final/datasets.xlsx` (their datasets have no record left).
 - Suggested: records with an NC licence out before the deduplication, then steps 20-24 again into another folder. Open: the licence is worked out in step 24 only (`Final/record_rights.py`: stricter of record and dataset), so it is needed earlier, also
   for the datasets that the deduplication removes; Recovery (step 16) copies values between copies too (`CB_BIOMASS_FROM_COPY`): check their licences. One licence per Zenodo record: two records that link to each other.
+
+## Licences in the deduplication, DNV grabs (2026-12-30)
+
+User: "prefer the freer copy only over nc, choose the cc0 obis copy for the shell collection"; "also stop filling freer records with values from nc datasets"; "try to recover the DNV information".
+
+- Built: `Deduplicate/dataset_licenses.py` (NC yes / no / not known per dataset; source order: curator's licence, harvest metadata, manual sheet of the last run, DataCite cache for CRITTERBASE; also NC when more than half of a dataset's own
+  records say so). Copy, station and record stage keep the largest copy that is not NC; not known never replaces another; a curator's `keep` wins. `fill_values()` leaves out NC donors for freer records. The lookup agrees with the
+  licences of all 636 datasets in `Final/`. Not known: CRITTERBASE BOEM 2008, Brix et al 2019 Isopoda, Jivaluk & Vinckx 2016.
+- Three full runs of step 20 on scratch copies, input of 2026-12-28: old rule 2,667,382 records (NC 103,173, freer 2,564,209); freer copy preferred 2,667,290 (NC 100,663, freer 2,566,627). 2,510 NC records out, 2,418 freer in (Kokorin et al.
+  2024 1,590, OBIS 8ea620e9 713); NC records kept although a freer duplicate was removed 2,566 -> 0. 98 records lost, all of GBIF 86b50d88 (78 have a kept record nearby). All decisions in the manual files kept.
+- Cost of not filling from NC (same 2,667,290 records): 16,102 records lose 73,379 values. DNV 13,870 (gear, area, samplingEffort "0.1 m2"); Kokorin 1,590 (individualCount, coordinateUncertaintyInMeters 100; density stays); ACCES 8af48266 165
+  (individualCount; density and biomass stay in 159, 6 have no quantity left); 19 others 477 (414 only footprintWKT; 43 lose their depth).
+- DNV (GBIF bed78790, OBIS e2c4a839), step 16: `DATASET_GEAR` = van Veen grab, `DATASET_GRAB_AREA` = 0.1 m2 at stations (year + position) with two or more grab numbers. Source: the dataset's own description (doi 10.15468/q8qykg, CC BY): van Veen
+  grab, 0.5 m2 per station, approximately five grabs. 0.1 m2 is derived (3,293 of 3,551 stations have five numbers). Input of step 16: 791,040 of 799,612 GBIF records get the area; the other 8,572 are all "grab 1" of stations with one number,
+  probably pooled samples (OG-96). After the deduplication 723,925 of 732,497; of the 13,870 above 12,624 get it back.
+- Sample run 20:33: PASSED, 660,387 -> 660,384 records; 1,755 out (all NC), 1,752 in (none NC); no freer record filled from NC among 103,504 fills; new comments sorted into `gear; area` automatically. In the sample some DNV grabs 2-5 have
+  no area: the sample holds only part of their station.
+
+## Counts from densities, Renaud duplicates (2026-12-30)
+
+User: "couldn't we fill in the missing information from the critterbase copy? i prefer count + area over density"; "yes, build it and then check the other seven".
+
+- Renaud (CRITTERBASE, 10,786 records, 137 events) against its source table (Andrade et al. 2017, doi 10.1594/PANGAEA.877932; report https://epic.awi.de/id/eprint/45284/), sample by sample: 136 events linked, density x area whole in all and
+  equal to the source count in 10,714 of 10,715; area = grabs x 0.1 m2 except event 7544 (CB-23).
+- The three duplicates, station x taxon pairs in both / equal / only CRITTERBASE: Barents Sea (10 stations) 646 / 519 / 190; Pechora Sea (15) 1,026 / 937 / 74; Franz Josef Land (9) 742 / 738 / 189. Only in the OBIS/GBIF copies: 246 pairs, 1,878 animals: 212
+  in the source table but not in CRITTERBASE (mostly "indeterminata"), 20 another name for the same taxon, 14 not in the source table. An earlier count (1,128 pairs only in CRITTERBASE, 10,260 of 10,541 counts) merged two samples and is wrong.
+- Matching "station totals" (`match_station_totals()` in `Deduplicate/dedup_fill.py`): 8,280 of 8,771 donor records linked to the same taxon at the right event, all 34 stations to one event each; 491 without a counterpart. Pechora 82 %: decided `duplicate`.
+- The seven others (their sources publish densities only, so counts cannot be compared; the area is documented and every product is whole): Aurora 2,992 of 2,992 with a different area per image (from the publisher's own records); Rijpfjorden one 0.1 m2 grab per
+  sample, all 2,345 densities of the source table multiples of 10 (doi 10.5281/zenodo.13940409); HLY1601 all 400 values multiples of 8 (half of a 0.25 m2 box core); Beaufort 2010 / 2011 "The surface area sampled was 0.125 m2" (Nephin et al. 2014,
+  doi 10.1371/journal.pone.0101556); ANIMIDA III and Cold seep: `CB_SAMPLED_AREA`. Trawl records of ANIMIDA and Beaufort have no area and get no count.

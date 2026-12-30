@@ -11,7 +11,9 @@ area, the datasets' publications. Sources report the number of animals in differ
 as densities per area, or occasionally as percentages. BENTH-MARC keeps these apart. individualCount holds only whole
 animals counted in the sample. Densities are stored in a separate column (density, with densityUnit ind/m2 or ind/m3),
 converted to individuals per m2 or m3 where the reference area is known. areaSampled holds the area actually sampled and
-never the reference area of a density. Whether a dataset's values are counts or densities was decided per dataset, from
+never the reference area of a density. In eight datasets that publish only densities although whole samples were counted, the
+count was calculated as density multiplied by the area sampled; this was done only where the area is documented and every
+result was a whole number, and the density was kept. Whether a dataset's values are counts or densities was decided per dataset, from
 its publication where one was available (e.g. Deubel 2000; Feder et al. 2007; Sejr et al. 2010), and the decision is
 documented with its evidence in two review files. Biomass keeps the unit of the source, including the weight type
 where it is known (wet weight, dry weight or ash-free dry mass). A biomass of 0 was generally kept, because it probably denotes

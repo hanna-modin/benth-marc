@@ -23,12 +23,16 @@ data must NOT be added to a-b-b. The run below is committed (ad8c466).
 
 0. ONE RUN FROM STEP 6 is next (user starts or approves it). Every open point of the readiness check of 2026-12-28 is decided (user 2026-12-30) and entered in the files the steps read; nothing of it is in `Final/` yet.
    Evidence: archive, sections "Land rule and lakes", "Repeated events inside a dataset", "Density flags and open decisions", "Decisions entered". After the run: recount the numbers in the manuscript drafts.
-   - Before: the user commits and pushes (changed after 508149e: `Corrections/`, `All_data/merge_all.ipynb`, README, notes) and closes all xlsx files in Excel. Command: `python run_pipeline.py --from 6` (kernel and PATH: `CLAUDE.md`, Environment).
-   - Test: sample run of 2026-12-30 18:15 (steps 3-24, 16 min) with everything below PASSED and checked: 660,387 records; every record that went is removed by decision or listed as a duplicate.
+   - Before: the user commits and pushes (changed after f160914: `Deduplicate/`, `Recovery/recovery.ipynb`, `workflow.xlsx`, `SOURCE_ERRORS.md`, README, deduplication draft, notes) and closes all xlsx files in Excel. Command: `python run_pipeline.py --from 6` (kernel and PATH: `CLAUDE.md`, Environment).
+   - Test: sample run of 2026-12-30 20:33 (steps 3-24, 17 min) with everything below PASSED and checked: 660,384 records.
+   - Licence rules in step 20 and DNV gear/area in step 16 (both under "Decisions in force"; numbers: archive, "Licences in the deduplication, DNV grabs"). NEXT TO BUILD (user 2026-12-30, before the run): column
+     `filledFromDocumentation` ("<document>: columns", like `filledFromDuplicate`) for values or units taken from a dataset description or publication; flags keep only doubts, assumptions, corrections; DNV gear and area then unflagged.
+     Waiting for the user's marks in `Recovery/filled_from_documentation_review.xlsx` (empty = suggestion). OPEN: licence of OBIS c80e637a (OBIS NC, Zenodo CC BY).
    - Last corrections (user 2026-12-30), all in that sample run: OG-95 (decimal minutes read as seconds): the whole dataset is corrected by rule in step 9 (`apply_position_rules()` in `Corrections/record_corrections.py`, new sheet
      `position_rules` in its manual file; stations 5c and 5f have twelve single rows). OG-19 (c) and (d): depths of five stations and one longitude of OBIS ad96e7c9 / GBIF f2fefe8b, seventeen rows.
-     Added after the sample run, tested in memory only: the same errors in three records of OBIS c80e637a (seven rows). Check after the run that they are listed as duplicates (Ophiocten sericeum, stations 74-548, 74-550, 74-551).
-   - Check after the run: no record of a `remove` row left; records flagged `dead` (199 rows, copies included; one dead coral, OBIS 90f94cc0, goes by the land rule); mesh sizes 38 and 88.9; ARMS-MBON gone; pairs 37, 190, 354 joined; `Final/flag_comments_disappeared.csv`.
+     The same errors in three records of OBIS c80e637a (seven rows): check after the run that they are listed as duplicates (Ophiocten sericeum, stations 74-548, 74-550, 74-551).
+   - Check after the run: no record of a `remove` row left; records flagged `dead` (199 rows, copies included; one dead coral, OBIS 90f94cc0, goes by the land rule); mesh sizes 38 and 88.9; ARMS-MBON gone; pairs 37, 190, 354 joined; `Final/flag_comments_disappeared.csv`; no freer record filled from an NC dataset; OBIS 8ea620e9 kept for the
+     Philadelphia shells: 98 records exist only in its NC copy and go unless the user types `keep` in sheet `unmatched` of `Deduplicate/duplicate_pairs_manual.xlsx`.
    - TWO VERSIONS (user 2026-12-30), both on Zenodo: CC BY-NC with all datasets, and CC BY with only the datasets of a freer licence. NOT BUILT. Do not just filter the final file by `license` (archive, "Two licence versions"):
      suggested: take the NC records out BEFORE step 20 and run steps 20-24 a second time. Then: README (still version 1), "Data records" and "Data availability" in the manuscript, `CITATION.cff`, release checklist.
 1. User looks over `Final/flag_categories_manual.xlsx` (new category `dead` since 2026-12-30: dead coral, empty shells, possibly subfossil).
@@ -61,10 +65,15 @@ Dates and reasons: archive, "Moved from MIGRATION.md (2026-12-23)" and later ent
 - Medusae: Scyphozoa/Cubozoa recorded mainly as medusae removed, polyp names kept. Medusa-dominated hydrozoan genera by ORIGINAL
   name (`Filters/hydroid_names_manual.xlsx`, step 17): medusa removed from plankton-type datasets and trawls.
 - Absences removed with a log; biomass 0 is never an absence; colonial taxa with a zero in every record of a dataset kept; kept zeros flagged.
+- DNV grabs (GBIF bed78790, OBIS e2c4a839; user 2026-12-30: 0.1 m2 accepted, flags go to `filledFromDocumentation` when it is built): gear and 0.1 m2 per grab from the dataset's own description (step 16, flagged); stations with a single grab number get no area (OG-96).
 - Units: source biomass units kept; OBIS/GBIF copies win over CRITTERBASE for the unit; CRITTERBASE Gear-sheet area never used.
   CRITTERBASE quantities are written by step 6 (`CB/critterbase_quantities.py`, sheet `critterbase`; 2026-12-27), step 16 checks them.
   OBIS MoF rows without `level`: occurrence level with an occurrenceID, else event. areaSampled without unit kept, flagged (OG-69).
-- Deduplication: the largest copy is kept and filled from the others (`filledFromDuplicate`); pairs matching < 90 % decided; a
+- Counts from densities (user 2026-12-30: count + area preferred over density): `COUNT_FROM_DENSITY` in step 16: `individualCount` = density x `areaSampled` in eight datasets (CRITTERBASE Renaud, Rijpfjorden, ANIMIDA III, Cold seep, Beaufort 2010
+  and 2011, HLY1601; Aurora in OBIS and GBIF); every product must be whole, else the step stops; density kept, not flagged. OBIS 877a23ca, f7328e9a, b99832a1 and GBIF 0c245bb7, adb5e2ad, 92ad30f5 are duplicates of CRITTERBASE Renaud (kept):
+  sheet `extra_pairs`, new column `match` = "station totals" (a row per grab against a row per station; nothing is filled).
+- Deduplication: the largest copy is kept and filled from the others (`filledFromDuplicate`); a copy with a non-commercial (NC) licence only when none has a freer one, and freer records are never filled from
+  an NC dataset (user 2026-12-30, `Deduplicate/dataset_licenses.py`; CC0, CC BY and OGL count as equal); pairs matching < 90 % decided; a
   curator `keep` overrides. Stations: most records kept, paired one to one; contradicting and weakly supported undated stations
   stay until decided. Record stage (`Deduplicate/dedup_records.py`, 2026-12-27): only for pairs in its manual file.
   Event stage (`Deduplicate/dedup_events.py`, 2026-12-29): the same sample more than once inside one dataset, decided per dataset; one event stays. It runs LAST: OBIS and
@@ -131,6 +140,8 @@ User decides:
 - Undetected duplicate datasets (user 2026-12-27): the 92 high-confidence pairs, 37, 190 and the new 354 count as duplicates. The other 252 (medium
   first) are undecided in `Deduplicate/shared_records_manual.xlsx`, with evidence and examples; decide any time, then run from step 20 (the
   Methods draft names their number).
+- Renaud duplicates (decided, see "Decisions in force"): 246 station x taxon pairs (1,878 animals) are only in the removed OBIS/GBIF copies, 212 of them "indeterminata"-type names that CRITTERBASE lacks (CB-23). To keep them:
+  `keep` for that copy in sheet `unmatched` of `Deduplicate/duplicate_pairs_manual.xlsx` after the run. Suggested: leave them out.
 - Dataset metadata look-ups in `Final/datasets_metadata_manual.xlsx` (`MANUAL_LOOKUPS_2026-12-14.md`): licence conflicts first,
   then the 13 with only a paper's DOI and 5 CRITTERBASE user names.
 - MAREANO RP-sledge: `biomassType` stays empty until the publisher confirms wet weight (user asks IMR; SOURCE_ERRORS OG-46).

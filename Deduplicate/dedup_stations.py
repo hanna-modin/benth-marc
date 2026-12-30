@@ -7,6 +7,8 @@ accepted taxa but another dataset title. A missing year or day counts as equal t
 
 Which station of such a group is kept (mark_duplicates, KEEP_ORDER; column kept_because of stations.parquet and of the
 review file says why for every other station):
+0. not a station of a dataset with a NON-COMMERCIAL licence when another one has a freer licence (user decision 2026-12-30,
+   dataset_licenses.py); among the freer ones (or when there is none) the rules below decide;
 1. the station with the MOST RECORDS (user decision 2026-12-15; until then coverage came first, so a station with
    1 specimen could replace one with 12);
 2. on equal numbers, the station with the larger share of records with areaSampled, then volumeSampled_m3,
@@ -64,6 +66,7 @@ STATION_COLUMNS = ['dataset_a', 'dataset_b', 'latitude', 'longitude', 'year', 's
 # coverages are the % of the station's records with a value); on a full tie the dataset title that sorts first
 KEEP_ORDER = ['recordCount', 'areaSampled_coverage', 'volumeSampled_m3_coverage', 'trawlingDistance_m_coverage',
               'biomass_coverage', 'gear_coverage', 'depth_coverage', 'individualCount_coverage', 'density_coverage']
+FREER = 'freer licence: this station is non-commercial (or its licence is not known), the kept one is not'
 FULL_TIE = 'full tie (same number of records and shares): the dataset title that sorts first is kept'
 PAIR_COLUMNS = ['dataset_a', 'dataset_b', 'undated_one_taxon_stations', 'records', 'supported_stations',
                 'example_taxa', 'decision', 'note']
@@ -112,17 +115,27 @@ def _station_key(a, b, lat, lon, year, day):
 
 
 def mark_duplicates(stations, keys):
-    """stations (columns station_id, datasetTitle, KEEP_ORDER) + duplicate: False for the station kept among the stations
+    """stations (columns station_id, datasetTitle, KEEP_ORDER, noncommercial = True, False or missing (not known)) + duplicate: False for the station kept among the stations
     with the same keys, True for the others (the candidates); kept_because: on the candidates, why the kept station
     was preferred (see the module docstring)"""
     st = stations.copy()
     title = st['datasetTitle'].astype('string').fillna('<MISSING>').astype(str)
     order = st.assign(_title=title).sort_values(KEEP_ORDER + ['_title'], ascending=[False] * len(KEEP_ORDER) + [True])
-    kept_id = order.groupby(keys, sort=False, dropna=False)['station_id'].transform('first').reindex(st.index)
+    group = order.groupby(keys, sort=False, dropna=False).ngroup()
+    kept_id = order.groupby(group)['station_id'].transform('first').reindex(st.index)
+    # a non-commercial station does not win from a freer one
+    nc = order['noncommercial'].astype('boolean')
+    freer = order['station_id'].where(nc.eq(False).fillna(False)).groupby(group).transform('first')
+    won = nc.fillna(False).astype('float64').groupby(group).transform('first').eq(1)
+    switch = (won & freer.notna()).reindex(st.index)
+    kept_id = kept_id.mask(switch, freer.reindex(st.index)).astype('int64')
+    place = pd.Series(np.arange(len(order)), index=order['station_id'].to_numpy())
     st['duplicate'] = kept_id.ne(st['station_id'])
     dup = st[st['duplicate']]
     kept = st.set_index('station_id').loc[kept_id[st['duplicate']].to_numpy()]
     because = pd.Series(pd.NA, index=dup.index, dtype='object')
+    better = place.loc[dup['station_id'].to_numpy()].to_numpy() < place.loc[kept_id[st['duplicate']].to_numpy()].to_numpy()
+    because[better] = FREER
     n = dup['recordCount'].to_numpy()
     for c in KEEP_ORDER:
         a, b = kept[c].to_numpy(dtype='float64'), dup[c].to_numpy(dtype='float64')
@@ -245,7 +258,7 @@ def _link_records(R, K, confidence):
 NOT_FILLED = ['verbatimDepth', 'verbatimDate']
 
 
-def _fill_from_links(df, links):
+def _fill_from_links(df, links, noncommercial=None):
     """fills EMPTY values of the kept records from their linked removed records (links: removed_row -> kept_row, values of
     df['record_row']), by the rules of the dataset stage (dedup_fill.fill_values). A kept record with several removed
     records is filled from them one after the other. df is changed in place. Returns {column: cells filled}."""
@@ -259,15 +272,15 @@ def _fill_from_links(df, links):
         donor = df.loc[at.loc[r['removed_row'].astype('int64')].to_numpy()].copy()
         donor.index = at.loc[r['kept_row'].astype('int64')].to_numpy()
         for (src, key), d in donor.groupby([donor['sourceDatabase'].astype(str), donor['datasetKey'].astype(str)]):
-            dedup_fill.fill_values(df, d, groups, f'{src} dataset {key} (same station)')
+            dedup_fill.fill_values(df, d, groups, f'{src} dataset {key} (same station)', noncommercial)
     after = df[before.columns].notna()
     return {c: int(n) for c, n in (after & ~before).sum().items() if n}
 
 
-def remove_station_duplicates(df, stations, links, manual):
+def remove_station_duplicates(df, stations, links, manual, noncommercial=None):
     """df: records after the dataset stage, with column record_row (their row in the input of Deduplicate); stations: the
     notebook's station table (duplicate = candidate); links: dedup_fill's table of removed records; manual:
-    read_manual(). Returns (records kept, stations with the decision, all links, {sheet: rows for the review file})."""
+    read_manual(); noncommercial: dataset_licenses.noncommercial_copies(). Returns (records kept, stations with the decision, all links, {sheet: rows for the review file})."""
     df = df.copy()
     df['lat_round4'] = df['decimalLatitudeStart'].round(4)
     df['lon_round4'] = df['decimalLongitudeStart'].round(4)
@@ -358,7 +371,7 @@ def remove_station_duplicates(df, stations, links, manual):
     # empty values of the kept records are filled from their removed duplicates, as in the dataset stage (user decision
     # 2026-12-18; before, the station stage filled nothing: e.g. 199 densities, 70 counts, 498 depths were lost in the run
     # of 2026-12-18). A density next to a count is a fill (two column groups), not a contradiction.
-    filled = _fill_from_links(df, new)
+    filled = _fill_from_links(df, new, noncommercial)
     print('Station stage, values filled into kept records from their removed duplicates: '
           + (', '.join(f'{c} {n:,}' for c, n in filled.items()) if filled else 'none'))
     removed = df['record_row'].isin(set(new['removed_row']))
@@ -386,7 +399,7 @@ def add_duplicate_columns(kept, links, source):
     links['removed'] = _id(removed).to_numpy()
     # one duplicate per kept record and dataset; more only through the event stage (dedup_events.py: the dataset repeats itself)
     matched = links.dropna(subset=['kept_row'])
-    matched = matched[~matched['confidence'].str.contains('same event', regex=False, na=False)]
+    matched = matched[~matched['confidence'].str.contains('same event|part of the station total', regex=True, na=False)]
     per_dataset = pd.DataFrame({'kept_row': matched['kept_row'].to_numpy(),
                                 'copy': _copy(source.loc[matched['removed_row']]).to_numpy()})
     twice = per_dataset[per_dataset.duplicated()]
@@ -450,7 +463,8 @@ def update_manual(path, rows, manual):
                      'decide.'),
         ('stations', '', 'Same position, date and complete taxon list in two datasets, but values that differ.'),
         ('stations', 'records_removed', 'Records of that station (those with a counterpart are removed when the decision is "duplicate").'),
-        ('stations', 'kept_if_duplicate', 'Dataset whose station is kept when the decision is "duplicate". Which one: the '
+        ('stations', 'kept_if_duplicate', 'Dataset whose station is kept when the decision is "duplicate". Which one: not a '
+                                          'non-commercial one when another has a freer licence; then the '
                                           'station with the most records; on equal numbers the one with the larger share '
                                           'of records with areaSampled, then volumeSampled_m3, trawlingDistance_m, '
                                           'biomass, gear, depth, individualCount, density; on a full tie the dataset '
