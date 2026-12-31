@@ -32,7 +32,8 @@ stages removed count too), and never with two copies decided "not a duplicate". 
 the copy the curator names in `keep`, else of the copy with the most records; a copy with a non-commercial licence only when no other
 one in the group has a freer licence (user decision 2026-12-30, dataset_licenses.py). Its EMPTY values are filled from the others by
 the rules of the dataset stage (dedup_fill.fill_values), except the publisher's own text (verbatimDepth, verbatimDate), a
-depth of 0 m, a date of 1 January, and the identificationQualifier of a record with another accepted taxon. The removed records are added to the links (stage "same record").
+depth of 0 m, a date of 1 January, the identificationQualifier of a record with another accepted taxon, and the density and biomass of a
+whole station where the kept record is one of several samples there (STATION_QUANTITIES). The removed records are added to the links (stage "same record").
 """
 from pathlib import Path
 
@@ -60,6 +61,12 @@ EVIDENCE = [('same record: occurrence ID', 'occurrenceID'),
 CONFIDENCE = [c for c, _ in EVIDENCE]
 HARVEST = {'OBIS': (['OBIS/occurrences_west.parquet', 'OBIS/occurrences_east.parquet'], 'id', 'dataset_id'),
            'GBIF': (['GBIF/merged_GBIF.parquet'], 'gbifID', 'datasetKey')}
+# Copies whose density and biomass belong to a station (several samples together), not to one sample: {copy: evidence}. A kept record
+# whose own dataset has the same taxon more than once at the same place (4 decimals) and day is one of those samples and does not get them
+# (user decision 2026-12-31); where the taxon is there once, its count is the station's total and the values fit.
+STATION_QUANTITIES = {
+    'CRITTERBASE|Kokorin et al. 2024': 'one density per station and taxon: 756 of 949 are the count of GBIF dbd8a5e8 divided by 0.3 m2 (three grabs of 0.1 m2)',
+}
 LOG_COLUMNS = ['copy_a', 'title_a', 'records_a', 'copy_b', 'title_b', 'records_b', 'numbers_used', 'matched', *CONFIDENCE,
                'contradicting', 'not_joined', 'removed_a', 'removed_b']
 
@@ -372,6 +379,9 @@ def remove_shared_records(df, links, source, manual, not_duplicates=(), noncomme
     kept = df.loc[at.loc[new['kept_row'].unique()]].copy()
     before = kept[columns].notna()
     removed_copy = source_copy.loc[new['removed_row']].to_numpy()
+    place = pd.DataFrame({'copy': copy, 'taxon': df['acceptedAphiaID'], 'year': df['year'], 'day': df['startDayOfYear'],
+                          'lat': df['decimalLatitudeStart'].round(4), 'lon': df['decimalLongitudeStart'].round(4)})
+    station_columns = [c for g in ('density', 'biomass') for c in fields[g]]
     for c in sorted(set(removed_copy), key=order.get):
         t = new[removed_copy == c]
         donor = df.loc[at.loc[t['removed_row']].to_numpy()].copy()
@@ -380,9 +390,15 @@ def remove_shared_records(df, links, source, manual, not_duplicates=(), noncomme
         donor.loc[no_depth, ['minimumDepthInMeters', 'maximumDepthInMeters']] = np.nan
         donor.loc[donor['startDayOfYear'].eq(1).fillna(False), ['startMonthOfYear', 'startDayOfYear']] = pd.NA
         donor.loc[donor['acceptedAphiaID'].ne(kept.loc[donor.index, 'acceptedAphiaID']).fillna(True), 'identificationQualifier'] = pd.NA
+        if c in STATION_QUANTITIES:
+            own = place[place['copy'].isin(set(copy.loc[donor.index]))]
+            several = own.groupby(list(place.columns), dropna=False)['copy'].transform('size').loc[donor.index].gt(1)
+            for x in station_columns:
+                donor.loc[several, x] = np.nan if pd.api.types.is_float_dtype(donor[x]) else pd.NA
+            print(f'STATION_QUANTITIES: {c}: density and biomass of the station not copied to {int(several.sum()):,} of {len(donor):,} kept records')
         dedup_fill.fill_values(kept, donor, fields, f"{c.replace('|', ' dataset ', 1)} (same record)", noncommercial)
     after = kept[columns].notna()
-    changed = [c for c in columns if (after[c] & ~before[c]).any()] + ['flagged', 'flaggedComment', 'filledFromDuplicate']
+    changed = [c for c in columns if (after[c] & ~before[c]).any()] + ['flagged', 'flaggedComment', 'filledFromDuplicate', dedup_fill.DOCUMENTATION]
     for c in changed:
         df.loc[kept.index, c] = kept[c]
     filled = {k: int(v) for k, v in (after & ~before).sum().items() if v}

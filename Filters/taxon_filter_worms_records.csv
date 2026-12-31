@@ -1362,3 +1362,4 @@ key,scientificname,status,rank,valid_AphiaID,valid_name,phylum,class,order,famil
 174483,Anuropidae,accepted,Family,174483,Anuropidae,Arthropoda,Malacostraca,Isopoda,Anuropidae,,1,0,0,0,,2026-12-27
 137966,Enteroxenos,accepted,Genus,137966,Enteroxenos,Mollusca,Gastropoda,Littorinimorpha,Eulimidae,Enteroxenos,1,,,,,2026-12-27
 137967,Entocolax,accepted,Genus,137967,Entocolax,Mollusca,Gastropoda,Littorinimorpha,Eulimidae,Entocolax,1,,,,,2026-12-27
+234085,Gammarus lacustris,accepted,Species,234085,Gammarus lacustris,Arthropoda,Malacostraca,Amphipoda,Gammaridae,Gammarus,0,1,1,0,0,2026-12-30

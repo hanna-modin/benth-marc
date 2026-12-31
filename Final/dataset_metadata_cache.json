@@ -16591,13 +16591,23 @@
 }
 },
 "datacite:10.15468/qcndhj": {
-"fetched": "2026-12-11",
+"fetched": "2026-12-30",
 "value": {
 "abstract": "El recurso corresponde a una base de datos de ejemplares\npertenecientes a la Clase Polyplacophora, que forman parten de la Colección del\nPhylum Mollusca del Museo de Zoología de la Universidad de Concepción. El conjunto\nde datos incluye un total de 140 ejemplares, cada uno con un número de catálogo\núnico (MZUC-UCCC) asociado. Los ejemplares se encuentran preservados tanto en\nmedio húmedo (en etanol al 75%), como en seco, almacenados en frascos y envases\nsellados. Del total, 131 ejemplares fueron colectados en Chile,\ndesde Arica hasta Magallanes. Los ejemplares restantes provienen de otros\npaíses, tales como Argentina, Ecuador, Estados Unidos y Noruega. Las colectas se llevaron a cabo entre 1954 y\n2022, por diversos investigadores, destacándose entre ellos J. Stuardo, C.\nAldea, A. Gallardo, I. Moyano y T. Cekalovic. Actualmente, esta parte de la\ncolección de moluscos no cuenta con material tipo. Cada ejemplar fue ingresado en una base de datos interna\ndel Museo de Zoología y posteriormente fueron estandarizados en formato Darwin\nCore (DwC). La información registrada incluye localidad de colecta y\ncoordenadas geográficas, protocolo de muestreo, fecha de colecta, nombre del\ncolector, identificador, número de individuos e identificación taxonómica con\nsu posición sistemática respectiva. Se verificó la información taxonómica de\ncada ejemplar mediante la herramienta “Taxon Match” del World Register of\nMarine Species (WoRMS).\nLa colección cuenta con una validación de la información\ngeográfica, asegurando que cada ejemplar esté asociado a coordenadas de latitud\ny longitud verificables. Finalmente, el conjunto de datos fue validado mediante\nel validador de datos del Global Biodiversity Information Facility (GBIF) para\nsu posterior publicación.",
+"creators": [
+{
+"affiliation": [
+"Museo de Zoología de la Universidad de Concepción"
+],
+"name": "Molina, Jeremías Norambuena",
+"type": "Personal"
+}
+],
 "issued": "2025",
 "publicationYear": 2025,
 "publisher": "Museo de Zoología de la Universidad de Concepción (MZUC-UCCC)",
 "related": [],
+"related_all": [],
 "rights": [
 {
 "id": "cc-by-4.0",
@@ -34577,6 +34587,53 @@
 "doi": "10.15468/iaaimu",
 "publisher": "Conservation of Arctic Flora and Fauna",
 "title": "Macrozoobenthos composition, abundance and biomass in the Arctic Ocean along a transect between Svalbard and the Makarov Basin 1991",
+"type": "Dataset"
+}
+]
+},
+"dctitle:Malacology Collection at the Academy of Natural Sciences of Philadelphia": {
+"fetched": "2026-12-30",
+"value": [
+{
+"doi": "10.15468/xp1dhx",
+"publisher": "Academy of Natural Sciences",
+"title": "Malacology Collection at the Academy of Natural Sciences of Philadelphia",
+"type": "Dataset"
+},
+{
+"doi": "10.5281/zenodo.25429129",
+"publisher": "Zenodo",
+"title": "Linked collectors and determiners for: Malacology Collection at the Academy of Natural Sciences of Philadelphia.",
+"type": "Dataset"
+},
+{
+"doi": "10.5281/zenodo.10586596",
+"publisher": "Zenodo",
+"title": "Linked collectors and determiners for: Malacology Collection at the Academy of Natural Sciences of Philadelphia.",
+"type": "Dataset"
+},
+{
+"doi": "10.5281/zenodo.23780149",
+"publisher": "Zenodo",
+"title": "Linked collectors and determiners for: Malacology Collection at the Academy of Natural Sciences of Philadelphia.",
+"type": "Dataset"
+},
+{
+"doi": "10.5281/zenodo.22780832",
+"publisher": "Zenodo",
+"title": "Linked collectors and determiners for: Malacology Collection at the Academy of Natural Sciences of Philadelphia.",
+"type": "Dataset"
+},
+{
+"doi": "10.5281/zenodo.18688660",
+"publisher": "Zenodo",
+"title": "Linked collectors and determiners for: Malacology Collection at the Academy of Natural Sciences of Philadelphia.",
+"type": "Dataset"
+},
+{
+"doi": "10.5281/zenodo.18119779",
+"publisher": "Zenodo",
+"title": "Linked collectors and determiners for: Malacology Collection at the Academy of Natural Sciences of Philadelphia.",
 "type": "Dataset"
 }
 ]
@@ -62046,6 +62103,30 @@
 "published": "2025-09-17T09:34:03.000Z",
 "title": "Distribution of deep-sea sponges in the North Atlantic - Data from the SponGES project",
 "url": "https://ipt.vliz.be/eurobis/resource?r=distribution_of_deep-sea_sponges_in_the_north_atlantic"
+}
+},
+"obis:8ea620e9-37d5-4ff6-9a02-0bc94356c2d5": {
+"fetched": "2026-12-30",
+"value": {
+"abstract": "<p>This database contains records related to about 500,000 lots maintained in the malacology department. at the Academy of Natural Sciences of Philadephia. These records are derived from\r\n\r\ndetailed computer records for material entering the collection since 1976, and\r\nrecords digitized from the handwritten catalogues, which were started in 1889.\r\nan inventory started in 2011 that has recorded the current placement in the collection of more than 412,000 lots, and\r\nimages of specimens and labels, particularly for type lots.\r\n\r\n\r\nThis material is based upon work supported in part by the National Science Foundation under grant numbers DEB-9249109, DEB-9408267, DEB-9616621, DBI-9728996, DBI-1203605, DBI-1902328, and DBI 2001570. Any opinions, findings, conclusions or recommendations presented in this material are only those of the grantees and do not necessarily reflect the views of the National Science Foundation.\r\n</p>",
+"citation": null,
+"citation_id": null,
+"creators": [
+{
+"given": null,
+"organization": "InvertEBase",
+"surname": null
+}
+],
+"gbif_uuid": "86b50d88-f762-11e1-a439-00145eb45e9a",
+"id": "8ea620e9-37d5-4ff6-9a02-0bc94356c2d5",
+"institutes": [],
+"intellectualrights": "To the extent possible under law, the publisher has waived all rights to these data and has dedicated them to the ",
+"license": null,
+"owners": [],
+"published": "2026-12-29T10:09:38.000Z",
+"title": "Malacology Collection at the Academy of Natural Sciences of Philadelphia",
+"url": "https://invertebase.org/portal/content/dwca/ANSP-MAL_DwC-A.zip"
 }
 },
 "obis:8f42ddbc-464d-4b3e-9918-1abc86f56587": {

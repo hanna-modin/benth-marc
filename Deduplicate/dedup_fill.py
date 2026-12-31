@@ -40,12 +40,16 @@ title (Deduplicate/dataset_deduplication_manual.xlsx, no longer read). User deci
 DOI, citation, license, identifiers and taxonomy are never filled: they stay with the kept record.
 """
 import itertools
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 from dataset_licenses import prefer_free
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+from documentation_entries import COLUMN as DOCUMENTATION, add_entries, entries_for
 
 MIN_MATCH_SHARE = 0.9
 NAME_ONLY_MIN_SHARE = 0.05   # pairs linked only by a record datasetName and matching less: not a duplicate, no decision
@@ -490,7 +494,8 @@ def fill_groups(columns):
 def fill_values(df, donor, groups, label, noncommercial=None):
     """Fills EMPTY values of the kept records df.loc[donor.index] from donor (one donor record per kept record, same
     index), per column group, only where the kept record's filled members of the group agree with the donor; donor
-    flaggedComment parts about a filled group (TOPIC_WORDS) are appended and the record flagged; filledFromDuplicate gets
+    flaggedComment parts about a filled group (TOPIC_WORDS) are appended and the record flagged; the donor's filledFromDocumentation entries
+    about the filled columns are copied (since 2026-12-30); filledFromDuplicate gets
     "<label>: <columns>". df is changed in place. Used by all stages (dedup_stations.py since 2026-12-18).
     noncommercial (dataset_licenses.noncommercial_copies()): a kept record that is not non-commercial itself takes nothing from a
     non-commercial donor (user decision 2026-12-30).
@@ -534,6 +539,13 @@ def fill_values(df, donor, groups, label, noncommercial=None):
     note = f'{label}: ' + filled_note[has].str.lstrip(', ')
     old = df.loc[note.index, 'filledFromDuplicate']
     df.loc[note.index, 'filledFromDuplicate'] = np.where(old.isna(), note, old.astype(str) + ' | ' + note)
+    if DOCUMENTATION in donor.columns:   # a filled value that the donor has from a document: its entry goes along
+        told = has & donor[DOCUMENTATION].notna()
+        pairs = pd.DataFrame({'text': donor.loc[told, DOCUMENTATION].astype(str), 'columns': filled_note[told]})
+        known = {(a, b): entries_for(a, b.lstrip(', ').split(', ')) for a, b in pairs.drop_duplicates().itertuples(index=False)}
+        entry = pd.Series([known[k] for k in zip(pairs['text'], pairs['columns'])], index=pairs.index, dtype='string').dropna()
+        if len(entry):
+            df.loc[entry.index, DOCUMENTATION] = add_entries(df.loc[entry.index, DOCUMENTATION], entry)
     return has, n_cells, carried
 
 
@@ -553,6 +565,8 @@ def deduplicate_titles(df, decisions, noncommercial=None):
     df = df.copy()
     if 'filledFromDuplicate' not in df.columns:
         df['filledFromDuplicate'] = pd.Series(pd.NA, index=df.index, dtype='string')
+    if DOCUMENTATION not in df.columns:
+        df[DOCUMENTATION] = pd.Series(pd.NA, index=df.index, dtype='string')
     cleaned = {}
     for c in fill_cols:  # empty text / -999 = missing (as the merge does); spaces at the ends removed; counted per column
         if pd.api.types.is_numeric_dtype(df[c]):

@@ -255,6 +255,13 @@ CB-23. **Benthos Barents and Pechora Seas Renaud: one area, two dates and one ev
 - BENTH-MARC: values kept as in CRITTERBASE.
 - Status: not reported (to CRITTERBASE / AWI and Akvaplan-niva).
 
+CB-24. **Occurrences of megabenthic organisms ... 1800 to 2004 (Benthos ArcOD Sirenko (c), PANGAEA.964113): gear "trawl" also for grab and dredge samples** (found 2026-12-31).
+- Records: 10,993 of the 11,091 in BENTH-MARC have a trawl as gear (10,911 "trawl", 80 "Agassiz trawl", 2 "bottom trawl"), 98 a giant box corer.
+- Evidence: records matched one to one (taxon, position, day, depth) with the collection catalogue of the same institute (GBIF 98333cb6-6c15-4add-aa0e-b322bf1500ba, doi 10.15468/ej3i4f): the gear group is the same in 1,394 of
+  1,876 (74 %); 212 are dredge ("драга") and 112 grab ("дночерпатель") in the catalogue. The sister dataset Sirenko (a) (PANGAEA.964361) has several gears and agrees with the catalogue in 1,180 of 1,237 (95 %); (c) against (a): 1,532 of 1,950.
+- BENTH-MARC (user 2026-12-31): the gear stays, but records with "trawl" from this dataset are flagged as uncertain (step 17, `UNCERTAIN_GEAR_BY_DATASET`); where the catalogue or Sirenko (a) has the same record, theirs is kept (step 20).
+- Status: not reported (to CRITTERBASE / AWI and the Zoological Institute, St Petersburg).
+
 ## PANGAEA
 
 PG-1. **PANGAEA.890149 / 890150 (Vedenin et al. 2018, macrobenthos, three expeditions to the Central Arctic):
@@ -468,7 +475,8 @@ OG-16. **Licence conflicts between a dataset's own statements (found 2026-12-11,
 - Colección de la clase Polyplacophora, Universidad de Concepción (OBIS 971187c0-27de-47a2-a8c1-4d284d3f077d): licence
   field CC-BY-NC-4.0, rights statement CC-BY-4.0.
 - Global benthic biogeographical regions ... ophiuroids (OBIS c80e637a-8cf3-484a-b6b0-587b1a7893e9, doi
-  10.5281/zenodo.7656699): rights statement CC-BY-NC-4.0, DataCite/Zenodo CC-BY-4.0.
+  10.5281/zenodo.7656699): rights statement CC-BY-NC-4.0, DataCite/Zenodo CC-BY-4.0. The Zenodo record (2023-02-20) holds the same table ("Lissette records.csv", 95,559 records; 9,336 of the 9,344 harvested ones found in it, 2026-12-31).
+  User decision 2026-12-31: CC-BY-4.0.
 - Fraser hydroid names (GBIF 939f52d6-d58b-4a22-8aec-dd5c6a591067, doi 10.15468/nbllq7) and Oswaldella (GBIF
   1de8cca0-cd2f-4a31-aaf5-fac570f8cee5, doi 10.15468/kjxws5): GBIF CC0-1.0, DataCite CC-BY-4.0.
 - TUNU 2015 & 2017 (Zenodo 10.5281/zenodo.10716116, CRITTERBASE): DataCite lists CC-BY-4.0 and CC-BY-SA-4.0, the
@@ -1593,7 +1601,7 @@ e2c4a839-89b5-484f-a63c-df89c2f9f974): some samples are probably several grabs p
   b92ae968-1714-401e-aff5-f08a7ded369b) with "SampleSize=0.1 m²". If the samples are pooled, that area is too small there too.
 - Missing: gear and area are not given per record, only in the dataset's description (GBIF API, 2026-12-30): "Biology samples are taken with a van Veen grab and from a
   surface area of 0.5 m^2 ... Approximately five grabs are made at each station".
-- BENTH-MARC: from the next run on (step 16) all records get the gear, and records of stations with two or more grab numbers 0.1 m2 per grab, both flagged; the 131 events get no area.
+- BENTH-MARC: since the run of 2026-12-30 (step 16) all records get the gear, and records of stations with two or more grab numbers 0.1 m2 per grab (named in column `filledFromDocumentation`, not flagged); the 131 events get no area.
 - Status: not reported (to DNV / the GBIF dataset contacts).
 
 OG-97. **Benthic Fauna in the Barents Sea (OBIS 877a23ca-4950-4237-a405-be49217cfc94, GBIF 0c245bb7-5de8-4abe-89c5-de60aa764ec4) and Benthic fauna around Franz Josef Land
@@ -1610,6 +1618,47 @@ OG-98. **Benthic fauna in the Pechora Sea (OBIS f7328e9a-79f6-40e1-8805-530c1e61
   Densities from count / 0.1 m2 are therefore about five times too high.
 - BENTH-MARC: from the next run on removed as a duplicate of CRITTERBASE "Benthos Barents and Pechora Seas Renaud", which has the right area (user 2026-12-30; GBIF copy adb5e2ad-e660-4143-ac81-688dfd7221f6 too).
 - Status: not reported (to VLIZ/EurOBIS and Akvaplan-niva).
+
+OG-99. **Global Kelp Timeseries from NCEAS/KEEN Working Group (OBIS 9656db40-e4f9-4d8f-9023-38c7782efd9c): a kelp published as the snail genus *Thala*** (found 2026-12-30).
+- Records: 16,422, every record of this dataset in BENTH-MARC (Aleutian Islands and neighbouring LMEs), also in version 1 on Zenodo. `scientificName` Thala, AphiaID 205783
+  (Gastropoda, Costellariidae); the publisher's own name (`originalScientificName`) is "thal".
+- Error: "thal" is a code for a kelp, very probably *Thalassiophyllum* (*T. clathrus* is a kelp of the Aleutians; the full name is not given in the dataset), matched to an animal genus with a similar name.
+- Evidence: the dataset is about kelp only (its abstract: "structure of reef-based kelp dominated communities"). OBIS checklist of the dataset (api.obis.org, 2026-12-30): 43 names, 39 of them kelps; the other four are
+  wrong matches of short codes: Thala ("thal"), Pleurophomopsis, a fungus ("Pleuroph", kelp *Pleurophycus*), Costa and Macroarthrus, Arthropoda (probably *Costaria* and *Macrocystis*). No other dataset in BENTH-MARC has the genus Thala.
+- Also: `organismQuantity` is "NA" in all 16,422 records and `occurrenceStatus` "present"; the same kelps are listed for every quadrat, so "present" may only mean "looked for" (to check).
+- BENTH-MARC: dataset removed from the next run on (user 2026-12-31). Costa and Macroarthrus are not in the data.
+- Status: not reported (to the dataset contact and the OBIS node).
+
+OG-100. **Atlantic Reference Centre Museum of Canadian Atlantic Organisms - Invertebrates and Fishes Data (OBIS ce1d93f3-8b0f-4ee7-9a4d-0393a6ec7fea): snailfish published as an amphipod** (found 2026-12-30).
+- Records: 36 with the name "Liparis" and `scientificNameID` 503293 = *Liparis* Bosc, 1801, an unaccepted homonym of the fish genus (valid name *Caprella*). The right id is 126160, *Liparis* Scopoli, 1777 (Teleostei).
+- Evidence: WoRMS REST API, 2026-12-30 (503293: "Homonym of Liparis Scopoli, 1777 (Pisces)"); the dataset's 34 other *Liparis* records, all with a species name, are fishes; 1,695 of its 2,538 harvested records are Teleostei.
+- BENTH-MARC: removed, with the 36 copies in GBIF 83a517aa-f762-11e1-a439-00145eb45e9a (user 2026-12-31, `Corrections/record_removals_manual.xlsx`).
+- Status: not reported.
+
+OG-101. **Four small name matches that change the animal group** (found 2026-12-30, to check). One-word names for which WoRMS has an accepted taxon of the same name in another group (all 338 such names of the final file were compared with the WoRMS REST API):
+- "Alcyonidium" read by GBIF as *Alcyonium* (Octocorallia) in Arctic Ocean Diversity (GBIF 84b72ee4-f762-11e1-a439-00145eb45e9a, 17 records); *Alcyonidium* Lamouroux, 1813 (AphiaID 110993) is an accepted bryozoan.
+- One record each: "Harpacticoida" as Annelida (GBIF d08d1487-0429-4912-89b8-75ffe764ffd9), "Spio" as *Delavalia*, a copepod (GBIF 97c87ac4), "Colus" as Echinodermata (GBIF 8ac5c750).
+- BENTH-MARC: unchanged. Status: to check (whether the name or the id is wrong), not reported.
+
+OG-102. **ICES Vulnerable Marine Ecosystems (GBIF 5a6d2961-83d6-4f8d-a743-d44355607030, OBIS e5389590-6d7e-4752-b84b-faa2a411db87): all dates lost** (found 2026-12-30).
+- Records: 13,053 harvested, none with a date; 12,637 undated records in the final file of 2026-12-28. GBIF, 2026-12-30: 59,504 of the dataset's 59,505 records have the issue RECORDED_DATE_INVALID.
+- Error: `eventDate` is "00:00.0" in the publisher's text (`verbatim.txt` of our download: all 13,053), the form in which Excel shows a date-time as minutes and seconds. The OBIS copy has no date at all.
+- BENTH-MARC: the records stay without a date. The dates exist at the publisher (the ICES VME database): ask for them.
+- Status: not reported (to ICES).
+
+OG-103. **Monitoring Invertebrate Collection of Russia's Arctic Seas (GBIF dbd8a5e8-88d3-45e5-94cb-cb87f9a49ced): dates written day-month-year ("08-07-2020"), which GBIF could not read** (found 2026-12-30).
+- Records: 10,611 of the harvest of 2026-12-18 without a date (years 2015-2024): all those whose day is 12 or less, so that day and month could be exchanged. GBIF reads the others.
+- Evidence: `verbatim.txt` of our download: 18,669 of the dataset's dates in this form have a first number above 12, none a second one. ISO 8601 (2020-07-08) would avoid it.
+- BENTH-MARC: step 14 reads the publisher's text since 2026-12-31 (user), day first.
+- Status: GBIF reads them since 2026-12-21 (seen 2026-12-30); not reported.
+
+OG-104. **Global benthic biogeographical regions ... ophiuroids (OBIS c80e637a-8cf3-484a-b6b0-587b1a7893e9, doi 10.5281/zenodo.7656699): densities given as numbers of individuals for some surveys** (found 2026-12-31).
+- Records: `organismQuantityType` is "individuals" everywhere, but for three groups of surveys (named in `occurrenceRemarks`) the value is the density of the source: PS25 ARK-IX/2 and PS26 ARK-IX/3, "ROV images" (45 counts); Beaufort,
+  "Petterson grab", "Wildco Peterson grab", "Wildco Ponar grab" 1971-75 (16); Chukchi, "Van Veen Grab 0.1 m2" 1986-87 (43). Also one of PS19 ARK VIII/3 "Box core". The other surveys with a partner to compare (BIOICE, Albatross, PS07, Beaufort 2008, Vityaz, ...) are counts.
+- Evidence: 60 of these records are matched with the same record in the dataset of the survey, and all 60 equal its density and not density x area: Megabenthos-Epibenthos Greenland (OBIS 47bfdc62, 45: e.g. 757 for 756.7), Southern Beaufort Sea 1971-75 (OBIS ad96e7c9,
+  CRITTERBASE Archambault Cusson, 11: e.g. 52 for 52.5 ind/m2 in 0.27 m2), Chukchi Sea 1986 (OBIS 3dbbeff2, 3: e.g. 18 for 18 ind/m2 in 0.1 m2), PS19 (1).
+- BENTH-MARC: still in `individualCount` (104 records of the final file of 2026-12-31, 59 of them compared); 14 of them have a count, an area and a density that contradict each other. Suggested: move to density (`RELEASE.md`, question 13).
+- Status: not reported.
 
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 

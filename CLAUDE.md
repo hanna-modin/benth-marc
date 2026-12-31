@@ -1,7 +1,7 @@
 # arctic-benthic-biodiversity (a-b-b): BENTH-MARC
 
 Builds BENTH-MARC: one parquet file of georeferenced zoobenthic occurrence records in the Arctic LMEs
-(`Final/merged_all_final.parquet`, 2,812,548 records in the last run) plus a dataset table, from OBIS, GBIF,
+(`Final/merged_all_final.parquet`, 2,604,997 records in the run of 2026-12-31; version 1 on Zenodo: 2,812,548) plus a dataset table, from OBIS, GBIF,
 CRITTERBASE and OGSL. Published on Zenodo (https://doi.org/10.5281/zenodo.20782806); data paper in `Manuscript/`.
 The sibling repo `C:\Users\hamod4691\Code\arctic-benthic-hotspots` (a-b-h) copies this file, adds two Greenland
 datasets (AU, GINR), cleans it again and analyses hotspots. Its `CLAUDE.md` describes that pipeline;
@@ -61,8 +61,9 @@ environment, isExtinct, parasitism; removes nothing; stops on undecided rows of 
 2026-12-10, ported from a-b-h: fills year/day/month, dateSource → `Date/merged_all_dated.parquet`) → `GEBCO/gebco_download.py` (since 2026-12-13: GEBCO grid of the study area, 49-90 N,
 via OPeNDAP from CEDA when missing or of another release (`GEBCO_YEAR` in the script); before Recovery, which reads it) →
 `Recovery/recovery.ipynb` (reads `Date/merged_all_dated.parquet` → `Recovery/merged_recovered.parquet`; replaced
-`MoF/mof.ipynb`, now marked retired) → `Gear/gear.ipynb` (since 2026-12-10 right after Recovery: gearCategory,
-uncertain-category flags, gear removals from `Gear/gear_categories_manual.xlsx`; since 2026-12-18 also the low-resolution + medusa
+`MoF/mof.ipynb`, now marked retired; since 2026-12-30 `COUNT_FROM_DENSITY` = counts from density x area where every product is whole; since 2026-12-31 `STANDARD_TOW` = trawl catches published per standard tow -> per m2; column
+`filledFromDocumentation` (`documentation_entries.py`, also used by steps 14 and 20) = "<document>: <columns>" for values taken from a dataset description or publication: not flagged) → `Gear/gear.ipynb` (since 2026-12-10 right after Recovery: gearCategory,
+uncertain-category flags, gear removals from `Gear/gear_categories_manual.xlsx`; gear doubtful in one dataset only: `UNCERTAIN_GEAR_BY_DATASET`; since 2026-12-18 also the low-resolution + medusa
 filters (`Filters/low_resolution_manual.xlsx`, `Filters/medusa_manual.xlsx`, original name first: `Filters/hydroid_names_manual.xlsx`;
 the reviews read `Gear/gear_review_input.parquet` with this run's gear) → `Gear/merged_all_gear.parquet`) →
 `Filters/absences.ipynb` (→ `Filters/merged_all_no_absences.parquet`) → `Spatial_checks/spatial_checks.ipynb` (since 2026-12-27 its own step: GBIF records whose country does not
@@ -73,7 +74,7 @@ positions: > 2 km inland in both GEBCO and GSHHG = on land, exceptions `inland_p
 2026-12-12: copies of one dataset (since 2026-12-13 found by a shared dataset title OR record-level `datasetName`, a new
 column written by OBIS.ipynb/GBIF.ipynb; OBIS datasetTitle = the dataset list's title): matched per pair, joined into
 groups, largest kept (since 2026-12-30 a non-commercial copy only when none has a freer licence: `Deduplicate/dataset_licenses.py`) and filled from the others (freer records never from a non-commercial dataset), `filledFromDuplicate`, `Deduplicate/dedup_fill.py`;
-pairs matching < 90 % decided (keyed by the two copies; name-only pairs < 5 % = not a duplicate) in `Deduplicate/duplicate_pairs_manual.xlsx` (`copy_pairs_manual.xlsx` until 2026-12-22) (sheet `titles`: curator `keep` + `keep_why` overrides the largest copy, `kept_because`; sheet `extra_pairs`, since 2026-12-15: copies whose names differ, e.g. MAREANO OBIS/GBIF); then the station taxon-list stage (`Deduplicate/dedup_stations.py`, since 2026-12-15: station with the most records kept, records paired one to one, contradicting and weakly supported undated stations are kept until decided in `Deduplicate/station_duplicates_manual.xlsx`); then the record stage (`Deduplicate/dedup_records.py`, since 2026-12-27: single records shared by datasets with different titles, only for pairs decided `duplicate` in `Deduplicate/shared_records_manual.xlsx`; does not find pairs itself); last the event stage (`Deduplicate/dedup_events.py`, since 2026-12-29): the same sample more than once INSIDE one dataset, decided per dataset in `Deduplicate/repeated_events_manual.xlsx` (stops on new ones); removed records are listed in column `duplicateRecords`, `Final/duplicates.parquet` and, per dataset, `duplicateDatasets` (`Final/duplicates.py`)) →
+pairs matching < 90 % decided (keyed by the two copies; name-only pairs < 5 % = not a duplicate) in `Deduplicate/duplicate_pairs_manual.xlsx` (`copy_pairs_manual.xlsx` until 2026-12-22) (sheet `titles`: curator `keep` + `keep_why` overrides the largest copy, `kept_because`; sheet `extra_pairs`, since 2026-12-15: copies whose names differ, e.g. MAREANO OBIS/GBIF; its column `match` = "station totals" (2026-12-30): a row per grab against a row per station); then the station taxon-list stage (`Deduplicate/dedup_stations.py`, since 2026-12-15: station with the most records kept, records paired one to one, contradicting and weakly supported undated stations are kept until decided in `Deduplicate/station_duplicates_manual.xlsx`); then the record stage (`Deduplicate/dedup_records.py`, since 2026-12-27: single records shared by datasets with different titles, only for pairs decided `duplicate` in `Deduplicate/shared_records_manual.xlsx`; does not find pairs itself; station densities are not copied to single grabs: `STATION_QUANTITIES`); last the event stage (`Deduplicate/dedup_events.py`, since 2026-12-29): the same sample more than once INSIDE one dataset, decided per dataset in `Deduplicate/repeated_events_manual.xlsx` (stops on new ones); removed records are listed in column `duplicateRecords`, `Final/duplicates.parquet` and, per dataset, `duplicateDatasets` (`Final/duplicates.py`)) →
 `LME_boundaries_2014/lme.ipynb` → `GEBCO/GEBCO.ipynb` (gebcoDepth from that grid; since 2026-12-13 OVERWRITES gebcoDepth;
 the two GEBCO steps replaced `GEBCO/GEBCO_prep.ipynb`) → `Geo/geo.ipynb` → `Final/final.ipynb` (since 2026-12-23 also `flagCategories`:
 `Final/flag_categories.py`, patterns in `Final/flag_categories_manual.xlsx`, stops on a new comment its words do not settle; warns on comments that records had in its last run and have no more:
@@ -86,7 +87,9 @@ after-harvest checks, taxonomy suggestions) is in `HARVEST.md`. Read it before w
 
 ## Shared notes with a-b-h
 
-The migration of a-b-h's clean-up into BENTH-MARC (plan, decisions, done, next, pitfalls) and the
+What remains before the release of version 2, and the open questions for the user: `RELEASE.md` (not loaded here: read it before release work; keep it current).
+
+The migration of a-b-h's clean-up into BENTH-MARC (state, decisions, pitfalls) and the
 conventions both repos share:
 
 @MIGRATION.md

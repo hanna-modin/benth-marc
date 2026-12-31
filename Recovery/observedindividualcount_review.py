@@ -9,11 +9,13 @@ Sheets:
   and a suggestion. The user fills `decision`:
     count        the number of individuals in the sample
     density      a density; fill `referenceArea` and `referenceUnit` (m2 or cm2), and `reference` (the publication
-                 or document checked). `flaggedComment` is added to the records (default text if empty).
+                 or document checked). `document`: its short name when it gives the unit (goes into
+                 filledFromDocumentation, the records are not flagged). `flaggedComment` = a doubt, added to the
+                 records (default text if both are empty).
     leave empty  not used
 - readme: what the columns mean.
 
-Rerunning keeps the user's columns (decision, referenceArea, referenceUnit, reference, flaggedComment, note) by
+Rerunning keeps the user's columns (decision, referenceArea, referenceUnit, reference, document, flaggedComment, note) by
 datasetKey, adds new datasets with an empty decision and refreshes the evidence. Recovery stops while a dataset that
 needs a decision has none.
 
@@ -31,14 +33,13 @@ GBIF_HARVEST = ROOT / "GBIF" / "merged_GBIF.parquet"
 DATASETS_PATH = ROOT / "Datasets" / "datasets_GBIF_OBIS.xlsx"
 OUTPUT_PATH = ROOT / "Recovery" / "observedindividualcount_manual.xlsx"
 
-KEPT_COLUMNS = ["decision", "referenceArea", "referenceUnit", "reference", "flaggedComment", "note"]
+KEPT_COLUMNS = ["decision", "referenceArea", "referenceUnit", "reference", "document", "flaggedComment", "note"]
 # decisions made before this file existed (Recovery, DATASET_DENSITIES), used when a dataset has no row yet
 SEED = {
     "78fb84f9-b5e1-4067-a1b1-730aca8c1bdc": {   # Greenland Macrobenthos Young Sound, 1996
         "decision": "density", "referenceArea": 1.0, "referenceUnit": "m2",
         "reference": "Sejr et al. 2000, Polar Biology 23:792-801",
-        "flaggedComment": "individualCount is a density (individuals per m2) from observedindividualcount, samples were "
-                          "0.04 m2 van Veen grabs (Sejr et al. 2000, Polar Biology 23:792-801)",
+        "document": "publication (Sejr et al. 2000, Polar Biology 23:792-801)",
         "note": "decided before this file existed (Recovery, DATASET_DENSITIES)",
     },
 }
@@ -142,7 +143,7 @@ def main():
 
     old = (pd.read_excel(OUTPUT_PATH, sheet_name="datasets", dtype={"datasetKey": "string"})
            if OUTPUT_PATH.exists() else pd.DataFrame(columns=["datasetKey", *KEPT_COLUMNS]))
-    old = old.set_index("datasetKey")[KEPT_COLUMNS]
+    old = old.set_index("datasetKey").reindex(columns=KEPT_COLUMNS)
     seed = pd.DataFrame.from_dict(SEED, orient="index").reindex(columns=KEPT_COLUMNS)
     seed = seed[~seed.index.isin(old.index)]
     kept = pd.concat([old, seed])
@@ -162,7 +163,8 @@ def main():
         "YOUR DECISION: count / density / leave empty",
         "density only: reference area of the density (e.g. 1 or 1000)", "density only: m2 or cm2",
         "publication or document the decision rests on",
-        "density only: text added to flaggedComment of the filled records (default text if empty)",
+        "density only: short name of the document that gives the unit, e.g. publication (Feder et al. 2007, doi 10.1007/s00300-006-0180-z): written into filledFromDocumentation, the records are not flagged",
+        "density only: a doubt, added to flaggedComment of the filled records (default text if document is empty too)",
         "free note",
         "Claude's suggestion (count only when the dataset's own counts agree)", "reason for the suggestion",
         "other datasetKey with the same title (OBIS and GBIF copy): decide both the same way",

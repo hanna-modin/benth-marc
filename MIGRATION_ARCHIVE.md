@@ -2803,3 +2803,83 @@ User: "couldn't we fill in the missing information from the critterbase copy? i 
 - The seven others (their sources publish densities only, so counts cannot be compared; the area is documented and every product is whole): Aurora 2,992 of 2,992 with a different area per image (from the publisher's own records); Rijpfjorden one 0.1 m2 grab per
   sample, all 2,345 densities of the source table multiples of 10 (doi 10.5281/zenodo.13940409); HLY1601 all 400 values multiples of 8 (half of a 0.25 m2 box core); Beaufort 2010 / 2011 "The surface area sampled was 0.125 m2" (Nephin et al. 2014,
   doi 10.1371/journal.pone.0101556); ANIMIDA III and Cold seep: `CB_SAMPLED_AREA`. Trawl records of ANIMIDA and Beaufort have no area and get no count.
+
+## Column filledFromDocumentation (2026-12-30)
+
+User: "would it not be better to add a column that would work for other filled columns too"; "yes, build filledFromDocumentation, start with the list"; "leave them out, then build filledFromDocumentation with your suggestions".
+"Leave them out" = the 246 station x taxon pairs that exist only in the removed Renaud copies are not added.
+
+- Content: "<document>: <columns>", several entries separated by " | ". Documents: `dataset description`, `publication (<authors year>, doi ...)`, `monitoring guideline (TA-2849, 2011)`, `PANGAEA event list (doi ...)`. For a value, or its unit, that comes from
+  a document and not from the record. `flagged` / `flaggedComment` keep only doubts, assumptions and corrections; a record can have both.
+- Code: `documentation_entries.py` (one place for reading, writing and joining entries); step 14 (`MANUAL_DATASET_DATES`, 4th item = document: Falk 1976 dates, still flagged), step 16 (settings cell `DOCUMENTED_FILLS`, cell "Values from dataset
+  descriptions and publications": built from the log of changes, stops when a dataset has no document), step 20 (entries are carried along when a value is filled from a copy; never from an NC dataset into a freer record).
+- `Recovery/observedindividualcount_manual.xlsx`: new column `document`; `flaggedComment` emptied for 11 datasets with a publication. Kröncke 739c0486 / 9bfd4499 have a document and keep their comment.
+- One suggestion of the review file was wrong: the comment "entries in observedindividualcount are classified as densities for this dataset ..." (1,020 records) was suggested as "move", but 532 of them are Megabenthos-Epibenthos Greenland (OBIS 47bfdc62,
+  17493494), for which there is no publication: they stay flagged. The others (Wacasey et al. 1977) moved.
+- Test, two sample runs on the same input (22:12 without, 22:30 with the column; both PASSED, 659,009 records): same records; only `flagged`, `flaggedComment`, `flagCategories` and the new column differ; 61,849 records lose their flag, none gets
+  one, no comment disappears without an entry; 111,430 entries, 25,870 of them also flagged for another reason. No named column is empty except one record (Wacasey, density moved to the count by a correction, CB-22).
+
+## Run from step 6, 2026-12-30 (22:48-23:43, logs `logs/pipeline/2026-12-30_2248`)
+
+User: "if the trial run works out, can you do a new real run from an appropriate step ... only proceed with the real run if you think it makes sense"; "also think critically about whether you think the database is ready to be published".
+
+- No stop for a decision. Step 24 stopped at `Final/column_coverage.csv` ("Permission denied": open in Excel) after `merged_all_final.parquet` and `datasets.xlsx` were written. The whole step was then run from a scratch copy whose only change
+  is the path of that table: `merged_all_final.parquet` identical to the first (sha256), per-LME csv, `all_stations.parquet` and `records_per_dataset.xlsx` new. `Final/column_coverage.csv` stays that of 2026-12-28 until `--from 24` is run again.
+- Records: merge 4,380,052; taxa 4,315,770; gear 4,298,265; absences 4,267,554; positions 4,250,212; duplicates 2,654,251; LMEs and final 2,653,859 (2026-12-28: 2,763,873). 626 datasets (636), 77 columns (76).
+- Main differences by dataset: DNV -67,106 and Blanchard -22,548 (repeated events), OBIS 8dbd0669 -7,094 (pair 37), GBIF 31c8db7d -2,129 (pair 354), Swedish Museum -1,775 (inland rule: 1,719), Renaud copies -4,367, ARMS-MBON -1,350, ZMMU-SC Arctic Seas
+  (GBIF dbd8a5e8) -1,619 and Kokorin +1,590 (licence rule), Philadelphia shells GBIF 711 -> OBIS 599 (licence rule), NINA Vanndata -120 (freshwater).
+- Checked, all as decided: no record of a `remove` row left (470 rows); 99 records flagged `dead`; mesh sizes 38 (480) and 88.9 (372); ARMS-MBON gone; pairs 37, 190, 354 joined; no freer record filled from an NC dataset (105,525 fills, 56 donors); the three
+  corrected Ophiocten sericeum of OBIS c80e637a joined to CRITTERBASE Archambault Cusson; DNV: gear in all 732,497, area in 723,925, none flagged for it; counts from densities equal density x area in all.
+- 35 flag comments disappeared (93,776 records), all meant: moved to `filledFromDocumentation`, "density uncertain" settled on 2026-12-29/30, ARMS-MBON date ranges, removed records. The list of the run: `warnings.txt` of the log folder.
+- Records that can be standardized per area: 303,347 (11.0 %) -> 983,861 (37.1 %). Flagged: 36.3 % -> 34.4 %. `filledFromDocumentation`: 801,407 records (30.2 %).
+- Side effect of the licence rule, found after the run: the pair Kokorin et al. 2024 / GBIF dbd8a5e8 has one row per station against rows per grab: 1,590 rows of the Russian collection (with a count) removed, 1,181 others of the same 719 station x taxon
+  combinations stay (`RELEASE.md`, question 7).
+- Readiness check, new findings: OG-99 (kelp as *Thala*), OG-100 (snailfish as *Caprella*), OG-101, OG-102 (ICES dates). Years: 30,722 harvested GBIF records have RECORDED_DATE_INVALID and no year; the publisher's text (`verbatim.txt`) has a year for 10,759 of those
+  that are in the final file without one (10,611 of GBIF dbd8a5e8, "08-07-2020", day first: GBIF read the others of the dataset that way, 98 % with a day above 12). GBIF interprets them since 2026-12-21.
+- Live check: 301 random records of this file and 250 of the last one against the GBIF and OBIS APIs (position within 0.01 / 0.02 degrees, year, depth within 5 %, count, taxon): no undocumented difference except the years above.
+
+## Answers of 2026-12-31 (questions 1-7 of `RELEASE.md`)
+
+User: "1. yes. 2. why? 3. investigate. 4. yes. 5. why? 6. how many records? 7. yes".
+
+- 1: `decision` = remove for OBIS 9656db40 in `Datasets/datasets_GBIF_OBIS_manual.xlsx` (no GBIF copy in the list; the only dataset with *Thala*). 7: `keep` + `keep_why` typed in sheet `pairs` of `Deduplicate/shared_records_manual.xlsx`. Both files: only these cells changed.
+- 4: `Date/date.ipynb` step 3 reads `GBIF/west_data` and `east_data/verbatim.txt` (5 seconds) instead of asking the GBIF API record by record after a probe of 8 records per dataset, which had missed two datasets. New date forms: 08-07-2020, 07.2016,
+  8/2017, VIII 1892, Mai 1995, (1932), 6.-13.V.1953, 23.11.-22.12.1978, 11.Aug[ust] [18]98. Order of day and month per dataset from all its records in the data. Test on the whole data (4,315,770 records): year filled in 10,817, day in 13,423 (dbd8a5e8 10,632;
+  Santa Barbara Museum a004778c 1,636 days; vulnerable species Norway 328eee7e 1,098 days), nothing emptied, no year or start day changed; 30 end days corrected ("06.07.2008 - 10.08.2008" had been read as its first day only).
+- 7, tested with step 20 on the whole data without the kelp and with the new dates: 2,637,331 records (2,654,251 before): kelp -16,422, Kokorin -2,088, dbd8a5e8 +1,590 (all its counts back); records without a year after step 20: 60,428 -> 49,649.
+  Side effect: density and biomass (1,895 records) filled from Kokorin are station values. 1,143 of the 2,088 records are the only row of their station x taxon, 945 are one of 2 to 7 grab rows (`RELEASE.md`, question 7).
+- 3, the 60 pairs matched again on the data of 2026-12-30: 44,692 matches; with the smaller dataset moved 0.05 degrees north 22, 0.2 degrees east 3, one year later 43. Gear agrees where both give it (MAREANO against COMARGIS 497 of 498), except CRITTERBASE Sirenko (c)
+  (CB-24). NOAA's coral database names NMNH or CAS as its source in most matched records. With 53 pairs as `duplicate` the record stage leaves 2,695,284 instead of 2,727,190 records (31,912 out, 6 others stay): Sirenko (c) 8,069, OBIS a145f369 4,976, brittle stars
+  c80e637a 4,760, Chirikov Basin 3,209, AOOS 3,162. Counts filled in 1,831 kept records (889 without). Lost: 88 counts (c80e637a is non-commercial). Not worth a decision: pairs 43, 61, 286 (a dataset is gone), 34, 75, 183, 189 (0 to 25 matches).
+- 2: earlier statement wrong. The area of the DFO Quebec records is not the area swept but that of the standard tow (`sampleSizeValue` "Distance 1389.0 x width of the trawl opening 16.94", `samplingEffort` "standardized tow (15 min)"), so count / area is a density.
+  Tow times calculated back: none of the 79 tows of ce3c5c7d, 35 of 43 of 57f47b43 (53 counts).
+- 6: OBIS c80e637a has 8,702 records; 9,336 of the 9,344 harvested ones are in the author's CC BY table on Zenodo (its longitudes run from 0 to 360).
+- Sample run of 2026-12-31 (08:55, 16 min): PASSED, 658,511 records (659,009 before): Kokorin -2,088, dbd8a5e8 +1,590; 10,781 dates filled, no other differences than the values filled from Kokorin. The kelp dataset is not in the sample.
+
+## Run from step 3, 2026-12-31 (10:15-11:11, logs `logs/pipeline/2026-12-31_1015`)
+
+User: "yes to all, then do the real run from step 3" (questions 2, 3, 5, 6 of `RELEASE.md` and the side effect of 7).
+
+Built before the run (sample run of 09:58, 17 min: PASSED, 673,057 records; larger than before because the datasets of the 53 new pairs are now in the sample whole):
+
+- 2: `STANDARD_TOW` in step 16 (new section "Catches per standard tow"); decision `density` with referenceArea 23,529.66 and 29,802.384 m2 in `Recovery/count_density_manual.xlsx`. Stops when a record has another area. `trawlingDistance_m` is emptied too: it is the
+  standard distance, the same in every record. 1,914 densities, 2,267 biomass values (g/m2), all equal to the source value / area. The GBIF copies (199958ab, f0ecbdff) have no quantities.
+- 3: 53 pairs `duplicate` (148 of 347), `keep` = GBIF 98333cb6 in pairs 4, 7, 51, 81 and CRITTERBASE Sirenko (a) in 72 and 13. `UNCERTAIN_GEAR_BY_DATASET` in step 17: 2,970 records of Sirenko (c) in the final file flagged, and 4,699 records of other datasets that took their
+  gear "trawl" from it (OBIS a145f369 4,156, GBIF 98333cb6 525). For 9 of these another removed copy has another gear, mostly another trawl: left.
+- 5: 72 `remove` rows (36 OBIS ce1d93f3, 36 GBIF 83a517aa). 6: `license` = CC-BY-4.0 for c80e637a; its records state no licence, so nothing else was needed.
+- 7: `STATION_QUANTITIES` in `Deduplicate/dedup_records.py`: density and biomass of CRITTERBASE Kokorin not copied to the 945 of 2,088 kept records whose taxon has several rows at that place and day; depth, gear and water body are.
+
+Results: no stop for a decision; two warnings (the pair c80e637a / f7328e9a, one of the two gone; one flag comment disappeared: a USNM record with the range 2002-2008 removed as a duplicate).
+
+- Records: merge 4,363,558; taxa 4,299,276; gear 4,281,771; absences 4,251,060; positions 4,233,718; duplicates 2,605,389; LMEs and final 2,604,997 (2,653,859 on 2026-12-30). 625 datasets, 77 columns.
+- Against 2026-12-30: gone 50,542 = same record 34,081, same station 3, kelp 16,422, snailfish 36; back 1,680 (GBIF dbd8a5e8 1,590, c80e637a 84, USNM 6). In the 2,603,317 records of both: year filled in 10,779, gear in 6,695, density in 2,819 (1,914 of them the standard tows),
+  counts in 999, areaSampled in 902; count emptied in 1,918 (1,914 standard tows). Lost with removed duplicates: area and gear of 21 records of c80e637a (their source, c7796179 or e456656a, is non-commercial, c80e637a no longer is), 16 minimum depths.
+- Deduplication: 1,628,329 records removed (dataset 1,435,126, station 19,190, record 84,154, event 89,859). c80e637a 4,503 (8,702). Non-commercial 73,091 records in 65 datasets (97,176 in 67).
+- Standardizable per area 983,453 (37.8 %); flagged 912,816 (35.0 %); `filledFromDocumentation` 801,205 (30.8 %); without a year 44,971 (60,255 before).
+- New finding: OG-104, densities as counts in c80e637a (104 records; question 13). It shows now because the matched records bring their density and area along: count / area differs from the density in 18 records, 14 of them there (4 on 2026-12-30).
+- Not repeated: the live check against the GBIF and OBIS APIs (the values of single records did not change except as listed).
+- Cut from `MIGRATION.md` to keep it short (still in force):
+  - OBIS 877a23ca, f7328e9a, b99832a1 and GBIF 0c245bb7, adb5e2ad, 92ad30f5 are duplicates of CRITTERBASE Renaud (kept): sheet `extra_pairs`, `match` = "station totals"; the 246 station x taxon pairs found only in them stay out.
+  - It runs LAST: OBIS and GBIF copies repeat the same events, and other datasets need both for their one-to-one match.
+  - ; stations with a single grab number get no area (OG-96)
+  - ; no automatic lake check (many "lakes" are salt water)
