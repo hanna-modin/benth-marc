@@ -15,8 +15,8 @@ data must NOT be added to a-b-b.
 
 - WHAT IS NEXT, the open questions for the user, the manuscript to-do and the release steps: `RELEASE.md` (a-b-b; read it before release work, keep it current; not loaded here).
 - `Final/` = run of 2026-12-31 (10:15, from step 3) on the harvests of 2026-12-18 (`HARVEST.md`): 2,604,997 records, 625 datasets, 77 columns. Everything decided until 2026-12-31 is in it. Results: archive, "Run from step 3, 2026-12-31".
-  Code, manual files and documentation of this run and that of 2026-12-30 are NOT all committed yet (last commit: dbb262c).
-- Older notes, logs and the archives use step numbers from before 2026-12-27 (19-23 are now 20-24). The wider fossil filter works from the next harvest.
+  Built and tested after it, NOT in the file and not committed: `RELEASE.md`, questions 6, 8, 13-16 (needs a run from step 9; last commit: 024fece).
+- Notes from before 2026-12-27: steps 19-23 are now 20-24. The wider fossil filter works from the next harvest.
 
 ## Decisions in force (user)
 
@@ -40,14 +40,14 @@ Dates and reasons: archive, "Moved from MIGRATION.md (2026-12-23)" and later ent
 - Units: source biomass units kept; OBIS/GBIF copies win over CRITTERBASE for the unit; CRITTERBASE Gear-sheet area never used.
   CRITTERBASE quantities are written by step 6 (`CB/critterbase_quantities.py`, sheet `critterbase`; 2026-12-27), step 16 checks them.
   OBIS MoF rows without `level`: occurrence level with an occurrenceID, else event. areaSampled without unit kept, flagged (OG-69).
-- Counts from densities (user 2026-12-30: count + area preferred over density): `COUNT_FROM_DENSITY` in step 16, eight datasets: `individualCount` = density x `areaSampled`; every product must be whole, else the step stops; density kept, not flagged. Six OBIS/GBIF copies of Renaud: `extra_pairs`, "station totals".
+- Counts from densities (user 2026-12-30: count + area preferred over density): `COUNT_FROM_DENSITY` in step 16, eight datasets: `individualCount` = density x `areaSampled`; every product must be whole, else the step stops; density kept, not flagged.
 - Catches per standard tow (DFO Quebec trawl surveys, OBIS ce3c5c7d, 57f47b43; user 2026-12-31): number and weight / area of the standard tow = `density` (ind/m2) and `biomass` (g/m2); count, area and trawl distance empty (`STANDARD_TOW`, step 16).
 - Deduplication: the largest copy is kept and filled from the others (`filledFromDuplicate`); a copy with a non-commercial (NC) licence only when none has a freer one, and freer records are never filled from
   an NC dataset (user 2026-12-30, `Deduplicate/dataset_licenses.py`; CC0, CC BY and OGL count as equal); pairs matching < 90 % decided; a
   curator `keep` overrides. Stations: most records kept, paired one to one; contradicting and weakly supported undated stations
   stay until decided. Record stage (`Deduplicate/dedup_records.py`, 2026-12-27): only for pairs in its manual file
-  (148 of 347; 53 decided 2026-12-31); a density or biomass of a whole station is not copied to one of its grabs (`STATION_QUANTITIES`: CRITTERBASE Kokorin -> GBIF dbd8a5e8).
-  Event stage (`Deduplicate/dedup_events.py`, 2026-12-29): the same sample more than once inside one dataset, decided per dataset; one event stays. It runs LAST.
+  (148 `duplicate`, 7 `not a duplicate`, of 354); a density or biomass of a whole station is not copied to one of its grabs (`STATION_QUANTITIES`: CRITTERBASE Kokorin -> GBIF dbd8a5e8).
+  Event stage (`Deduplicate/dedup_events.py`): the same sample more than once inside one dataset, decided per dataset; one stays. Runs LAST.
 - Dataset table: the dataset's own DOI (OBIS datasets never GBIF's); no DOI is accepted; license as SPDX; PANGAEA licence = GBIF's
   value (PG-4). Per record: `license` = the stricter of record and dataset (`Final/record_rights.py`).
 - PANGAEA: six fossil-ostracod datasets removed (PG-6); depths below 20 % of `gebcoDepth` (GEBCO deeper than 20 m) kept and
@@ -59,12 +59,14 @@ Dates and reasons: archive, "Moved from MIGRATION.md (2026-12-23)" and later ent
 - Positions on land (step 19, user 2026-12-29): > 2 km inland in both GEBCO and GSHHG = removed, new positions are not checked by hand; the marks x made until 2026-12-28 stay valid
   (also for positions < 1 m away); exceptions = keep in `Spatial_checks/inland_positions_manual.xlsx`. OGSL needs no land check. GBIF records with COUNTRY_COORDINATE_MISMATCH and a country outside the region: decided per
   record (step 19, `Spatial_checks/country_mismatch.py`; remove also removes OBIS copies at the same position; OG-23).
+- Wrong at the source (user 2026-12-31; next run): positions of Sirenko (b) in minutes (`position_rules`, "minutes read as decimals", CB-25); depth 1 m of Chukchi Sea 1986 emptied (`NOT_A_DEPTH_BY_DATASET`, step 9, OG-105);
+  102 counts of OBIS c80e637a that are densities emptied (`SURVEY_DENSITIES`, step 16, OG-104). Recorded depth range > 1,000 m from GEBCO: flagged (step 22), value kept.
 - Dates (step 14): the publishers' GBIF dates come from the download (`verbatim.txt`), day-month order decided per dataset from all its records, not clear = year only (user 2026-12-31). A range over several years: `year` = first year, flagged (step 14); a source year before 1700 or after this year:
   `eventDate` empty, flagged (step 24, OG-75).
 - ArcOD plankton (P) and sea-ice (I) collections removed everywhere, also inside bundles (OG-68). Text "NA" emptied in
   `footprintWKT`, `eventRemarks`, `identificationQualifier` (step 9, OG-73). `basisOfRecord` as Darwin Core terms and
   `flagCategories` from `flaggedComment` (step 24).
-- Two licence versions on Zenodo (user 2026-12-30): CC BY-NC with all datasets, CC BY with the freer ones only (not built: `RELEASE.md`, question 6). Brittle-star dataset OBIS c80e637a = CC BY 4.0, as on Zenodo (user 2026-12-31).
+- Two licence versions on Zenodo (user 2026-12-30): CC BY-NC with all datasets, CC BY with the freer ones only: `Final/cc_by_version.py` (NC records out before step 20, steps 20-24 again in `logs/cc_by_run/`). Brittle-star dataset OBIS c80e637a = CC BY 4.0, as on Zenodo (user 2026-12-31).
 - One shared conda env for both repos. GEBCO 2026, study area only, `gebcoDepth` overwritten. The 2013 LME boundaries.
 
 ## Shared data conventions

@@ -60,9 +60,11 @@ def add_reference(name, file):
 
 def main():
     title = titles()
-    steps = pd.concat({name: count(files) for name, files in STEPS}, axis=1).fillna(0).astype(int).reset_index()
+    # the CC BY version (Final/cc_by_version.py) starts at step 20 and has no files of the steps before
+    there = [(name, files) for name, files in STEPS if all((ROOT / file).exists() for file in files)]
+    steps = pd.concat({name: count(files) for name, files in there}, axis=1).fillna(0).astype(int).reset_index()
     steps.insert(2, "title", steps["datasetKey"].map(title))
-    steps = steps.sort_values(STEPS[0][0], ascending=False)
+    steps = steps.sort_values(there[0][0], ascending=False)
     sheets = {"steps": steps}
     if REFERENCE.exists():
         now = steps.set_index(INDEX)["final"].rename("this version")

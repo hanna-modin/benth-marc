@@ -7,12 +7,12 @@ sources: `SOURCE_ERRORS.md`.
 
 The data file is in good shape and holds everything decided until 2026-12-31. Four things stand in the way:
 
-1. **The two licence versions are not built** (question 6).
+1. **The CC BY version is tested, but has to be built from the final run** (`Final/cc_by_version.py`, 27 minutes; question 6).
 2. **The texts describe version 1**: README (abstract, numbers, licence), manuscript, figures.
 3. **Permissions are open**: answers on licence and authorship from UiT, Bodil Bluhm and Jannik Schnier.
-4. **104 counts are densities** (question 13): small, but wrong values.
+4. **Wrong values found on 2026-12-31 are still in the file**: the corrections are built (questions 8, 13, 14 and 15) and need a run from step 9.
 
-Suggested order: answer questions 6, 8, 9 and 13; build what they need; one run (from step 16); build the CC BY version; numbers, README and manuscript; release steps (last section).
+Suggested order: the run from step 9; then the CC BY version (`python Final/cc_by_version.py --save`); numbers, README and manuscript; release steps (last section).
 
 ## What was checked (final file of 2026-12-31: 2,604,997 records, 625 datasets, 77 columns)
 
@@ -33,21 +33,36 @@ What a user of the data should be told (usage notes, Technical validation):
 
 Suggestion first. Where to type the decision is given, so that the next run uses it. Numbers stay the same. Answered and in the data: 2, 3, 4, 5, 7 (archive, "Answers of 2026-12-31" and "Run from step 3, 2026-12-31").
 
-1. Dataset removed. Still open: add a note on the 16,422 kelp records (recorded as the snail *Thala*) to version 1 on Zenodo?
-6. **CC BY version.** The global brittle-star dataset (OBIS c80e637a) is CC BY 4.0 since 2026-12-31. How the version is built is still open. Suggested: take the non-commercial records out before step 20 and run steps 20-24 a second time into another folder
-   (archive, "Two licence versions"), so that freer duplicates of non-commercial records come back. Now 73,091 non-commercial records in 65 datasets (97,176 in 67 before).
-8. **Depths that cannot be right**: 2,660 unflagged records differ by more than 1,000 m from the GEBCO depth, mostly museum records (USNM 1,019, CAS 470). Suggested: a flag "depth does not fit the position", no change of values.
-9. **`basisOfRecord` is empty for all 115,145 CRITTERBASE records.** The export does not give it. Suggested: leave it empty and say so in `glossary.xlsx`.
-10. **Philadelphia shells**: 98 records exist only in the non-commercial GBIF copy (86b50d88) and are gone; 78 have a kept record nearby. Suggested: leave them out. To keep them: `keep` in sheet `unmatched` of `Deduplicate/duplicate_pairs_manual.xlsx`.
-11. Look over `Final/flag_categories_manual.xlsx` (new category `dead`) and sheet `Overview` of `workflow.xlsx`. Its phase names are older than those of the flowchart ("Filter taxa"; "Complete, clean and deduplicate records"): change them?
-12. Dataset metadata, `Final/datasets_metadata_manual.xlsx` (column `issue`, guide `MANUAL_LOOKUPS_2026-12-14.md`): licence conflicts first, then datasets with only a paper's DOI and the CRITTERBASE entries that name a user instead of a person. 116 datasets have no DOI
-    (108 of them from OBIS), 6 no publisher.
-13. **Counts that are densities in the brittle-star dataset** (OBIS c80e637a, OG-104; found in the check of this run, older than it): 104 records of three surveys. 59 could be compared with the survey's own dataset, and all 59 equal its density. Suggested: move the 43 of
-    Chukchi and the 16 of the Beaufort grabs to `density` (ind/m2), and empty the 45 counts of the ROV images, whose density is there already without a unit. By survey name (`occurrenceRemarks`) in step 16.
+1. **Note on version 1 at Zenodo**: looked into 2026-12-31, suggested: yes. Of the 16,422 kelp records (listed as the snail *Thala*) 14,042 lie in the Aleutian Islands LME: 15 % of its records and 87 % of its molluscs in version 1, which has 824 downloads. Second point for the same note:
+   `README.txt` in the record still says CC BY 4.0, the Zenodo page says CC BY-NC 4.0 (since 2026-12-12). Text to paste: archive, "Questions 1, 10, 11 and 12 looked into". Only the user can edit the page; the DOI stays.
+6. Answered 2026-12-31: yes. `Final/cc_by_version.py` takes the non-commercial records out before step 20, runs steps 20-24 a second time in `logs/cc_by_run/` and compares the result with the whole version. Test on the file of 2026-12-31: 2,533,994 records, 560 datasets (CC BY, CC0,
+   OGL Canada) = the 2,531,906 freer records + 2,088 of Kokorin et al. 2024, which the whole version replaces by the non-commercial GBIF dbd8a5e8. No freer record is missing, no non-commercial dataset is named in the lists of duplicates.
+8. Answered 2026-12-31: yes. Step 22 flags records whose recorded depth range is more than 1,000 m from the GEBCO depth ("position or depth doubtful", values unchanged; category `position, depth`): 3,234 in the file of 2026-12-31, 2,646 of them not flagged before.
+9. Answered 2026-12-31: stays empty for CRITTERBASE; the reason is in `glossary.xlsx`.
+10. **Philadelphia shells: the licence was read wrongly**, looked into 2026-12-31. The OBIS copy (8ea620e9) is CC BY-NC 4.0 like the GBIF copy (86b50d88), not CC0: OBIS cuts the licence link off the rights text (`SOURCE_ERRORS.md`, licence conflicts). So the licence rule chose the smaller copy without reason,
+    and the CC BY version would hold 599 non-commercial records. The 94 records missing now (98 before) are museum lots of their own, not duplicates with a changed value: 675 of 680 pairs match on occurrenceID, and OBIS dropped 91 of the 94 because of misspelled names. 80 lie in the Arctic LMEs.
+    Suggested: `license` = CC-BY-NC-4.0 for OBIS 8ea620e9 in `Final/datasets_metadata_manual.xlsx`, and `license_code()` in `Final/dataset_metadata.py` no longer reads "waived all rights" alone as CC0 (tested on all 42 licence texts: only this sentence changes). Then the GBIF copy is kept again
+    (675 records in the LMEs instead of 600, before the later duplicate stages). `keep` in sheet `unmatched` is not needed. Do it before the run from step 9.
+11. **Flag categories**: checked 2026-12-31: every comment in the final file gets a category, and the frequent wordings (read one by one) get a fitting one; nothing to change (`dead`: 99 records). **`workflow.xlsx`, sheet `Overview`**: suggested: use the names of the flowchart ("3  Filter taxa", "4  Complete, clean and deduplicate records"); the steps
+    in each phase are the same. To add at the same time: the rules of 2026-12-31 (questions 8, 13, 14, 15) in sheet `Assumptions`, the new depth flag at step 22, `Final/cc_by_version.py` in sheet `Files`.
+12. **Dataset metadata**, `Final/datasets_metadata_manual.xlsx`, looked into 2026-12-31. Suggested values (user decides):
+    - Licence: Philadelphia, see 10. DMNS invertebrates (OBIS 4a606f86): CC-BY-NC-4.0 (the museum's IPT and GBIF; the records say 3.0). SponGES (8e8fa6e1): CC-BY-4.0 (its Zenodo DOI; VLIZ's IPT says CC0). Leave as they are: amphipods (88bb5351) and Pan-Atlantic macrobenthos (8206e021) CC-BY-4.0,
+      Concepción chitons (971187c0, 1 record) CC-BY-NC-4.0. Already decided: TUNU, brittle stars (c80e637a).
+    - Only a paper's DOI: nothing to do. The five CRITTERBASE datasets are done (checked HM, the paper's citation with authors; the text in `issue` is out of date). For the five OBIS and two GBIF datasets the DOI is a paper or report; no dataset DOI found.
+    - No publisher (6, all OBIS): Arctic Ostracoda 2010 = Intergovernmental Oceanographic Commission of UNESCO; the two ICM-CSIC collections = Institute of Marine Sciences (ICM-CSIC); Seto = Seto Marine Biological Laboratory, Kyoto University; JAMSTEC = Japan Agency for Marine-Earth Science and Technology;
+      DASSH = The Archive for Marine Species and Habitats Data (DASSH).
+    - 116 datasets without a DOI (108 OBIS, 6 CRITTERBASE, 2 GBIF): accept. Four OBIS datasets have a DOI that GBIF minted (f3d7798e, 71748d53, 6e5e5df0, 1cf6168c), against the rule "never GBIF's": empty them? Five citations still hold a placeholder for the access date (df8e3fb8, 2f7c33b3,
+      62b1e8fb, 6963aa86, 10fe54bb).
+13. Answered 2026-12-31: yes. Step 16 (`SURVEY_DENSITIES`) empties the 102 numbers of the brittle-star dataset (OBIS c80e637a, OG-104) that are rounded densities (Chukchi 43, Beaufort 13, ROV images 45, one box core), flagged with the old value; step 20 fills in the exact density of the
+    survey's own dataset. Not moved to `density`, as first suggested: 8 for 7.5 would contradict the survey's record and both would stay. The 3 dredge counts stay. Pair with OBIS 3dbbeff2: `keep` = the survey's dataset. Swapped longitudes of three records: OG-19.
+14. Answered 2026-12-31: yes. Rule "minutes read as decimals" for CRITTERBASE Benthos ArcOD Sirenko (b) (CB-25) in `Corrections/record_corrections_manual.xlsx`, sheet `position_rules`; station IK9361-7 in sheet `corrections`.
+15. Answered 2026-12-31: yes. Step 9 (`NOT_A_DEPTH_BY_DATASET`) empties the depth of 1 m in Macrobenthos Chukchi Sea, 1986 (OG-105). Left as it is: Tuktoyaktuk Harbor NOGAP (OBIS acb3f792, 4,580 records, also 1 m everywhere): GEBCO has 2 m there (median).
+16. Answered 2026-12-31: "not a duplicate" for the seven datasets that share records with Sirenko (b) at its corrected positions (`Deduplicate/shared_records_manual.xlsx`, pairs 355-361). Four have other samples from the same stations (trawl against box corer, or other
+    densities). For the two museum collections and the brittle-star dataset it cannot be proved (99 matches, 41 of them in the final file; no values to compare, 17 of the 31 with a known gear come from another gear): some of these 41 may be in the file twice.
 
 ## To build or fix (Claude, after the answers)
 
-- What questions 6, 8, 9 and 13 decide; the CC BY version; README for version 2 (abstract, numbers, licence, both versions).
+- README for version 2 (abstract, numbers, licence, both versions). `glossary.xlsx` still says GEBCO 2025 for `gebcoDepth`: the grid is 2026.
 - Five accepted names with two AphiaIDs: Chromadorina, Limatula subauriculata, Odontophora, Pseudotanais forcipatus, Sosane wireni. Homonyms or one taxon twice in WoRMS: look up each.
 - 31 records of OBIS c80e637a that were matched to the removed Pechora copy (OBIS f7328e9a) no longer match CRITTERBASE Renaud, whose positions differ: they stay as duplicates. Step 20 warns about this pair on every run: delete its row, or leave it.
 - One new search for duplicate datasets after the next harvest (step 20 does not search for pairs itself).
@@ -82,7 +97,7 @@ Suggestion first. Where to type the decision is given, so that the next run uses
 
 ## Release steps, in this order
 
-1. Questions answered, last run done, both versions built; `environment.yml` compared with the environment.
+1. Questions answered, last run done, CC BY version built from it (`python Final/cc_by_version.py --save`, results in `Final/CC_BY/`); `environment.yml` compared with the environment.
 2. README, glossary (coverage %), `workflow.xlsx` Overview, `CITATION.cff` (version, date), manuscript and figures; `Final/dataset_counts.py --add-reference`.
 3. Zenodo: two records that link to each other (CC BY-NC with all datasets; CC BY), `IsDerivedFrom` links to all source datasets (URL where there is no DOI), GBIF derived dataset; what changed since version 1.
 4. Git history rewrite: LAST, when everything else is committed (archive, "Git history rewrite"). Then merge `v2` into `main`; README setup step 1: remove `-b v2` and the branch note.

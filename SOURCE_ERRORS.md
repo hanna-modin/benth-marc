@@ -262,6 +262,20 @@ CB-24. **Occurrences of megabenthic organisms ... 1800 to 2004 (Benthos ArcOD Si
 - BENTH-MARC (user 2026-12-31): the gear stays, but records with "trawl" from this dataset are flagged as uncertain (step 17, `UNCERTAIN_GEAR_BY_DATASET`); where the catalogue or Sirenko (a) has the same record, theirs is kept (step 20).
 - Status: not reported (to CRITTERBASE / AWI and the Zoological Institute, St Petersburg).
 
+CB-25. **Abundance and biomass of macrobenthic organisms ... five expeditions to Eurasian-Arctic seas between 1993 and 1995 (Benthos ArcOD Sirenko (b), PANGAEA.964105): positions in degrees and minutes given as decimal degrees** (found 2026-12-31).
+- Records: 3,048 in the final file of 2026-12-31, at 135 positions (3,230 and 148 events before the filters). Example: event 7766 is at 78.41 N 134.39 E instead of 78 deg 41' N 134 deg 39' E (78.683, 134.650). The positions are up to 45 km off (median 22 km).
+- Evidence 1, the ships' positions: the header of PANGAEA.964105 lists the position of each station. For Transdrift I, II, III and ARK-XI/1 (PS36) 115 stations can be compared (3 more are at whole degrees): the position read as degrees and minutes is the nearer
+  one for 113, the position as given is within 2 km for none.
+- Exceptions: IK9361-7 (1993-08-10, given 74.59 N 114.32 E, PANGAEA 74.596 N 114.543 E): only the longitude is in minutes. IK9373A-5 and IK9382-4 (both 1993-09-02) have each other's position in PANGAEA, but position and depth of the CRITTERBASE events agree (25 and 46 m, GEBCO 22 and 40 m): only the labels differ, nothing to correct.
+- Evidence 2, the fifth cruise (MERA-95, Yakov Smirnitsky, 28 stations, 577 records in PANGAEA): PANGAEA repeats the CRITTERBASE numbers for 19 stations and has unexplained other values for the rest, so it proves nothing. But none of the 56 coordinates has a fraction of
+  .60 or more, 10 stations are on land as given (2 when read as minutes), the difference between recorded depth and GEBCO falls from 13 to 3 m (median), and the three stations that another dataset has too (same day, same depth within 1 m) are 0.05 to 1.6 km away
+  instead of 4 to 13 km.
+- Evidence 3, all cruises: 55 events have the same day and depth as a station in another dataset; read as minutes 54 of them are within 2 km of it, as given 2.
+- Consequence: records shared with other datasets could not be found. With the rules of step 20 the corrected positions give 16 to 138 matching records in each of seven datasets (as given: 0 to 9, all at two stations at whole degrees): museum collections and
+  compilations that may hold the same samples, and other samples from the same stations. `Deduplicate/shared_records_manual.xlsx`, pairs 355-361.
+- BENTH-MARC: corrected and flagged from the next run on (user 2026-12-31; `Corrections/record_corrections_manual.xlsx`, sheet `position_rules`, rule "minutes read as decimals"; IK9361-7 with rows of its own).
+- Status: not reported (to CRITTERBASE / AWI and PANGAEA).
+
 ## PANGAEA
 
 PG-1. **PANGAEA.890149 / 890150 (Vedenin et al. 2018, macrobenthos, three expeditions to the Central Arctic):
@@ -481,8 +495,14 @@ OG-16. **Licence conflicts between a dataset's own statements (found 2026-12-11,
   1de8cca0-cd2f-4a31-aaf5-fac570f8cee5, doi 10.15468/kjxws5): GBIF CC0-1.0, DataCite CC-BY-4.0.
 - TUNU 2015 & 2017 (Zenodo 10.5281/zenodo.10716116, CRITTERBASE): DataCite lists CC-BY-4.0 and CC-BY-SA-4.0, the
   Zenodo record CC-BY-4.0. User decision 2026-12-15: CC-BY-4.0.
-- Malacology Collection at the Academy of Natural Sciences of Philadelphia (found 2026-12-30): OBIS 8ea620e9-37d5-4ff6-9a02-0bc94356c2d5
-  rights statement CC0-1.0, GBIF 86b50d88-f762-11e1-a439-00145eb45e9a CC-BY-NC-4.0 (GBIF API 2026-12-30). BENTH-MARC keeps the GBIF copy, CC-BY-NC-4.0.
+- Malacology Collection at the Academy of Natural Sciences of Philadelphia (found 2026-12-30, cause found 2026-12-31): OBIS 8ea620e9-37d5-4ff6-9a02-0bc94356c2d5
+  and GBIF 86b50d88-f762-11e1-a439-00145eb45e9a (doi 10.15468/xp1dhx) are both CC-BY-NC-4.0. Error in OBIS: the rights text ends at "has waived all rights to
+  these data and has dedicated them to the", without the licence link. In the archive OBIS reads (https://invertebase.org/portal/content/dwca/ANSP-MAL_DwC-A.zip, 2026-12-02)
+  the link is https://creativecommons.org/licenses/by-nc/4.0/, and `rights` has the same link in all 510,958 records. The sentence is a fixed text of the InvertEBase portal: the
+  Delaware Museum's archive (OBIS 0c7b3f51-33c8-494c-ab8a-c5bd28f40f87) has it with a link to CC0, and OBIS cuts it off in the same way.
+  Also: OBIS drops 349,322 records of the Philadelphia collection. Of 94 lots that BENTH-MARC has from GBIF only, OBIS dropped 91 for NO_MATCH (names misspelled in the archive, e.g.
+  "Buccinum totteni", "Clinocardium nuttalli", "Boreotrophon clathratum") and one for NOT_MARINE; two are not in OBIS.
+  BENTH-MARC: read the cut-off text as CC0 and therefore keeps the OBIS copy (599 records, run of 2026-12-31); correction suggested (`RELEASE.md`, question 10). To report to InvertEBase and OBIS.
 - Licence in the records differs from the licence of the dataset (found 2026-12-15, records in the final file; left =
   records, right = `Final/datasets.xlsx`): Natural History Museum Rotterdam - Specimens (GBIF
   a307e4d7-1de2-4adc-95d5-a0a8d5f57236, 1,572 records) CC-BY-4.0 / CC-BY-NC-4.0; CAISN four ports (GBIF ac6fd346, 713)
@@ -553,6 +573,7 @@ OG-19. **Depths 10 times too large: Zoobenthos data from the Southern Beaufort S
   records, flagged; four rows in Corrections/record_corrections_manual.xlsx, user decision 2026-12-12).
   (c) and (d): corrected to the report's values in both copies (user 2026-12-30; seventeen rows in the same file, step merge: the GBIF copy has minimum and maximum depth; 170 + 168 records). 142 more records are found to be duplicates of CRITTERBASE Archambault Cusson.
   Three records of Ophiocten sericeum in the global ophiuroid dataset (OBIS c80e637a-8cf3-484a-b6b0-587b1a7893e9; stations 74-548, 74-550, 74-551) have taken over the same wrong depths and longitude: corrected too (user 2026-12-30; seven rows).
+  Three more have the swapped longitudes of stations 75-572 (Ophiocten sericeum 59) and 75-573 (Ophiocten sericeum 88, Ophiura robusta 60): corrected from the next run on (user 2026-12-31).
 - Status: to report to the OBIS/GBIF publisher, not reported.
 
 OG-20. **Longitude sign wrong: Morris Jesup Rise station 41, Comparative study of the meiobenthos in the Arctic region
@@ -1653,11 +1674,20 @@ OG-103. **Monitoring Invertebrate Collection of Russia's Arctic Seas (GBIF dbd8a
 - Status: GBIF reads them since 2026-12-21 (seen 2026-12-30); not reported.
 
 OG-104. **Global benthic biogeographical regions ... ophiuroids (OBIS c80e637a-8cf3-484a-b6b0-587b1a7893e9, doi 10.5281/zenodo.7656699): densities given as numbers of individuals for some surveys** (found 2026-12-31).
-- Records: `organismQuantityType` is "individuals" everywhere, but for three groups of surveys (named in `occurrenceRemarks`) the value is the density of the source: PS25 ARK-IX/2 and PS26 ARK-IX/3, "ROV images" (45 counts); Beaufort,
-  "Petterson grab", "Wildco Peterson grab", "Wildco Ponar grab" 1971-75 (16); Chukchi, "Van Veen Grab 0.1 m2" 1986-87 (43). Also one of PS19 ARK VIII/3 "Box core". The other surveys with a partner to compare (BIOICE, Albatross, PS07, Beaufort 2008, Vityaz, ...) are counts.
-- Evidence: 60 of these records are matched with the same record in the dataset of the survey, and all 60 equal its density and not density x area: Megabenthos-Epibenthos Greenland (OBIS 47bfdc62, 45: e.g. 757 for 756.7), Southern Beaufort Sea 1971-75 (OBIS ad96e7c9,
-  CRITTERBASE Archambault Cusson, 11: e.g. 52 for 52.5 ind/m2 in 0.27 m2), Chukchi Sea 1986 (OBIS 3dbbeff2, 3: e.g. 18 for 18 ind/m2 in 0.1 m2), PS19 (1).
-- BENTH-MARC: still in `individualCount` (104 records of the final file of 2026-12-31, 59 of them compared); 14 of them have a count, an area and a density that contradict each other. Suggested: move to density (`RELEASE.md`, question 13).
+- Records: `organismQuantityType` is "individuals" everywhere, but for four groups of surveys (named in `occurrenceRemarks`) the value is the density of the source: PS25 ARK-IX/2 and PS26 ARK-IX/3, "ROV images" (45 records); Chukchi, "Van Veen Grab 0.1 m2" 1986-87 (43);
+  Beaufort, "Petterson grab", "Wildco Peterson grab", "Wildco Ponar grab" 1971-75 (13 of 16). PS19 ARK VIII/3, "Box core" 1991 (1). The other surveys with a partner to compare (BIOICE, Albatross, PS07, Beaufort 2008, Vityaz, ...) are counts.
+- Evidence: every one of these records was found in the dataset of its survey, and the value equals the density there, not density x area: Megabenthos-Epibenthos Greenland (OBIS 17493494, GBIF 47bfdc62, 45: e.g. 757 for 756.7); Macrobenthos Chukchi Sea, 1986 (OBIS 3dbbeff2, 42 of 43; the
+  43rd, 8, is the sum of two rows, 6 + 2); Southern Beaufort Sea 1971-75 (OBIS ad96e7c9, 13: e.g. 52 for 52.5 ind/m2 in 0.27 m2; two of them at the swapped longitude of OG-19); Ophiura robusta at 80.471 N 8.182 E, 888 m: 250 for 250 ind/m2 (OBIS 739c0486, GBIF 9bfd4499).
+- Not densities: 3 of the 16 Beaufort records (72, 4 and 59, 1975, "Wildco Peterson grab") are counts from a dredge (803 and 988 m2) in the survey's dataset: the count is right, the collection method is not.
+- BENTH-MARC: still in `individualCount` in the final file of 2026-12-31. From the next run on (user 2026-12-31; `SURVEY_DENSITIES`, step 16) the 102 numbers are emptied and flagged with the old value; the
+  exact density comes from the survey's own dataset at the deduplication; the Chukchi records are removed as duplicates of the survey's dataset; the 3 dredge records stay counts.
+- Status: not reported.
+
+OG-105. **Macrobenthos Chukchi Sea, 1986 (OBIS 3dbbeff2-2801-411f-80e5-438222f1aaa4, GBIF bffa8458-36d3-4580-b446-7ac281a4785f): depth 1 m in every record** (found 2026-12-31).
+- Records: all 2,269 in OBIS and all 2,262 in GBIF, at 38 positions; minimum and maximum depth are both 1.
+- Evidence: GEBCO gives 10 to 49 m there (10th to 90th percentile). The brittle-star dataset OBIS c80e637a has records of the same samples with other depths, e.g. 47 m at 67.06 N 169.00 W and 32 m at 67.83 N 165.42 W. The gear is a van Veen grab. The survey's report was not checked.
+- Consequence: the depths contradict each other, so 40 of the 43 records that both datasets have were not recognized as duplicates.
+- BENTH-MARC: the depth is emptied and flagged from the next run on (user 2026-12-31; `NOT_A_DEPTH_BY_DATASET`, step 9).
 - Status: not reported.
 
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)

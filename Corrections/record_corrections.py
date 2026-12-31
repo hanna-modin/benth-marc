@@ -37,6 +37,9 @@ apply_position_rules() at the end of All_data/merge_all.ipynb, after the single 
 - `station of reference`: the same samples with rounded positions, which the formula cannot correct. An event gets the position of the
   station in the dataset of column `reference` (source|datasetKey, which needs a row of its own) with the same date and the same depth
   and position within the rounding, if that station's position was wrong. Events without exactly one such station stay as they are, with a warning.
+- `minutes read as decimals` (since 2026-12-31, SOURCE_ERRORS CB-25): 78 deg 41' became 78.41. Every position of the dataset must then have two decimals, none
+  above .59; the right one is degrees + decimals * 100 / 60. The step stops when a position has others: the source has changed the positions. A stop position
+  equal to the start is corrected with it.
 A record whose position a row of sheet `corrections` has corrected is left alone. Flags and log are the same as for the single rows.
 """
 import sys
@@ -54,7 +57,7 @@ STEPS = ("merge", "gear")
 MATCH_COLUMNS = KEY_COLUMNS + ["latitude", "longitude", "occurrenceID", "verbatimScientificName", "sourceID"]
 # corrected columns that are also the match position: on a rerun the records are found at the new value
 POSITION_COLUMNS = {"decimalLatitudeStart": "latitude", "decimalLongitudeStart": "longitude"}
-TENTHS, STATION = "tenths read as seconds", "station of reference"      # the rules of sheet position_rules
+TENTHS, STATION, MINUTES = "tenths read as seconds", "station of reference", "minutes read as decimals"      # the rules of sheet position_rules
 ROUNDED_DEGREES, ROUNDED_DEPTH_M = 0.0051, 0.5      # station of reference: positions with 2 decimals, depths in whole metres
 
 
@@ -276,6 +279,20 @@ def _tenths(degrees):
     return np.round(np.sign(degrees) * (total // 3600 + minutes / 60), 5)
 
 
+def _hundredths(degrees):
+    """(the two decimals as a whole number 0-99, distance to a whole number) of decimal degrees"""
+    total = np.abs(np.asarray(degrees, dtype="float64")) * 100
+    whole = np.round(total)
+    return whole % 100, np.abs(total - whole)
+
+
+def _minutes(degrees):
+    """The position when the two decimals are the minutes, 5 decimals."""
+    degrees = np.asarray(degrees, dtype="float64")
+    total = np.round(np.abs(degrees) * 100)
+    return np.round(np.sign(degrees) * (total // 100 + (total % 100) / 60), 5)
+
+
 def read_position_rules(path=MANUAL_PATH):
     with pd.ExcelFile(path) as book:
         if "position_rules" not in book.sheet_names:
@@ -291,8 +308,8 @@ def read_position_rules(path=MANUAL_PATH):
     if bad:
         raise ValueError(f"{path}: sheet position_rules, decision holds {bad}; use apply or skip (or leave it empty = skip)")
     table = table[table["decision"].eq("apply").fillna(False)]
-    if table["rule"].isna().any() or set(table["rule"]) - {TENTHS, STATION}:
-        raise ValueError(f"{path}: sheet position_rules, rule must be '{TENTHS}' or '{STATION}'")
+    if table["rule"].isna().any() or set(table["rule"]) - {TENTHS, STATION, MINUTES}:
+        raise ValueError(f"{path}: sheet position_rules, rule must be '{TENTHS}', '{STATION}' or '{MINUTES}'")
     if table.duplicated(["sourceDatabase", "datasetKey"]).any():
         raise ValueError(f"{path}: sheet position_rules has more than one 'apply' row for a dataset")
     keys = set(table.loc[table["rule"].eq(TENTHS), "sourceDatabase"] + "|" + table.loc[table["rule"].eq(TENTHS), "datasetKey"])
@@ -360,6 +377,25 @@ def apply_position_rules(data, path=MANUAL_PATH, log_path=LOG_PATH):
                                        "new_lat": right[0], "new_lon": right[1], "wrong": wrong}).drop_duplicates()
         correct(rows.index[wrong], start, [r[wrong] for r in right], rule)
         print(f"{name}: {int(wrong.sum())} records corrected ({TENTHS}), {int((~wrong).sum())} at whole minutes, {done} corrected before")
+
+    for _, rule in rules[rules["rule"].eq(MINUTES)].iterrows():
+        name = f"{rule['sourceDatabase']}|{rule['datasetKey']}"
+        rows, done = of(name)
+        rows = rows.dropna(subset=start)
+        checks = [_hundredths(rows[c]) for c in start]
+        other = np.any([(m > 59) | (off > 1e-6) for m, off in checks], axis=0)
+        if other.any():
+            raise ValueError(f"{name}: {int(other.sum())} records have positions that cannot be degrees and minutes (more than two decimals, or above .59), e.g. "
+                             f"{rows.loc[other, start].drop_duplicates().head(3).to_numpy().tolist()}. The source has changed the positions: set the row of the "
+                             f"dataset in sheet position_rules of {Path(path).as_posix()} to skip if they are right now.")
+        right = [_minutes(rows[c]) for c in start]
+        wrong = np.any([m > 0 for m, _ in checks], axis=0)
+        same = np.all([rows[a].astype("float64").eq(rows[b].astype("float64")) for a, b in zip(start, stop)], axis=0)
+        correct(rows.index[wrong], start, [r[wrong] for r in right], rule)
+        correct(rows.index[wrong & same], stop, [r[wrong & same] for r in right], rule)
+        if rows.loc[wrong & ~same, stop].notna().any(axis=None):
+            print(f"{name}: {int((wrong & ~same).sum())} records have a stop position of their own, not corrected")
+        print(f"{name}: {int(wrong.sum())} records corrected ({MINUTES}), {int((~wrong).sum())} at whole degrees, {done} corrected before")
 
     for _, rule in rules[rules["rule"].eq(STATION)].iterrows():
         name = f"{rule['sourceDatabase']}|{rule['datasetKey']}"

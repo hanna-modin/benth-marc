@@ -547,7 +547,9 @@ def license_code(text):
     if is_empty(text):
         return None
     t = re.sub(r"\s+", " ", str(text)).strip().lower().replace("licences", "licenses")  # \s includes no-break spaces
-    if "publicdomain/zero" in t or re.search(r"\bcc[ _-]?0(?![0-9.])|cc-zero|creative commons zero|waived all rights", t):
+    # "waived all rights ... dedicated them to the" alone says nothing: OBIS cuts off the licence link behind it, and the InvertEBase
+    # portal uses the same sentence with a link to CC0 (Delaware) and to CC BY-NC (Philadelphia); SOURCE_ERRORS.md, licence conflicts
+    if "publicdomain/zero" in t or re.search(r"\bcc[ _-]?0(?![0-9.])|cc-zero|creative commons zero", t):
         return "CC0-1.0"
     if "publicdomain/mark" in t:
         return "PDM-1.0"

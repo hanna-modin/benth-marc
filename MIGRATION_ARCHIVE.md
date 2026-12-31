@@ -2883,3 +2883,31 @@ Results: no stop for a decision; two warnings (the pair c80e637a / f7328e9a, one
   - It runs LAST: OBIS and GBIF copies repeat the same events, and other datasets need both for their one-to-one match.
   - ; stations with a single grab number get no area (OG-96)
   - ; no automatic lake check (many "lakes" are salt water)
+
+## Answers to questions 6, 8, 9, 13-16, built and tested 2026-12-31 (afternoon; not in the final file yet)
+
+- 6: `Final/cc_by_version.py` (new). Test on the file of 2026-12-31 (16:53-17:19, 27 min): 119,032 non-commercial records of 97 datasets out after step 19, 4,114,686 into step 20, 2,533,994 records in 560 datasets at the end = 2,531,906 freer records of the whole version + 2,088 of
+  CRITTERBASE Kokorin et al. 2024 (the whole version keeps the NC copy GBIF dbd8a5e8). None missing; 2,878 comments differ, all by the new depth flag. Pairs with a dataset that is not there are taken out of the folder's copies of the manual files (4 of 11 extra_pairs, 28 of 347 pairs).
+  The folder is made in a process of its own: the script held 9 GB while the pipeline ran.
+- 8: `GEBCO_MISFIT_M` = 1000 in step 22: 3,234 records flagged in the file of 2026-12-31, 2,646 not flagged before, 2,817 recorded too shallow. Depths flagged for PANGAEA (PG-5) left out.
+- 9: `basisOfRecord` of CRITTERBASE stays empty. Of 13,744 CRITTERBASE records with a GBIF or OBIS duplicate 11,124 say HumanObservation, 2,450 Occurrence, 159 PreservedSpecimen.
+- 13 (OG-104): `SURVEY_DENSITIES`, step 16: 102 numbers of OBIS c80e637a emptied (Chukchi 43, Beaufort 13, ROV 45, PS19 box core 1). The first plan was to move the grab values to `density`. Tested with `match_pair`: moved, 99 of 101 find the survey's own record (8 against 7.5, and 8 = 6 + 2, contradict);
+  emptied, all 101 do. The PS19 count (250) had been copied into GBIF 84b72ee4 (record 217100368). OG-106 was the same error as OG-19 (stations 75-572 and 75-573): merged, 3 records corrected.
+- 14 (CB-25): position rule "minutes read as decimals" (`Corrections/record_corrections.py`): 3,240 records of Sirenko (b) before the filters, 3,134 corrected by the rule, 41 by rows of their own (event 7702), 65 at whole degrees. 182 records come back that the land rule had removed.
+- 15 (OG-105): `NOT_A_DEPTH_BY_DATASET`, step 9: 2,269 (OBIS 3dbbeff2) and 2,262 (GBIF bffa8458) depths of 1 m emptied and flagged.
+- 16: search for records shared with Sirenko (b) at the corrected positions (`match_pair`, input of step 20): seven pairs, all decided "not a duplicate" (355-361 in `Deduplicate/shared_records_manual.xlsx`, evidence there). GBIF 97169dfa has one match: not listed.
+- Sample run (17:14-17:31, 17 min): PASSED, 673,196 records (673,057 before). Gone 46: 43 Chukchi brittle-star records (now duplicates of OBIS 3dbbeff2) and 3 records of the Beaufort stations 75-572/573 (now duplicates of c80e637a). Back 185: 182 Sirenko (b), 3 of 3dbbeff2.
+  Nothing else changed than Sirenko (b), 3dbbeff2, c80e637a and the depth flag (2,257 records). Sirenko (b): 3,230 records, difference between recorded depth and GEBCO 8 -> 4 m (median). 40 depths of 3dbbeff2 filled from c80e637a (5-51 m).
+  Expected in the whole file: about 2,605,136 records.
+
+## Questions 1, 10, 11 and 12 looked into, 2026-12-31 (evening; nothing changed in code, manual files or data)
+
+- 1: version 1 (local copy; all file sizes and the md5 of the small files equal those on Zenodo; `map_stations.png` is not in the local folder): 16,422 records of OBIS 9656db40, none flagged: Aleutian Islands 14,042 (15.3 % of its records, 86.8 % of its molluscs), East Bering Sea 1,880, West Bering Sea 500.
+  Text for the Zenodo page:
+  "Known errors in version 1 (note added [date]). (1) The 16,422 records of the dataset 'Global Kelp Timeseries from NCEAS/KEEN Working Group' (datasetKey 9656db40-e4f9-4d8f-9023-38c7782efd9c) are listed as the snail genus Thala. The dataset is about kelp, and the name was matched wrongly in the source.
+  Please remove all records with this datasetKey before using the data; they lie in the Aleutian Islands (14,042), East Bering Sea (1,880) and West Bering Sea (500) LMEs. They will not be in version 2. (2) The file README.txt states the licence CC BY 4.0. This is out of date: the licence is CC BY-NC 4.0, as given on this page."
+- 10: `match_copies` on the input of step 20: 680 OBIS and 769 GBIF records, 675 pairs, all by occurrenceID; 94 GBIF records without a pair, 79 of them without a record of the same genus within about 7 km in the same year. "Kept nearby" (75) therefore means the same place, not the same sample.
+  In the Arctic LMEs (`LME_2013_polygon_projected.shp`, as in step 21): 80 of the 94, 675 of 769, 600 of 680. One other record has values from the OBIS copy (CAS, GBIF:6326336353, CC0: individualCount, waterBody): with the right licence that is not allowed, step 20 settles it.
+  Of the 60 removed copies in sheet `unmatched` this is the only one chosen by the licence rule. The second dataset with the cut-off sentence, Delaware (OBIS 0c7b3f51), really is CC0, and its GBIF copy is kept.
+- 11: every comment of the 912,816 flagged records matched against the patterns again: none without a category. Phase names: only 3 and 4 differ between `Overview` and `PHASES` in `Manuscript/pipeline_flowchart.py`.
+- 12: licences read on 2026-12-31 in the OBIS and GBIF APIs, the EML files of the IPTs and DataCite. Not reached: the IPT page of the Concepción chitons (404; the OBIS API says CC BY 4.0, the harvested records CC BY-NC) and DataCite for the BAS DOI.
