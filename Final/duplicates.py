@@ -39,21 +39,24 @@ def duplicate_datasets(table: pd.DataFrame) -> pd.Series:
     "... (same stations: n records)" or, since 2026-12-27, "... (same records: n records)" (Deduplicate/dedup_records.py; also when
     a duplicate of another kind was joined to this dataset by that stage), separated by " | ", whole copies first, then by number.
     Since 2026-12-29 also "... (repeated events of this dataset: n records)": Deduplicate/dedup_events.py; a copy's record that was
-    matched with such a repeated record still counts as part of the copy"""
-    # how a duplicate reached its kept record; "same event" steps stay inside the kept dataset
+    matched with such a repeated record still counts as part of the copy. Since 2027-01-01 also "... (other parts of the same specimens in this
+    dataset: n records)": Deduplicate/dedup_records.py, SPECIMEN_PARTS"""
+    # how a duplicate reached its kept record; "same event" and "same specimen" steps stay inside the kept dataset
     steps = table["confidence"].astype("string").fillna("").str.split("; then: ", regex=False)
-    later = steps.map(lambda s: [x for x in s[1:] if not x.startswith("same event")])
+    later = steps.map(lambda s: [x for x in s[1:] if not x.startswith(("same event", "same specimen"))])
     direct = later.map(len).eq(0)
     whole = table["stage"].eq("copy of a dataset") & direct
     itself = table["stage"].eq("same event") & direct
+    parts = table["stage"].eq("same specimen") & direct
     shared = table["stage"].eq("same record") | later.map(lambda s: any(x.startswith("same record") for x in s))
-    kind = pd.Series("stations", index=table.index).mask(shared, "records").mask(itself, "events").mask(whole, "copy")
+    kind = pd.Series("stations", index=table.index).mask(shared, "records").mask(itself, "events").mask(parts, "specimens").mask(whole, "copy")
     t = pd.DataFrame({"kept": table["keptDatasetKey"], "whole": whole, "kind": kind, "matched": table["keptSourceID"].notna(),
                       "removed": table["removedSourceDatabase"] + ":" + table["removedDatasetKey"]})
     g = t.groupby(["kept", "whole", "kind", "removed"]).agg(n=("matched", "size"), m=("matched", "sum")).reset_index()
     g = g.sort_values(["kept", "whole", "n"], ascending=[True, False, False])
     words = {"copy": "copy of the dataset: {n:,} records, {m:,} matched", "events": "repeated events of this dataset: {n:,} records",
-             "stations": "same stations: {n:,} records", "records": "same records: {n:,} records"}
+             "stations": "same stations: {n:,} records", "records": "same records: {n:,} records",
+             "specimens": "other parts of the same specimens in this dataset: {n:,} records"}
     g["text"] = [f"{r.removed} ({words[r.kind].format(n=r.n, m=r.m)})" for r in g.itertuples()]
     out = g.groupby("kept", sort=False)["text"].agg(" | ".join)
     if len(out) and out.str.len().max() > EXCEL_CELL_LIMIT:

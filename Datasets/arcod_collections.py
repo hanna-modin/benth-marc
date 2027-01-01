@@ -1,4 +1,5 @@
-"""Removal of the ArcOD plankton and sea-ice collections (user decision 2026-12-21; SOURCE_ERRORS.md OG-68).
+"""Removal of ArcOD collections: plankton and sea ice (user decision 2026-12-21; SOURCE_ERRORS.md OG-68), and a collection that is a full
+table of species and stations (user decision 2027-01-01; OG-109, see TABLE_COLLECTIONS).
 
 ArcOD (Census of Marine Life, Arctic Ocean Diversity) gave each of its collections a code in `collectionCode`: year + B, P or I + a
 number, e.g. 2006B1, 2008P1, 2007I2 (`institutionCode` ArcOD or ArCOD). Most collections are also published as datasets of their own,
@@ -19,7 +20,13 @@ hydromedusae, larvae of decapods and barnacles. Not documented by ArcOD; high co
 import pandas as pd
 
 INSTITUTION = "arcod"                       # compared in lower case: ArcOD and ArCOD
-PLANKTON_ICE_CODE = r"\d{4}[PI]\d+"         # whole collectionCode; B collections (benthos) stay
+PLANKTON_ICE_CODE = r"\d{4}[PI]\d+"         # whole collectionCode; B collections (benthos) stay, except TABLE_COLLECTIONS
+# Collections in which every name is "present" at every station: the empty cells of a table published as finds. {collectionCode: evidence}
+TABLE_COLLECTIONS = {
+    "2006B1": "Amphipoda of the Greenland shelf 2001-2004: 4,872 records = 174 names x 28 stations, no counts (doi 10.15468/rydjgb); independent "
+              "lists of the survey confirm 39 to 45 % of the taxa per station (OG-109). Under its own name already decided: remove "
+              "(Filters/table_datasets_manual.xlsx, user 2026-12-07)",
+}
 
 
 def plankton_ice_mask(data):
@@ -38,4 +45,15 @@ def remove_plankton_ice(data, dataset_column):
         print(table.to_string(index=False))
     else:
         print("ArcOD plankton and sea-ice collections: none in the data")
+    return data[~mask].reset_index(drop=True)
+
+
+def remove_table_collections(data, dataset_column):
+    """data without the records of TABLE_COLLECTIONS, in every dataset that carries them (new index); prints the removed records."""
+    institution = data["institutionCode"].astype("string").str.strip().str.lower()
+    code = data["collectionCode"].astype("string").str.strip()
+    mask = (institution.eq(INSTITUTION) & code.isin(list(TABLE_COLLECTIONS))).fillna(False).astype(bool)
+    print(f"ArcOD collections that are full tables removed: {int(mask.sum()):,} records (Datasets/arcod_collections.py, user 2027-01-01)")
+    if mask.any():
+        print(data[mask].groupby([dataset_column, "collectionCode"]).size().rename("records").reset_index().to_string(index=False))
     return data[~mask].reset_index(drop=True)

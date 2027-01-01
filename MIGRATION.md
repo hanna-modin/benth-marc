@@ -8,7 +8,7 @@ this file), a-b-h = `C:\Users\hamod4691\Code\arctic-benthic-hotspots`. Paths wit
   whole; parts are superseded: the code and the newest entry win.
 - REPLACE the state below when it changes. Finished work: one line here at most, details at the end of the archive.
 
-## Current state (2026-12-31)
+## Current state (2027-01-01)
 
 BENTH-MARC v2 (branch `v2`) carries the cleaning that a-b-h did after the fact; all migration steps are built. AU and GINR
 data must NOT be added to a-b-b.
@@ -16,6 +16,7 @@ data must NOT be added to a-b-b.
 - WHAT IS NEXT, the open questions for the user, the manuscript to-do and the release steps: `RELEASE.md` (a-b-b; read it before release work, keep it current; not loaded here).
 - `Final/` = run of 2026-12-31, 22:56 (from step 9) on the harvests of 2026-12-18 (`HARVEST.md`): 2,605,162 records, 622 datasets, 77 columns. Every answer of the user is in it. Results: archive, "Questions 17-20 and the run of 22:56".
   Next: the CC BY version, then the texts (`RELEASE.md`). No new harvest before the release (user 2026-12-31).
+- **IN PROGRESS (2027-01-01): decisions on the duplicate pairs, PANGAEA tables and haul areas: approved, tested, and in the code and the manual files (not committed, unless git says otherwise); NOT yet in the data: the run from step 9 is missing.** Read the last section of `MIGRATION_ARCHIVE.md` ("Pairs of shared_records_manual.xlsx gone through with the user") first. ASK the user before the real run from step 9. The CC BY version and the texts come after that run.
 - Notes from before 2026-12-27: steps 19-23 are now 20-24. The wider fossil filter works from the next harvest.
 
 ## Decisions in force (user)
@@ -46,8 +47,10 @@ Dates and reasons: archive, "Moved from MIGRATION.md (2026-12-23)" and later ent
   an NC dataset (user 2026-12-30, `Deduplicate/dataset_licenses.py`; CC0, CC BY and OGL count as equal); pairs matching < 90 % decided; a
   curator `keep` overrides. Stations: most records kept, paired one to one; contradicting and weakly supported undated stations
   stay until decided. Record stage (`Deduplicate/dedup_records.py`, 2026-12-27): only for pairs in its manual file
-  (155 `duplicate`, 7 `not a duplicate`, of 353); a density or biomass of a whole station is not copied to one of its grabs (`STATION_QUANTITIES`: CRITTERBASE Kokorin -> GBIF dbd8a5e8).
+  (all decided 2027-01-01 but 24 without matching records left); a survey kept instead of a museum also takes in the jars of other museums; a density or biomass of a whole station is not copied to one of its grabs (`STATION_QUANTITIES`).
+  Counts of museum lots (`PreservedSpecimen`) are never copied into survey records, flagged where there is a sampled area (`specimen_counts.py`). One record per specimen in NHMO Invertebrates (`SPECIMEN_PARTS`).
   Event stage (`Deduplicate/dedup_events.py`): the same sample more than once inside one dataset, decided per dataset; one stays. Runs LAST.
+- PANGAEA compilations ("PANGAEA - Data from ..."; `Datasets/pangaea_tables.py`, 2027-01-01): dates of the stations from the tables' own datasets (step 14), the tables' own records kept (step 20) (PG-11). Van Gaever tables 777191-777196 = densities per 10 cm2; 803129 divided by 10 (`DENSITY_TOO_HIGH`, step 16) (PG-12).
 - Dataset table: the dataset's own DOI (OBIS datasets never GBIF's); no DOI is accepted; license as SPDX; PANGAEA licence = GBIF's
   value (PG-4). Per record: `license` = the stricter of record and dataset (`Final/record_rights.py`).
 - PANGAEA: six fossil-ostracod datasets removed (PG-6); depths below 20 % of `gebcoDepth` (GEBCO deeper than 20 m) kept and
@@ -61,7 +64,8 @@ Dates and reasons: archive, "Moved from MIGRATION.md (2026-12-23)" and later ent
   record (step 19, `Spatial_checks/country_mismatch.py`; remove also removes OBIS copies at the same position; OG-23).
 - Wrong at the source (user 2026-12-31): positions of Sirenko (b) in minutes (`position_rules`, "minutes read as decimals", CB-25); depth 1 m of Chukchi Sea 1986 emptied (`NOT_A_DEPTH_BY_DATASET`, step 9, OG-105);
   102 counts of OBIS c80e637a that are densities emptied (`SURVEY_DENSITIES`, step 16, OG-104). Recorded depth range > 1,000 m from GEBCO: flagged (step 22), value kept.
-- Dates (step 14): the publishers' GBIF dates come from the download (`verbatim.txt`), day-month order decided per dataset from all its records, not clear = year only (user 2026-12-31). 1 January without a time: kept, flagged, not Vannmiljø (OG-107). A range over several years: `year` = first year, flagged (step 14); a source year before 1700 or after this year:
+- ArcOD collection 2006B1 = a filled-in table: removed everywhere (`TABLE_COLLECTIONS`, step 9, OG-109). Swept areas per haul of two Piepenburg surveys from the papers (`CB_AREA_PER_HAUL`, step 16, CB-26, CB-27).
+- Dates (step 14): none later than the harvest (`harvest_date.py`); the publishers' GBIF dates come from the download (`verbatim.txt`), day-month order decided per dataset from all its records, not clear = year only (user 2026-12-31). 1 January without a time: kept, flagged, not Vannmiljø (OG-107). A range over several years: `year` = first year, flagged (step 14); a source year before 1700 or after this year:
   `eventDate` empty, flagged (step 24, OG-75).
 - ArcOD plankton (P) and sea-ice (I) collections removed everywhere, also inside bundles (OG-68). Text "NA" emptied in
   `footprintWKT`, `eventRemarks`, `identificationQualifier` (step 9, OG-73). `basisOfRecord` as Darwin Core terms and

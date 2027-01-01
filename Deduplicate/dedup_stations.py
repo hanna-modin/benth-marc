@@ -55,6 +55,11 @@ from specimen_counts import without_lot_counts   # in the repository root, which
 
 MIN_SUPPORTED_STATIONS = 10
 REL_TOLERANCE = 0.01          # counts, densities, biomass: equal within 1 %
+# copies whose densities are rounded: {copy: largest rounding error, ind/m2}; in a comparison with them, densities this close are equal.
+# PANGAEA.777191, 777193 and 777195 give whole numbers per 10 cm2 (steps of 1,000 ind/m2); PANGAEA.803129 has the same samples unrounded: all its 339
+# records but 3 (less than half an animal per 10 cm2) are in them within 500 ind/m2 (checked 2027-01-01; SOURCE_ERRORS PG-12)
+ROUNDED_DENSITIES = {'GBIF|30cbd2cc-136f-48f7-b8c7-6bd6474ff58a': 500.0, 'GBIF|f4d54717-969b-43b4-954f-323be1956fae': 500.0,
+                     'GBIF|a65616ac-83a5-491a-9c14-9db8a26c0e91': 500.0}
 DEPTH_TOLERANCE_M = 1.0       # depth ranges must overlap within 1 m or 2 % of the depth (feet/fathoms, rounding)
 DEPTH_TOLERANCE_REL = 0.02
 SAME_ID_SHARE = 0.9           # station whose records share >= 90 % of their occurrenceIDs: the same records
@@ -69,6 +74,7 @@ STATION_COLUMNS = ['dataset_a', 'dataset_b', 'latitude', 'longitude', 'year', 's
 KEEP_ORDER = ['recordCount', 'areaSampled_coverage', 'volumeSampled_m3_coverage', 'trawlingDistance_m_coverage',
               'biomass_coverage', 'gear_coverage', 'depth_coverage', 'individualCount_coverage', 'density_coverage']
 FREER = 'freer licence: this station is non-commercial (or its licence is not known), the kept one is not'
+COMPILATION = "the table's own dataset: the other station is from a PANGAEA compilation (Datasets/pangaea_tables.py)"
 FULL_TIE = 'full tie (same number of records and shares): the dataset title that sorts first is kept'
 PAIR_COLUMNS = ['dataset_a', 'dataset_b', 'undated_one_taxon_stations', 'records', 'supported_stations',
                 'example_taxa', 'decision', 'note']
@@ -117,12 +123,12 @@ def _station_key(a, b, lat, lon, year, day):
 
 
 def mark_duplicates(stations, keys):
-    """stations (columns station_id, datasetTitle, KEEP_ORDER, noncommercial = True, False or missing (not known)) + duplicate: False for the station kept among the stations
+    """stations (columns station_id, datasetTitle, KEEP_ORDER, compilation = 1 for a PANGAEA compilation, else 0, noncommercial = True, False or missing (not known)) + duplicate: False for the station kept among the stations
     with the same keys, True for the others (the candidates); kept_because: on the candidates, why the kept station
     was preferred (see the module docstring)"""
     st = stations.copy()
     title = st['datasetTitle'].astype('string').fillna('<MISSING>').astype(str)
-    order = st.assign(_title=title).sort_values(KEEP_ORDER + ['_title'], ascending=[False] * len(KEEP_ORDER) + [True])
+    order = st.assign(_title=title).sort_values(['compilation'] + KEEP_ORDER + ['_title'], ascending=[True] + [False] * len(KEEP_ORDER) + [True])
     group = order.groupby(keys, sort=False, dropna=False).ngroup()
     kept_id = order.groupby(group)['station_id'].transform('first').reindex(st.index)
     # a non-commercial station does not win from a freer one
@@ -138,6 +144,7 @@ def mark_duplicates(stations, keys):
     because = pd.Series(pd.NA, index=dup.index, dtype='object')
     better = place.loc[dup['station_id'].to_numpy()].to_numpy() < place.loc[kept_id[st['duplicate']].to_numpy()].to_numpy()
     because[better] = FREER
+    because[because.isna() & (dup['compilation'].to_numpy() > kept['compilation'].to_numpy())] = COMPILATION
     n = dup['recordCount'].to_numpy()
     for c in KEEP_ORDER:
         a, b = kept[c].to_numpy(dtype='float64'), dup[c].to_numpy(dtype='float64')
@@ -153,6 +160,11 @@ def mark_duplicates(stations, keys):
     return st
 
 
+def rounding(copies):
+    """largest rounding error of the densities of each record (ROUNDED_DENSITIES, with 1 % room), 0 = not rounded; copies: Series of copy keys"""
+    return copies.map(ROUNDED_DENSITIES).astype('float64').fillna(0.0) * 1.01
+
+
 def _contradictions(R, K):
     """removed records R and kept records K (column kept_station) -> station_id, acceptedAphiaID, text for every taxon
     whose values are given in both stations and differ. A value agrees when any record pair of the taxon agrees, or
@@ -165,14 +177,16 @@ def _contradictions(R, K):
         on = ['kept_station', 'acceptedAphiaID'] + units
         r = R.loc[R[column].notna(), ['station_id'] + on + [column]].copy()
         k = K.loc[K[column].notna(), on + [column]].copy()
-        for t in (r, k):
+        for t, frame in ((r, R), (k, K)):
             t[column] = t[column].astype('float64')
+            t['_rounding'] = rounding(_copy(frame.loc[t.index])) if column == 'density' else 0.0
             for u in units:
                 t[u] = t[u].astype('string').fillna('')
         j = r.merge(k, on=on, suffixes=('', '_kept'))
         if j.empty:
             continue
-        j['ok'] = np.isclose(j[column], j[column + '_kept'], rtol=REL_TOLERANCE, atol=1e-9)
+        j['ok'] = (np.isclose(j[column], j[column + '_kept'], rtol=REL_TOLERANCE, atol=1e-9)
+                   | (j[column] - j[column + '_kept']).abs().lt(j[['_rounding', '_rounding_kept']].max(axis=1)))
         ok = j.groupby(by)['ok'].any()
         sum_k = k.groupby(['kept_station', 'acceptedAphiaID'])[column].sum()
         sums = r.groupby(by).agg(s=(column, 'sum'), kept_station=('kept_station', 'first')).reindex(ok.index)
@@ -228,14 +242,18 @@ def _link_records(R, K, confidence):
     (LINK_LEVELS); records without a counterpart are not in the result (they stay in the data)"""
     by = ['kept_station', 'acceptedAphiaID']
     values = sorted({c for level in LINK_LEVELS for c in level})
-    r = R[by + ['record_row', 'station_id'] + values].sort_values('record_row')
+    r = R[by + ['record_row', 'station_id'] + values].assign(_step=rounding(_copy(R)) * 2 / 1.01).sort_values('record_row')
     # one copy of the kept station per removed station, so that every removed station is paired on its own
-    k = K[by + ['record_row'] + values].assign(kept_copy=_copy(K)).sort_values('record_row')
-    k = k.merge(r[['station_id', 'kept_station']].drop_duplicates(), on='kept_station')
+    k = K[by + ['record_row'] + values].assign(kept_copy=_copy(K), _step_kept=rounding(_copy(K)) * 2 / 1.01).sort_values('record_row')
+    k = k.merge(r[['station_id', 'kept_station', '_step']].drop_duplicates(), on='kept_station')
+    # densities of a rounded copy and of its counterpart: both in the steps of the rounded one
+    step = k.assign(_step=k[['_step', '_step_kept']].max(axis=1)).groupby('station_id')['_step'].max()
     by = ['station_id'] + by
     for t in (r, k):
         for c in values:
             t[c] = t[c].astype('string') if c == 'occurrenceID' else t[c].astype('float64').round(3)
+        in_steps = t['station_id'].map(step).fillna(0.0)
+        t['density'] = t['density'].where(in_steps.eq(0), (t['density'] / in_steps.where(in_steps.gt(0))).round() * in_steps)
     out = []
     for level in LINK_LEVELS:
         keys = by + level
@@ -403,9 +421,9 @@ def add_duplicate_columns(kept, links, source):
                          f'{len(kept):,} kept + {len(links):,} removed, {len(source):,} in the input')
     removed = source.loc[links['removed_row']]
     links['removed'] = _id(removed).to_numpy()
-    # one duplicate per kept record and dataset; more only through the event stage (dedup_events.py: the dataset repeats itself)
+    # one duplicate per kept record and dataset; more only where the dataset repeats itself (dedup_events.py, parts of one specimen)
     matched = links.dropna(subset=['kept_row'])
-    matched = matched[~matched['confidence'].str.contains('same event|part of the station total', regex=True, na=False)]
+    matched = matched[~matched['confidence'].str.contains('same event|same specimen|part of the station total', regex=True, na=False)]
     per_dataset = pd.DataFrame({'kept_row': matched['kept_row'].to_numpy(),
                                 'copy': _copy(source.loc[matched['removed_row']]).to_numpy()})
     twice = per_dataset[per_dataset.duplicated()]

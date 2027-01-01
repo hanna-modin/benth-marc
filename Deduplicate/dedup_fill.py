@@ -51,6 +51,8 @@ from dataset_licenses import prefer_free
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 from documentation_entries import COLUMN as DOCUMENTATION, add_entries, entries_for
 from specimen_counts import LOT
+sys.path.append(str(Path(__file__).resolve().parents[1] / 'Datasets'))
+import pangaea_tables
 
 MIN_MATCH_SHARE = 0.9
 NAME_ONLY_MIN_SHARE = 0.05   # pairs linked only by a record datasetName and matching less: not a duplicate, no decision
@@ -500,12 +502,19 @@ def fill_values(df, donor, groups, label, noncommercial=None):
     "<label>: <columns>". df is changed in place. Used by all stages (dedup_stations.py since 2026-12-18).
     noncommercial (dataset_licenses.noncommercial_copies()): a kept record that is not non-commercial itself takes nothing from a
     non-commercial donor (user decision 2026-12-30).
+    A PANGAEA compilation gives other datasets no depth and no samplingEffort (pangaea_tables.NOT_COPIED).
     Returns (bool Series: kept record filled, cells filled, records with a carried comment)."""
     if noncommercial:
         nc = lambda t: (t['sourceDatabase'].astype(str) + '|' + t['datasetKey'].astype(str)).map(noncommercial).eq(True).to_numpy()
         donor = donor[~(nc(donor) & ~nc(df.loc[donor.index, ['sourceDatabase', 'datasetKey']]))]
     if donor.empty:
         return pd.Series(False, index=donor.index), 0, 0
+    compiled = (donor['datasetKey'].astype(str).isin(pangaea_tables.KEYS) & ~df.loc[donor.index, 'datasetKey'].astype(str).isin(pangaea_tables.KEYS)).to_numpy()
+    if compiled.any():
+        donor = donor.copy()
+        for c in pangaea_tables.NOT_COPIED:
+            if c in donor.columns:
+                donor.loc[compiled, c] = np.nan if pd.api.types.is_float_dtype(donor[c]) else pd.NA
     filled_note = pd.Series('', index=donor.index)
     n_cells = carried = 0
     for grp, cols in groups.items():

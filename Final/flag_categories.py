@@ -80,7 +80,8 @@ def keyword_category(piece):
 
 def new_pattern(piece):
     """A pattern for a new comment: its first words, numbers left open."""
-    return re.sub(r"\d+", lambda m: r"\d+", re.escape(piece[:80]))
+    # rstrip: a space at the end is escaped too, and would be lost (not its backslash) when the file is read again
+    return re.sub(r"\d+", lambda m: r"\d+", re.escape(piece[:80].rstrip()))
 
 
 def read_patterns(path=MANUAL_PATH):

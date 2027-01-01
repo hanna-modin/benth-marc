@@ -41,7 +41,7 @@ NOT_COPIED = ("Manuscript/", "Figures/", "OBIS/harvest_", "GBIF/harvest_", "Fina
 # inputs of the steps from FIRST on that are not in git
 INPUTS = ["Datasets/datasets_GBIF_OBIS.xlsx", "GBIF/datasets_GBIF.parquet", "GBIF/merged_GBIF.parquet", "OBIS/datasets_OBIS.parquet", "OBIS/merged_OBIS.parquet",
           "OBIS/occurrences_*.parquet", "GEBCO/gebco_merged.tif*", "LME_boundaries_2014/LME_2013_*", "Geo/*.shp", "Geo/*.shx", "Geo/*.dbf", "Geo/*.prj", "Geo/*.cpg",
-          "Final/dataset_metadata_cache.json", "Final/*.csv", "Final/*.txt"]
+          "Final/dataset_metadata_cache.json", "Final/*.csv", "Final/*.txt", "GBIF/harvest_west.txt", "GBIF/harvest_east.txt", "OBIS/harvest_date.txt"]
 RESULTS = [FINAL, "Final/datasets.xlsx", "Final/duplicates.parquet", "Final/all_stations.parquet", "Final/column_coverage.csv", "Final/LME/*.csv"]
 # decided pairs of datasets, columns copy_a and copy_b: step 20 stops (extra_pairs) or warns (pairs) when one of the two is not in the data
 PAIR_SHEETS = [("Deduplicate/duplicate_pairs_manual.xlsx", "extra_pairs"), ("Deduplicate/shared_records_manual.xlsx", "pairs")]

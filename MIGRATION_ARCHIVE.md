@@ -2935,3 +2935,48 @@ Results: no stop for a decision; two warnings (the pair c80e637a / f7328e9a, one
 - Sample run 22:38-22:56: passed. Real run 22:56-23:50 (`logs/pipeline/2026-12-31_2256`), steps 9-24, no stop, no warning. 2,605,211 -> 2,605,162 records, 625 -> 622 datasets (three PANGAEA meiofauna cores of the Haakon Mosby Mud Volcano are now wholly in OBIS b922024c).
 - Compared record by record: 103 gone (31 brittle stars of c80e637a by hand; 72 duplicates: 63 GBIF PANGAEA records, 9 OBIS 1bcef367), 54 new. Changed: citation 70,037 (nine datasets, 66,047 of them NOAA corals), 1 January flag 642 (634 not flagged before), `duplicateRecords` 64, gear and samplingEffort filled in 5. Nothing else.
 - Agreement with WoRMS recounted for the reviewer reply: 96.8 % / 2.6 % (68,903; 718 taxa) / 0.6 % (14,739; 325 taxa); 461 disagreements. Undecided pairs: 191, with matches 130, at most 7,046 records.
+
+## Pairs of shared_records_manual.xlsx gone through with the user, 2027-01-01 (in the repository, not committed; the run from step 9 is MISSING)
+
+State 2027-01-01, 21:25. Everything below is approved by the user, tested, and applied to the repository (code, manual files, texts) with `logs/scripts_2027-01-01/apply_all.sh` (23 scripts). `Final/` is still the run of 2026-12-31: 2,605,162 records.
+
+### What to do next
+
+1. ASK THE USER, then the real run: `python run_pipeline.py --from 9` (about an hour; environment variables as in CLAUDE.md, "Environment"; no xlsx open in Excel).
+   Before it: keep a copy of `Final/merged_all_final.parquet` of 2026-12-31 in the scratchpad folder, for the comparison.
+2. Compare the new final file with the full test (`S/final12g.parquet`, S = `C:\Users\hamod4691\AppData\Local\Temp\claude\s\404877071459\scratchpad`): only 16 records fewer are expected (9 of PANGAEA.803129, 7 of CRITTERBASE Kroencke 1998), about 2,593,698. If S is gone: with the file of 2026-12-31.
+   Scripts in `logs/scripts_2027-01-01/`: `diff2.py <old> <new> <part> 4` (parts 0-3 in parallel), `listed.py <old> <new>`, `lost.py <old> Geo/merged_all_geo.parquet`, `twins.py <new>` (in the repository folder), `contra.py <folder> <pickle>`, `dep.py <new> <folder>`.
+3. After the run: "Current state" in MIGRATION.md (numbers, remove the pointer to this section); `RELEASE.md` (the points on undecided pairs, numbers, what was checked); results here; numbers in the three drafts in `Manuscript/` and the flowchart; `Final/dataset_counts.py`. Then the CC BY version (`RELEASE.md`). Commit only when the user asks.
+
+### Results of the tests
+
+- Full data, steps 9-15 (run of 18:34), 16-19 and 20-24 (done 21:15): 2,605,162 -> 2,593,714 records, 622 -> 635 datasets. 13,871 gone: 9,049 listed as duplicates, 4,822 chosen removals (4,783 ArcOD 2006B1, 23 IceAGE Haploniscidae, 16 of GBIF 2397e566). 2,423 new or back (478 of PANGAEA.734952 instead of Arctic Ocean
+  Diversity, 330 ZMH Crustacea and 200 OBIS 88bb5351 instead of 2006B1, 176 of PANGAEA.803129, the single PANGAEA tables instead of the compilations).
+- Densities changed only in the PANGAEA tables: 163 divided by 10, 273 filled (266 of them from counts). `eventDate` changed in 293 records, all PANGAEA (10 emptied). `samplingEffort` emptied in 696 (units of the compilations). 5,609 records newly flagged, mostly counts of museum lots.
+- No merged records with contradicting densities, no depth or samplingEffort from a compilation, no survey record lost to a jar where the survey was chosen, ids unique, every record with a licence, every flag with comment and category, no date after the harvest. Three PANGAEA compilation records stay double.
+- Sample runs of the whole pipeline: passed three times (20:20, 20:56, 21:16).
+- WARNING of step 24 is expected: about 82 flag comments of 129 records disappear (records of the compilations that are removed).
+
+### What was decided
+
+- Pairs: 354 (one new), before 191 open; now 24 open on purpose (43, 61, 65, 86, 91, 133, 157, 161, 176, 183, 184, 186, 189, 232, 244, 264, 286, 287, 311, 315, 321, 335, 341, 352: no matching records left, a decision changes nothing). Reason per pair in column `note`.
+- Surveys are kept before museum jars (pairs 56, 64, 70, 74, 105, 109, 170, 181, 195, 198, 203, 221), and a kept survey record takes in the jars of several museums. CAISN core samples only match with the same station code (`STATION_CODES`). Vannmiljo's count of 1 is not compared or copied (`PRESENCE_COUNTS`).
+- NHMO Invertebrate collection: one record per specimen, animal before tissue before DNA (`SPECIMEN_PARTS`, OG-111). Counts of museum lots: `specimen_counts.py` (already in the repository, commit 270aabf).
+- ArcOD 2006B1 removed in the bundles too (`TABLE_COLLECTIONS`, step 9, OG-109). 19 + 4 IceAGE Haploniscidae removed in all copies (OG-110).
+- CRITTERBASE trawl surveys Svalbard 1991 and W Fram Strait 1985: swept area per haul from the papers (`CB_AREA_PER_HAUL`, step 16, CB-26, CB-27), species names corrected (21 and 16). GBIF 2397e566 is a copy of the 1991 survey (pair 55).
+- No date after the harvest (`harvest_date.py`, steps 14 and 24, OG-108).
+- PANGAEA compilations "PANGAEA - Data from ..." (`Datasets/pangaea_tables.py`, PG-11): dates from the tables' own datasets (step 14), same table and record number = same record (step 20), depth and samplingEffort never copied from them.
+- PANGAEA.777191-777196 are densities per 10 cm2 (six rows in `Recovery/count_density_manual.xlsx`); PANGAEA.803129 is 10 times too high (`DENSITY_TOO_HIGH`, step 16); rounding between them allowed (`ROUNDED_DENSITIES`, step 20) (PG-12). Nine of its records are under a wrong station: removed (PG-13).
+- New pair 362 (user 2027-01-01, `apply_manual12.py`): OBIS 708b76e0 (Alaska Ocean Observing System) and CRITTERBASE "Benthos European Arctic ArcOD Kröncke (1998)" duplicate: seven records, biomass equal in all; tested in memory, not in the full test: in the real run
+  seven CRITTERBASE records go and seven OBIS records get area, gear and depth from them.
+- Two stations of 1991 in `Deduplicate/station_duplicates_manual.xlsx` (82.0237 N, 86.5932 N; Alaska Ocean Observing System / PANGAEA compilation): duplicate; depth 0 m is the depth in the sediment.
+- Checked and left as it is: the single Haakon Mosby core tables are other cores than PANGAEA.777191; three PANGAEA compilation records stay double; 14,507 records of removed copies without a counterpart go by rule (12,983 have a kept record within 5 km in the same year; 1,174 are the French cruise
+  copy with truncated positions, OG-24).
+
+### Found on the way
+
+- Third records (found in the comparison of `full12f`): a record WITHOUT a density (Arctic Ocean Diversity 2009B2) matched two records with different densities (Spionidae 48 in GBIF 4aeef7f2, 4 in PANGAEA.734952) and joined them into one; 55 densities were lost like that, all through pair 34, and about ten elsewhere.
+  Corrected in `apply_code9.py` (`_contradict` in `Deduplicate/dedup_records.py`): records with contradicting densities or biomasses are not joined through a third one; equal identifiers go before. Check: `S/contra.py <folder> <pickle>`, density must be about 0. Contradicting counts are left (museum jars, equal catalogue numbers).
+  Still open: why these 55 densities differ between 4aeef7f2 and PANGAEA.734952 (478 of the same samples are equal): an error in one of the two, to be looked at for `SOURCE_ERRORS.md`.
+- `Final/flag_categories.py`, `new_pattern()`: a pattern whose 80th character is a space was saved with a lost backslash, and the NEXT run stopped. Fixed in `apply_code8.py`. 
+- Told to the user, waiting for others: answers of Bodil Bluhm, Jannik Schnier (authors of the software, CC BY 4.0 for the decision files, name / affiliation / ORCID, anyone else) and UiT (who owns the code, MIT, the copyright line). Offered: to write both emails; not answered yet.
