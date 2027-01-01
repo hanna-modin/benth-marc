@@ -236,7 +236,7 @@ def remove_repeated_events(df, links, source, manual):
         text = comment[has].astype('string')
         k.loc[has, 'flaggedComment'] = text.where(old.isna() | old.str.strip().eq(''), old + '; ' + text)
         k.loc[has, 'flagged'] = True
-    for c in [*filled, 'flagged', 'flaggedComment', 'filledFromDuplicate', dedup_fill.DOCUMENTATION]:
+    for c in [*filled, 'flagged', 'flaggedComment', 'filledFromDuplicate', dedup_fill.DOCUMENTATION, dedup_fill.LOT]:
         df.loc[k.index, c] = k[c]
     print(f'Event stage: {len(take):,} repeated events with {len(gone):,} records removed, {int(kept_at.isna().sum()):,} of them without a '
           f'record of the same taxon in the kept event; comment written to {int(has.sum()):,} kept records; values filled into kept records: '

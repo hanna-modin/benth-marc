@@ -50,6 +50,7 @@ from dataset_licenses import prefer_free
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 from documentation_entries import COLUMN as DOCUMENTATION, add_entries, entries_for
+from specimen_counts import LOT
 
 MIN_MATCH_SHARE = 0.9
 NAME_ONLY_MIN_SHARE = 0.05   # pairs linked only by a record datasetName and matching less: not a duplicate, no decision
@@ -495,7 +496,7 @@ def fill_values(df, donor, groups, label, noncommercial=None):
     """Fills EMPTY values of the kept records df.loc[donor.index] from donor (one donor record per kept record, same
     index), per column group, only where the kept record's filled members of the group agree with the donor; donor
     flaggedComment parts about a filled group (TOPIC_WORDS) are appended and the record flagged; the donor's filledFromDocumentation entries
-    about the filled columns are copied (since 2026-12-30); filledFromDuplicate gets
+    about the filled columns are copied (since 2026-12-30); the helper column LOT goes along with a count (specimen_counts.py); filledFromDuplicate gets
     "<label>: <columns>". df is changed in place. Used by all stages (dedup_stations.py since 2026-12-18).
     noncommercial (dataset_licenses.noncommercial_copies()): a kept record that is not non-commercial itself takes nothing from a
     non-commercial donor (user decision 2026-12-30).
@@ -522,6 +523,8 @@ def fill_values(df, donor, groups, label, noncommercial=None):
                 df.loc[ix, c] = dv.loc[ix, c].values
                 filled_note.loc[ix] = filled_note.loc[ix] + ', ' + c
                 n_cells += int(cells.sum())
+                if c == 'individualCount' and LOT in donor.columns:
+                    df.loc[ix, LOT] = donor.loc[ix, LOT].values
         words = TOPIC_WORDS.get(grp)
         if words:
             for i in rows_fill[rows_fill].index:

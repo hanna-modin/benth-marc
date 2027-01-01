@@ -40,7 +40,8 @@ at the kept station; records left over stay in the data. The step stops when a k
 one dataset (user decision 2026-12-15). EMPTY values of a kept record are filled from its removed counterpart by the
 rules of the dataset stage (dedup_fill.fill_values: per column group, only where the filled values agree; noted in
 filledFromDuplicate as "<source> dataset <key> (same station): <columns>"; user decision 2026-12-18), except the
-publisher's own text (NOT_FILLED: verbatimDepth, verbatimDate), which must not come from another dataset. Column duplicateRecords of a kept
+publisher's own text (NOT_FILLED: verbatimDepth, verbatimDate), which must not come from another dataset, and the count of a museum lot, which is
+not copied into a survey record (since 2027-01-01, specimen_counts.py). Column duplicateRecords of a kept
 record lists the records removed for it ("<sourceDatabase>:<datasetKey>:<sourceID>", separated by " | "), from both
 stages; the table Deduplicate/duplicates.parquet has one row per removed record.
 """
@@ -50,6 +51,7 @@ import numpy as np
 import pandas as pd
 
 import dedup_fill
+from specimen_counts import without_lot_counts   # in the repository root, which dedup_fill puts on the path
 
 MIN_SUPPORTED_STATIONS = 10
 REL_TOLERANCE = 0.01          # counts, densities, biomass: equal within 1 %
@@ -268,11 +270,15 @@ def _fill_from_links(df, links, noncommercial=None):
     pairs = links.dropna(subset=['kept_row']).copy()
     pairs['round'] = pairs.groupby('kept_row').cumcount()
     before = df[[c for cols in groups.values() for c in cols]].notna()
+    lots = 0
     for _, r in pairs.groupby('round'):
         donor = df.loc[at.loc[r['removed_row'].astype('int64')].to_numpy()].copy()
         donor.index = at.loc[r['kept_row'].astype('int64')].to_numpy()
         for (src, key), d in donor.groupby([donor['sourceDatabase'].astype(str), donor['datasetKey'].astype(str)]):
+            d, n = without_lot_counts(d, df)
+            lots += n
             dedup_fill.fill_values(df, d, groups, f'{src} dataset {key} (same station)', noncommercial)
+    print(f'Station stage: counts of museum lots not copied into survey records: {lots:,}')
     after = df[before.columns].notna()
     return {c: int(n) for c, n in (after & ~before).sum().items() if n}
 

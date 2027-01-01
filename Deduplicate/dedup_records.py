@@ -32,7 +32,8 @@ stages removed count too), and never with two copies decided "not a duplicate". 
 the copy the curator names in `keep`, else of the copy with the most records; a copy with a non-commercial licence only when no other
 one in the group has a freer licence (user decision 2026-12-30, dataset_licenses.py). Its EMPTY values are filled from the others by
 the rules of the dataset stage (dedup_fill.fill_values), except the publisher's own text (verbatimDepth, verbatimDate), a
-depth of 0 m, a date of 1 January, the identificationQualifier of a record with another accepted taxon, and the density and biomass of a
+depth of 0 m, a date of 1 January, the identificationQualifier of a record with another accepted taxon, the count of a museum lot where the kept
+record is a survey record (since 2027-01-01, specimen_counts.py), and the density and biomass of a
 whole station where the kept record is one of several samples there (STATION_QUANTITIES). The removed records are added to the links (stage "same record").
 """
 from pathlib import Path
@@ -43,6 +44,7 @@ import pandas as pd
 import dedup_fill
 from dataset_licenses import prefer_free
 from dedup_stations import DEPTH_TOLERANCE_M, DEPTH_TOLERANCE_REL, NOT_FILLED, REL_TOLERANCE, _copy, _id
+from specimen_counts import LOT, without_lot_counts
 
 STAGE = 'same record'
 PAIR_COLUMNS = ['copy_a', 'title_a', 'copy_b', 'title_b', 'decision', 'keep', 'keep_why', 'note']
@@ -382,6 +384,7 @@ def remove_shared_records(df, links, source, manual, not_duplicates=(), noncomme
     place = pd.DataFrame({'copy': copy, 'taxon': df['acceptedAphiaID'], 'year': df['year'], 'day': df['startDayOfYear'],
                           'lat': df['decimalLatitudeStart'].round(4), 'lon': df['decimalLongitudeStart'].round(4)})
     station_columns = [c for g in ('density', 'biomass') for c in fields[g]]
+    lots = 0
     for c in sorted(set(removed_copy), key=order.get):
         t = new[removed_copy == c]
         donor = df.loc[at.loc[t['removed_row']].to_numpy()].copy()
@@ -396,9 +399,12 @@ def remove_shared_records(df, links, source, manual, not_duplicates=(), noncomme
             for x in station_columns:
                 donor.loc[several, x] = np.nan if pd.api.types.is_float_dtype(donor[x]) else pd.NA
             print(f'STATION_QUANTITIES: {c}: density and biomass of the station not copied to {int(several.sum()):,} of {len(donor):,} kept records')
+        donor, n = without_lot_counts(donor, kept)
+        lots += n
         dedup_fill.fill_values(kept, donor, fields, f"{c.replace('|', ' dataset ', 1)} (same record)", noncommercial)
+    print(f'Record stage: counts of museum lots not copied into survey records: {lots:,}')
     after = kept[columns].notna()
-    changed = [c for c in columns if (after[c] & ~before[c]).any()] + ['flagged', 'flaggedComment', 'filledFromDuplicate', dedup_fill.DOCUMENTATION]
+    changed = [c for c in columns if (after[c] & ~before[c]).any()] + ['flagged', 'flaggedComment', 'filledFromDuplicate', dedup_fill.DOCUMENTATION, LOT]
     for c in changed:
         df.loc[kept.index, c] = kept[c]
     filled = {k: int(v) for k, v in (after & ~before).sum().items() if v}

@@ -40,6 +40,17 @@ biomass: units differ between datasets (e.g. g per sample, g/m2, mg/m2, g dw/m2,
 empty because the source gives no reference area. filledFromDocumentation names the dataset description or publication when a value, or its unit,
 was taken from there and not from the record (30.8% of the records, mostly gear and area of the DNV database). flagged marks several kinds of doubt; flaggedComment tells them apart.
 
+## Usage notes: counts of museum records (2027-01-01, new paragraph)
+
+In museum records (basisOfRecord = PreservedSpecimen), individualCount is the number of specimens in the museum's lot, as published by the
+museum. A lot may hold the whole catch of a taxon or only the specimens that were kept, and the data rarely tell which. These records (302,835, or
+14.8% of all records with a count) document the presence of a taxon; their counts should not be used as abundance or to calculate densities. Museum
+records that also have a sampled area are flagged, unless a density from
+another source confirms that the count is that of the whole sample. During
+deduplication, the count of a museum record was never copied into a survey record.
+
+(Numbers: final file of 2026-12-31, 2,605,162 records, 2,049,812 with a count; recount after the next run. 26 museum records could be checked against a density: 22 counts equal density x area, 4 are lower.)
+
 ## Reminder: flaggedComment in the usage notes (user, 2026-12-16)
 
 Tell all users to look at flaggedComment. Draft sentence: "Records marked as flagged should not be removed without reading flaggedComment, which gives the reason for each flag. The reasons range from an uncertain gear category to counts that may only denote presence, and many flagged records are suitable for most analyses."

@@ -54,7 +54,7 @@ remained. Within these
 pairs, records were matched one to one by occurrenceID, by catalogue number, or by taxon, year, position and day, provided that depth, counts,
 densities and biomass did not contradict each other. The record of the larger dataset was kept, unless a curator chose the other
 one, and its empty values were filled from its counterpart. A density or biomass given for a whole station was not copied to one of several grabs
-of that station. In total, 84,154 records were removed: 25,814 with an equal count, density or
+of that station. In the second and third stage, the specimen count of a museum record was not copied into a survey record, because a museum lot may be only part of the sample. In total, 84,154 records were removed: 25,814 with an equal count, density or
 biomass, 21,671 with the same catalogue number, 896 with the same occurrenceID, and 35,773 without a value to compare. The other 199 pairs
 were left unchanged, because they are separate samples (36 pairs) or the evidence does not settle it, so some duplicates may remain (about 6,000 records at most in
 the unsettled pairs).
