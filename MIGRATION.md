@@ -14,8 +14,8 @@ BENTH-MARC v2 (branch `v2`) carries the cleaning that a-b-h did after the fact; 
 data must NOT be added to a-b-b.
 
 - WHAT IS NEXT, the open questions for the user, the manuscript to-do and the release steps: `RELEASE.md` (a-b-b; read it before release work, keep it current; not loaded here).
-- `Final/` = run of 2026-12-31 (10:15, from step 3) on the harvests of 2026-12-18 (`HARVEST.md`): 2,604,997 records, 625 datasets, 77 columns. Everything decided until 2026-12-31 is in it. Results: archive, "Run from step 3, 2026-12-31".
-  Built and tested after it, NOT in the file and not committed: `RELEASE.md`, questions 6, 8, 13-16 (needs a run from step 9; last commit: 024fece).
+- `Final/` = run of 2026-12-31, 22:56 (from step 9) on the harvests of 2026-12-18 (`HARVEST.md`): 2,605,162 records, 622 datasets, 77 columns. Every answer of the user is in it. Results: archive, "Questions 17-20 and the run of 22:56".
+  Next: the CC BY version, then the texts (`RELEASE.md`). No new harvest before the release (user 2026-12-31).
 - Notes from before 2026-12-27: steps 19-23 are now 20-24. The wider fossil filter works from the next harvest.
 
 ## Decisions in force (user)
@@ -31,7 +31,7 @@ Dates and reasons: archive, "Moved from MIGRATION.md (2026-12-23)" and later ent
   2026-12-27, "option 3"): removed when the adults live permanently in or on a living host and published sources call the group parasitic;
   also animals on pelagic hosts or floating objects. Kept: parasitic only when young, temporary feeders (fish leeches, Aegidae, all
   Pycnogonida), commensals on benthic hosts (Myzostomida), doubtful cases
-  (snails Pyramidellidae, and Eulimidae except Enteroxenos and Entocolax). Not by rule: Pasiphaeidae, Gennadas (functional groups follow WoRMS).
+  (snails Pyramidellidae, Eulimidae except Enteroxenos and Entocolax, Erebonasteridae, *Iselica*), free-living nematodes with an inherited WoRMS mark (*Rhabditis*; user 2026-12-31). Not by rule: Pasiphaeidae, Gennadas (functional groups follow WoRMS).
 - Medusae: Scyphozoa/Cubozoa recorded mainly as medusae removed, polyp names kept. Medusa-dominated hydrozoan genera by ORIGINAL
   name (`Filters/hydroid_names_manual.xlsx`, step 17): medusa removed from plankton-type datasets and trawls.
 - Absences removed with a log; biomass 0 is never an absence; colonial taxa with a zero in every record of a dataset kept; kept zeros flagged.
@@ -46,7 +46,7 @@ Dates and reasons: archive, "Moved from MIGRATION.md (2026-12-23)" and later ent
   an NC dataset (user 2026-12-30, `Deduplicate/dataset_licenses.py`; CC0, CC BY and OGL count as equal); pairs matching < 90 % decided; a
   curator `keep` overrides. Stations: most records kept, paired one to one; contradicting and weakly supported undated stations
   stay until decided. Record stage (`Deduplicate/dedup_records.py`, 2026-12-27): only for pairs in its manual file
-  (148 `duplicate`, 7 `not a duplicate`, of 354); a density or biomass of a whole station is not copied to one of its grabs (`STATION_QUANTITIES`: CRITTERBASE Kokorin -> GBIF dbd8a5e8).
+  (155 `duplicate`, 7 `not a duplicate`, of 353); a density or biomass of a whole station is not copied to one of its grabs (`STATION_QUANTITIES`: CRITTERBASE Kokorin -> GBIF dbd8a5e8).
   Event stage (`Deduplicate/dedup_events.py`): the same sample more than once inside one dataset, decided per dataset; one stays. Runs LAST.
 - Dataset table: the dataset's own DOI (OBIS datasets never GBIF's); no DOI is accepted; license as SPDX; PANGAEA licence = GBIF's
   value (PG-4). Per record: `license` = the stricter of record and dataset (`Final/record_rights.py`).
@@ -59,9 +59,9 @@ Dates and reasons: archive, "Moved from MIGRATION.md (2026-12-23)" and later ent
 - Positions on land (step 19, user 2026-12-29): > 2 km inland in both GEBCO and GSHHG = removed, new positions are not checked by hand; the marks x made until 2026-12-28 stay valid
   (also for positions < 1 m away); exceptions = keep in `Spatial_checks/inland_positions_manual.xlsx`. OGSL needs no land check. GBIF records with COUNTRY_COORDINATE_MISMATCH and a country outside the region: decided per
   record (step 19, `Spatial_checks/country_mismatch.py`; remove also removes OBIS copies at the same position; OG-23).
-- Wrong at the source (user 2026-12-31; next run): positions of Sirenko (b) in minutes (`position_rules`, "minutes read as decimals", CB-25); depth 1 m of Chukchi Sea 1986 emptied (`NOT_A_DEPTH_BY_DATASET`, step 9, OG-105);
+- Wrong at the source (user 2026-12-31): positions of Sirenko (b) in minutes (`position_rules`, "minutes read as decimals", CB-25); depth 1 m of Chukchi Sea 1986 emptied (`NOT_A_DEPTH_BY_DATASET`, step 9, OG-105);
   102 counts of OBIS c80e637a that are densities emptied (`SURVEY_DENSITIES`, step 16, OG-104). Recorded depth range > 1,000 m from GEBCO: flagged (step 22), value kept.
-- Dates (step 14): the publishers' GBIF dates come from the download (`verbatim.txt`), day-month order decided per dataset from all its records, not clear = year only (user 2026-12-31). A range over several years: `year` = first year, flagged (step 14); a source year before 1700 or after this year:
+- Dates (step 14): the publishers' GBIF dates come from the download (`verbatim.txt`), day-month order decided per dataset from all its records, not clear = year only (user 2026-12-31). 1 January without a time: kept, flagged, not Vannmiljø (OG-107). A range over several years: `year` = first year, flagged (step 14); a source year before 1700 or after this year:
   `eventDate` empty, flagged (step 24, OG-75).
 - ArcOD plankton (P) and sea-ice (I) collections removed everywhere, also inside bundles (OG-68). Text "NA" emptied in
   `footprintWKT`, `eventRemarks`, `identificationQualifier` (step 9, OG-73). `basisOfRecord` as Darwin Core terms and

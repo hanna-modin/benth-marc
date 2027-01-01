@@ -273,7 +273,7 @@ CB-25. **Abundance and biomass of macrobenthic organisms ... five expeditions to
 - Evidence 3, all cruises: 55 events have the same day and depth as a station in another dataset; read as minutes 54 of them are within 2 km of it, as given 2.
 - Consequence: records shared with other datasets could not be found. With the rules of step 20 the corrected positions give 16 to 138 matching records in each of seven datasets (as given: 0 to 9, all at two stations at whole degrees): museum collections and
   compilations that may hold the same samples, and other samples from the same stations. `Deduplicate/shared_records_manual.xlsx`, pairs 355-361.
-- BENTH-MARC: corrected and flagged from the next run on (user 2026-12-31; `Corrections/record_corrections_manual.xlsx`, sheet `position_rules`, rule "minutes read as decimals"; IK9361-7 with rows of its own).
+- BENTH-MARC: corrected and flagged since the evening run of 2026-12-31 (user 2026-12-31; `Corrections/record_corrections_manual.xlsx`, sheet `position_rules`, rule "minutes read as decimals"; IK9361-7 with rows of its own).
 - Status: not reported (to CRITTERBASE / AWI and PANGAEA).
 
 ## PANGAEA
@@ -502,7 +502,7 @@ OG-16. **Licence conflicts between a dataset's own statements (found 2026-12-11,
   Delaware Museum's archive (OBIS 0c7b3f51-33c8-494c-ab8a-c5bd28f40f87) has it with a link to CC0, and OBIS cuts it off in the same way.
   Also: OBIS drops 349,322 records of the Philadelphia collection. Of 94 lots that BENTH-MARC has from GBIF only, OBIS dropped 91 for NO_MATCH (names misspelled in the archive, e.g.
   "Buccinum totteni", "Clinocardium nuttalli", "Boreotrophon clathratum") and one for NOT_MARINE; two are not in OBIS.
-  BENTH-MARC: read the cut-off text as CC0 and therefore keeps the OBIS copy (599 records, run of 2026-12-31); correction suggested (`RELEASE.md`, question 10). To report to InvertEBase and OBIS.
+  BENTH-MARC: corrected (user 2026-12-31): the GBIF copy is kept again, 674 records, CC-BY-NC-4.0 (final file of 2026-12-31, evening). Until then the cut-off text was read as CC0 and the OBIS copy kept (599 records). To report to InvertEBase and OBIS.
 - Licence in the records differs from the licence of the dataset (found 2026-12-15, records in the final file; left =
   records, right = `Final/datasets.xlsx`): Natural History Museum Rotterdam - Specimens (GBIF
   a307e4d7-1de2-4adc-95d5-a0a8d5f57236, 1,572 records) CC-BY-4.0 / CC-BY-NC-4.0; CAISN four ports (GBIF ac6fd346, 713)
@@ -573,7 +573,7 @@ OG-19. **Depths 10 times too large: Zoobenthos data from the Southern Beaufort S
   records, flagged; four rows in Corrections/record_corrections_manual.xlsx, user decision 2026-12-12).
   (c) and (d): corrected to the report's values in both copies (user 2026-12-30; seventeen rows in the same file, step merge: the GBIF copy has minimum and maximum depth; 170 + 168 records). 142 more records are found to be duplicates of CRITTERBASE Archambault Cusson.
   Three records of Ophiocten sericeum in the global ophiuroid dataset (OBIS c80e637a-8cf3-484a-b6b0-587b1a7893e9; stations 74-548, 74-550, 74-551) have taken over the same wrong depths and longitude: corrected too (user 2026-12-30; seven rows).
-  Three more have the swapped longitudes of stations 75-572 (Ophiocten sericeum 59) and 75-573 (Ophiocten sericeum 88, Ophiura robusta 60): corrected from the next run on (user 2026-12-31).
+  Three more have the swapped longitudes of stations 75-572 (Ophiocten sericeum 59) and 75-573 (Ophiocten sericeum 88, Ophiura robusta 60): corrected since the runs of 2026-12-31 (user 2026-12-31).
 - Status: to report to the OBIS/GBIF publisher, not reported.
 
 OG-20. **Longitude sign wrong: Morris Jesup Rise station 41, Comparative study of the meiobenthos in the Arctic region
@@ -1630,14 +1630,14 @@ OG-97. **Benthic Fauna in the Barents Sea (OBIS 877a23ca-4950-4237-a405-be49217c
 - Records: 1,399 and 1,712 records, all with eventDate 1992-06. The description of the first one says July 1992.
 - Evidence: Andrade et al. 2017, Akvaplan-niva report 6770-001 (https://epic.awi.de/id/eprint/45284/), sections 2.1 (Polar Front 1992, 3-16 August 1992, RV Johan Ruud) and 2.3 (Franz Josef Land, August 1992, "Pomor").
   The same samples in CRITTERBASE "Benthos Barents and Pechora Seas Renaud" have 8-13 August and 17-29 August 1992: all 10 and all 9 stations at the same position (0.1 degree), 646 of 653 and 742 of 755 station x taxon pairs in both.
-- BENTH-MARC: from the next run on both are removed as duplicates of that CRITTERBASE dataset, which has the right dates (user 2026-12-30). The wrong month is one reason why they were not found before.
+- BENTH-MARC: since the runs of 2026-12-31 both are removed as duplicates of that CRITTERBASE dataset, which has the right dates (user 2026-12-30). The wrong month is one reason why they were not found before.
 - Status: not reported (to VLIZ/EurOBIS and Akvaplan-niva).
 
 OG-98. **Benthic fauna in the Pechora Sea (OBIS f7328e9a-79f6-40e1-8805-530c1e61a181): SampleSize 0.1 m2, but the counts are station totals of five or six grabs** (found 2026-12-30).
 - Records: all 1,297 (1,264 in BENTH-MARC): 1,240 of 1,252 station x taxon pairs have one record. The sister datasets of the same institute (OG-97) have up to six records, one per grab.
 - Evidence: the source table (Andrade et al. 2017, https://doi.org/10.1594/PANGAEA.877932) gives counts per station for 5 or 6 grabs of 0.1 m2; 937 of the 1,026 station x taxon pairs found in both have the same number.
   Densities from count / 0.1 m2 are therefore about five times too high.
-- BENTH-MARC: from the next run on removed as a duplicate of CRITTERBASE "Benthos Barents and Pechora Seas Renaud", which has the right area (user 2026-12-30; GBIF copy adb5e2ad-e660-4143-ac81-688dfd7221f6 too).
+- BENTH-MARC: since the runs of 2026-12-31 removed as a duplicate of CRITTERBASE "Benthos Barents and Pechora Seas Renaud", which has the right area (user 2026-12-30; GBIF copy adb5e2ad-e660-4143-ac81-688dfd7221f6 too).
 - Status: not reported (to VLIZ/EurOBIS and Akvaplan-niva).
 
 OG-99. **Global Kelp Timeseries from NCEAS/KEEN Working Group (OBIS 9656db40-e4f9-4d8f-9023-38c7782efd9c): a kelp published as the snail genus *Thala*** (found 2026-12-30).
@@ -1647,7 +1647,7 @@ OG-99. **Global Kelp Timeseries from NCEAS/KEEN Working Group (OBIS 9656db40-e4f
 - Evidence: the dataset is about kelp only (its abstract: "structure of reef-based kelp dominated communities"). OBIS checklist of the dataset (api.obis.org, 2026-12-30): 43 names, 39 of them kelps; the other four are
   wrong matches of short codes: Thala ("thal"), Pleurophomopsis, a fungus ("Pleuroph", kelp *Pleurophycus*), Costa and Macroarthrus, Arthropoda (probably *Costaria* and *Macrocystis*). No other dataset in BENTH-MARC has the genus Thala.
 - Also: `organismQuantity` is "NA" in all 16,422 records and `occurrenceStatus` "present"; the same kelps are listed for every quadrat, so "present" may only mean "looked for" (to check).
-- BENTH-MARC: dataset removed from the next run on (user 2026-12-31). Costa and Macroarthrus are not in the data.
+- BENTH-MARC: dataset removed since the runs of 2026-12-31 (user 2026-12-31). Costa and Macroarthrus are not in the data.
 - Status: not reported (to the dataset contact and the OBIS node).
 
 OG-100. **Atlantic Reference Centre Museum of Canadian Atlantic Organisms - Invertebrates and Fishes Data (OBIS ce1d93f3-8b0f-4ee7-9a4d-0393a6ec7fea): snailfish published as an amphipod** (found 2026-12-30).
@@ -1679,7 +1679,7 @@ OG-104. **Global benthic biogeographical regions ... ophiuroids (OBIS c80e637a-8
 - Evidence: every one of these records was found in the dataset of its survey, and the value equals the density there, not density x area: Megabenthos-Epibenthos Greenland (OBIS 17493494, GBIF 47bfdc62, 45: e.g. 757 for 756.7); Macrobenthos Chukchi Sea, 1986 (OBIS 3dbbeff2, 42 of 43; the
   43rd, 8, is the sum of two rows, 6 + 2); Southern Beaufort Sea 1971-75 (OBIS ad96e7c9, 13: e.g. 52 for 52.5 ind/m2 in 0.27 m2; two of them at the swapped longitude of OG-19); Ophiura robusta at 80.471 N 8.182 E, 888 m: 250 for 250 ind/m2 (OBIS 739c0486, GBIF 9bfd4499).
 - Not densities: 3 of the 16 Beaufort records (72, 4 and 59, 1975, "Wildco Peterson grab") are counts from a dredge (803 and 988 m2) in the survey's dataset: the count is right, the collection method is not.
-- BENTH-MARC: still in `individualCount` in the final file of 2026-12-31. From the next run on (user 2026-12-31; `SURVEY_DENSITIES`, step 16) the 102 numbers are emptied and flagged with the old value; the
+- BENTH-MARC: since the evening run of 2026-12-31 (user 2026-12-31; `SURVEY_DENSITIES`, step 16) the 102 numbers are emptied and flagged with the old value; the
   exact density comes from the survey's own dataset at the deduplication; the Chukchi records are removed as duplicates of the survey's dataset; the 3 dredge records stay counts.
 - Status: not reported.
 
@@ -1687,7 +1687,15 @@ OG-105. **Macrobenthos Chukchi Sea, 1986 (OBIS 3dbbeff2-2801-411f-80e5-438222f1a
 - Records: all 2,269 in OBIS and all 2,262 in GBIF, at 38 positions; minimum and maximum depth are both 1.
 - Evidence: GEBCO gives 10 to 49 m there (10th to 90th percentile). The brittle-star dataset OBIS c80e637a has records of the same samples with other depths, e.g. 47 m at 67.06 N 169.00 W and 32 m at 67.83 N 165.42 W. The gear is a van Veen grab. The survey's report was not checked.
 - Consequence: the depths contradict each other, so 40 of the 43 records that both datasets have were not recognized as duplicates.
-- BENTH-MARC: the depth is emptied and flagged from the next run on (user 2026-12-31; `NOT_A_DEPTH_BY_DATASET`, step 9).
+- BENTH-MARC: the depth is emptied and flagged since the evening run of 2026-12-31 (user 2026-12-31; `NOT_A_DEPTH_BY_DATASET`, step 9).
+- Status: not reported.
+
+OG-107. **22 datasets, mostly museum collections: dates on 1 January that probably stand for the year only** (found 2026-12-31). (to check)
+- Records: 638 in the final file of that evening with eventDate yyyy-01-01 and no flag. Most: Visuelle undersøkelser - petroleumsvirksomhet (GBIF b6b4502f, 162), Swedish Museum of Natural History (56aa0680, 136, all 2008), NTNU University Museum (ead6339f, 84), LACM Malacology
+  (ec0ad39f, 84), NHMD (58fc397b, 36), Zoological Museum Amsterdam (b6ca95b0, 32 of its 39 records, 1881-1884), DFO Quebec MLI collection (OBIS 1febfcdd, 28).
+- Error (suspected): a year without month and day was stored as its first day. Evidence: LACM has 84 records on 1 January and 18 on all other days of January, Amsterdam 32 and 1. No label or catalogue was checked. In Vannmiljø (46293000) 1,603 records have this date, 1,579 of them in 2021;
+  it has about 2,000 on an average day of January, so they may be right.
+- BENTH-MARC: date kept, flagged "1 January: may stand for the year only" since the run of 2026-12-31, 22:56 (step 14; user 2026-12-31): 642 records of 23 datasets in the final file, some of them with another flag too. Vannmiljø is not flagged.
 - Status: not reported.
 
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
@@ -1781,12 +1789,13 @@ WO-5. ***Clavelina lepadiformis* (103552): a sea squirt with the interaction "sy
 - BENTH-MARC: kept (user 2026-12-27; `Filters/taxon_removals_manual.xlsx`, sheet not_removed).
 - Status: not reported.
 
-WO-6. ***Litoditis marina* (760681): a free-living nematode marked "symbiotic > parasitic"** (found 2026-12-25). (to check)
+WO-6. ***Litoditis marina* (760681) and other free-living nematodes marked "symbiotic > parasitic"** (found 2026-12-25, extended 2026-12-31). (to check)
 - Records: 8 in the final file.
 - Error (suspected): the value is inherited from two old orders of vertebrate parasites, Strongylida and Spirurida (22820, 22825; source
   Anderson 2000, Nematode parasites of vertebrates). The species eats bacteria on decaying seaweed (PMC3567977, search summary read).
 - Evidence: WoRMS REST API, AphiaAttributesByAphiaID/760681?include_inherited=true, 2026-12-27.
-- BENTH-MARC: kept (user 2026-12-27; `Filters/taxon_removals_manual.xlsx`, sheet not_removed).
+- Also (2026-12-31): *Rhabditis* (2595), Rhabditidae (2213), *Panagrolaimus* (153395), *Aphelenchoides* (227509) and other taxa of Rhabditida (2143) inherit it in the same way. Both old orders are unaccepted (now Rhabditida), but still pass the value on.
+- BENTH-MARC: *Litoditis marina* kept (user 2026-12-27; `Filters/taxon_removals_manual.xlsx`, sheet not_removed); *Rhabditis*, Rhabditidae, *Buetschlinema nidrosiensis*, *Panagrolaimus* and *Aphelenchoides* kept too since the run of 2026-12-31, 22:56 (user 2026-12-31; same sheet): 62 records at the merge, 43 in the final file.
 - Status: not reported.
 
 WO-7. ***Amphitrite cirrata* (131474): a tube-dwelling polychaete marked "symbiotic > parasitic > ectoparasitic"** (found 2026-12-25). (to check)

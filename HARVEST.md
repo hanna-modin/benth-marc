@@ -79,8 +79,7 @@ They are independent and can run at the same time. Then `python run_pipeline.py 
 
 ## Open, for the next harvest
 
-- New harvest needed? Checked 2026-12-27 with live counts: not now (Claude's suggestion, user has not decided): once more shortly before the v2
-  release, after the open decisions and after reporting `SOURCE_ERRORS.md`. Growth since 2026-12-18: GBIF +10,731 (+7,783 in kept datasets), OBIS
+- New harvest needed? No: version 2 is released on the harvests of 2026-12-18 (user 2026-12-31). Checked 2026-12-27 with live counts. Growth since 2026-12-18: GBIF +10,731 (+7,783 in kept datasets), OBIS
   +2,113 before filters. Own changes since then: only the fossil filter. Details: `HARVEST_ARCHIVE.md`, end.
 - OBIS MoF rows fell from 4.57 M (May) to 1.44 M: unexplained; needs the user's backup of the May `mof_OBIS.parquet`.
 - `worms_refresh_apply.py` updates the nomenclature file only; changed functional groups of known taxa are still typed by hand.

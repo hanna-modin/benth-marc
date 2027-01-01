@@ -1,7 +1,7 @@
 # arctic-benthic-biodiversity (a-b-b): BENTH-MARC
 
 Builds BENTH-MARC: one parquet file of georeferenced zoobenthic occurrence records in the Arctic LMEs
-(`Final/merged_all_final.parquet`, 2,604,997 records in the run of 2026-12-31; version 1 on Zenodo: 2,812,548) plus a dataset table, from OBIS, GBIF,
+(`Final/merged_all_final.parquet`, 2,605,162 records in the run of 2026-12-31, 22:56; version 1 on Zenodo: 2,812,548) plus a dataset table, from OBIS, GBIF,
 CRITTERBASE and OGSL. Published on Zenodo (https://doi.org/10.5281/zenodo.20782806); data paper in `Manuscript/`.
 The sibling repo `C:\Users\hamod4691\Code\arctic-benthic-hotspots` (a-b-h) copies this file, adds two Greenland
 datasets (AU, GINR), cleans it again and analyses hotspots. Its `CLAUDE.md` describes that pipeline;
