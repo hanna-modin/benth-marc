@@ -419,6 +419,17 @@ PG-13. **Nematode abundance in cold seep sediments of the Nordic Margins (PANGAE
 - BENTH-MARC: in the file of 2026-12-31 with the wrong position; the same core is there a second time, at the right position, from PANGAEA.777191. The nine records are removed (`Corrections/record_removals_manual.xlsx`, user 2027-01-01; from the next run).
 - Status: not reported.
 
+PG-14. **Abundance of macrobenthos in the Arctic Ocean (Deubel 2010, PANGAEA.734952; GBIF 7c425360-f762-11e1-a439-00145eb45e9a): the numbers of 89 of the 284 taxa stand under the name of their neighbour in the alphabetical list** (found 2027-01-01).
+- Records: 609 of the 1,671 values of the table (79 box cores, 1995-1998). The same table is in the bundles "PANGAEA - Data from marine animal ecology @ AWI" (OBIS 64f3e2d5-9e2c-4e18-ad50-3847d62152db, GBIF 7afab8e4-93ad-49fb-b0f8-ed6665a35ad4), with the same error.
+- Error: names and numbers look sorted in two ways. Where the numbers belong to "Genus sp., species a, species b", the names read "species a, species b, Genus sp.". So *Yoldiella* sp. became *Y. annenkovae*, *Y. annenkovae* became *Y. frami*, and the last species became "sp.";
+  the same in Bathyarca, Chone, Cuspidaria, Desmosoma, Gnathia, Ilyarachna, Leptognathia, Lumbrineris, Munna, Myriochele, Nicomache, Ophelina, Praxillella and others. Also Spionidae (23 values) as *Spiophanes kroyeri*.
+- Evidence: the printed tables A-2.1 to A-2.7 in Deubel 2000 (Ber. Polarforsch. 370, doi 10.2312/BzP_0370_2000, p. 132-139), from which the PANGAEA table was made. Example, core St049a: thesis *Yoldiella annenkovae* 40, *Y. frami* 660, *Bathyarca frielei* 28, *Bathyarca* sp. 112;
+  PANGAEA *Y. frami* 40, *Y. fraterna* 660, *B. glacialis* 28, *B. frielei* 112. The text of the thesis (p. 39) also names *Y. frami* as the dominant species there. Of 242 values compared by eye (tables A-2.2 and A-2.3, 38 taxa) 70 agree with PANGAEA and 217 with the ArcOD version of the same data
+  (GBIF 4aeef7f2-a35b-405e-bcc6-7024a251ddab). Over all 79 cores, 74 of the 89 names have exactly the numbers of another name in ArcOD; the others were judged by the thesis and the order of the list. The GBIF copy equals the table at PANGAEA (1,454 of 1,454 values): the error is at PANGAEA, not in GBIF.
+- BENTH-MARC: in the file of 2026-12-31 (about 500 such records of the GBIF copy, at least 191 of them next to the right record of ArcOD; more from the OBIS bundle). From the next run the wrong rows are removed in all copies (`Corrections/misplaced_rows.py`, user 2027-01-01); the right ones come from ArcOD. Five values of
+  *Artacama proboscidea* (here as *Astarte acuticostata*) are lost: ArcOD does not have them.
+- Status: not reported.
+
 ## OBIS / GBIF datasets (report to the publisher via the dataset contact; OBIS node / GBIF)
 
 OG-1. **AMBON 2015 benthic epifauna (OBIS ab06f0c6-3de3-447a-b339-a8517f2c95ed; GBIF a983a1df-ed19-4fe8-9d1e-47fa9c29dd56;
@@ -1794,6 +1805,13 @@ OG-111. **NHMO Invertebrate collection (GBIF 9fdf31e5-8a56-4b65-86ce-acd8170eab9
   `basisOfRecord` MATERIAL_SAMPLE. The sister collection NHMO Lophophorata (342 records) has only P, one per specimen.
 - BENTH-MARC: one record per specimen is kept, the animal before tissue before DNA (step 20, `SPECIMEN_PARTS`, user 2027-01-01; from the next run).
 - Status: not reported (the publisher could link the tissue and DNA to the specimen, e.g. with `organismID` or `associatedOccurrences`).
+
+OG-112. **Structures and Nutrition Requirements of Macrozoobenthic Communities in the area of the Lomonossov Ridge (ArcOD 2009B2; GBIF 4aeef7f2-a35b-405e-bcc6-7024a251ddab, OBIS 51078b37-d4a9-4a1d-9c94-92ee60299a3d; also in Arctic Ocean Diversity, GBIF 84b72ee4-f762-11e1-a439-00145eb45e9a): values of some taxa at a neighbouring station, and taxa missing** (found 2027-01-01).
+- Records: Ampharetidae (18 of 33 stations differ from the source) and *Epizoanthus erdmanni* (11 of 14), most of them shifted by one station; single values of other taxa (e.g. Cirratulidae, *Aglaophamus malmgreni*, *Chaetozone setosa*, Capitellidae). Terebellidae (26 stations) is missing.
+- Evidence: Deubel 2000 (doi 10.2312/BzP_0370_2000), tables A-2.1 to A-2.7. Example: Ampharetidae at St045a, 045b, 046a, 046b, 047a, 047b, 048, 049a, 049b: thesis 36, 40, 32, 76, 44, 64, 56, 20, 56; ArcOD 40, 32, 76, 44, 64, 56, 20, 56, none. *Epizoanthus erdmanni* at St052b, 055a, 055b:
+  thesis 16, 52, 12; ArcOD 52, 12, none. PANGAEA.734952 has the right numbers for both taxa (but see PG-14). 1,344 of the 1,619 ArcOD values are in rows that agree at all 79 cores.
+- BENTH-MARC: nine taxa are removed from this version in all copies and taken from PANGAEA.734952 (`Corrections/misplaced_rows.py`, user 2027-01-01; from the next run). About ten single values of other taxa (e.g. *Aglaophamus malmgreni*) stay at the neighbouring station.
+- Status: not reported.
 
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 
