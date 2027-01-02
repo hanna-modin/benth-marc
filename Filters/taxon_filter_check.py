@@ -24,7 +24,12 @@ Problems that need a decision (sheet `review` of Filters/taxon_filter_manual.xls
   6 rule cannot match (since 2026-12-21): WoRMS has no taxon of that name at that rank, or (rules for acceptedScientificName)
     WoRMS accepts the taxon under another name; such a rule removes nothing. Not asked for harvest rules that still leave records
     out of the OBIS download (Hexapoda: OBIS writes it in `class`, WoRMS calls it a subphylum)
-New taxa that the curator decided in validated_nomenclature_manual.xlsx (decided_by = curator) are not asked again in 2 and 3.
+  7 removed only by a doubtful inherited group (since 2027-01-02): the taxon has an x in functional_groups_manual.xlsx, and its pelagic
+    group is inherited in WoRMS, not its own. Asked when its nearest relatives with a group of their own (same genus or family, for a
+    taxon without family the same order) are mostly benthic; or when the relatives are not mostly pelagic and the group comes from a
+    class or higher, or from a taxon that WoRMS no longer accepts. Found by hand before: the shrimp family Pandalidae ("plankton" from
+    the family Physetocarididae), bobtail squids and octopods ("nekton" from Cephalopoda), SOURCE_ERRORS WO-9
+New taxa that the curator decided in validated_nomenclature_manual.xlsx (decided_by = curator) are not asked again in 2, 3 and 7.
 The review file says per taxon what happens NOW (KEPT or REMOVED). The curator types in `decision` what SHOULD happen: keep, remove,
 or later (not sure yet: leave it for now). Same as now = DONE. Different from now = CHANGE LIST: the column `how_to_change` says which
 list to edit; this script never edits the lists. Once the list is changed the row moves to the sheet `solved` by itself.
@@ -35,7 +40,8 @@ taxa_excluded_obis, readme). WoRMS answers are cached in Filters/taxon_filter_wo
 MAX_CACHE_AGE_DAYS (since 2026-12-21); --refresh asks for all again.
 
 Limits: GBIF leaves the excluded taxa out of the download, so only their record numbers north of 62 N are known (from
-gbif_taxon_keys_manual.xlsx), not their species. Check 4 is skipped when the raw OBIS files are not there.
+gbif_taxon_keys_manual.xlsx), not their species. Check 4 is skipped when the raw OBIS files are not there. Taxa KEPT because of an
+inherited benthic group are not checked: their relatives say too little (257 taxa, mostly periwinkles against one pelagic snail family).
 
 Usage (repo root): python Filters/taxon_filter_check.py [--report-only] [--refresh] [--out FOLDER]
   --report-only  write the files but do not stop;  --out  other output and cache folder, for tests
@@ -79,9 +85,9 @@ RANKS = ["class", "order", "family", "genus"]
 LARVAL = re.compile(r"larva|planula|juvenile|zoea|ephyra|cerinula|nauplius", re.IGNORECASE)
 MAX_CACHE_AGE_DAYS = 180  # WoRMS answers older than this are asked again (2026-12-21; functional groups and flags change)
 PELAGIC = re.compile(r"plankton|nekton|neuston", re.IGNORECASE)
-# vertebrates and lancelets are outside BENTH-MARC whatever their habitat: not compared with the functional groups
+# vertebrates are outside BENTH-MARC whatever their habitat: not compared with the functional groups (lancelets until 2027-01-02)
 NOT_TARGET_CLASSES = {"Teleostei", "Elasmobranchii", "Holocephali", "Petromyzonti", "Myxini", "Holostei", "Chondrostei",
-                      "Coelacanthi", "Aves", "Mammalia", "Amphibia", "Reptilia", "Leptocardii"}
+                      "Coelacanthi", "Aves", "Mammalia", "Amphibia", "Reptilia"}
 # what a rule's `reason` claims -> the WoRMS verdict that would confirm it; other reasons are taxon groups or
 # habitats that WoRMS has no field for (fish, birds, sea-ice fauna)
 CLAIMS = [(r"fossil|extinct", "extinct"), (r"not marine|terrestrial|freshwater", "not marine"),
@@ -95,6 +101,9 @@ P_REMOVED = "3 removed, WoRMS says benthic"
 P_EXCLUDED = "4 excluded at harvest, WoRMS says benthic"
 P_RULE = "5 rule contradicted by WoRMS"
 P_DEAD = "6 rule cannot match"
+P_INHERITED = "7 removed only by a doubtful inherited group"
+# WoRMS ranks whose groups say little about one member (problem 7)
+CLASS_OR_HIGHER = {"Class", "Subclass", "Infraclass", "Superclass", "Megaclass", "Subphylum", "Infraphylum", "Phylum", "Subkingdom", "Kingdom"}
 NO_MATCH = "NO MATCH"  # `now` of problem 6: the rule removes nothing
 KEY = ["problem", "rank", "name"]
 CURATOR = ["decision", "note"]
@@ -343,6 +352,43 @@ def text_groups(table):
     return out
 
 
+def adult_groups(table):
+    """Per AphiaID from functional_groups_manual.xlsx, for the stages that verdict() uses: benthic, pelagic, own (a group that is not
+    inherited) and source (the AphiaID the group is inherited from)."""
+    t = table.dropna(subset=["AphiaID", "functional_group_normalized"]).copy()
+    t["AphiaID"], t["stage"] = t["AphiaID"].astype(int), t["stage"].astype("object").fillna("adult").astype(str)
+    t = t[~t["stage"].str.contains(LARVAL)]
+    with_adult = t.loc[t["stage"].eq("adult"), "AphiaID"]
+    t = t[t["stage"].eq("adult") | ~t["AphiaID"].isin(with_adult)]
+    text = t["functional_group_normalized"].astype(str)
+    t["benthic"], t["pelagic"] = text.str.contains("bentho"), text.str.contains(PELAGIC)
+    inherited = pd.to_numeric(t["inherited"], errors="coerce").eq(1)
+    t["source"] = pd.to_numeric(t["inherited_from_AphiaID"], errors="coerce").where(inherited)
+    t["own"] = ~inherited
+    return t.groupby("AphiaID").agg(benthic=("benthic", "any"), pelagic=("pelagic", "any"), own=("own", "any"), source=("source", "first"))
+
+
+def doubtful_inheritance(aphia_id, taxon, adults, relatives, source):
+    """Why the inherited pelagic group of a taxon is doubtful (problem 7, see the module text); "" when it is not. relatives: the taxa
+    with a group of their own and their RANKS; source: the WoRMS record of the taxon that the group comes from."""
+    level, benthic, pelagic = None, 0, 0
+    for rank in reversed(RANKS):
+        near = relatives[relatives[rank].eq(taxon.get(rank)) & (relatives.index != aphia_id)] if taxon.get(rank) else relatives.iloc[:0]
+        if len(near):
+            level, benthic = rank, int(near["benthic"].sum())
+            pelagic = len(near) - benthic
+            break
+    close = level in ("genus", "family") or (level == "order" and not taxon.get("family"))
+    old = source.get("status") != "accepted"
+    high = source.get("rank") in CLASS_OR_HIGHER
+    if not (close and benthic > pelagic) and not (benthic >= pelagic and (old or high)):
+        return ""
+    origin = f"{source.get('scientificname') or 'a taxon without WoRMS record'} ({str(source.get('rank') or 'no rank').lower()}, AphiaID {int(adults.at[aphia_id, 'source'])}"
+    origin += f", status in WoRMS: {source.get('status') or 'none'})" if old else ")"
+    return f"WoRMS: pelagic only by inheritance from {origin}; " + (
+        f"{benthic} of {benthic + pelagic} taxa of the same {level} with a group of their own are benthic" if level else "no relative has a group of its own")
+
+
 def harvest_exclusions(rules):
     """The rules with harvest = x: one row per harvest. OBIS matches the rule's name, GBIF the key in gbif_taxon_keys_manual.xlsx."""
     if "harvest" not in rules:
@@ -407,7 +453,9 @@ def how_to_change(row):
         if where.startswith(file):
             if file.startswith("validated"):
                 return f"To KEEP it: in {file}.xlsx, find AphiaID {row['AphiaID']:.0f} and type keep in the column decision."
-            return f"To KEEP it: in {file}.xlsx, find AphiaID {row['AphiaID']:.0f} and delete the x in the column remove."
+            return (f"To KEEP it: in {file}.xlsx, find AphiaID {row['AphiaID']:.0f} and delete the x in the column remove"
+                    + (f"; then in taxon_removals_manual.xlsx, sheet not_removed, add a row: rank = {rank}, name = {name}, with your reason "
+                       f"(else it comes back as problem 2)." if row["problem"] == P_INHERITED else "."))
     rule = re.search(r"rule: (\S+) ([^;]+)", where)
     if rule:
         rule_rank, rule_name = rule.group(1), rule.group(2).strip()
@@ -598,6 +646,12 @@ def main():
         names = pd.read_parquet(MERGED, columns=["aphiaID", "verbatimScientificName"]).dropna()
         names = names[pd.to_numeric(names["aphiaID"], errors="coerce").isin(record_ids)]
         data_names = names.drop_duplicates("aphiaID").set_index("aphiaID")["verbatimScientificName"].to_dict()
+    # problem 7: taxa with an x in the functional groups whose pelagic group is only inherited
+    adults = adult_groups(groups)
+    relatives = adults[adults["own"] & (adults["benthic"] | adults["pelagic"])].join(accepted[RANKS])
+    only_inherited = adults[adults.index.isin(taxon_filter.group_x) & adults.index.isin(data["valid"].dropna().astype(int))
+                            & ~adults["own"] & adults["pelagic"] & ~adults["benthic"] & adults["source"].notna()]
+    worms.records(only_inherited["source"])
     in_data = []
     for (aphia_id, _), part in data.dropna(subset=["valid"]).groupby(["valid", "removed_id"]):
         aphia_id, records = int(aphia_id), int(part["records"].sum())
@@ -617,6 +671,11 @@ def main():
             add(P_KEPT, aphia_id, taxon, records, "", "", text, f"WoRMS: {', '.join(reasons)}", name)
         elif where and result == "benthic" and aphia_id not in taxon_filter.decided_singly and taxon.get("class") not in NOT_TARGET_CLASSES and taxon.get("phylum") in taxon_filter.phyla:
             add(P_REMOVED, aphia_id, taxon, records, where, reason, text, "WoRMS: benthic, marine or brackish, not extinct, not parasitic", name)
+        elif where.startswith("functional_groups_manual") and aphia_id in only_inherited.index and aphia_id not in taxon_filter.decided_singly \
+                and taxon.get("class") not in NOT_TARGET_CLASSES and taxon.get("phylum") in taxon_filter.phyla:
+            doubt = doubtful_inheritance(aphia_id, taxon, adults, relatives, worms.record(int(adults.at[aphia_id, "source"])))
+            if doubt:
+                add(P_INHERITED, aphia_id, taxon, records, where, reason, text, doubt, name)
     in_data = pd.DataFrame(in_data).sort_values("records", ascending=False)
 
     # --- harvest exclusions = rules with harvest = x; WoRMS lookups for the rules and the taxa they exclude

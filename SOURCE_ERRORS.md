@@ -400,7 +400,7 @@ Northern North Atlantic, b922024c-ae33-45dd-88fc-70c82d65b365 HERMES, e830dc46-1
   single table, in Arctic Ocean Diversity 2009B2 and in the Ophiuroidea collection of ZIN). The single GBIF tables have the dates of the stations.
 - BENTH-MARC (user 2027-01-01; since the run of 2027-01-01, 22:02; `Datasets/pangaea_tables.py`): date of the same record or station from the single table, flagged; other dates kept and flagged; records that are also in the single table are removed. 569 records are only in the compilations; for 509 the date of the station is known from the single table (318 differ, 205 in the year).
 - Also in these compilations: `samplingEffort` holds the unit of the value ("#/m**2", "%", "#", "#/l"), not an effort (all 2,975 records in the file of 2026-12-31).
-- Status: not reported. See also PG-5 (the same compilations give the depth in the sediment as water depth).
+- Status: not reported. See also PG-5 (the same compilations give the depth in the sediment as water depth) and OG-85 (the same error, found earlier, with more evidence).
 
 PG-12. **Meiofauna and nematode tables of Van Gaever et al. (PANGAEA.777191 to 777196): the "counts" are densities per 10 cm2; and the nematode table PANGAEA.803129 is ten times too high** (found 2027-01-01).
 - Tables (GBIF dataset, records in the harvest of 2026-12-18): 777191 30cbd2cc-136f-48f7-b8c7-6bd6474ff58a (163); 777192 74557d01-7001-4862-860c-bd188f20ab15 (56); 777193 f4d54717-969b-43b4-954f-323be1956fae (194); 777194 851602bd-a9eb-48c0-9f3b-1fa13babbd85 (37); 777195 a65616ac-83a5-491a-9c14-9db8a26c0e91 (124); 777196 4f546e51-1449-4f5a-a927-3c6fdc505b9b (19). GBIF gives `organismQuantityType` "individuals" and no area;
@@ -1568,9 +1568,10 @@ OG-85. **PANGAEA bundles in OBIS: one date for many stations instead of each sta
   North Atlantic bundle: 218 of 276, by up to 15 days, 58 agree. The bundle's date is probably the start of the cruise (not confirmed). The HERMES
   bundle (OBIS b922024c-ae33-45dd-88fc-70c82d65b365) is right: 776 of 776 agree.
 - The bundles also give 0 m as depth (PG-5).
-- BENTH-MARC: nothing done yet. Where a table is in GBIF too, keep its record instead of the bundle's (pairs in
-  `Review_2026-12-27/undetected_duplicate_datasets.xlsx`, user decides); the other records keep a date that can be weeks too early.
-- Status: not reported (to OBIS / PANGAEA).
+- BENTH-MARC (user 2027-01-01; in the data since the run of 2027-01-01, 22:02; details in PG-11): records that are also in the single table are removed from the bundle; the others get the
+  date of the station from the single table where it is known, flagged; other dates are kept and flagged. Left in the final file of 2027-01-02, 07:38: 25 records of the AWI bundle (its GBIF copy
+  7afab8e4-93ad-49fb-b0f8-ed6665a35ad4; 18 with the station's date, 7 flagged as doubtful) and 125 of the North Atlantic bundle (101 and 7).
+- Status: same error as PG-11; not reported (report both together, to OBIS / PANGAEA).
 
 OG-86. **Reference stations and MOD (DNV): the same stations 85-220 m apart, map datum (ED50 / WGS84) mixed up** (found 2026-12-27, `to check`).
 - Offshore reference stations (Finnmark) (GBIF e456656a-43b1-4bdf-a6dc-64da6a6370ad, doi 10.15468/qpsewz) and Norwegian/Barents Sea (GBIF
@@ -1815,6 +1816,22 @@ OG-112. **Structures and Nutrition Requirements of Macrozoobenthic Communities i
 - BENTH-MARC: nine taxa are removed from this version in all copies and taken from PANGAEA.734952 (`Corrections/misplaced_rows.py`, user 2027-01-01; since the run of 2027-01-01, 22:02). About ten single values of other taxa (e.g. *Aglaophamus malmgreni*) stay at the neighbouring station.
 - Status: not reported.
 
+OG-113. **DFO Newfoundland and Labrador Region Ecosystem Trawl Surveys (OBIS f1a11336-64b8-46f4-ba10-5095d150039f): shrimps identified to species are published as the genus *Pandalus*** (found 2027-01-02).
+- Records: 15,637 at the merge (harvest of 2026-12-18), all with the name *Pandalus*.
+- Evidence: the publisher's own name (`verbatimName` in our `dynamicProperties`) gives species with sex and stage, e.g. "PANDALUS BOREALIS(MALE)", "PANDALUS MONTAGUI(FEE OVIG.)": *Pandalus borealis* 12,100 and *P. montagui* 3,537 records.
+  They stand for 5,088 combinations of species and tow (position, day, depth): one row per sex and stage, without counts.
+- BENTH-MARC: step 9 takes the species from that name (`Corrections/published_names.py`, flagged; user 2027-01-02, since the run of 14:41). Before, all 15,637 were removed in step 13, because WoRMS gives the genus as macroplankton (WO-9).
+- Status: not reported.
+
+OG-114. **OBIS records with a country far from the Arctic at a position in the study area** (found 2027-01-02; the OBIS counterpart of OG-23).
+- Records: 11 in the final file of 2027-01-02, 07:38 (`sourceID`). National Museum of Natural History Invertebrate Zoology Collections, 9: Fiji, three *Limnoria insulae* at 70.15 N 125.08 W (128d67f0-6279-4871-b697-11da90fdf514, 6022d33a-d6c8-4598-bcfd-9bd16c1a6165, 76083c39-7a89-41f8-891c-29e101beebac);
+  Bahamas, *Elatopathes abietina* at 56.56 N 164.53 W (24d73c16-7a26-4ca8-8382-2274f0f10dc5); Panama, *Eiconaxius albatrossae* at 63.50 N 81.73 W (648833d2-aa46-4463-82cd-14d3543fb6a4) and *Echinolittorina ziczac* at 79.86 N 9.40 W (f5d4e417-a510-469c-befd-606072ff0042);
+  Dominican Republic, *Poliometra prolixa* at 70.07 N 17.97 W (940b1970-6bf9-440e-9e1c-492770da117f); Puerto Rico, *Leodamas* at 66.78 N 18.82 W (fabea17f-69af-4967-b89a-f76b7998a296); Guadeloupe, *Echinolittorina meleagris* at 51.92 N 178.33 E (d69caf87-994f-4720-8ec2-fa2b1f78849a).
+  BMSM Bailey-Matthews National Shell Museum, 1: Maldives, *Engina mendicaria* at 74 N 5 E (3f825f57-4cc6-4502-bf95-6a6b26040570). Marine apostome ciliates, 1: *Balanus* at 70.73 N 38.67 E with country Tunisia, locality "English Channel", state "Brittany" and water body "Arctic" (96c1fffd-949f-41bc-a6c1-f2e099d2c98c).
+- Evidence: `country` and `locality` in `OBIS/merged_OBIS.parquet` (harvest of 2026-12-18), e.g. "New Providence Island, SE Of Nassau", "Coiba Island, South Of". For *Poliometra prolixa* the position may be right and the country wrong (to check). The right positions were not looked up.
+- BENTH-MARC: step 19 checks OBIS records too (`Spatial_checks/country_mismatch.py`; user 2027-01-02, since the run of 14:41): ten removed, *Poliometra prolixa* kept (an Arctic species: 378 records between 61 and 82 N). Only 18 % of the OBIS records in the final file give a country, so others cannot be found this way.
+- Status: to check; not reported.
+
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 
 OS-1. **`acceptedNameUsageID` is the genus's AphiaID for four accepted species (found 2026-12-11).**
@@ -1928,6 +1945,15 @@ WO-8. **Dirivultidae (135519): the family is marked "symbiotic > parasitic"** (f
   are thought to be parasites (Gollner et al. 2010, doi 10.1371/journal.pone.0009801, read). WoRMS cites Boxshall & Halsey 2004 (not read).
 - Evidence: WoRMS REST API, AphiaAttributesByAphiaID/135519, 2026-12-27.
 - BENTH-MARC: no effect on the final file (its only record is doubtful, OG-81).
+- Status: not reported.
+
+WO-9. **Pandalidae (106789) and *Sarsinebalia typhlops* (147144): "plankton" inherited from a name that is no longer accepted** (found 2027-01-02).
+- Records: 19,326 of Pandalidae (*Pandalus* 16,111, the family name 2,433, *Pandalina* 258, *Pandalus goniurus* 257, others 267) and 310 of *Sarsinebalia typhlops* at the merge (harvest of 2026-12-18).
+- Error: Pandalidae and its members without a value of their own are given as macroplankton and zooplankton, inherited from Physetocarididae (513954), a family that is now a synonym of Pandalidae. *Sarsinebalia typhlops* inherits
+  "zooplankton" from *Nebalia typhlops* (149679), its own unaccepted name; the order Leptostraca (146996) has macrobenthos.
+- Evidence: WoRMS REST API, AphiaAttributesByAphiaID and AphiaRecordsByAphiaIDs, 2027-01-02. All species of Pandalidae in `Functional_groups/functional_groups_manual.xlsx` that have a value of their own have benthos (among them *Pandalus borealis*, *P. montagui*,
+  *Atlantopandalus propinqvus*, *Dichelopandalus bonnieri*, *Pandalina brevirostris*, *P. profunda*). The same kind of error as WO-6.
+- BENTH-MARC: kept (user 2027-01-02, since the run of 14:41): `remove` = x deleted in `Functional_groups/functional_groups_manual.xlsx`, reasons in `Filters/taxon_removals_manual.xlsx`, sheet `not_removed`; step 12 lists groups inherited like this (problem 7).
 - Status: not reported.
 
 ## LME boundaries (PAME / CAFF; abds@caff.is, pame@pame.is)

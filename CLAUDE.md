@@ -1,7 +1,7 @@
 # arctic-benthic-biodiversity (a-b-b): BENTH-MARC
 
 Builds BENTH-MARC: one parquet file of georeferenced zoobenthic occurrence records in the Arctic LMEs
-(`Final/merged_all_final.parquet`, 2,592,994 records in the run of 2027-01-02, 07:38; version 1 on Zenodo: 2,812,548) plus a dataset table, from OBIS, GBIF,
+(`Final/merged_all_final.parquet`, 2,610,873 records in the run of 2027-01-02, 14:41; version 1 on Zenodo: 2,812,548) plus a dataset table, from OBIS, GBIF,
 CRITTERBASE and OGSL. Published on Zenodo (https://doi.org/10.5281/zenodo.20782806); data paper in `Manuscript/`.
 The sibling repo `C:\Users\hamod4691\Code\arctic-benthic-hotspots` (a-b-h) copies this file, adds two Greenland
 datasets (AU, GINR), cleans it again and analyses hotspots. Its `CLAUDE.md` describes that pipeline;
@@ -47,13 +47,13 @@ Harvest (`GBIF/GBIFharvest.R` (dataset metadata from the EML: `GBIF/gbif_dataset
 sheet `critterbase` in `Recovery/count_density_manual.xlsx`), `OGSL.ipynb`, `GBIF/gbif_aphiaid.py` (AphiaIDs from the publisher's
 scientificNameID, else the publisher's name in WoRMS (since 2026-12-20; unsettled names: stops on `GBIF/publisher_names_manual.xlsx`,
 `GBIF/publisher_name_decisions.py`), else GBIF's accepted name; replaced `gbifID_to_aphiaID.R` 2026-12-12) → `All_data/merge_all.ipynb` (single records
-removed or flagged: `Corrections/record_removals_manual.xlsx`, since 2026-12-20; misplaced rows of one table: `Corrections/misplaced_rows.py`, 2027-01-01; end: position/depth/AphiaID corrections from `Corrections/record_corrections_manual.xlsx`) →
+removed or flagged: `Corrections/record_removals_manual.xlsx`, since 2026-12-20; misplaced rows of one table: `Corrections/misplaced_rows.py`, 2027-01-01; species named only in `dynamicProperties`: `Corrections/published_names.py`, 2027-01-02; end: position/depth/AphiaID corrections from `Corrections/record_corrections_manual.xlsx`) →
 `Validate_nomenclature/validate_nomenclature.r` → `Functional_groups/functional_groups.r` (new ids -> `*_new.xlsx`, appended automatically; `--refresh` in both = all ids again + `Validate_nomenclature/worms_refresh_review.py` + `worms_refresh_apply.py` (2026-12-20: writes WoRMS's new names into the nomenclature file);
 functional groups also write a `parasitic` column from WoRMS, 2026-12-13; since 2026-12-17 `Validate_nomenclature/taxa_decisions.py`,
 run by the runner around steps 10-13, appends the new rows itself and decides what the rules settle: column `decision` = keep / remove replaced
 `remove` in the nomenclature file; `decided_by` = auto rows are recomputed every run; step 11 stops on undecided taxa) →
 `Filters/taxon_filter_check.py` (since 2026-12-16: compares the taxon filter with WoRMS functional groups,
-environment, isExtinct, parasitism; removes nothing; stops on undecided rows of `Filters/taxon_filter_manual.xlsx`; tables in
+environment, isExtinct, parasitism, and since 2027-01-02 groups inherited from a doubtful higher taxon (problem 7); removes nothing; stops on undecided rows of `Filters/taxon_filter_manual.xlsx`; tables in
 `Filters/logs/taxon_filter_check.xlsx`; `Filters/taxon_removals_manual.xlsx` is also the list of the harvests: rules with `harvest` = x) →
 `Filters/filters.ipynb` (taxonomy from the accepted taxon's own row, specificEpithet; writes
 `Filters/merged_all_filtered.parquet`; the low-resolution + medusa filters moved to the gear step on 2026-12-18; plankton-type datasets: screen only,
@@ -66,7 +66,7 @@ via OPeNDAP from CEDA when missing or of another release (`GEBCO_YEAR` in the sc
 uncertain-category flags, gear removals from `Gear/gear_categories_manual.xlsx`; gear doubtful in one dataset only: `UNCERTAIN_GEAR_BY_DATASET`; since 2026-12-18 also the low-resolution + medusa
 filters (`Filters/low_resolution_manual.xlsx`, `Filters/medusa_manual.xlsx`, original name first: `Filters/hydroid_names_manual.xlsx`;
 the reviews read `Gear/gear_review_input.parquet` with this run's gear) → `Gear/merged_all_gear.parquet`) →
-`Filters/absences.ipynb` (→ `Filters/merged_all_no_absences.parquet`) → `Spatial_checks/spatial_checks.ipynb` (since 2026-12-27 its own step: GBIF records whose country does not
+`Filters/absences.ipynb` (→ `Filters/merged_all_no_absences.parquet`) → `Spatial_checks/spatial_checks.ipynb` (since 2026-12-27 its own step: GBIF and (since 2027-01-02) OBIS records whose country does not
 fit their position (`country_mismatch.py`, `country_mismatch_manual.xlsx`; before: end of filters.ipynb) and positions on land (`land_positions.py`,
 `unique_stations_manual.xlsx` = the marks made by hand until 2026-12-28; before: end of lme.ipynb); since 2026-12-29 a rule instead of a hand check of new
 positions: > 2 km inland in both GEBCO and GSHHG = on land, exceptions `inland_positions_manual.xlsx` (`decision` keep / remove, stops while empty; no rows added);

@@ -3006,3 +3006,28 @@ State 2027-01-01, 21:25, before the run. Everything below is approved by the use
 - UiT asked for GPL v3 or AGPL v3 instead of MIT; the user chose GPL v3. `LICENSE` = the official text, unchanged; `NOTICE` (new) = the copyright line agreed with UiT, "Copyright (c) 2027 Hanna Modin and UiT The Arctic University of Norway",
   and an additional term under section 7(b): the attribution to Hanna Modin, Jannik Schnier and Bodil Bluhm must be preserved. README and `CITATION.cff` changed too. The term still needs UiT's OK; open steps in `RELEASE.md`.
 - Bodil Bluhm and Jannik Schnier agreed to be authors of the software citation and to CC BY 4.0 for the tables. Copies taken from branch `v2` before this change stay under MIT.
+
+## Taxa counted by acceptedAphiaID (2027-01-02)
+
+- User 2027-01-02: all taxa are counted by `acceptedAphiaID`. `Manuscript/manuscript_figures.ipynb`: the total, Arthropoda and Figure 3 (`toptenphyla.png`) used `aphiaID` (synonyms counted as extra taxa), the geomorphology table and ratios used the accepted name (five names have two AphiaIDs).
+  Total 11,637 -> 11,582 taxa; species 8,291 as before; taxa-to-records ratios the same to the first decimal. Taxa per station (`Final/all_stations.parquet`), the LME figure and the geomorphology figure used `acceptedAphiaID` already. No data changed.
+- `Manuscript/manuscript_change_log.xlsx` goes into git (user 2027-01-02; `*.xlsx` is ignored, so it was added with `git add -f`).
+
+## Taxonomic filter: inherited groups, sources; country check for OBIS; the run of 2027-01-02, 14:41
+
+- Question 24 of `RELEASE.md` (a new review of the taxon filter). User 2027-01-02: "make the changes and test on scratch copies. find sources for the taxa that only name you as a source", "if the tests pass, apply the changes and rerun from step 4", "remove the five groups and keep the mites".
+- Inherited groups (WO-9): `remove` = x deleted for 37 taxa (19 Pandalidae, 15 bobtail squids, Octopoda, Incirrata, *Sarsinebalia typhlops*) in `Functional_groups/functional_groups_manual.xlsx`, with why in `not_removed`. New problem 7 of step 12 (`doubtful_inheritance`): taxa removed only by a group inherited from a class or higher
+  taxon or from an unaccepted name. Decided remove: Decapodiformes, Octopodiformes (84 of 88 records from a pelagic trawl), Teuthida, Coleoidea, Appendicularia.
+- "Pandalus" of DFO Newfoundland (OG-113): `Corrections/published_names.py`, step 9: 12,100 *Pandalus borealis*, 3,537 *P. montagui*, flagged.
+- Zooplankton samples of Vannmiljø: `PLANKTON_SAMPLES` in `GBIF/GBIF.ipynb`, step 4: 6,139 harvest records, 1,114 of them in the final file before.
+- Rules: new for Gnathostomata, *Japetella*, *Gigantocypris*, *Scyllaea pelagica*, *Planes minutus*; Leptocardii deleted (lancelets come with the next harvest). 270 rules, each with a source (what was read in brackets; most papers as abstract only). Not confirmed for the whole group: Mononchidae, Milnesiidae, Macrobiotidae, Flosculariaceae.
+- Mites: 19 records named only "Acari" at the merge, 15 in the final file, kept by a 15th exception. No key at GBIF: `skip` in `GBIF/gbif_taxon_keys_manual.xlsx`, because a key for Acari would download all land mites.
+- Country check (user 2027-01-02: "extend the check to OBIS and remove the ten", OG-114): `Spatial_checks/country_mismatch.py` lists OBIS records with a country outside the region too (free text: `REGION_NAMES`, `NO_COUNTRY`, `ELSEWHERE`); column `obisID`; a decision goes along when OBIS gives the record a new id (6 % between two harvests).
+  OBIS copies of listed GBIF records are not listed. 11 rows: ten removed, *Poliometra prolixa* kept. CRITTERBASE gives no country, OGSL only Canada.
+- Tests: steps 12-13 and 19 at full size on a scratch copy, value by value; sample runs of steps 3-24 with the old and the new files (711,682 and 714,537 records), every difference explained.
+- Real run: steps 4-19 from 13:55 (`logs/pipeline/2027-01-02_1355`; stopped in step 20, because the decisions on the five groups and the mites came after step 12), steps 12-24 from 14:41 to 15:32 (`logs/pipeline/2027-01-02_1441`), no stop. 2,610,873 records, 635 datasets, 77 columns. The one warning is the known one (five pairs with the OBIS copy of the AWI bundle).
+- Against the run of 07:38 (2,592,994), value by value: 19,454 new, 1,575 gone. New: 19,010 of the groups kept now (Pandalidae 17,427, among them 12,100 and 3,537 of DFO Newfoundland; bobtail squids 1,082; Octopoda and Incirrata 260; *Sarsinebalia* 226; Acari 15, of which 4 in the next dataset), 444 by another choice of copy.
+  Gone: 1,114 Vannmiljø zooplankton, 7 by the new rules, 10 by the country check, 444 by another choice of copy. Of these 444, 440 are "Meiofauna from Kongsfjord": the GBIF copy has the four mites, so it is the larger one (444 against 440) and is kept; counts, positions and dates are the same, 80 records carry a flag on the publisher's WoRMS id.
+  Changed in the records of both: 24 biomass values of BOEM 2008 (at most 0.02 %, the haul factor uses the counted shrimps) and one gear of the NTNU museum filled from another copy.
+- Checks as in `RELEASE.md`, all passed; decisions in the 30 manual files unchanged. Only new pairs with different densities: 99 shrimps and squids between the copies of MAREANO (18,049 such pairs there and elsewhere before).
+- Not done: CC BY version, figures, `manuscript_numbers.json`, flowchart, the numbers in the drafts (only the paragraph on positions in `draft_methods_full.md` is renewed).

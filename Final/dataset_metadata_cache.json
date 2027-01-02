@@ -16245,6 +16245,41 @@
 "url": "https://www.gbif.org/dataset/ec06e9e4-af77-4a50-ad21-6fc47fcf56c9"
 }
 },
+"datacite:10.15468/pbnjaz": {
+"fetched": "2027-01-02",
+"value": {
+"abstract": "This dataset was compiled to describe the intertidal meiobenthic community of Kongsfjorden and to better understand the relationship between the horizontal and vertical distribution of meiofauna with a special focus on nematodes and environmental features",
+"creators": [
+{
+"affiliation": [
+"Polish Academy of Sciences; Institute of Oceanology"
+],
+"name": "Basia Urban-Malinga",
+"type": null
+},
+{
+"affiliation": [],
+"name": "Polish Academy of Sciences; Institute of Oceanology",
+"type": null
+}
+],
+"issued": "2025",
+"publicationYear": 2025,
+"publisher": "Flanders Marine Institute",
+"related": [],
+"related_all": [],
+"rights": [
+{
+"id": "cc-by-4.0",
+"text": "Creative Commons Attribution 4.0 International",
+"uri": "https://creativecommons.org/licenses/by/4.0/legalcode"
+}
+],
+"title": "Meiofauna from Kongsfjord (Spitsbergen Arctic)",
+"type": "Dataset",
+"url": "https://www.gbif.org/dataset/47721a33-fd1f-4441-9de1-0493ba4eac17"
+}
+},
 "datacite:10.15468/pcedro": {
 "fetched": "2026-12-14",
 "value": {

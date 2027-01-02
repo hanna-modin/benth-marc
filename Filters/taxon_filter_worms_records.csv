@@ -1363,3 +1363,28 @@ key,scientificname,status,rank,valid_AphiaID,valid_name,phylum,class,order,famil
 137966,Enteroxenos,accepted,Genus,137966,Enteroxenos,Mollusca,Gastropoda,Littorinimorpha,Eulimidae,Enteroxenos,1,,,,,2026-12-27
 137967,Entocolax,accepted,Genus,137967,Entocolax,Mollusca,Gastropoda,Littorinimorpha,Eulimidae,Entocolax,1,,,,,2026-12-27
 234085,Gammarus lacustris,accepted,Species,234085,Gammarus lacustris,Arthropoda,Malacostraca,Amphipoda,Gammaridae,Gammarus,0,1,1,0,0,2026-12-30
+1248,Ctenophora,accepted,Phylum,1248,Ctenophora,Ctenophora,,,,,1,1,,,,2027-01-02
+11707,Cephalopoda,accepted,Class,11707,Cephalopoda,Mollusca,Cephalopoda,,,,1,0,0,0,0,2027-01-02
+1205,Hyperiidea,accepted,Suborder,1205,Hyperiidea,Arthropoda,Malacostraca,Amphipoda,,,1,0,0,0,0,2027-01-02
+585943,Acanthephyridae,accepted,Family,585943,Acanthephyridae,Arthropoda,Malacostraca,Decapoda,Acanthephyridae,,1,,,,,2027-01-02
+106814,Funchalia,accepted,Genus,106814,Funchalia,Arthropoda,Malacostraca,Decapoda,Penaeidae,Funchalia,1,,,,,2027-01-02
+107051,Parapasiphae,accepted,Genus,107051,Parapasiphae,Arthropoda,Malacostraca,Decapoda,Pasiphaeidae,Parapasiphae,1,0,0,0,0,2027-01-02
+107052,Pasiphaea,accepted,Genus,107052,Pasiphaea,Arthropoda,Malacostraca,Decapoda,Pasiphaeidae,Pasiphaea,1,0,0,0,0,2027-01-02
+149669,Lophogastrida,accepted,Order,149669,Lophogastrida,Arthropoda,Malacostraca,Lophogastrida,,,1,,,,,2027-01-02
+122311,Pelagica,accepted,Suborder,122311,Pelagica,Nemertea,Hoplonemertea,Polystilifera,,,1,,,,,2027-01-02
+345822,Halocypridoidea,accepted,Superfamily,345822,Halocypridoidea,Arthropoda,Ostracoda,Halocyprida,,,1,,0,0,0,2027-01-02
+1371,Siphonophorae,accepted,Order,1371,Siphonophorae,Cnidaria,Hydrozoa,Siphonophorae,,,1,0,0,0,,2027-01-02
+11728,Myopsida,accepted,Order,11728,Myopsida,Mollusca,Cephalopoda,Myopsida,,,1,,0,0,,2027-01-02
+138092,Janthina,accepted,Genus,138092,Janthina,Mollusca,Gastropoda,Caenogastropoda incertae sedis,Epitoniidae,Janthina,1,,,,0,2027-01-02
+17446,Larvacea,unaccepted,Class,146421,Appendicularia,Chordata,Larvacea,,,,1,,0,0,,2027-01-02
+118397,Syscenus,accepted,Genus,118397,Syscenus,Arthropoda,Malacostraca,Isopoda,Aegidae,Syscenus,1,0,0,0,0,2027-01-02
+14673,Argonautoidea,accepted,Superfamily,14673,Argonautoidea,Mollusca,Cephalopoda,Octopoda,,,1,,0,0,,2027-01-02
+106731,Sergestidae,accepted,Family,106731,Sergestidae,Arthropoda,Malacostraca,Decapoda,Sergestidae,,1,1,0,0,0,2027-01-02
+19542,Dinophyceae,accepted,Class,19542,Dinophyceae,Myzozoa,Dinophyceae,,,,1,1,1,1,,2027-01-02
+107095,Gennadas elegans,superseded combination,Species,584920,Amalopenaeus elegans,Arthropoda,Malacostraca,Decapoda,Benthesicymidae,Gennadas,1,0,0,0,0,2027-01-02
+106786,Oplophoridae,accepted,Family,106786,Oplophoridae,Arthropoda,Malacostraca,Decapoda,Oplophoridae,,1,,1,0,0,2027-01-02
+1828,Gnathostomata,accepted,Infraphylum,1828,Gnathostomata,Chordata,,,,,1,1,1,1,,2027-01-02
+137695,Japetella,accepted,Genus,137695,Japetella,Mollusca,Cephalopoda,Octopoda,Amphitretidae,Japetella,1,,0,0,,2027-01-02
+127522,Gigantocypris,accepted,Genus,127522,Gigantocypris,Arthropoda,Ostracoda,Myodocopida,Cypridinidae,Gigantocypris,1,0,0,0,0,2027-01-02
+141425,Scyllaea pelagica,accepted,Species,141425,Scyllaea pelagica,Mollusca,Gastropoda,Nudibranchia,Scyllaeidae,Scyllaea,1,,,,,2027-01-02
+107462,Planes minutus,accepted,Species,107462,Planes minutus,Arthropoda,Malacostraca,Decapoda,Grapsidae,Planes,1,0,0,0,0,2027-01-02

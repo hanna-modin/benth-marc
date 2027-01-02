@@ -29,7 +29,7 @@ observedindividualcount datasets, table datasets in absences: the step's own mes
 appended to Datasets/datasets_GBIF_OBIS_manual.xlsx and step 3 stops until each is marked keep or remove. Step 6 stops on new
 CRITTERBASE datasets whose Abundance may not be per m2 (Recovery/count_density_manual.xlsx, sheet critterbase). Step 8 stops on
 publisher's names that WoRMS does not settle (GBIF/publisher_names_manual.xlsx). Step 19 stops on
-GBIF records whose country contradicts their position (Spatial_checks/country_mismatch_manual.xlsx) and on exceptions to the
+GBIF and OBIS records whose country contradicts their position (Spatial_checks/country_mismatch_manual.xlsx) and on exceptions to the
 land rule without a decision (Spatial_checks/inland_positions_manual.xlsx). Step 16 stops on GBIF records whose
 coordinates GBIF negated and whose position cannot be checked (GBIF/negated_coordinates_manual.xlsx). The stop message is shown on screen.
 Fill the file, then rerun with --from <that step> (see "Rerunning with new data" in README.md).

@@ -14,8 +14,8 @@ BENTH-MARC v2 (branch `v2`) carries the cleaning that a-b-h did after the fact; 
 data must NOT be added to a-b-b.
 
 - WHAT IS NEXT, the open questions for the user, the manuscript to-do and the release steps: `RELEASE.md` (a-b-b; read it before release work, keep it current; not loaded here).
-- `Final/` = run of 2027-01-02, 07:38 (steps 20-24; steps 9-19: 2027-01-01, 22:02) on the harvests of 2026-12-18 (`HARVEST.md`): 2,592,994 records, 635 datasets, 77 columns. Every answer of the user until 2027-01-02 is in it. `Final/CC_BY/` = the CC BY version
-  of the same run: 2,521,377 records, 569 datasets. Results: archive, last section. No new harvest before the release (user 2026-12-31).
+- `Final/` = run of 2027-01-02, 14:41 (steps 12-24; steps 4-11: 13:55) on the harvests of 2026-12-18 (`HARVEST.md`): 2,610,873 records, 635 datasets, 77 columns. Every answer of the user until 2027-01-02 is in it. `Final/CC_BY/` = CC BY version of the
+  EARLIER run of 07:38 (2,521,377 records, 569 datasets), without the new taxon decisions: build it again. Results: archive, last section. No new harvest before the release (user 2026-12-31).
 - Next: the user compares `Manuscript/draft_methods_full.md` with the manuscript.
 - Notes from before 2026-12-27: steps 19-23 are now 20-24. The wider fossil filter works from the next harvest.
 
@@ -26,6 +26,8 @@ Dates, reasons and evidence: `workflow.xlsx`, sheet Assumptions; archive, "Moved
 - Gear: `gearCategory` from `Gear/gear_categories_manual.xlsx` (the source's only where the file has none); uncertain ones flagged,
   also a gear doubtful in one dataset only (`UNCERTAIN_GEAR_BY_DATASET`, CB-24); `dredge/sledge` is one category.
 - Only marine records: freshwater datasets and Gammarus lacustris removed.
+- Taxa with plankton / nekton only by inheritance in WoRMS (WO-9; step 12, problem 7): Pandalidae, bobtail squids, Octopoda, Incirrata, *Sarsinebalia typhlops* kept; Octopodiformes, Decapodiformes, Teuthida, Coleoidea, Appendicularia removed.
+  Mites named only "Acari" and lancelets kept. Zooplankton samples of Vannmiljø removed (step 4). DFO Newfoundland "Pandalus": species from `dynamicProperties` (step 9, OG-113).
 - Taxa: metazoans only; subspecies keep their rank; `specificEpithet` at species rank and below only; species complexes -> genus. Phylum/class-only
   records (Arthropoda, Mollusca, Annelida, Cnidaria, Chordata, Tardigrada, Copepoda) only from accepted datasets. Parasites ("option 3", 2026-12-27):
   removed when the adults live permanently in or on a living host and published sources call the group parasitic; also animals on pelagic hosts or floating objects.
@@ -49,7 +51,7 @@ Dates, reasons and evidence: `workflow.xlsx`, sheet Assumptions; archive, "Moved
 - Depth: `verbatimDepth` = the publisher's own text only; never filled from GEBCO (it only checks and flags; > 1,000 m off: flagged, step 22); 0 m standing for a missing depth emptied and flagged (RSMP); minimum = -maximum: both = maximum, flagged (OG-72).
 - GBIF AphiaIDs (step 8): publisher's ids with a status of `LSID_SKIP_STATUS` (also deleted) not used, records flagged.
 - Positions on land (step 19): > 2 km inland in both GEBCO and GSHHG = removed, no hand check; the marks x made until 2026-12-28 stay valid (also < 1 m away); exceptions in `Spatial_checks/inland_positions_manual.xlsx`.
-  OGSL needs no check. GBIF records whose country does not fit: decided per record, removes OBIS copies too (OG-23).
+  OGSL needs no check. GBIF and OBIS records whose country does not fit: decided per record; a GBIF record's OBIS copies go too (OG-23, OG-114).
 - Wrong at the source: positions of Sirenko (b) in minutes (CB-25); depth 1 m of Chukchi Sea 1986 emptied (OG-105); 102 counts of OBIS c80e637a that are densities emptied (OG-104); ArcOD collection 2006B1 = a filled-in table,
   removed everywhere (OG-109); ArcOD plankton (P) and sea-ice (I) collections removed everywhere (OG-68); table of Deubel 2000: misplaced rows removed from every copy of PANGAEA.734952 (89 taxa) and ArcOD 2009B2 (9 taxa), the right
   row of the other version stays (`Corrections/misplaced_rows.py`, step 9, PG-14, OG-112); swept areas per haul of two Piepenburg surveys from the papers (CB-26, CB-27).
