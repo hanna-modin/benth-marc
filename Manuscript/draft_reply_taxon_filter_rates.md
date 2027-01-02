@@ -6,17 +6,17 @@ taxonomic filtering?"
 No error rates are given, and the blind audit is dropped (user 2026-12-25): there is no ground truth independent of WoRMS, which the
 filter already uses. The reply reports agreement with WoRMS instead.
 
-Numbers: run of 2026-12-31, 22:56 (2,605,162 records), calculated with `comparison()` in `Filters/taxon_filter_audit.py`. `Manuscript/manuscript_numbers.json` (keys `taxfilter_*`,
-written by `manuscript_figures.ipynb`) still has those of the morning run (2,604,997 records; 14,688 instead of 14,739). Recount at the release.
+Numbers: run of 2027-01-01, 22:02 (2,593,096 records), from `Manuscript/manuscript_numbers.json` (keys `taxfilter_*`, written by `manuscript_figures.ipynb`);
+the numbers per family and class from `taxon_groups()` in `Filters/taxon_filter_audit.py`. Recount at the release.
 
 **Changed on 2026-12-31, after the source check of the parasite rules** (`Filters/parasite_sources_review.xlsx`; `MIGRATION_ARCHIVE.md`, "Questions 17-20 and the run of 22:56"). The draft said that published sources describe the removed taxa as parasitic. That held for the 85 taxa
 reviewed on 2026-12-27, but 26 older rules had no source. 20 of them now have one that fits the definition; 6 did not fit it as worded. Settled by the user the same day: eight taxa are kept (free-living nematodes with an inherited mark, Erebonasteridae, *Iselica*:
-50 records in the final file), and the text below says why the others stay removed.
+50 records in the file of 2026-12-31), and the text below says why the others stay removed.
 
-**Changed on 2026-12-27.** The records kept although WoRMS suggests removal (14,739 now) were 63 in the draft of 2026-12-25: since then the column
+**Changed on 2026-12-27.** The records kept although WoRMS suggests removal (14,644 now) were 63 in the draft of 2026-12-25: since then the column
 `parasitic` is filled for all taxa, and the fish leeches and four families were kept by the new definition of parasites. By class: sea spiders
-8,223 records (136 taxa), Eulimidae 3,348 (44) and Pyramidellidae 2,315 (71), *Amphitrite cirrata* 427 (an error in WoRMS, WO-7), leeches 145
-(19), nematodes 125 (12), copepods 76 (26), others 80 (16).
+8,158 records (136 taxa), Eulimidae 3,344 (44) and Pyramidellidae 2,298 (71), *Amphitrite cirrata* 421 (an error in WoRMS, WO-7), leeches 145
+(19), nematodes 125 (12), copepods 76 (26), others 77 (16).
 
 ## Before sending
 
@@ -37,12 +37,12 @@ parasites and not because of an error, so the reply keeps 44.
 > also used in the filtering, so a comparison with it measures agreement and not error. We therefore report this agreement for every
 > taxon, and reviewed the disagreements, singly or as a group.
 >
-> Of the 2,605,162 records in the final database, 96.8 % belong to taxa that WoRMS classifies as marine or brackish and
-> benthic, and 2.6 % (68,903 records; 718 taxa) to taxa without habitat information in WoRMS (mainly gammaridean
+> Of the 2,593,096 records in the final database, 96.8 % belong to taxa that WoRMS classifies as marine or brackish and
+> benthic, and 2.6 % (67,384 records; 718 taxa) to taxa without habitat information in WoRMS (mainly gammaridean
 > amphipods, myodocopid ostracods, nematodes, and coarse names such as Amphipoda or Hydrozoa). The remaining 0.6 %
-> (14,739 records; 325 taxa) belong to taxa for which WoRMS suggests exclusion, in nearly all cases because it lists them as parasitic. They
-> were retained by our definition of parasites (Methods): mainly sea spiders (8,223 records), which are mobile, and the snail families
-> Eulimidae and Pyramidellidae (5,663 records), which include temporary parasites. A few others were retained after review (e.g. a coronate polyp genus whose medusa is
+> (14,644 records; 325 taxa) belong to taxa for which WoRMS suggests exclusion, in nearly all cases because it lists them as parasitic. They
+> were retained by our definition of parasites (Methods): mainly sea spiders (8,158 records), which are mobile, and the snail families
+> Eulimidae and Pyramidellidae (5,642 records), which include temporary parasites. A few others were retained after review (e.g. a coronate polyp genus whose medusa is
 > unknown, interstitial hydrozoans whose medusa stage WoRMS classifies as plankton, and a hydroid with incorrect
 > environment flags in WoRMS). Conversely, 2,976 of the 63,615 records removed by the filter (133 taxa; 0.07 % of the
 > records of WoRMS-benthic taxa) belong to taxa that WoRMS lists as benthic; on review these were confirmed as outside the

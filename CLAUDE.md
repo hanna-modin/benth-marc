@@ -1,7 +1,7 @@
 # arctic-benthic-biodiversity (a-b-b): BENTH-MARC
 
 Builds BENTH-MARC: one parquet file of georeferenced zoobenthic occurrence records in the Arctic LMEs
-(`Final/merged_all_final.parquet`, 2,605,162 records in the run of 2026-12-31, 22:56; version 1 on Zenodo: 2,812,548) plus a dataset table, from OBIS, GBIF,
+(`Final/merged_all_final.parquet`, 2,593,096 records in the run of 2027-01-01, 22:02; version 1 on Zenodo: 2,812,548) plus a dataset table, from OBIS, GBIF,
 CRITTERBASE and OGSL. Published on Zenodo (https://doi.org/10.5281/zenodo.20782806); data paper in `Manuscript/`.
 The sibling repo `C:\Users\hamod4691\Code\arctic-benthic-hotspots` (a-b-h) copies this file, adds two Greenland
 datasets (AU, GINR), cleans it again and analyses hotspots. Its `CLAUDE.md` describes that pipeline;
@@ -47,7 +47,7 @@ Harvest (`GBIF/GBIFharvest.R` (dataset metadata from the EML: `GBIF/gbif_dataset
 sheet `critterbase` in `Recovery/count_density_manual.xlsx`), `OGSL.ipynb`, `GBIF/gbif_aphiaid.py` (AphiaIDs from the publisher's
 scientificNameID, else the publisher's name in WoRMS (since 2026-12-20; unsettled names: stops on `GBIF/publisher_names_manual.xlsx`,
 `GBIF/publisher_name_decisions.py`), else GBIF's accepted name; replaced `gbifID_to_aphiaID.R` 2026-12-12) → `All_data/merge_all.ipynb` (single records
-removed or flagged: `Corrections/record_removals_manual.xlsx`, since 2026-12-20; end: position/depth/AphiaID corrections from `Corrections/record_corrections_manual.xlsx`) →
+removed or flagged: `Corrections/record_removals_manual.xlsx`, since 2026-12-20; misplaced rows of one table: `Corrections/misplaced_rows.py`, 2027-01-01; end: position/depth/AphiaID corrections from `Corrections/record_corrections_manual.xlsx`) →
 `Validate_nomenclature/validate_nomenclature.r` → `Functional_groups/functional_groups.r` (new ids -> `*_new.xlsx`, appended automatically; `--refresh` in both = all ids again + `Validate_nomenclature/worms_refresh_review.py` + `worms_refresh_apply.py` (2026-12-20: writes WoRMS's new names into the nomenclature file);
 functional groups also write a `parasitic` column from WoRMS, 2026-12-13; since 2026-12-17 `Validate_nomenclature/taxa_decisions.py`,
 run by the runner around steps 10-13, appends the new rows itself and decides what the rules settle: column `decision` = keep / remove replaced

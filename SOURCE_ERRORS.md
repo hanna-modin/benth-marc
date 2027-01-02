@@ -14,6 +14,8 @@ however many records or datasets it covers. Only CRITTERBASE, PANGAEA, OBIS / GB
 is suspected when its title has "(to check)" or its status begins with `to check`; remove both when it is confirmed. Every
 entry needs a `Status:`; the last two status values are not counted.
 
+"From the next run on" in older entries: done. All decisions up to 2027-01-01 are in the data since the run of 2027-01-01, 22:02; only what is said to work "from the next harvest" is not.
+
 ## CRITTERBASE (AWI; contact: Jennifer Dannheim / Dieter Piepenburg, PANABIO doi 10.1594/PANGAEA.963640)
 
 CB-1. **Polychaeta ArcOD Beaufort Sea Carey (PANGAEA.964261): depth of station websec_71 19.**
@@ -282,7 +284,7 @@ CB-26. **Occurrences of megabenthic organisms ... around Svalbard in 1991 (CRITT
 - Error 2, names (to check: a mistake or a later re-identification? no explanation found in the PANGAEA description). Six species of the paper (Table 2) and of PANGAEA.815750 have another name in exactly the same hauls: *Anonyx nugax* -> *A. sarsi* (8 hauls), *Korethraster hispidus* -> *Leilaster radians* (4),
   *Lophaster furcifer* -> *L. verrilli* (4), *Eudendrium ramosum* -> *E. armstrongi* (3), *Pista maculata* -> *P. elongata* (1), *Dacrydium vitreum* -> *D. viviparum* (1). The CRITTERBASE names are not in the paper.
 - Left out: most taxa named only as "sp.", "spp." or a family, e.g. *Molpadia* sp. (16 hauls), *Henricia* spp. (13), Ascidiacea (10), *Gorgonocephalus* spp. (10).
-- BENTH-MARC (user 2027-01-01; from the next run): area replaced by that of the haul, empty and flagged for station 125 (step 16, `CB_AREA_PER_HAUL`); the 21 names corrected to the published ones, flagged (`Corrections/record_corrections_manual.xlsx`);
+- BENTH-MARC (user 2027-01-01; since the run of 2027-01-01, 22:02): area replaced by that of the haul, empty and flagged for station 125 (step 16, `CB_AREA_PER_HAUL`); the 21 names corrected to the published ones, flagged (`Corrections/record_corrections_manual.xlsx`);
   GBIF 2397e566 is a copy of this dataset (pair 55): 838 of its records removed, 140 that CRITTERBASE leaves out kept.
 - Status: not reported (to CRITTERBASE / AWI and PANGAEA).
 
@@ -294,7 +296,7 @@ CB-27. **Occurrences of megabenthic organisms ... western Fram Strait in 1985 (C
 - Names (the same change as in CB-26): *Pista elongata* (8 hauls), *Anonyx sarsi* (4), *Leilaster radians* (2), *Lophaster verrilli* (1) where GBIF 84b72ee4 (Arctic Ocean Diversity) has *Pista maculata*, *Anonyx nugax*, *Korethraster hispidus* and
   *Lophaster furcifer* in exactly the same hauls (GBIF 8e6636ad too, in the hauls that it has). The species list of Piepenburg 1988 (pp. 41-44) has the same four
   names, and none of the CRITTERBASE names was found in the report. Also *Dacrydium viviparum* (1 haul, no counterpart in the other copies): the species list has *D. vitreum* (printed "Dacridium").
-- BENTH-MARC: area replaced by that of the haul (step 16, `CB_AREA_PER_HAUL`, user 2027-01-01; from the next run); the 16 names corrected to those of the report, flagged (`Corrections/record_corrections_manual.xlsx`).
+- BENTH-MARC: area replaced by that of the haul (step 16, `CB_AREA_PER_HAUL`, user 2027-01-01; since the run of 2027-01-01, 22:02); the 16 names corrected to those of the report, flagged (`Corrections/record_corrections_manual.xlsx`).
 - Status: not reported (to CRITTERBASE / AWI and PANGAEA).
 
 CB-28. **Occurrences of megabenthic organisms ... Canadian Arctic seas in 2007 and 2008 (CRITTERBASE "Megabenthos Canadian Arctic Archambault", PANGAEA.964256): an average given as the area of every haul** (found 2027-01-01). (to check)
@@ -396,7 +398,7 @@ Northern North Atlantic, b922024c-ae33-45dd-88fc-70c82d65b365 HERMES, e830dc46-1
 - Evidence: PANGAEA.96688 (doi 10.1594/PANGAEA.96688) covers 1984-09-01 to 1986-07-11, with a date per station (e.g. GIK23004-3, 1985-07-23); OBIS gives 1984-09-01 for all records.
   PANGAEA.351152 starts 2002-07-02: OBIS gives that day for the samples of 2003 too. PANGAEA.734952 covers 1995-07-24 to 1998-07-21 (its page, read 2027-01-01): OBIS gives 1996-08-02 (not the first date, but that of station OD-008-05) also for stations of 1995 (77.51 N 139.995 E: 1995-07-30 in the
   single table, in Arctic Ocean Diversity 2009B2 and in the Ophiuroidea collection of ZIN). The single GBIF tables have the dates of the stations.
-- BENTH-MARC (user 2027-01-01; from the next run; `Datasets/pangaea_tables.py`): date of the same record or station from the single table, flagged; other dates kept and flagged; records that are also in the single table are removed. 569 records are only in the compilations; for 509 the date of the station is known from the single table (318 differ, 205 in the year).
+- BENTH-MARC (user 2027-01-01; since the run of 2027-01-01, 22:02; `Datasets/pangaea_tables.py`): date of the same record or station from the single table, flagged; other dates kept and flagged; records that are also in the single table are removed. 569 records are only in the compilations; for 509 the date of the station is known from the single table (318 differ, 205 in the year).
 - Also in these compilations: `samplingEffort` holds the unit of the value ("#/m**2", "%", "#", "#/l"), not an effort (all 2,975 records in the file of 2026-12-31).
 - Status: not reported. See also PG-5 (the same compilations give the depth in the sediment as water depth).
 
@@ -407,7 +409,7 @@ PG-12. **Meiofauna and nematode tables of Van Gaever et al. (PANGAEA.777191 to 7
 - Evidence: Van Gaever et al. 2009 (Deep-Sea Research I 56:772-785, doi 10.1016/j.dsr.2008.12.015; open copy archimer.ifremer.fr/doc/00000/7484), table of densities, nematodes per 10 cm2, mean (SD): Nyegga reduced sediment 288 (27),
   PANGAEA.777193 gives 306 and 258; PANGAEA.803129 gives 3,043,987 and 2,567,300 per m2, i.e. 3,044 and 2,567 per 10 cm2. Storegga Siboglinidae 39 (21): PANGAEA.803129 537 and 160 per 10 cm2. So 777191 to 777196 are right and 803129
   is ten times too high. The other 93 PANGAEA tables with densities in the harvest state no "original unit" on their pages.
-- BENTH-MARC: in the file of 2026-12-31 470 records of these six tables have the density in `individualCount`, and 163 records have a density ten times too high, which also filled records of 777191 and 777193. From the next run (user 2027-01-01): the six tables are densities per 10 cm2 (`Recovery/count_density_manual.xlsx`), 803129 is divided by 10 and flagged (`DENSITY_TOO_HIGH`), and the records that 803129 shares with
+- BENTH-MARC: in the file of 2026-12-31 470 records of these six tables have the density in `individualCount`, and 163 records have a density ten times too high, which also filled records of 777191 and 777193. Since the run of 2027-01-01, 22:02 (user 2027-01-01): the six tables are densities per 10 cm2 (`Recovery/count_density_manual.xlsx`), 803129 is divided by 10 and flagged (`DENSITY_TOO_HIGH`), and the records that 803129 shares with
   777191, 777193 and 777195 (327 at the same stations; equal within the rounding of 500 ind/m2) are kept once, from 803129. Nine more have a wrong station there (PG-13).
 - Status: not reported.
 
@@ -416,7 +418,7 @@ PG-13. **Nematode abundance in cold seep sediments of the Nordic Margins (PANGAE
 - Evidence: the table has two rows with this event. The second gives the habitat "mud volcano; highly reduced; centre bacterial mat sediment" (the first and VKGD275/PC-6: "bioturbated"), and its nine densities, divided by 10 (PG-12), equal the nine
   of a core in PANGAEA.777191 at 72.0052 N 14.723 E, 2006-06-06T00:01 (Halomonhystera 539.4 and 539 per 10 cm2, Prochromadorella 45.6 and 46, Sabatieria 24.4 and 24, Monhystera 16.4 and 16, Draconematidae 13.3 and 13). PANGAEA.777195, the table of the
   Storegga Slide, has one core for VKGD275/PC-5 (56 nematodes per 10 cm2, not 646), and Van Gaever et al. 2009 (doi 10.1016/j.dsr.2008.12.015) give 41 (SD 22) meiofauna animals per 10 cm2 for this site, the mean of the two cores.
-- BENTH-MARC: in the file of 2026-12-31 with the wrong position; the same core is there a second time, at the right position, from PANGAEA.777191. The nine records are removed (`Corrections/record_removals_manual.xlsx`, user 2027-01-01; from the next run).
+- BENTH-MARC: in the file of 2026-12-31 with the wrong position; the same core is there a second time, at the right position, from PANGAEA.777191. The nine records are removed (`Corrections/record_removals_manual.xlsx`, user 2027-01-01; since the run of 2027-01-01, 22:02).
 - Status: not reported.
 
 PG-14. **Abundance of macrobenthos in the Arctic Ocean (Deubel 2010, PANGAEA.734952; GBIF 7c425360-f762-11e1-a439-00145eb45e9a): the numbers of 89 of the 284 taxa stand under the name of their neighbour in the alphabetical list** (found 2027-01-01).
@@ -426,7 +428,7 @@ PG-14. **Abundance of macrobenthos in the Arctic Ocean (Deubel 2010, PANGAEA.734
 - Evidence: the printed tables A-2.1 to A-2.7 in Deubel 2000 (Ber. Polarforsch. 370, doi 10.2312/BzP_0370_2000, p. 132-139), from which the PANGAEA table was made. Example, core St049a: thesis *Yoldiella annenkovae* 40, *Y. frami* 660, *Bathyarca frielei* 28, *Bathyarca* sp. 112;
   PANGAEA *Y. frami* 40, *Y. fraterna* 660, *B. glacialis* 28, *B. frielei* 112. The text of the thesis (p. 39) also names *Y. frami* as the dominant species there. Of 242 values compared by eye (tables A-2.2 and A-2.3, 38 taxa) 70 agree with PANGAEA and 217 with the ArcOD version of the same data
   (GBIF 4aeef7f2-a35b-405e-bcc6-7024a251ddab). Over all 79 cores, 74 of the 89 names have exactly the numbers of another name in ArcOD; the others were judged by the thesis and the order of the list. The GBIF copy equals the table at PANGAEA (1,454 of 1,454 values): the error is at PANGAEA, not in GBIF.
-- BENTH-MARC: in the file of 2026-12-31 (about 500 such records of the GBIF copy, at least 191 of them next to the right record of ArcOD; more from the OBIS bundle). From the next run the wrong rows are removed in all copies (`Corrections/misplaced_rows.py`, user 2027-01-01); the right ones come from ArcOD. Five values of
+- BENTH-MARC: in the file of 2026-12-31 (about 500 such records of the GBIF copy, at least 191 of them next to the right record of ArcOD; more from the OBIS bundle). Since the run of 2027-01-01, 22:02 the wrong rows are removed in all copies (`Corrections/misplaced_rows.py`, user 2027-01-01); the right ones come from ArcOD. Five values of
   *Artacama proboscidea* (here as *Astarte acuticostata*) are lost: ArcOD does not have them.
 - Status: not reported.
 
@@ -1788,7 +1790,7 @@ OG-109. **Amphipoda of the Greenland shelf 2001-2004 (ArcOD collection 2006B1): 
 - Evidence: GBIF 0491f582 has 4,872 records = 174 names x 28 stations, without counts, all "present" (GBIF API, 2027-01-01). In Arctic Ocean Diversity each of the 28 stations has 168 to 172 of them. So the empty cells of a table of species and
   stations were published as finds. Independent lists of the same survey have fewer taxa per station: the museum specimens (GBIF d3dc5f22, Zoological Museum Hamburg, collector B. Stransky) confirm 841 of 2,163 taxa (39 %) at 17 stations, the list compiled
   from Stransky et al. 2007 (OBIS 88bb5351, with counts) 616 of 1,361 (45 %) at the 10 stations of 2001. No other dataset of this size has such a table (all datasets with 4 stations or more of 8 taxa or more checked).
-- BENTH-MARC: both copies under the collection's own name are removed in step 18 (user decision 2026-12-07); the copies in the two bundles were overlooked; they are removed in step 9 from the next run on (`TABLE_COLLECTIONS`, user 2027-01-01). The real finds that the two lists above confirm are in the data through them.
+- BENTH-MARC: both copies under the collection's own name are removed in step 18 (user decision 2026-12-07); the copies in the two bundles were overlooked; they are removed in step 9 since the run of 2027-01-01, 22:02 (`TABLE_COLLECTIONS`, user 2027-01-01). The real finds that the two lists above confirm are in the data through them.
 - Status: not reported (to ArcOD / CAFF, GBIF and OBIS).
 
 OG-110. **IceAGE isopods: the same animals of the family Haploniscidae in two datasets, with other counts** (found 2027-01-01). (to check)
@@ -1796,21 +1798,21 @@ OG-110. **IceAGE isopods: the same animals of the family Haploniscidae in two da
   "Benthic Haploniscidae (Isopoda) collected around Iceland ..." (OBIS 9afe0ed9-4d76-4325-a3ef-45714dc8afe7, GBIF 20e04d23-08f8-46e6-b063-cae8cf4fef17) has 268 records, named to species, for exactly the same 19 samples (the same eventID).
 - Evidence: 493 animals in the first, 454 in the second. Equal in 10 samples; fewer in the second in 7 (e.g. POS 456 880-2: 133 and 99; 869-3: 85 and 63); more in 2 (M 85-3 1194-1: 2 and 17; 1219-1: 2 and 23).
   Smaller overlaps of the second dataset: 3 records without a count that the BIOICE Isopoda dataset (OBIS 7137155d-f555-449c-9a9b-28af6f17c4a4) has with counts (63, 9 and 4), and 1 of IceAGE-3 station 55 (OBIS 3b00bf46-5fb6-49fc-bf89-5bde09fb63ac).
-- BENTH-MARC: the second dataset is kept (named to species); the 19 records of the first are removed in all its copies, also in CRITTERBASE "Brix et al 2019 Isopoda", and so are the 4 smaller overlaps (`Corrections/record_removals_manual.xlsx`, user 2027-01-01; from the next run).
+- BENTH-MARC: the second dataset is kept (named to species); the 19 records of the first are removed in all its copies, also in CRITTERBASE "Brix et al 2019 Isopoda", and so are the 4 smaller overlaps (`Corrections/record_removals_manual.xlsx`, user 2027-01-01; since the run of 2027-01-01, 22:02).
 - Status: not reported (ask the authors which counts are right).
 
 OG-111. **NHMO Invertebrate collection (GBIF 9fdf31e5-8a56-4b65-86ce-acd8170eab97): one specimen published up to five times, as animal, tissue and DNA** (found 2027-01-01).
 - Records: 755 in the final file of 2026-12-31, but only 336 specimens (number before the slash in `catalogNumber`): 419 are surplus.
 - Evidence: NHMO-IN-7426/1-P, /2-T, /3-D, ... have the same name, date and position. P = preserved specimen (220 records), T = tissue (310), D = extracted DNA (225; `preparations` "gDNA"). 191 specimens have all three. T and D have
   `basisOfRecord` MATERIAL_SAMPLE. The sister collection NHMO Lophophorata (342 records) has only P, one per specimen.
-- BENTH-MARC: one record per specimen is kept, the animal before tissue before DNA (step 20, `SPECIMEN_PARTS`, user 2027-01-01; from the next run).
+- BENTH-MARC: one record per specimen is kept, the animal before tissue before DNA (step 20, `SPECIMEN_PARTS`, user 2027-01-01; since the run of 2027-01-01, 22:02).
 - Status: not reported (the publisher could link the tissue and DNA to the specimen, e.g. with `organismID` or `associatedOccurrences`).
 
 OG-112. **Structures and Nutrition Requirements of Macrozoobenthic Communities in the area of the Lomonossov Ridge (ArcOD 2009B2; GBIF 4aeef7f2-a35b-405e-bcc6-7024a251ddab, OBIS 51078b37-d4a9-4a1d-9c94-92ee60299a3d; also in Arctic Ocean Diversity, GBIF 84b72ee4-f762-11e1-a439-00145eb45e9a): values of some taxa at a neighbouring station, and taxa missing** (found 2027-01-01).
 - Records: Ampharetidae (18 of 33 stations differ from the source) and *Epizoanthus erdmanni* (11 of 14), most of them shifted by one station; single values of other taxa (e.g. Cirratulidae, *Aglaophamus malmgreni*, *Chaetozone setosa*, Capitellidae). Terebellidae (26 stations) is missing.
 - Evidence: Deubel 2000 (doi 10.2312/BzP_0370_2000), tables A-2.1 to A-2.7. Example: Ampharetidae at St045a, 045b, 046a, 046b, 047a, 047b, 048, 049a, 049b: thesis 36, 40, 32, 76, 44, 64, 56, 20, 56; ArcOD 40, 32, 76, 44, 64, 56, 20, 56, none. *Epizoanthus erdmanni* at St052b, 055a, 055b:
   thesis 16, 52, 12; ArcOD 52, 12, none. PANGAEA.734952 has the right numbers for both taxa (but see PG-14). 1,344 of the 1,619 ArcOD values are in rows that agree at all 79 cores.
-- BENTH-MARC: nine taxa are removed from this version in all copies and taken from PANGAEA.734952 (`Corrections/misplaced_rows.py`, user 2027-01-01; from the next run). About ten single values of other taxa (e.g. *Aglaophamus malmgreni*) stay at the neighbouring station.
+- BENTH-MARC: nine taxa are removed from this version in all copies and taken from PANGAEA.734952 (`Corrections/misplaced_rows.py`, user 2027-01-01; since the run of 2027-01-01, 22:02). About ten single values of other taxa (e.g. *Aglaophamus malmgreni*) stay at the neighbouring station.
 - Status: not reported.
 
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)

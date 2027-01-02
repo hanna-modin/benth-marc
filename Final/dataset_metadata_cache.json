@@ -8552,6 +8552,39 @@
 "url": "https://www.gbif.org/dataset/aad7c41a-7a60-4c13-95d6-e2efa285365c"
 }
 },
+"datacite:10.15468/7x2vf5": {
+"fetched": "2027-01-01",
+"value": {
+"abstract": null,
+"creators": [
+{
+"affiliation": [],
+"name": "Von Juterzenka, Karen",
+"type": "Personal"
+}
+],
+"issued": "2005",
+"publicationYear": 2005,
+"publisher": "PANGAEA - Publishing Network for Geoscientific and Environmental Data",
+"related": [],
+"related_all": [
+{
+"id": "10.1594/pangaea.227672",
+"type": "IsPreviousVersionOf"
+}
+],
+"rights": [
+{
+"id": "cc-by-4.0",
+"text": "Creative Commons Attribution 4.0 International",
+"uri": "https://creativecommons.org/licenses/by/4.0/legalcode"
+}
+],
+"title": "Abundance of epibenthic echinoderms at seafloor photography station M21/4_250",
+"type": "Dataset",
+"url": "https://www.gbif.org/dataset/979d3f62-f762-11e1-a439-00145eb45e9a"
+}
+},
 "datacite:10.15468/87pmkc": {
 "fetched": "2026-12-11",
 "value": {
@@ -14846,6 +14879,34 @@
 "title": "Meiofauna abundances at the Arctic Håkon Mosby Mud Volcano (HMMV) of sediment core PS64/323-1",
 "type": "Dataset",
 "url": "https://www.gbif.org/dataset/70006b78-f762-11e1-a439-00145eb45e9a"
+}
+},
+"datacite:10.15468/mcj4rp": {
+"fetched": "2027-01-01",
+"value": {
+"abstract": "This dataset contains data from marine animal ecology from the AWI. These data are derived from PANGAEA.",
+"creators": [
+{
+"affiliation": [],
+"name": "for Polar-, Alfred Wegener Institute",
+"type": "Personal"
+}
+],
+"issued": "2025",
+"publicationYear": 2025,
+"publisher": "Flanders Marine Institute",
+"related": [],
+"related_all": [],
+"rights": [
+{
+"id": "cc-by-4.0",
+"text": "Creative Commons Attribution 4.0 International",
+"uri": "https://creativecommons.org/licenses/by/4.0/legalcode"
+}
+],
+"title": "PANGAEA - Data from marine animal ecology @ AWI",
+"type": "Dataset",
+"url": "https://www.gbif.org/dataset/7afab8e4-93ad-49fb-b0f8-ed6665a35ad4"
 }
 },
 "datacite:10.15468/mdt5md": {
@@ -22547,14 +22608,60 @@
 "url": "http://www.gbif.es/ipt/resource?r=cbr-icm"
 }
 },
-"datacite:10.1594/pangaea.227674": {
-"fetched": "2026-12-11",
+"datacite:10.1594/pangaea.227672": {
+"fetched": "2027-01-01",
 "value": {
 "abstract": null,
+"creators": [
+{
+"affiliation": [],
+"name": "von Juterzenka, Karen",
+"type": null
+}
+],
 "issued": "2005",
 "publicationYear": 2005,
 "publisher": "PANGAEA",
 "related": [],
+"related_all": [
+{
+"id": "10.2312/reports-sfb313.1994.57",
+"type": "References"
+}
+],
+"rights": [
+{
+"id": "cc-by-3.0",
+"text": "Creative Commons Attribution 3.0 Unported",
+"uri": "https://creativecommons.org/licenses/by/3.0/legalcode"
+}
+],
+"title": "Abundance of epibenthic echinoderms at seafloor photography station M21/4_250",
+"type": "Dataset",
+"url": "https://doi.pangaea.de/10.1594/PANGAEA.227672"
+}
+},
+"datacite:10.1594/pangaea.227674": {
+"fetched": "2027-01-01",
+"value": {
+"abstract": null,
+"creators": [
+{
+"affiliation": [],
+"name": "von Juterzenka, Karen",
+"type": null
+}
+],
+"issued": "2005",
+"publicationYear": 2005,
+"publisher": "PANGAEA",
+"related": [],
+"related_all": [
+{
+"id": "10.2312/reports-sfb313.1994.57",
+"type": "References"
+}
+],
 "rights": [
 {
 "id": "cc-by-3.0",
@@ -22634,13 +22741,26 @@
 }
 },
 "datacite:10.1594/pangaea.227750": {
-"fetched": "2026-12-11",
+"fetched": "2027-01-01",
 "value": {
 "abstract": null,
+"creators": [
+{
+"affiliation": [],
+"name": "von Juterzenka, Karen",
+"type": null
+}
+],
 "issued": "2005",
 "publicationYear": 2005,
 "publisher": "PANGAEA",
 "related": [],
+"related_all": [
+{
+"id": "10.2312/reports-sfb313.1994.57",
+"type": "References"
+}
+],
 "rights": [
 {
 "id": "cc-by-3.0",
@@ -22654,13 +22774,26 @@
 }
 },
 "datacite:10.1594/pangaea.227751": {
-"fetched": "2026-12-11",
+"fetched": "2027-01-01",
 "value": {
 "abstract": null,
+"creators": [
+{
+"affiliation": [],
+"name": "von Juterzenka, Karen",
+"type": null
+}
+],
 "issued": "2005",
 "publicationYear": 2005,
 "publisher": "PANGAEA",
 "related": [],
+"related_all": [
+{
+"id": "10.2312/reports-sfb313.1994.57",
+"type": "References"
+}
+],
 "rights": [
 {
 "id": "cc-by-3.0",
@@ -22674,13 +22807,26 @@
 }
 },
 "datacite:10.1594/pangaea.227752": {
-"fetched": "2026-12-11",
+"fetched": "2027-01-01",
 "value": {
 "abstract": null,
+"creators": [
+{
+"affiliation": [],
+"name": "von Juterzenka, Karen",
+"type": null
+}
+],
 "issued": "2005",
 "publicationYear": 2005,
 "publisher": "PANGAEA",
 "related": [],
+"related_all": [
+{
+"id": "10.2312/reports-sfb313.1994.57",
+"type": "References"
+}
+],
 "rights": [
 {
 "id": "cc-by-3.0",
@@ -22694,13 +22840,26 @@
 }
 },
 "datacite:10.1594/pangaea.227753": {
-"fetched": "2026-12-11",
+"fetched": "2027-01-01",
 "value": {
 "abstract": null,
+"creators": [
+{
+"affiliation": [],
+"name": "von Juterzenka, Karen",
+"type": null
+}
+],
 "issued": "2005",
 "publicationYear": 2005,
 "publisher": "PANGAEA",
 "related": [],
+"related_all": [
+{
+"id": "10.2312/reports-sfb313.1994.57",
+"type": "References"
+}
+],
 "rights": [
 {
 "id": "cc-by-3.0",
@@ -22714,13 +22873,26 @@
 }
 },
 "datacite:10.1594/pangaea.227754": {
-"fetched": "2026-12-11",
+"fetched": "2027-01-01",
 "value": {
 "abstract": null,
+"creators": [
+{
+"affiliation": [],
+"name": "von Juterzenka, Karen",
+"type": null
+}
+],
 "issued": "2005",
 "publicationYear": 2005,
 "publisher": "PANGAEA",
 "related": [],
+"related_all": [
+{
+"id": "10.2312/reports-sfb313.1994.57",
+"type": "References"
+}
+],
 "rights": [
 {
 "id": "cc-by-3.0",
@@ -22734,13 +22906,26 @@
 }
 },
 "datacite:10.1594/pangaea.227755": {
-"fetched": "2026-12-11",
+"fetched": "2027-01-01",
 "value": {
 "abstract": null,
+"creators": [
+{
+"affiliation": [],
+"name": "von Juterzenka, Karen",
+"type": null
+}
+],
 "issued": "2005",
 "publicationYear": 2005,
 "publisher": "PANGAEA",
 "related": [],
+"related_all": [
+{
+"id": "10.2312/reports-sfb313.1994.57",
+"type": "References"
+}
+],
 "rights": [
 {
 "id": "cc-by-3.0",
@@ -22754,13 +22939,31 @@
 }
 },
 "datacite:10.1594/pangaea.314690": {
-"fetched": "2026-12-11",
+"fetched": "2027-01-01",
 "value": {
 "abstract": "With the aims of investigating the response of the smallest benthic biota to a strong ice-edge-related input of phytodetritus, and of registering supposed lateral transportation processes of phytodetrital matter with northerly direction under the ice, we analysed a number of abiotic and biotic parameters in surface sediments from the northern Fram Strait. Two transects of 14 stations in total were made. One transect, crossing the Fram Strait from the east to the west, followed mainly the ice edge. The second transect extended latitudinally in a northerly direction, starting in ice-free areas, passing the ice edge, and ending in heavy ice-covered areas, approximately 100 nm north of the ice edge. Stations along this transect were sampled at almost constant water depths to avoid depth-related influences in our investigations. Results showed the expected high phytodetritus concentrations in the ice-edge vicinity. Concentrations of sediment-bound plant pigments were approximately 5 times higher than in ice-covered areas, indicating a very strong phytodetritus input. With increasing distance from the highly productive areas at the ice edge, we found significantly decreasing concentrations of phytodetrital input to the seafloor in a northerly direction. Within the foraminiferans, generic diversity was clearly reduced in the area of strong phytodetritus deposition. Along the latitudinal transect, out of the direct ice-edge influence, foraminiferal diversities slowly increased within increasing distance from the ice edge. The integration of results from earlier foraminiferal investigations, from stations further to the north, indicates a once more decreasing diversity with continually decreasing food supply.",
+"creators": [
+{
+"affiliation": [],
+"name": "Schewe, Ingo",
+"type": null
+},
+{
+"affiliation": [],
+"name": "Soltwedel, Thomas",
+"type": null
+}
+],
 "issued": "2003",
 "publicationYear": 2003,
 "publisher": "PANGAEA",
 "related": [
+{
+"id": "10.1007/s00300-003-0526-8",
+"type": "IsSupplementTo"
+}
+],
+"related_all": [
 {
 "id": "10.1007/s00300-003-0526-8",
 "type": "IsSupplementTo"
@@ -49762,10 +49965,46 @@
 "title": "Abundance of benthos infauna at station PS1241-1"
 }
 },
-"gbif:979e97b8-f762-11e1-a439-00145eb45e9a": {
-"fetched": "2026-12-11",
+"gbif:979d3f62-f762-11e1-a439-00145eb45e9a": {
+"fetched": "2027-01-01",
 "value": {
-"citation": "von Juterzenka K (2005). Abundance of epibenthic echinoderms at seafloor photography station M21/5_317. PANGAEA - Data Publisher for Earth & Environmental Science. Occurrence dataset https://doi.org/10.1594/pangaea.227674 accessed via GBIF.org on 2026-12-11.",
+"biblio": [],
+"citation": "von Juterzenka K (2005). Abundance of epibenthic echinoderms at seafloor photography station M21/4_250. PANGAEA - Data Publisher for Earth & Environmental Science. Occurrence dataset https://doi.org/10.1594/pangaea.227672 accessed via GBIF.org on 2027-01-01.",
+"contacts": [
+{
+"first": "Karen",
+"last": "von Juterzenka",
+"organization": null,
+"type": "ORIGINATOR"
+}
+],
+"description": "",
+"doi": "10.1594/pangaea.227672",
+"dois": [
+"https://doi.org/10.1594/PANGAEA.227672",
+"10.15468/7x2vf5"
+],
+"homepage": "https://doi.org/10.1594/PANGAEA.227672",
+"key": "979d3f62-f762-11e1-a439-00145eb45e9a",
+"license": "http://creativecommons.org/licenses/by/4.0/legalcode",
+"pubDate": "2005-01-01T00:00:00.000+00:00",
+"publishingOrganizationKey": "d5778510-eb28-11da-8629-b8a03c50a862",
+"title": "Abundance of epibenthic echinoderms at seafloor photography station M21/4_250"
+}
+},
+"gbif:979e97b8-f762-11e1-a439-00145eb45e9a": {
+"fetched": "2027-01-01",
+"value": {
+"biblio": [],
+"citation": "von Juterzenka K (2005). Abundance of epibenthic echinoderms at seafloor photography station M21/5_317. PANGAEA - Data Publisher for Earth & Environmental Science. Occurrence dataset https://doi.org/10.1594/pangaea.227674 accessed via GBIF.org on 2027-01-01.",
+"contacts": [
+{
+"first": "Karen",
+"last": "von Juterzenka",
+"organization": null,
+"type": "ORIGINATOR"
+}
+],
 "description": "",
 "doi": "10.1594/pangaea.227674",
 "dois": [
@@ -49835,9 +50074,18 @@
 }
 },
 "gbif:97a2b65e-f762-11e1-a439-00145eb45e9a": {
-"fetched": "2026-12-11",
+"fetched": "2027-01-01",
 "value": {
-"citation": "von Juterzenka K (2005). Abundance of epibenthic echinoderms at seafloor photography station POS196_1008. PANGAEA - Data Publisher for Earth & Environmental Science. Occurrence dataset https://doi.org/10.1594/pangaea.227750 accessed via GBIF.org on 2026-12-11.",
+"biblio": [],
+"citation": "von Juterzenka K (2005). Abundance of epibenthic echinoderms at seafloor photography station POS196_1008. PANGAEA - Data Publisher for Earth & Environmental Science. Occurrence dataset https://doi.org/10.1594/pangaea.227750 accessed via GBIF.org on 2027-01-01.",
+"contacts": [
+{
+"first": "Karen",
+"last": "von Juterzenka",
+"organization": null,
+"type": "ORIGINATOR"
+}
+],
 "description": "",
 "doi": "10.1594/pangaea.227750",
 "dois": [
@@ -49853,9 +50101,18 @@
 }
 },
 "gbif:97a3fbcc-f762-11e1-a439-00145eb45e9a": {
-"fetched": "2026-12-11",
+"fetched": "2027-01-01",
 "value": {
-"citation": "von Juterzenka K (2005). Abundance of epibenthic echinoderms at seafloor photography station POS196_1009. PANGAEA - Data Publisher for Earth & Environmental Science. Occurrence dataset https://doi.org/10.1594/pangaea.227751 accessed via GBIF.org on 2026-12-11.",
+"biblio": [],
+"citation": "von Juterzenka K (2005). Abundance of epibenthic echinoderms at seafloor photography station POS196_1009. PANGAEA - Data Publisher for Earth & Environmental Science. Occurrence dataset https://doi.org/10.1594/pangaea.227751 accessed via GBIF.org on 2027-01-01.",
+"contacts": [
+{
+"first": "Karen",
+"last": "von Juterzenka",
+"organization": null,
+"type": "ORIGINATOR"
+}
+],
 "description": "",
 "doi": "10.1594/pangaea.227751",
 "dois": [
@@ -49871,9 +50128,18 @@
 }
 },
 "gbif:97a54478-f762-11e1-a439-00145eb45e9a": {
-"fetched": "2026-12-11",
+"fetched": "2027-01-01",
 "value": {
-"citation": "von Juterzenka K (2005). Abundance of epibenthic echinoderms at seafloor photography station POS196_1017. PANGAEA - Data Publisher for Earth & Environmental Science. Occurrence dataset https://doi.org/10.1594/pangaea.227752 accessed via GBIF.org on 2026-12-11.",
+"biblio": [],
+"citation": "von Juterzenka K (2005). Abundance of epibenthic echinoderms at seafloor photography station POS196_1017. PANGAEA - Data Publisher for Earth & Environmental Science. Occurrence dataset https://doi.org/10.1594/pangaea.227752 accessed via GBIF.org on 2027-01-01.",
+"contacts": [
+{
+"first": "Karen",
+"last": "von Juterzenka",
+"organization": null,
+"type": "ORIGINATOR"
+}
+],
 "description": "",
 "doi": "10.1594/pangaea.227752",
 "dois": [
@@ -49889,9 +50155,18 @@
 }
 },
 "gbif:97a6af02-f762-11e1-a439-00145eb45e9a": {
-"fetched": "2026-12-11",
+"fetched": "2027-01-01",
 "value": {
-"citation": "von Juterzenka K (2005). Abundance of epibenthic echinoderms at seafloor photography station POS196_1018. PANGAEA - Data Publisher for Earth & Environmental Science. Occurrence dataset https://doi.org/10.1594/pangaea.227753 accessed via GBIF.org on 2026-12-11.",
+"biblio": [],
+"citation": "von Juterzenka K (2005). Abundance of epibenthic echinoderms at seafloor photography station POS196_1018. PANGAEA - Data Publisher for Earth & Environmental Science. Occurrence dataset https://doi.org/10.1594/pangaea.227753 accessed via GBIF.org on 2027-01-01.",
+"contacts": [
+{
+"first": "Karen",
+"last": "von Juterzenka",
+"organization": null,
+"type": "ORIGINATOR"
+}
+],
 "description": "",
 "doi": "10.1594/pangaea.227753",
 "dois": [
@@ -49907,9 +50182,18 @@
 }
 },
 "gbif:97a80db6-f762-11e1-a439-00145eb45e9a": {
-"fetched": "2026-12-11",
+"fetched": "2027-01-01",
 "value": {
-"citation": "von Juterzenka K (2005). Abundance of epibenthic echinoderms at seafloor photography station POS196_1024. PANGAEA - Data Publisher for Earth & Environmental Science. Occurrence dataset https://doi.org/10.1594/pangaea.227754 accessed via GBIF.org on 2026-12-11.",
+"biblio": [],
+"citation": "von Juterzenka K (2005). Abundance of epibenthic echinoderms at seafloor photography station POS196_1024. PANGAEA - Data Publisher for Earth & Environmental Science. Occurrence dataset https://doi.org/10.1594/pangaea.227754 accessed via GBIF.org on 2027-01-01.",
+"contacts": [
+{
+"first": "Karen",
+"last": "von Juterzenka",
+"organization": null,
+"type": "ORIGINATOR"
+}
+],
 "description": "",
 "doi": "10.1594/pangaea.227754",
 "dois": [
@@ -49925,9 +50209,18 @@
 }
 },
 "gbif:97a95c70-f762-11e1-a439-00145eb45e9a": {
-"fetched": "2026-12-11",
+"fetched": "2027-01-01",
 "value": {
-"citation": "von Juterzenka K (2005). Abundance of epibenthic echinoderms at seafloor photography station POS196_996. PANGAEA - Data Publisher for Earth & Environmental Science. Occurrence dataset https://doi.org/10.1594/pangaea.227755 accessed via GBIF.org on 2026-12-11.",
+"biblio": [],
+"citation": "von Juterzenka K (2005). Abundance of epibenthic echinoderms at seafloor photography station POS196_996. PANGAEA - Data Publisher for Earth & Environmental Science. Occurrence dataset https://doi.org/10.1594/pangaea.227755 accessed via GBIF.org on 2027-01-01.",
+"contacts": [
+{
+"first": "Karen",
+"last": "von Juterzenka",
+"organization": null,
+"type": "ORIGINATOR"
+}
+],
 "description": "",
 "doi": "10.1594/pangaea.227755",
 "dois": [
@@ -49943,9 +50236,24 @@
 }
 },
 "gbif:97bc7c9c-f762-11e1-a439-00145eb45e9a": {
-"fetched": "2026-12-11",
+"fetched": "2027-01-01",
 "value": {
-"citation": "Schewe I, Soltwedel T (2003). Effects of varying food-availability on ecology and distribution of smallest benthic organisms in sediments of the arctic Fram Strait during POLARSTERN cruise ARK-XV/2. PANGAEA - Data Publisher for Earth & Environmental Science. Occurrence dataset https://doi.org/10.1594/pangaea.314690 accessed via GBIF.org on 2026-12-11.",
+"biblio": [],
+"citation": "Schewe I, Soltwedel T (2003). Effects of varying food-availability on ecology and distribution of smallest benthic organisms in sediments of the arctic Fram Strait during POLARSTERN cruise ARK-XV/2. PANGAEA - Data Publisher for Earth & Environmental Science. Occurrence dataset https://doi.org/10.1594/pangaea.314690 accessed via GBIF.org on 2027-01-01.",
+"contacts": [
+{
+"first": "Ingo",
+"last": "Schewe",
+"organization": null,
+"type": "ORIGINATOR"
+},
+{
+"first": "Thomas",
+"last": "Soltwedel",
+"organization": null,
+"type": "ORIGINATOR"
+}
+],
 "description": "<p>With the aims of investigating the response of the smallest benthic biota to a strong ice-edge-related input of phytodetritus, and of registering supposed lateral transportation processes of phytodetrital matter with northerly direction under the ice, we analysed a number of abiotic and biotic parameters in surface sediments from the northern Fram Strait. Two transects of 14 stations in total were made. One transect, crossing the Fram Strait from the east to the west, followed mainly the ice edge. The second transect extended latitudinally in a northerly direction, starting in ice-free areas, passing the ice edge, and ending in heavy ice-covered areas, approximately 100 nm north of the ice edge. Stations along this transect were sampled at almost constant water depths to avoid depth-related influences in our investigations. Results showed the expected high phytodetritus concentrations in the ice-edge vicinity. Concentrations of sediment-bound plant pigments were approximately 5 times higher than in ice-covered areas, indicating a very strong phytodetritus input. With increasing distance from the highly productive areas at the ice edge, we found significantly decreasing concentrations of phytodetrital input to the seafloor in a northerly direction. Within the foraminiferans, generic diversity was clearly reduced in the area of strong phytodetritus deposition. Along the latitudinal transect, out of the direct ice-edge influence, foraminiferal diversities slowly increased within increasing distance from the ice edge. The integration of results from earlier foraminiferal investigations, from stations further to the north, indicates a once more decreasing diversity with continually decreasing food supply.</p>",
 "doi": "10.1594/pangaea.314690",
 "dois": [

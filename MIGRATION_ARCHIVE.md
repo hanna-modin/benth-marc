@@ -2936,17 +2936,9 @@ Results: no stop for a decision; two warnings (the pair c80e637a / f7328e9a, one
 - Compared record by record: 103 gone (31 brittle stars of c80e637a by hand; 72 duplicates: 63 GBIF PANGAEA records, 9 OBIS 1bcef367), 54 new. Changed: citation 70,037 (nine datasets, 66,047 of them NOAA corals), 1 January flag 642 (634 not flagged before), `duplicateRecords` 64, gear and samplingEffort filled in 5. Nothing else.
 - Agreement with WoRMS recounted for the reviewer reply: 96.8 % / 2.6 % (68,903; 718 taxa) / 0.6 % (14,739; 325 taxa); 461 disagreements. Undecided pairs: 191, with matches 130, at most 7,046 records.
 
-## Pairs of shared_records_manual.xlsx gone through with the user, 2027-01-01 (in the repository, not committed; the run from step 9 is MISSING)
+## Pairs of shared_records_manual.xlsx gone through with the user, 2027-01-01 (in the data since the run of 2027-01-01, 22:02: next section)
 
-State 2027-01-01, 21:25. Everything below is approved by the user, tested, and applied to the repository (code, manual files, texts) with `logs/scripts_2027-01-01/apply_all.sh` (23 scripts). `Final/` is still the run of 2026-12-31: 2,605,162 records.
-
-### What to do next
-
-1. ASK THE USER, then the real run: `python run_pipeline.py --from 9` (about an hour; environment variables as in CLAUDE.md, "Environment"; no xlsx open in Excel).
-   Before it: keep a copy of `Final/merged_all_final.parquet` of 2026-12-31 in the scratchpad folder, for the comparison.
-2. Compare the new final file with the full test (`S/final12g.parquet`, S = `C:\Users\hamod4691\AppData\Local\Temp\claude\s\404877071459\scratchpad`): only 16 records fewer are expected (9 of PANGAEA.803129, 7 of CRITTERBASE Kroencke 1998), about 2,593,698. If S is gone: with the file of 2026-12-31.
-   Scripts in `logs/scripts_2027-01-01/`: `diff2.py <old> <new> <part> 4` (parts 0-3 in parallel), `listed.py <old> <new>`, `lost.py <old> Geo/merged_all_geo.parquet`, `twins.py <new>` (in the repository folder), `contra.py <folder> <pickle>`, `dep.py <new> <folder>`.
-3. After the run: "Current state" in MIGRATION.md (numbers, remove the pointer to this section); `RELEASE.md` (the points on undecided pairs, numbers, what was checked); results here; numbers in the three drafts in `Manuscript/` and the flowchart; `Final/dataset_counts.py`. Then the CC BY version (`RELEASE.md`). Commit only when the user asks.
+State 2027-01-01, 21:25, before the run. Everything below is approved by the user, tested, and applied to the repository (code, manual files, texts) with `logs/scripts_2027-01-01/apply_all.sh` (23 scripts). `Final/` is still the run of 2026-12-31: 2,605,162 records.
 
 ### Results of the tests
 
@@ -2977,6 +2969,24 @@ State 2027-01-01, 21:25. Everything below is approved by the user, tested, and a
 
 - Third records (found in the comparison of `full12f`): a record WITHOUT a density (Arctic Ocean Diversity 2009B2) matched two records with different densities (Spionidae 48 in GBIF 4aeef7f2, 4 in PANGAEA.734952) and joined them into one; 55 densities were lost like that, all through pair 34, and about ten elsewhere.
   Corrected in `apply_code9.py` (`_contradict` in `Deduplicate/dedup_records.py`): records with contradicting densities or biomasses are not joined through a third one; equal identifiers go before. Check: `S/contra.py <folder> <pickle>`, density must be about 0. Contradicting counts are left (museum jars, equal catalogue numbers).
-  Still open: why these 55 densities differ between 4aeef7f2 and PANGAEA.734952 (478 of the same samples are equal): an error in one of the two, to be looked at for `SOURCE_ERRORS.md`.
+  Why these 55 densities differ between 4aeef7f2 and PANGAEA.734952: solved the same evening, errors in both versions (next section; PG-14, OG-112).
 - `Final/flag_categories.py`, `new_pattern()`: a pattern whose 80th character is a space was saved with a lost backslash, and the NEXT run stopped. Fixed in `apply_code8.py`. 
 - Told to the user, waiting for others: answers of Bodil Bluhm, Jannik Schnier (authors of the software, CC BY 4.0 for the decision files, name / affiliation / ORCID, anyone else) and UiT (who owns the code, MIT, the copyright line). Offered: to write both emails; not answered yet.
+
+## Misplaced rows of Deubel 2000, the run of 2027-01-01, 22:02, and the CC BY version
+
+- Found: the table of Deubel 2000 (Tables A-2.1 to A-2.7, doi 10.2312/BzP_0370_2000) is published twice, with different errors. PANGAEA.734952: the numbers of 89 of 284 taxa stand one or more names off in the alphabetical list. ArcOD 2009B2: nine taxa have the values of a
+  neighbouring station. 242 values compared with the printed tables: PANGAEA 70 equal, ArcOD 217. SOURCE_ERRORS PG-14, OG-112.
+- Rule (user 2027-01-01: "if the test works, apply the fix and rerun from step 9"): `Corrections/misplaced_rows.py`, step 9, removes these rows from every copy (1,815 records in six datasets); the right row of the other version stays; no name or number is changed.
+- Test of step 20 on 24,766 records of 50 datasets: no stop, no wrong row left, 605 fewer records, the other 44 datasets identical. Sample run: passed (19 min).
+- Real run `logs/pipeline/2027-01-01_2202`, steps 9-24, 22:02-22:56: no stop. 2,593,096 records, 635 datasets, 77 columns. Warnings: 82 flag comments of 129 records gone (expected: compilation records), and three pairs of `shared_records_manual.xlsx` not used (below).
+- Against the full test of the day (2,593,714): 795 gone, 177 new, all in the datasets of this table, PANGAEA.803129 (9) and Kröncke 1998 (7); 2,592,919 records in both, values changed in about 80 of them, all in PANGAEA.734952, Kröncke 1998 and Alaska Ocean Observing System.
+  Against the file of 2026-12-31 (2,605,162): 14,662 gone (8,756 listed as duplicates), 2,596 new.
+- Checked: ids unique; position, taxon, phylum, licence, citation, LME in every record; every flag with comment and category; no date after the harvest; no contradicting densities joined; no depth or samplingEffort from a compilation; no free record filled from a non-commercial dataset; dataset table, records and
+  LME csv files agree; every decision in the manual files still there. Three counts with decimals (LACM Echinoderms) are kept and flagged by decision.
+- Side effect, NOT corrected (question 21 in `RELEASE.md`): the bundle "PANGAEA - Data from marine animal ecology @ AWI" has an OBIS copy (64f3e2d5) and a GBIF copy (7afab8e4). Without the wrong rows the GBIF copy is the larger one and is kept, and the three pairs decided for the OBIS copy
+  (with PANGAEA.734774, PANGAEA.734952, Kröncke 1998) do not apply: 5 records stay double and 5 densities of Kröncke 1998 are not filled. Together with 97 records next to ArcOD 2009B2 (38) and Arctic Ocean Diversity (59), a pair nobody had decided, 102 of its 127 records are double.
+  Test on 25,830 records (two scratch copies of step 20, without and with seven more rows in the pairs file): exactly these 102 go: 97 next to a record with the same taxon and an equal density, 5 next to a record of Kröncke 1998 with the same taxon and no density, which is then filled; nothing else changes. Ready to apply: `logs/scripts_2027-01-01/add_bundle_pairs.py`, then steps 20-24 and the CC BY version again.
+- CC BY version from this run: `python Final/cc_by_version.py --save`, 22:57-23:22 (25 min): 2,521,479 records, 569 datasets, in `Final/CC_BY/`. 2,593,096 records minus 73,706 non-commercial ones = 2,519,390 in both versions; 2,089 more only in the CC BY version: 2,088 of CRITTERBASE Kokorin et al. 2024 (the whole version keeps the NC copy GBIF dbd8a5e8 by decision) and 1 of the brittle-star collection GBIF 98333cb6. No free record missing, no NC licence; the same checks as for the whole version passed. Only one record differs in gear (filled from another duplicate); `duplicateRecords` differs in 16,766.
+- Files brought up to date: `workflow.xlsx` (numbers, land rule of step 19, order of the deduplication stages, new files), `README.md`, `glossary.xlsx`, flowchart, figures and `manuscript_numbers.json`, `RELEASE.md`, `MIGRATION.md`, `CLAUDE.md`, `SOURCE_ERRORS.md` (statuses), the older drafts. New: `Manuscript/draft_methods_full.md`.
+  Found on the way: WoRMS has Sipuncula as an order of Annelida, so the data has 20 phyla, not 21; step 20's table of duplicates has a stage "same specimen" that the glossary did not explain.
