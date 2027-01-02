@@ -1,3 +1,7 @@
+# BENTH-MARC pipeline, developed by Hanna Modin, Jannik Schnier and Bodil Bluhm.
+# Copyright (c) 2027 Hanna Modin and UiT The Arctic University of Norway
+# SPDX-License-Identifier: GPL-3.0-or-later
+# License (LICENSE) and additional term on the author attribution (NOTICE): for all scripts and notebooks of this repository.
 """Run the BENTH-MARC pipeline, from the harvests to the final file, in order, from the repository root.
 
 Notebooks are executed with papermill and saved in place with their outputs; R scripts with Rscript. The run stops at

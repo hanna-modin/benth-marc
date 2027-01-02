@@ -17,7 +17,7 @@ authors:
 # version: 2.0.0
 # date-released: YYYY-MM-DD
 # doi: (DOI of the software on Zenodo, not of the database)
-license: MIT
+license: GPL-3.0-or-later
 repository-code: "https://github.com/hanna-modin/benth-marc"
 keywords:
   - Arctic

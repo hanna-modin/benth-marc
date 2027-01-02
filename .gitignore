@@ -132,3 +132,6 @@ OGSL/**/*contacts*.ods
 
 # Office temp and lock files (Word ~WRL*.tmp, Excel/Word ~$*)
 ~*
+
+# EU emblem shown in README.md (Funding)
+!Figures/EN_FundedbytheEU_RGB_*.png

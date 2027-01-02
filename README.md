@@ -11,6 +11,18 @@ Hanna Modin<sup>1</sup>, Jannik Schnier<sup>2</sup>, Jennifer Dannheim<sup>2</su
 
 *Correspondence to:* Hanna Modin (hanna.m.modin@uit.no)
 
+# Funding
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="Figures/EN_FundedbytheEU_RGB_NEG.png">
+  <img width="360" alt="Emblem of the European Union: Funded by the European Union" src="Figures/EN_FundedbytheEU_RGB_POS.png">
+</picture>
+
+**Grant Agreement no. 101136875**
+
+This work was funded by the Horizon Europe project POMP (Polar Ocean Mitigation Potential), grant agreement 101136875.
+
+Funded by the European Union. Views and opinions expressed are however those of the author(s) only and do not necessarily reflect those of the European Union or the European Research Executive Agency (REA). Neither the European Union nor the granting authority can be held responsible for them.
+
 # Abstract 
 As the Arctic Ocean undergoes rapid environmental change and is subjected to increasing anthropogenic pressures, there is a growing need for comprehensive baseline data on its biodiversity. Although sampling efforts have been considerable over the past decades, the existing biodiversity records are often fragmented and scattered across multiple databases. We present BENTH-MARC, an open pan-Arctic database with BENTHos in the Marine ARCtic. BENTH-MARC (version 2) contains 2,592,994 georeferenced zoobenthic taxon records of 8,291 species and 3,346 taxa at other taxonomic levels from 635 datasets and 202,547 stations (Figure 1). Data span across the entire pan-Arctic realm and integrate regional and global biodiversity databases as well as previously unpublished datasets. The records in BENTH-MARC come from two and a half centuries of sampling, from 1773-2026, and are based on morphological identification. By providing harmonized and accessible data, BENTH-MARC can support the assessment of biological consequences of ongoing environmental change, aid in the identification of biodiversity hotspots and evaluation of conservation targets. The database can also be used to guide future sampling efforts.
 
@@ -181,9 +193,9 @@ Version 1 (2,812,548 records) is available on Zenodo at https://doi.org/10.5281/
 The R, Python and LaTeX code that was used to create the database BENTH-MARC and to generate this manuscript can be found in the GitHub repository benth-marc at https://github.com/hanna-modin/benth-marc. The workflow behind the database has 24 steps in R and Python, run in order by `run_pipeline.py` (see "Running the pipeline"). Note that certain scripts are computationally intensive and require substantial CPU and memory resources. In the main folder of the GitHub repository and on Zenodo are also Excel files that give an overview of the workflow, glossary, and mapping of columns from source databases to BENTH-MARC. In workflow.xlsx, we have described the execution order, purpose, location, potential input and output files, and potential requirement of manual work associated with each script. The full process can be repeated without any new manual work if the same input occurrence data is used, but if new harvests from OBIS and GBIF are performed, new datasets, taxa and gear types need a decision (see "Rerunning with new data: decisions"). In glossary.xlsx, there is an overview of all 75 columns in BENTH-MARC's main occurrence file and the 21 columns in the dataset-level file. We have specified the data types and data coverage of each column, added explanations, and marked which columns are valid Darwin Core terms. The file column_mapping.xlsx describes which column in the source databases has been mapped to which column in BENTH-MARC. The taxonomic filter is in `Filters/taxon_removals_manual.xlsx`, and `Filters/taxon_filter_check.py` checks it against WoRMS; taxonomic_filter.xlsx is the older overview made for version 1.
 
 # License and citation
-- **Code** (scripts and notebooks): MIT License, see `LICENSE`.
+- **Code** (scripts and notebooks): GNU General Public License, version 3 or later (GPL-3.0-or-later), see `LICENSE`. Copyright (c) 2027 Hanna Modin and UiT The Arctic University of Norway. The pipeline was developed by Hanna Modin, Jannik Schnier and Bodil Bluhm; this attribution must be preserved in all copies and modified versions (additional term under section 7(b) of the license, see `NOTICE`).
 - **Curated tables and documentation made for BENTH-MARC** (the decisions in the `*_manual.xlsx` files, the glossary, the workflow and column overviews, and the `.md` files): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), by Hanna Modin, Jannik Schnier and Bodil Bluhm.
-- **Material from others** is not covered by these licenses and keeps its own terms. This includes the CRITTERBASE export (`CB/original.xlsx`) and files derived from it, the OGSL files (`OGSL/`), cached answers from GBIF, OBIS, WoRMS, PANGAEA and DataCite, and the citation style and LaTeX packages in `Manuscript/`.
+- **Material from others** is not covered by these licenses and keeps its own terms. This includes the CRITTERBASE export (`CB/original.xlsx`) and files derived from it, the OGSL files (`OGSL/`), cached answers from GBIF, OBIS, WoRMS, PANGAEA and DataCite, the citation style and LaTeX packages in `Manuscript/`, and the emblem of the European Union in `Figures/`.
 - **The BENTH-MARC database** is published separately on Zenodo under its own license, see "Data availability".
 
 To cite the software, use `CITATION.cff` (on GitHub: "Cite this repository"). If you use the data, cite the database: https://doi.org/10.5281/zenodo.20782806.

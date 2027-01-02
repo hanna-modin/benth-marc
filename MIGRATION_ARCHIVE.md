@@ -3000,3 +3000,9 @@ State 2027-01-01, 21:25, before the run. Everything below is approved by the use
 - Left on purpose: one record of the bundle (Nephtyidae, 8 per m2, 81.19 N 150.32 E, 1995-08-26) lies where Arctic Ocean Diversity has two records of 4 per m2 on the next day: probably their sum, but the values differ, so the rule keeps all three.
 - CC BY version at the same time (its folder first, `python Final/cc_by_version.py --make-folder`, the runner from step 20 in `logs/cc_by_run/`, and `--check --save` when both runs were done): 2,521,377 records, 569 datasets; the same 102 gone and 5 filled. 2,519,288 records in both versions, 2,089 only in the CC BY one. Both runs together took 30 minutes instead of about 50.
 - All checks of the evening before repeated on both versions and passed. Numbers renewed in README, `workflow.xlsx`, figures, flowchart (the coverage in the glossary stays the same), `RELEASE.md`, `MIGRATION.md`, `CLAUDE.md` and the drafts.
+
+## Code licence: GPL v3 or later instead of MIT (2027-01-02)
+
+- UiT asked for GPL v3 or AGPL v3 instead of MIT; the user chose GPL v3. `LICENSE` = the official text, unchanged; `NOTICE` (new) = the copyright line agreed with UiT, "Copyright (c) 2027 Hanna Modin and UiT The Arctic University of Norway",
+  and an additional term under section 7(b): the attribution to Hanna Modin, Jannik Schnier and Bodil Bluhm must be preserved. README and `CITATION.cff` changed too. The term still needs UiT's OK; open steps in `RELEASE.md`.
+- Bodil Bluhm and Jannik Schnier agreed to be authors of the software citation and to CC BY 4.0 for the tables. Copies taken from branch `v2` before this change stay under MIT.

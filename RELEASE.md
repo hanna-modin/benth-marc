@@ -7,7 +7,7 @@ sources: `SOURCE_ERRORS.md`.
 
 Every answer given so far is in the data, and no check found an error that makes a file unusable. What stands in the way:
 
-1. **Permissions (blocks, waits for others)**: answers on licence and authorship from UiT, Bodil Bluhm and Jannik Schnier.
+1. **Code licence (blocks, waits for UiT)**: GPL v3 or later instead of MIT since 2027-01-02 (`LICENSE`, `NOTICE`, `README.md`, `CITATION.cff`), copyright line as agreed with UiT. Still to come: UiT's OK on the attribution term in `NOTICE` (GPL section 7(b)). Only `run_pipeline.py` points to `LICENSE` and `NOTICE` at its top, not every script and notebook (user 2027-01-02). Bodil Bluhm and Jannik Schnier agreed to be authors of the software citation and to CC BY 4.0 for the tables.
 2. **The manuscript describes version 1.** `Manuscript/draft_methods_full.md` is a full draft of the Methods for version 2, with the numbers of this run, to compare with the manuscript. Results, usage notes and captions are still to be updated.
 
 Order: manuscript; release steps (last section). A change to the data after this means a new run from the step concerned and the CC BY version again.
@@ -60,10 +60,10 @@ Numbers stay the same. Answered and in the data: 2-21 (archive, "Answers of 2026
 - Flowchart: box "Remove duplicates" has the licence rule and the fourth stage, numbers of this run. Draw it again after every run (`python Manuscript/pipeline_flowchart.py`).
 - "Data records" and "Data availability": two versions, two licences, new column count.
 - OGSL: now the public Darwin Core export, box cores, assumed 0.125 m2, doi 10.26071/805a32b6-347b-49e0.
+- Funding: the section has project and grant number, but not yet "Funded by the European Union" and the disclaimer (grant agreement, Article 17.3; text in the README, section Funding).
 
 ## Waiting for others (does not block the release unless marked)
 
-- **Blocks**: licence and authorship: UiT, Bodil Bluhm, Jannik Schnier.
 - PAME (pame@pame.is): permission and citation for the LME boundaries. They are not redistributed; the LME names in the data come from them.
 - IMR: wet weight of the MAREANO RP-sledge (`biomassType` stays empty, OG-46); the missing king crab weights (OG-4). Syomin / Dannheim / Piepenburg: tube area of the multicorer.
 - ICES: the lost dates of the Vulnerable Marine Ecosystems (OG-102). BIOICE, ICES, RBINS, IMR: `troubleshoot.md`, "Review of Recovery".
@@ -80,8 +80,8 @@ Numbers stay the same. Answered and in the data: 2-21 (archive, "Answers of 2026
 
 1. Questions answered; a change to the data means a run from the step concerned and the CC BY version again (`python Final/cc_by_version.py --save`, results in `Final/CC_BY/`); `environment.yml` compared with the environment.
 2. README, glossary (coverage %) and `workflow.xlsx` Overview (up to date for the run of 2027-01-02: check again after another run), `CITATION.cff` (version, date), manuscript and figures; `Final/dataset_counts.py --add-reference`.
-3. Zenodo: two records that link to each other (CC BY-NC with all datasets; CC BY), `IsDerivedFrom` links to all source datasets (URL where there is no DOI), GBIF derived dataset; what changed since version 1.
+3. Zenodo: two records that link to each other (CC BY-NC with all datasets; CC BY), `IsDerivedFrom` links to all source datasets (URL where there is no DOI), GBIF derived dataset; what changed since version 1. Both records: EU funding in the field Funding (Horizon Europe, POMP, grant 101136875; the grant agreement, Annex 5, asks for programme, acronym and number in the metadata) and the disclaimer of the README in the description.
 4. Git history rewrite: LAST, when everything else is committed (archive, "Git history rewrite"). Then merge `v2` into `main`; README setup step 1: remove `-b v2` and the branch note.
-5. Software DOI (GitHub release on Zenodo) and its DOI in `CITATION.cff`.
+5. Software DOI (GitHub release on Zenodo) and its DOI in `CITATION.cff`; add the EU funding to this record too (same field).
 6. After the release delete `*/harvest_2026-05/` and `Zenodo upload_v1/` (check it against Zenodo version 1 first); keep `OBIS/harvest_2026-12-12/` until the next harvest. Three more files not decided: archive, "Release checklist and old files"; also
    `Date/gbif_verbatim_dates_cache.parquet` (in git, no longer read since 2026-12-31).

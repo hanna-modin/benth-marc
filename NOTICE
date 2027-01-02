@@ -1,0 +1,18 @@
+BENTH-MARC pipeline, developed by Hanna Modin, Jannik Schnier and Bodil Bluhm.
+Copyright (c) 2027 Hanna Modin and UiT The Arctic University of Norway
+
+Additional term under section 7(b) of the GNU GPL version 3: this author
+attribution must be preserved in all copies and modified versions.
+
+This notice applies to the code (scripts and notebooks) of this repository.
+README.md, section "License and citation", gives the terms of everything else.
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version, together with the additional term above.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details. Its
+full text is in the file LICENSE and at <https://www.gnu.org/licenses/>.
