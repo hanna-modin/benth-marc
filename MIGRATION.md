@@ -8,15 +8,15 @@ this file), a-b-h = `C:\Users\hamod4691\Code\arctic-benthic-hotspots`. Paths wit
   whole; parts are superseded: the code and the newest entry win.
 - REPLACE the state below when it changes. Finished work: one line here at most, details at the end of the archive.
 
-## Current state (2027-01-01)
+## Current state (2027-01-02)
 
 BENTH-MARC v2 (branch `v2`) carries the cleaning that a-b-h did after the fact; all migration steps are built. AU and GINR
 data must NOT be added to a-b-b.
 
 - WHAT IS NEXT, the open questions for the user, the manuscript to-do and the release steps: `RELEASE.md` (a-b-b; read it before release work, keep it current; not loaded here).
-- `Final/` = run of 2027-01-01, 22:02 (from step 9) on the harvests of 2026-12-18 (`HARVEST.md`): 2,593,096 records, 635 datasets, 77 columns. Every answer of the user until 2027-01-01 is in it. `Final/CC_BY/` = the CC BY version
-  of the same run: 2,521,479 records, 569 datasets. Results: archive, last section. No new harvest before the release (user 2026-12-31).
-- Next: the user compares `Manuscript/draft_methods_full.md` with the manuscript and decides question 21 in `RELEASE.md` (102 double records of a PANGAEA bundle).
+- `Final/` = run of 2027-01-02, 07:38 (steps 20-24; steps 9-19: 2027-01-01, 22:02) on the harvests of 2026-12-18 (`HARVEST.md`): 2,592,994 records, 635 datasets, 77 columns. Every answer of the user until 2027-01-02 is in it. `Final/CC_BY/` = the CC BY version
+  of the same run: 2,521,377 records, 569 datasets. Results: archive, last section. No new harvest before the release (user 2026-12-31).
+- Next: the user compares `Manuscript/draft_methods_full.md` with the manuscript.
 - Notes from before 2026-12-27: steps 19-23 are now 20-24. The wider fossil filter works from the next harvest.
 
 ## Decisions in force (user)

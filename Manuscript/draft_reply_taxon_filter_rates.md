@@ -6,7 +6,7 @@ taxonomic filtering?"
 No error rates are given, and the blind audit is dropped (user 2026-12-25): there is no ground truth independent of WoRMS, which the
 filter already uses. The reply reports agreement with WoRMS instead.
 
-Numbers: run of 2027-01-01, 22:02 (2,593,096 records), from `Manuscript/manuscript_numbers.json` (keys `taxfilter_*`, written by `manuscript_figures.ipynb`);
+Numbers: run of 2027-01-02, 07:38 (2,592,994 records), from `Manuscript/manuscript_numbers.json` (keys `taxfilter_*`, written by `manuscript_figures.ipynb`);
 the numbers per family and class from `taxon_groups()` in `Filters/taxon_filter_audit.py`. Recount at the release.
 
 **Changed on 2026-12-31, after the source check of the parasite rules** (`Filters/parasite_sources_review.xlsx`; `MIGRATION_ARCHIVE.md`, "Questions 17-20 and the run of 22:56"). The draft said that published sources describe the removed taxa as parasitic. That held for the 85 taxa
@@ -37,8 +37,8 @@ parasites and not because of an error, so the reply keeps 44.
 > also used in the filtering, so a comparison with it measures agreement and not error. We therefore report this agreement for every
 > taxon, and reviewed the disagreements, singly or as a group.
 >
-> Of the 2,593,096 records in the final database, 96.8 % belong to taxa that WoRMS classifies as marine or brackish and
-> benthic, and 2.6 % (67,384 records; 718 taxa) to taxa without habitat information in WoRMS (mainly gammaridean
+> Of the 2,592,994 records in the final database, 96.8 % belong to taxa that WoRMS classifies as marine or brackish and
+> benthic, and 2.6 % (67,382 records; 718 taxa) to taxa without habitat information in WoRMS (mainly gammaridean
 > amphipods, myodocopid ostracods, nematodes, and coarse names such as Amphipoda or Hydrozoa). The remaining 0.6 %
 > (14,644 records; 325 taxa) belong to taxa for which WoRMS suggests exclusion, in nearly all cases because it lists them as parasitic. They
 > were retained by our definition of parasites (Methods): mainly sea spiders (8,158 records), which are mobile, and the snail families

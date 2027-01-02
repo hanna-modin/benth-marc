@@ -1,9 +1,9 @@
 # Release of BENTH-MARC version 2: is it ready, and what remains
 
-Written 2026-12-30, renewed 2027-01-01 after the run of 22:02 (from step 9) and the CC BY version built from it. Keep it current: delete what is done, add what is new. State, decisions in force and pitfalls: `MIGRATION.md`. Evidence: `MIGRATION_ARCHIVE.md` (last sections), errors in the
+Written 2026-12-30, renewed 2027-01-02 after the run of 07:38 (from step 20) and the CC BY version built with it. Keep it current: delete what is done, add what is new. State, decisions in force and pitfalls: `MIGRATION.md`. Evidence: `MIGRATION_ARCHIVE.md` (last sections), errors in the
 sources: `SOURCE_ERRORS.md`.
 
-## Judgement (2027-01-01): both data files are ready, the release is not
+## Judgement (2027-01-02): both data files are ready, the release is not
 
 Every answer given so far is in the data, and no check found an error that makes a file unusable. What stands in the way:
 
@@ -14,20 +14,20 @@ Order: manuscript; release steps (last section). A change to the data after this
 
 Weak points that do not block, but that a reviewer or user may ask about:
 
-- **Duplicates left between datasets.** All pairs in `Deduplicate/shared_records_manual.xlsx` are decided except 24 that have no matching records left. Known and not decided: the bundle records next to ArcOD 2009B2 (question 21 below). The fourth stage cannot see a sample that one dataset holds twice with fewer than five taxa.
+- **Duplicates left between datasets.** All pairs in `Deduplicate/shared_records_manual.xlsx` are decided except 24 that have no matching records left. The fourth stage cannot see a sample that one dataset holds twice with fewer than five taxa.
 - **Rules without a source.** 68 of the 268 rules in `Filters/taxon_removals_manual.xlsx` (sheet `remove`) and 42 rows of sheet `covered` still say "general knowledge; not checked". The 26 parasite rules are checked now. The others are mostly freshwater and land animals, fossils and plankton: WoRMS confirms
   30 of the 68, 31 cannot be tested or have no information there, 2 have another reason in WoRMS, and 5 contradict it (Limnodrilus, Varichaetadrilus, Zoea, Alciopini, *Japetella diaphana*; decided before in `Filters/taxon_filter_manual.xlsx`). Table: `Filters/logs/taxon_filter_check.xlsx`, sheet `rules`.
 - **Source values are not verified**, beyond what `SOURCE_ERRORS.md` lists. CRITTERBASE and OGSL records were not compared with their portals. Most errors are not reported to the data holders.
 - **Uneven data**: see "What a user of the data should be told".
 
-## What was checked (final file of 2027-01-01, 22:54: 2,593,096 records, 635 datasets, 77 columns)
+## What was checked (final file of 2027-01-02, 08:07: 2,592,994 records, 635 datasets, 77 columns)
 
-- Compared with the full test of the day (2,593,714 records) and with the file of 2026-12-31 (2,605,162): every difference explained (archive, "Misplaced rows of Deubel 2000, the run of 2027-01-01, 22:02").
+- Compared with the run of 2027-01-01, 22:02 (2,593,096 records): exactly the 102 double records of question 21 are gone, 5 densities filled, nothing else changed. That run against the file of 2026-12-31 (2,605,162): every difference explained (archive, "Misplaced rows of Deubel 2000, the run of 2027-01-01, 22:02").
 - `benthmarcID` unique; position, taxon, phylum, licence, citation and LME in every record; no negative values; minimum depth never below the maximum; no date after the harvest; `year` agrees with `eventDate`; every flag has a comment and a category, no comment without a flag; no density without a unit that is not flagged.
 - Dataset table, records and LME csv files agree. No record under a freer licence is filled from a non-commercial dataset. No contradicting densities were joined; 131 duplicate pairs have different counts, left on purpose.
-- Every decision in the manual files is still there, none is open. Sample run passed (19 min).
+- Every decision in the manual files is still there, none is open. Sample run passed on 2027-01-01 (no code changed since).
 - Three counts with decimals (LACM Echinoderms) are kept and flagged by decision. 1 January without a time: 642 records flagged, 1,602 of Vannmiljø not (OG-107).
-- CC BY version: no non-commercial record, no free record missing (2,519,390 records in both versions, 2,089 only in the CC BY version); same checks as above passed.
+- CC BY version: no non-commercial record, no free record missing (2,519,288 records in both versions, 2,089 only in the CC BY version); same checks as above passed.
 - Identical rows inside a dataset are samples of their own where there is an `eventID` (MOD of DNV, Vannmiljø). In museum collections without one (e.g. NTNU 24,387 records) it cannot be decided.
 - Checked on the file of 2026-12-30, not repeated: 301 random GBIF and OBIS records (and 250 of the file before it) against the GBIF and OBIS APIs, every difference explained; one-word names whose genus changed against WoRMS (338 names: OG-99, OG-100, OG-101).
 
@@ -39,13 +39,10 @@ What a user of the data should be told (usage notes, Technical validation):
 
 ## Questions for the user
 
-Numbers stay the same. Answered and in the data: 2-20 (archive, "Answers of 2026-12-31", "Answers to questions 6, 8, 9, 13-16", "Questions 1, 10, 11 and 12 looked into", "Night of 2026-12-31", "Questions 17-20 and the run of 22:56").
+Numbers stay the same. Answered and in the data: 2-21 (archive, "Answers of 2026-12-31", "Answers to questions 6, 8, 9, 13-16", "Questions 1, 10, 11 and 12 looked into", "Night of 2026-12-31", "Questions 17-20 and the run of 22:56", "Question 21 and the run of 2027-01-02, 07:38").
 
 1. **Note on version 1 at Zenodo** (user 2026-12-31: yes; waits for the user, who has to paste it). Of the 16,422 kelp records (listed as the snail *Thala*) 14,042 lie in the Aleutian Islands LME: 15 % of its records and 87 % of its molluscs in version 1, which has 824 downloads. Second point for the same note:
    `README.txt` in the record still says CC BY 4.0, the Zenodo page says CC BY-NC 4.0 (since 2026-12-12). Text to paste: archive, "Questions 1, 10, 11 and 12 looked into". The DOI stays.
-21. **102 double records of the bundle "PANGAEA - Data from marine animal ecology @ AWI"** (GBIF 7afab8e4, OBIS 64f3e2d5): also in the file from Arctic Ocean Diversity (59), ArcOD 2009B2 (38) and CRITTERBASE Kröncke 1998 (5). Proposal: seven rows in `Deduplicate/shared_records_manual.xlsx`, three of them your earlier decisions
-   repeated for the GBIF copy, which is now the kept one. Tested on scratch copies: exactly these 102 records go, 5 densities of Kröncke 1998 are filled, nothing else changes. If yes: `python logs/scripts_2027-01-01/add_bundle_pairs.py Deduplicate/shared_records_manual.xlsx <date>`, `python run_pipeline.py --from 20` (about 25 min),
-   the CC BY version (about 27 min), `Manuscript/manuscript_figures.ipynb`, and the numbers in README, `workflow.xlsx`, this file, `MIGRATION.md` and the drafts.
 
 ## To build or fix (Claude, after the answers)
 
@@ -56,7 +53,7 @@ Numbers stay the same. Answered and in the data: 2-20 (archive, "Answers of 2026
 
 - Text `Manuscript/data_paper_manuscript.ipynb`, numbers `Manuscript/manuscript_figures.ipynb` (run it first after every run), number of source errors live from `SOURCE_ERRORS.md`, changes for the editor `Manuscript/manuscript_change_log.xlsx`.
   `BENTH-MARC_original_version.docx`: never edit.
-- Drafts that wait to be put in, all with the numbers of the run of 2027-01-01, 22:02: `Manuscript/draft_methods_full.md` (whole Methods; replaces the Methods parts of the next two; part 2 lists every difference from the manuscript and what to decide), `draft_methods_deduplication.md` (notes),
+- Drafts that wait to be put in, all with the numbers of the run of 2027-01-02, 07:38: `Manuscript/draft_methods_full.md` (whole Methods; replaces the Methods parts of the next two; part 2 lists every difference from the manuscript and what to decide), `draft_methods_deduplication.md` (notes),
   `draft_counts_density_biomass.md` (results and usage notes), `draft_reply_taxon_filter_rates.md` (reply, Technical validation; change log row 74).
 - Usage notes on `flaggedComment` + `flagCategories` (row 72), on `filledFromDocumentation`, and on the three points under "What a user of the data should be told".
 - Flowchart caption: add "Numbers in the lower right corners (n) are the records obtained from each source or left after each step; boxes without a number do not remove records."
@@ -82,7 +79,7 @@ Numbers stay the same. Answered and in the data: 2-20 (archive, "Answers of 2026
 ## Release steps, in this order
 
 1. Questions answered; a change to the data means a run from the step concerned and the CC BY version again (`python Final/cc_by_version.py --save`, results in `Final/CC_BY/`); `environment.yml` compared with the environment.
-2. README, glossary (coverage %) and `workflow.xlsx` Overview (up to date for the run of 2027-01-01: check again after another run), `CITATION.cff` (version, date), manuscript and figures; `Final/dataset_counts.py --add-reference`.
+2. README, glossary (coverage %) and `workflow.xlsx` Overview (up to date for the run of 2027-01-02: check again after another run), `CITATION.cff` (version, date), manuscript and figures; `Final/dataset_counts.py --add-reference`.
 3. Zenodo: two records that link to each other (CC BY-NC with all datasets; CC BY), `IsDerivedFrom` links to all source datasets (URL where there is no DOI), GBIF derived dataset; what changed since version 1.
 4. Git history rewrite: LAST, when everything else is committed (archive, "Git history rewrite"). Then merge `v2` into `main`; README setup step 1: remove `-b v2` and the branch note.
 5. Software DOI (GitHub release on Zenodo) and its DOI in `CITATION.cff`.

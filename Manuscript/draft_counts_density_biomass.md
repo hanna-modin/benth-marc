@@ -1,6 +1,6 @@
 # Draft text: counts, densities and biomass (for version 2 of the data paper)
 
-Proposed replacements for the passages in `BENTH-MARC.docx` that describe quantities. Numbers: run of 2027-01-01, 22:02 (2,593,096 records); recount at the release.
+Proposed replacements for the passages in `BENTH-MARC.docx` that describe quantities. Numbers: run of 2027-01-02, 07:38 (2,592,994 records); recount at the release.
 The Methods paragraph is also in the full draft of the Methods, `draft_methods_full.md`, in a shorter form.
 Claude's draft of 2026-12-09; nothing in the Word files was changed.
 
@@ -50,7 +50,7 @@ records that also have a sampled area are flagged, unless a density from
 another source confirms that the count is that of the whole sample. During
 deduplication, the count of a museum record was never copied into a survey record.
 
-(Numbers: run of 2027-01-01, 22:02: 2,593,096 records, 2,045,609 with a count. 26 museum records of the file of 2026-12-31 could be checked against a density: 22 counts equal density x area, 4 are lower.)
+(Numbers: run of 2027-01-02, 07:38: 2,592,994 records, 2,045,609 with a count. 26 museum records of the file of 2026-12-31 could be checked against a density: 22 counts equal density x area, 4 are lower.)
 
 ## Reminder: flaggedComment in the usage notes (user, 2026-12-16)
 
@@ -58,12 +58,12 @@ Tell all users to look at flaggedComment. Draft sentence: "Records marked as fla
 
 ## Note: many counts without a sampled area (2026-12-16) - to mention in the manuscript
 
-Numbers from the run of 2027-01-01, 22:02 (2,593,096 records); update after a new run. Before the DNV grab area was filled (final file of 2026-12-28), 74.4 % had no area and 11.0 % could be standardized.
+Numbers from the run of 2027-01-02, 07:38 (2,592,994 records); update after a new run. Before the DNV grab area was filled (final file of 2026-12-28), 74.4 % had no area and 11.0 % could be standardized.
 
 - 1,270,088 records (49.0 % of all, 62.1 % of the records with a count) have an individualCount but neither areaSampled nor a
   density. They cannot be standardized per area.
 - The manuscript counts a record as "count or density" only with a density with a known reference area, or a count with a
-  known sampled area (user, 2026-12-16): 982,043 records (37.9 %). The others are shown as "Presence" in the occurrence
+  known sampled area (user, 2026-12-16): 981,946 records (37.9 %). The others are shown as "Presence" in the occurrence
   metrics figure although they have a count: say so in the text or the caption.
 - 1,040,270 of them (81.9 %) have a count of exactly 1. Of these, 823,497 are all records of Vannmiljø - artsforekomster
   (GBIF, doi 10.15468/u35j52), where 1 probably means "present" (not confirmed, SOURCE_ERRORS OG-30).
