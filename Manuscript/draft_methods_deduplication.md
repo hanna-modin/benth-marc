@@ -1,6 +1,6 @@
 # Draft text: deduplication (for version 2 of the data paper)
 
-The text itself is now part of the full draft of the Methods, `draft_methods_full.md` ("Deduplication"), with the numbers of the run of 2027-01-02, 07:38. It replaces the paragraph of `data_paper_manuscript.ipynb` that starts
+The text itself is now part of the full draft of the Methods, `draft_methods_full.md` ("Deduplication"), with the numbers of the run of 2027-01-02, 14:41. It replaces the paragraph of `data_paper_manuscript.ipynb` that starts
 "CRITTERBASE, GBIF and OBIS have considerable data overlap" and ends "...that had not been identified programmatically.". Older versions of the text: git history of this file. Here are only the notes that belong to it.
 
 ## Notes for the user
@@ -12,7 +12,7 @@ The text itself is now part of the full draft of the Methods, `draft_methods_ful
   duplicate. Update the reply to these numbers, or to the release numbers.
 - "MAREANO" as the example of manually paired copies: these are the pairs in sheet `extra_pairs` of `Deduplicate/duplicate_pairs_manual.xlsx`.
   Check that the example still holds at the release.
-- The tie-break by dataset title is arbitrary. It decided 5,233 of the 7,172 removed stations. It only decides which dataset is credited for
+- The tie-break by dataset title is arbitrary. It decided 5,234 of the 7,172 removed stations. It only decides which dataset is credited for
   the kept records, because both stations have the same taxa and records with the same kinds of values. Say so in the paper only if a
   reviewer asks.
 - Third stage: 262 of the 361 pairs are decided duplicate, 75 not a duplicate, 24 have no matching records left and no decision. The last seven (2027-01-02) are

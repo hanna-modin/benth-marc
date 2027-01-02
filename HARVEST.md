@@ -79,6 +79,7 @@ They are independent and can run at the same time. Then `python run_pipeline.py 
 
 ## Open, for the next harvest
 
+- Lancelets (Leptocardii) are no longer left out (user 2027-01-02) and come in: about 50 GBIF records, mostly Vannmiljø. Decide then on two doubtful *Branchiostoma bermudae* in the Kara Sea (OG-115) and check that plankton samples with their larvae are removed.
 - New harvest needed? No: version 2 is released on the harvests of 2026-12-18 (user 2026-12-31). Checked 2026-12-27 with live counts. Growth since 2026-12-18: GBIF +10,731 (+7,783 in kept datasets), OBIS
   +2,113 before filters. Own changes since then: only the fossil filter. Details: `HARVEST_ARCHIVE.md`, end.
 - OBIS MoF rows fell from 4.57 M (May) to 1.44 M: unexplained; needs the user's backup of the May `mof_OBIS.parquet`.

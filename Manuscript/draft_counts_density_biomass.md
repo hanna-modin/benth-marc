@@ -1,6 +1,6 @@
 # Draft text: counts, densities and biomass (for version 2 of the data paper)
 
-Proposed replacements for the passages in `BENTH-MARC.docx` that describe quantities. Numbers: run of 2027-01-02, 07:38 (2,592,994 records); recount at the release.
+Proposed replacements for the passages in `BENTH-MARC.docx` that describe quantities. Numbers: run of 2027-01-02, 14:41 (2,610,873 records); recount at the release.
 The Methods paragraph is also in the full draft of the Methods, `draft_methods_full.md`, in a shorter form.
 Claude's draft of 2026-12-09; nothing in the Word files was changed.
 
@@ -27,8 +27,8 @@ flagged, with the reason in flaggedComment.
 
 ## Results: replaces "In terms of the number of records, 8.9% have biomass data and 9.5% have abundance data."
 
-In terms of the number of records, 7.8% have biomass data, 78.9% have a count of individuals and 8.9% have a density.
-Of the records with a count, 37.8% also have the area sampled; most of these (723,925 records) come from one monitoring database, the
+In terms of the number of records, 7.8% have biomass data, 78.4% have a count of individuals and 8.9% have a density.
+Of the records with a count, 37.8% also have the area sampled; most of these (723,961 records) come from one monitoring database, the
 Environmental Monitoring database (MOD) of DNV, whose grab area (0.1 m2) was derived from its dataset description.
 
 (7.8% = every record with a biomass value. `biomass_pct` in `manuscript_numbers.json` and the figure count only biomass given per area.)
@@ -37,20 +37,20 @@ Environmental Monitoring database (MOD) of DNV, whose grab area (0.1 m2) was der
 
 individualCount and density are not interchangeable: only individualCount is a number of animals, and only records with
 both a count and areaSampled (or a density) can be standardized per area. biomassUnit must be read together with
-biomass: units differ between datasets (e.g. g per sample, g/m2, mg/m2, g dw/m2, g AFDM/m2). For 532 records densityUnit is
+biomass: units differ between datasets (e.g. g per sample, g/m2, mg/m2, g dw/m2, g AFDM/m2). For 537 records densityUnit is
 empty because the source gives no reference area. filledFromDocumentation names the dataset description or publication when a value, or its unit,
-was taken from there and not from the record (31.0% of the records, mostly gear and area of the DNV database). flagged marks several kinds of doubt; flaggedComment tells them apart.
+was taken from there and not from the record (30.7% of the records, mostly gear and area of the DNV database). flagged marks several kinds of doubt; flaggedComment tells them apart.
 
 ## Usage notes: counts of museum records (2027-01-01, new paragraph)
 
 In museum records (basisOfRecord = PreservedSpecimen), individualCount is the number of specimens in the museum's lot, as published by the
-museum. A lot may hold the whole catch of a taxon or only the specimens that were kept, and the data rarely tell which. These records (299,747, or
+museum. A lot may hold the whole catch of a taxon or only the specimens that were kept, and the data rarely tell which. These records (300,101, or
 14.7% of all records with a count) document the presence of a taxon; their counts should not be used as abundance or to calculate densities. Museum
 records that also have a sampled area are flagged, unless a density from
 another source confirms that the count is that of the whole sample. During
 deduplication, the count of a museum record was never copied into a survey record.
 
-(Numbers: run of 2027-01-02, 07:38: 2,592,994 records, 2,045,609 with a count. 26 museum records of the file of 2026-12-31 could be checked against a density: 22 counts equal density x area, 4 are lower.)
+(Numbers: run of 2027-01-02, 14:41: 2,610,873 records, 2,045,787 with a count. 26 museum records of the file of 2026-12-31 could be checked against a density: 22 counts equal density x area, 4 are lower.)
 
 ## Reminder: flaggedComment in the usage notes (user, 2026-12-16)
 
@@ -58,17 +58,17 @@ Tell all users to look at flaggedComment. Draft sentence: "Records marked as fla
 
 ## Note: many counts without a sampled area (2026-12-16) - to mention in the manuscript
 
-Numbers from the run of 2027-01-02, 07:38 (2,592,994 records); update after a new run. Before the DNV grab area was filled (final file of 2026-12-28), 74.4 % had no area and 11.0 % could be standardized.
+Numbers from the run of 2027-01-02, 14:41 (2,610,873 records); update after a new run. Before the DNV grab area was filled (final file of 2026-12-28), 74.4 % had no area and 11.0 % could be standardized.
 
-- 1,270,088 records (49.0 % of all, 62.1 % of the records with a count) have an individualCount but neither areaSampled nor a
+- 1,270,214 records (48.7 % of all, 62.1 % of the records with a count) have an individualCount but neither areaSampled nor a
   density. They cannot be standardized per area.
 - The manuscript counts a record as "count or density" only with a density with a known reference area, or a count with a
-  known sampled area (user, 2026-12-16): 981,946 records (37.9 %). The others are shown as "Presence" in the occurrence
+  known sampled area (user, 2026-12-16): 982,394 records (37.6 %). The others are shown as "Presence" in the occurrence
   metrics figure although they have a count: say so in the text or the caption.
-- 1,040,270 of them (81.9 %) have a count of exactly 1. Of these, 823,497 are all records of Vannmiljø - artsforekomster
+- 1,039,967 of them (81.9 %) have a count of exactly 1. Of these, 822,554 are all records of Vannmiljø - artsforekomster
   (GBIF, doi 10.15468/u35j52), where 1 probably means "present" (not confirmed, SOURCE_ERRORS OG-30).
 
-Draft sentence (Usage notes): "A further 49.0% of the records have an individual count but no information about the sampled
+Draft sentence (Usage notes): "A further 48.7% of the records have an individual count but no information about the sampled
 area. These counts are retained in the database, but cannot be standardized per area and are therefore shown as presence
 in Figure 4. Users should also note that a count of one may denote presence rather than a single counted individual in
 some source datasets."

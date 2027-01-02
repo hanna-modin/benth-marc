@@ -1,17 +1,17 @@
 # Release of BENTH-MARC version 2: is it ready, and what remains
 
-Written 2026-12-30, renewed 2027-01-02 after the run of 14:41 (steps 12-24; steps 4-11: 13:55). The CC BY version is still the one of the run of 07:38. Keep it current: delete what is done, add what is new. State, decisions in force and pitfalls: `MIGRATION.md`. Evidence: `MIGRATION_ARCHIVE.md` (last sections), errors in the
+Written 2026-12-30, renewed 2027-01-02 after the run of 14:41 (steps 12-24; steps 4-11: 13:55). The CC BY version is made from the same run. Keep it current: delete what is done, add what is new. State, decisions in force and pitfalls: `MIGRATION.md`. Evidence: `MIGRATION_ARCHIVE.md` (last sections), errors in the
 sources: `SOURCE_ERRORS.md`.
 
-## Judgement (2027-01-02): the full data file is ready, the CC BY version and the release are not
+## Judgement (2027-01-02): both data files are ready, the release is not
 
-Every answer given so far is in the full data file, and no check found an error that makes it unusable. The CC BY version (`Final/CC_BY/`, run of 07:38) lacks the corrections of the taxonomic filter and the country check of OBIS records: build it again (`python Final/cc_by_version.py --save`, about 25 minutes). What else stands in the way:
+Every answer given so far is in both versions (`Final/`, `Final/CC_BY/`), and no check found an error that makes them unusable. What stands in the way:
 
 1. **Code licence (blocks, waits for UiT)**: GPL v3 or later instead of MIT since 2027-01-02 (`LICENSE`, `NOTICE`, `README.md`, `CITATION.cff`), copyright line as agreed with UiT. Still to come: UiT's OK on the attribution term in `NOTICE` (GPL section 7(b)). Only `run_pipeline.py` points to `LICENSE` and `NOTICE` at its top, not every script and notebook (user 2027-01-02). Bodil Bluhm and Jannik Schnier agreed to be authors of the software citation and to CC BY 4.0 for the tables.
-2. **The manuscript describes version 1.** `Manuscript/draft_methods_full.md` is a full draft of the Methods for version 2, with the numbers of the run of 07:38 (to be renewed), to compare with the manuscript. Results, usage notes and captions are still to be updated.
+2. **The manuscript describes version 1.** `Manuscript/draft_methods_full.md` is a full draft of the Methods for version 2, with the numbers of the run of 14:41, to compare with the manuscript. Results, usage notes and captions are still to be updated.
 3. **Licence of four datasets**: the source of the licence is not written down (question 22).
 
-Order: questions 22 and 23; CC BY version; figures and manuscript; release steps (last section). A change to the data after this means a new run from the step concerned and the CC BY version again.
+Order: questions 22 and 23; manuscript; release steps (last section). A change to the data after this means a new run from the step concerned and the CC BY version again.
 
 Weak points that do not block, but that a reviewer or user may ask about:
 
@@ -27,7 +27,7 @@ Weak points that do not block, but that a reviewer or user may ask about:
 - Dataset table, records and LME csv files agree. No record under a freer licence is filled from a non-commercial dataset. No contradicting densities were joined; 131 duplicate pairs have different counts, left on purpose.
 - Every decision in the manual files is still there, none is open. Sample run passed on 2027-01-02 with the code of this run.
 - Three counts with decimals (LACM Echinoderms) are kept and flagged by decision. 1 January without a time: 643 records flagged, 1,602 of Vannmiljø not (OG-107).
-- CC BY version of the run of 07:38: no non-commercial record, no free record missing (2,519,288 records in both versions, 2,089 only in the CC BY version); same checks as above passed.
+- CC BY version of the same run (2,539,243 records, 569 datasets): no non-commercial record, no free record missing (2,537,154 records in both versions, 2,089 only in the CC BY version); same checks as above passed.
 - Identical rows inside a dataset are samples of their own where there is an `eventID` (MOD of DNV, Vannmiljø). In museum collections without one (e.g. NTNU 24,387 records) it cannot be decided.
 - Checked on the file of 2026-12-30, not repeated: 301 random GBIF and OBIS records (and 250 of the file before it) against the GBIF and OBIS APIs, every difference explained; one-word names whose genus changed against WoRMS (338 names: OG-99, OG-100, OG-101).
 
@@ -65,8 +65,9 @@ Numbers stay the same. Answered and in the data: 2-21 and 24 (archive, "Answers 
 
 - Text `Manuscript/data_paper_manuscript.ipynb`, numbers `Manuscript/manuscript_figures.ipynb` (run it first after every run), number of source errors live from `SOURCE_ERRORS.md`, changes for the editor `Manuscript/manuscript_change_log.xlsx`.
   `BENTH-MARC_original_version.docx`: never edit.
-- **Numbers to renew after the run of 2027-01-02, 14:41**: `manuscript_figures.ipynb` (figures, `manuscript_numbers.json`), the flowchart, the drafts below (also 268 -> 270 rules and 14 -> 15 exceptions in the Methods, and the rates in the reply on the taxon filter).
-- Drafts that wait to be put in, all with the numbers of the run of 2027-01-02, 07:38: `Manuscript/draft_methods_full.md` (whole Methods; replaces the Methods parts of the next two; part 2 lists every difference from the manuscript and what to decide), `draft_methods_deduplication.md` (notes),
+- Figures, `manuscript_numbers.json`, flowchart and the drafts below have the numbers of the run of 2027-01-02, 14:41. The manuscript itself does not.
+- **To decide: lancelets** (Leptocardii) are missing from version 2, because they were left out of the downloads (about 47 benthic records at GBIF, 44 of them from grabs in Vannmiljø; they come with the next harvest). Say so in the Methods or the usage notes? (`draft_methods_full.md`, part 2, point 11)
+- Drafts that wait to be put in, all with the numbers of the run of 2027-01-02, 14:41: `Manuscript/draft_methods_full.md` (whole Methods; replaces the Methods parts of the next two; part 2 lists every difference from the manuscript and what to decide), `draft_methods_deduplication.md` (notes),
   `draft_counts_density_biomass.md` (results and usage notes), `draft_reply_taxon_filter_rates.md` (reply, Technical validation; change log row 74).
 - Usage notes on `flaggedComment` + `flagCategories` (row 72), on `filledFromDocumentation`, and on the three points under "What a user of the data should be told".
 - Flowchart caption: add "Numbers in the lower right corners (n) are the records obtained from each source or left after each step; boxes without a number do not remove records."

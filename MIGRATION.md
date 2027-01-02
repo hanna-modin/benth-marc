@@ -15,7 +15,7 @@ data must NOT be added to a-b-b.
 
 - WHAT IS NEXT, the open questions for the user, the manuscript to-do and the release steps: `RELEASE.md` (a-b-b; read it before release work, keep it current; not loaded here).
 - `Final/` = run of 2027-01-02, 14:41 (steps 12-24; steps 4-11: 13:55) on the harvests of 2026-12-18 (`HARVEST.md`): 2,610,873 records, 635 datasets, 77 columns. Every answer of the user until 2027-01-02 is in it. `Final/CC_BY/` = CC BY version of the
-  EARLIER run of 07:38 (2,521,377 records, 569 datasets), without the new taxon decisions: build it again. Results: archive, last section. No new harvest before the release (user 2026-12-31).
+  same run (2,539,243 records, 569 datasets). Results: archive, last section. No new harvest before the release (user 2026-12-31).
 - Next: the user compares `Manuscript/draft_methods_full.md` with the manuscript.
 - Notes from before 2026-12-27: steps 19-23 are now 20-24. The wider fossil filter works from the next harvest.
 

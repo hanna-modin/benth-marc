@@ -1832,6 +1832,12 @@ OG-114. **OBIS records with a country far from the Arctic at a position in the s
 - BENTH-MARC: step 19 checks OBIS records too (`Spatial_checks/country_mismatch.py`; user 2027-01-02, since the run of 14:41): ten removed, *Poliometra prolixa* kept (an Arctic species: 378 records between 61 and 82 N). Only 18 % of the OBIS records in the final file give a country, so others cannot be found this way.
 - Status: to check; not reported.
 
+OG-115. **ICES contaminants and biological effects: the lancelet *Branchiostoma bermudae* in the Kara Sea (to check)** (found 2027-01-02).
+- Records: 2 in OBIS (1eaf67ae-8d32-4ed6-9c30-e7785de1135c at 76.25 N 94.80 E, 1995-08-07; 2b1bfdbb-e8d0-485f-9f0a-7a3b1d9ecdc0 at 70.00 N 67.28 E, 1995-08-02; occurrenceID 3926284 and 3926300) and the same 2 in GBIF.
+- Evidence: the species lives in the West North Atlantic (WoRMS, AphiaID 266205, distribution; looked up 2027-01-02). Name or position is probably wrong, perhaps a species code read wrongly; the original data were not seen.
+- BENTH-MARC: not in the data, because lancelets were left out of the harvest of 2026-12-18. They come in with the next harvest (the dataset is kept): then decide in `Corrections/record_removals_manual.xlsx`.
+- Status: to check; not reported.
+
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 
 OS-1. **`acceptedNameUsageID` is the genus's AphiaID for four accepted species (found 2026-12-11).**
