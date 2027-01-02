@@ -3034,3 +3034,12 @@ State 2027-01-01, 21:25, before the run. Everything below is approved by the use
   collection), no free record missing, no NC licence; the general checks passed. Same warning about the AWI bundle. Between the two versions only `duplicateRecords` (16,767 records) and, in one record each, `filledFromDuplicate`, `gear` and `gearCategory` differ.
 - Figures, `manuscript_numbers.json`, flowchart and the four drafts in `Manuscript/` renewed for this run. Medusae in the Methods: 590 = 556 in plankton-type datasets + 53 in trawls - 19 on both lists (598 = 564 + 53 - 19 before). Reply on the taxon filter: the records kept against WoRMS are no longer nearly all parasitic (14,511 of 18,001).
 - Lancelets: left out at GBIF by the download request and at OBIS by the harvest script, already in the first version of the code (`GBIF/usageKeys.R`, 2026-01-06); no reason was written down then. GBIF north of 62 N: 53 records, about 47 benthic (44 Vannmiljø). OBIS: 33 from plankton recorders and two doubtful *Branchiostoma bermudae* (OG-115).
+
+## Counts of Vannmiljø emptied (2027-01-02, after the run of 14:41)
+
+- User 2027-01-02: "empty the count for all Vannmiljø records after the deduplication, drop its flag, and explain this in the glossary, the methods draft, the manuscript notebook and SOURCE_ERRORS.md" (OG-30; replaces the decision of 2026-12-16 to keep and flag them).
+- `empty_presence_counts()` in `Deduplicate/dedup_records.py`, called after the last stage of step 20 for the copies in `PRESENCE_COUNTS`; it stops when such a copy has a count other than 1. `COUNT_ONE_DOUBTS` deleted from Recovery.
+- Why after the deduplication: the event stage compares these counts (205 repeated Vannmiljø records).
+- Test of step 20 in a separate folder, on the input of the run of 14:41 without the flag, against that run's result: the same 2,611,278 records in the same order and the same 1,634,103 removed ones; 822,554 counts emptied; flagged 935,437 -> 112,951; no other dataset and no other column differs.
+  Step 16 is not tested yet: it needs the second measurement table of the new harvest.
+- Numbers of flags by kind (corrected, open issue, assumption): `Manuscript/flag_kinds.py`; they go into the Flags paragraph after the next run (`RELEASE.md`, Manuscript).

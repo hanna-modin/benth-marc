@@ -105,9 +105,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 2,
+        "records": 2
+      },
+      {
         "year": 2026,
-        "downloads": 27673,
-        "records": 618746201
+        "downloads": 27720,
+        "records": 647973060
       },
       {
         "year": 2025,
@@ -285,8 +290,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 403,
-        "records": 95697397
+        "downloads": 420,
+        "records": 101273527
       },
       {
         "year": 2025,
@@ -515,8 +520,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 409,
-        "records": 95064827
+        "downloads": 426,
+        "records": 100535373
       },
       {
         "year": 2025,
@@ -630,9 +635,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 6,
+        "records": 89917
+      },
+      {
         "year": 2026,
-        "downloads": 1364,
-        "records": 9276434
+        "downloads": 1546,
+        "records": 16610804
       }
     ],
     "tags": {},
@@ -708,9 +718,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 6,
+        "records": 77533
+      },
+      {
         "year": 2026,
-        "downloads": 35545,
-        "records": 126548332
+        "downloads": 35724,
+        "records": 132901677
       },
       {
         "year": 2025,
@@ -859,8 +874,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1066,
-        "records": 40155178
+        "downloads": 1079,
+        "records": 43694766
       },
       {
         "year": 2025,
@@ -984,9 +999,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 11,
+        "records": 3241
+      },
+      {
         "year": 2026,
-        "downloads": 54424,
-        "records": 523574247
+        "downloads": 54641,
+        "records": 562318643
       },
       {
         "year": 2025,
@@ -1189,8 +1209,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 405,
-        "records": 44688211
+        "downloads": 423,
+        "records": 47294668
       },
       {
         "year": 2025,
@@ -1384,8 +1404,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 344,
-        "records": 18209459
+        "downloads": 359,
+        "records": 20342639
       },
       {
         "year": 2025,
@@ -1629,8 +1649,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 333,
-        "records": 24653730
+        "downloads": 348,
+        "records": 26108736
       },
       {
         "year": 2025,
@@ -1650,9 +1670,9 @@
     "id": "a5f015fd-b53f-43f6-a8b6-f725775e4845",
     "url": "https://ipt.gbif.no/resource?r=trh_marine_invertebrate_collection",
     "archive": "https://ipt.gbif.no/archive.do?r=trh_marine_invertebrate_collection",
-    "published": "2026-12-17T12:02:35.000Z",
+    "published": "2026-12-18T12:03:44.000Z",
     "created": "2026-07-15T10:29:18.857Z",
-    "updated": "2026-12-17T12:24:24.779Z",
+    "updated": "2026-12-18T12:23:43.423Z",
     "core": "occurrence",
     "extensions": [],
     "statistics": {
@@ -1665,7 +1685,7 @@
     },
     "extent": "POLYGON((-172 -64.6,179 -64.6,179 81.9322,-172 81.9322,-172 -64.6))",
     "title": "Marine invertebrate collection NTNU University Museum",
-    "citation": "Bakken T, Hårsaker K, Daverdin M (2026). Marine invertebrate collection NTNU University Museum. Version 1.2459. Norwegian University of Science and Technology. Occurrence dataset. https://ipt.gbif.no/resource?r=trh_marine_invertebrate_collection&v=1.2459",
+    "citation": "Bakken T, Hårsaker K, Daverdin M (2026). Marine invertebrate collection NTNU University Museum. Version 1.2460. Norwegian University of Science and Technology. Occurrence dataset. https://ipt.gbif.no/resource?r=trh_marine_invertebrate_collection&v=1.2460",
     "abstract": "\n            <p>The marine invertebrate collections at the NTNU University Museum goes back to the activities initiated by Bishop Johan Ernst Gunnerus in the 1760's (Bakken et al. 2011). Only a handful specimens in the collection date back to this period. From around 1870 an exploration and mapping of marine environments in central Norway started, initially the Trondheimsfjord, but later also coastal areas outside the fjord.\n\nSampling activities contributing preserved specimens have been at irregular intervals since the 1870s, and impact in number of objects and taxa represented has mainly been a result of several large projects. Apart from larger sampling programmes, small and single collecting activities has taken place over the period since the start. The collection holds about 120,000 records of most has been digitised.  \n\nThe geographic span of the records are mainly Norwegian waters. Within Norwegian waters a majority origins in the central part of Norway, including the 600 m deep Trondheimsfjord, and the costal areas outside the fjord. In addition there are samples from along the Norwegian coast, primarily north of the Trondheimsfjord, also representing the deep-sea areas in the Norwegian Sea, and from Svalbard. Samples from international marine environments are mainly from neighbouring Nordic countries. But also a number of samples from the Tristan da Cunha archipelago in the South Atlantic, resulting from the Norwegian Tristan da Cunha Expedition 1937-38.\n\nAll animal phyla with known representing high number of taxa world-wide are represented, but it is obvious from the holdings that some groups are overrepresented compared to others. This reflects the taxonomic expertise among the staff since Vilhelm Storm started exploring the Trondheimsfjord in the1870s (Mork & Sneli 2011). \n\nNorwegian waters have been important for describing new species in the early days of natural history explorations, thus representing type localities for a range of marine species described from the 18th century onwards (Oug et al. 2014). The collections at NTNU University Museum holds several type specimens, including from Tristan da Cunha, which has been described in detail (Bakken 1999).<\/p>\n        ",
     "intellectualrights": "This work is licensed under a  Creative Commons Attribution (CC-BY) 4.0 License",
     "contacts": [
@@ -1749,16 +1769,21 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 4,
+        "records": 4
+      },
+      {
         "year": 2026,
-        "downloads": 10082,
-        "records": 7654653
+        "downloads": 10223,
+        "records": 9099959
       }
     ],
     "tags": {},
     "disable_extensions": {},
     "gbif_uuid": "ead6339f-39f8-46be-b059-d1c48d88ab29",
     "metadata_only": false,
-    "records": 94546,
+    "records": 94547,
     "node_id": "fee25714-b532-42fb-8b75-d28e25c7b890",
     "node_name": "OBIS-GBIF Norway"
   },
@@ -1893,8 +1918,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 5472,
-        "records": 30794583
+        "downloads": 5510,
+        "records": 33199978
       },
       {
         "year": 2025,
@@ -1990,9 +2015,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 42,
+        "records": 18380
+      },
+      {
         "year": 2026,
-        "downloads": 9494,
-        "records": 531375642
+        "downloads": 10608,
+        "records": 705769111
       }
     ],
     "tags": "https://rs.obis.org/obis/vocabulary/DatasetType/CitizenScience",
@@ -2079,8 +2109,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 21874,
-        "records": 16282411
+        "downloads": 21920,
+        "records": 17084410
       },
       {
         "year": 2025,
@@ -2209,9 +2239,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 3,
+        "records": 3
+      },
+      {
         "year": 2026,
-        "downloads": 5187,
-        "records": 11715034
+        "downloads": 5221,
+        "records": 12578680
       },
       {
         "year": 2025,
@@ -2293,15 +2328,20 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 100,
+        "records": 94032
+      },
+      {
         "year": 2026,
-        "downloads": 110982,
-        "records": 730678683
+        "downloads": 114404,
+        "records": 896832368
       }
     ],
     "tags": "https://rs.obis.org/obis/vocabulary/DatasetType/CitizenScience",
     "disable_extensions": {},
     "metadata_only": false,
-    "records": 50461,
+    "records": 50462,
     "node_id": "f92d5d7f-47a6-4605-9fd0-a8538dfde3fd",
     "node_name": "OBIS UK"
   },
@@ -2398,8 +2438,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 6700,
-        "records": 387038246
+        "downloads": 6723,
+        "records": 416663388
       },
       {
         "year": 2025,
@@ -2530,9 +2570,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 4,
+        "records": 348
+      },
+      {
         "year": 2026,
-        "downloads": 12505,
-        "records": 558885344
+        "downloads": 12562,
+        "records": 601697066
       },
       {
         "year": 2025,
@@ -2651,8 +2696,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 32,
-        "records": 141734
+        "downloads": 62,
+        "records": 618283
       }
     ],
     "tags": {},
@@ -2731,8 +2776,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 4279,
-        "records": 8571873
+        "downloads": 4315,
+        "records": 9180492
       },
       {
         "year": 2025,
@@ -2859,9 +2904,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 3,
+        "records": 12
+      },
+      {
         "year": 2026,
-        "downloads": 27651,
-        "records": 7175084
+        "downloads": 27735,
+        "records": 7593876
       },
       {
         "year": 2025,
@@ -2984,8 +3034,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 4477,
-        "records": 7519637
+        "downloads": 4523,
+        "records": 8016233
       },
       {
         "year": 2025,
@@ -3078,9 +3128,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 3,
+        "records": 6
+      },
+      {
         "year": 2026,
-        "downloads": 3445,
-        "records": 4116392
+        "downloads": 3467,
+        "records": 4411660
       },
       {
         "year": 2025,
@@ -3096,147 +3151,19 @@
     "node_name": "OBIS-GBIF Norway"
   },
   {
-    "id": "152259dc-9c20-4c1a-9644-8e4b509d4f73",
-    "url": "http://ipt.vliz.be/eurobis/resource?r=imr_mareano_rpsledge",
-    "archive": "https://ipt.vliz.be/eurobis/archive.do?r=imr_mareano_rpsledge",
-    "published": "2024-09-09T17:26:27.000Z",
-    "updated": "2025-11-09T21:00:52.127Z",
-    "core": "occurrence",
-    "extensions": "measurementorfact",
-    "statistics": {
-      "Event": 0,
-      "absence": 0,
-      "dropped": 0,
-      "Occurrence": 18643,
-      "DNADerivedData": 0,
-      "MeasurementOrFact": 28571
-    },
-    "extent": "POLYGON((1.400717 62.060538,36.608333 62.060538,36.608333 80.171483,1.400717 80.171483,1.400717 62.060538))",
-    "title": "MAREANO - Base-line mapping of hyperbenthic crustacea fauna obtained with RP-sledge",
-    "citation": "Buhl-Mortensen, L. (2014). MAREANO - Base-line mapping of hyperbenthic crustacea fauna obtained with RP-sledge. Institute of Marine Research, Norway https://doi.org/10.15468/gecvl4",
-    "citation_id": "https://doi.org/10.15468/gecvl4",
-    "abstract": "Hyperbenthic decanted crustacea collected with Rothlisberg-Piercy sledge, hauls 5-10 min bottomtime. All samples after 2012 are preserved on board in ethanol. Taxa identified as detailed as possible. Specimens kept at Bergen Museum, Bergen, Norway.",
-    "intellectualrights": "This work is licensed under a  Creative Commons Attribution (CC-BY) 4.0 License",
-    "contacts": [
-      {
-        "type": "creator",
-        "givenname": "Lene Buhl",
-        "surname": "Mortensen",
-        "organization": "Institute of Marine Research",
-        "type_display": "Creator"
-      },
-      {
-        "type": "contact",
-        "givenname": "Lene Buhl",
-        "surname": "Mortensen",
-        "organization": "Institute of Marine Research",
-        "type_display": "Contact"
-      },
-      {
-        "type": "metadataProvider",
-        "organization": "Flanders Marine Institute (VLIZ)",
-        "email": "[e-mail removed]",
-        "url": "https://www.vliz.be",
-        "organization_oceanexpert_id": 6223,
-        "type_display": "Metadata Provider"
-      }
-    ],
-    "nodes": [
-      {
-        "id": "4bf79a01-65a9-4db6-b37b-18434f26ddfc",
-        "name": "EurOBIS"
-      }
-    ],
-    "keywords": [
-      {
-        "keyword": "Baseline studies",
-        "thesaurus": "ASFA Thesaurus List"
-      },
-      {
-        "keyword": "Ecological baseline studies",
-        "thesaurus": "ASFA Thesaurus List"
-      },
-      {
-        "keyword": "Museum collections",
-        "thesaurus": "CAB Thesaurus"
-      },
-      {
-        "keyword": "Occurrence",
-        "thesaurus": "GBIF Dataset Type Vocabulary: http://rs.gbif.org/vocabulary/gbif/dataset_type_2015-07-10.xml"
-      },
-      {
-        "keyword": "Observation",
-        "thesaurus": "GBIF Dataset Subtype Vocabulary: http://rs.gbif.org/vocabulary/gbif/dataset_subtype.xml"
-      }
-    ],
-    "downloads": [
-      {
-        "year": 2026,
-        "downloads": 6842,
-        "records": 3542447
-      },
-      {
-        "year": 2025,
-        "downloads": 5175,
-        "records": 42469290
-      },
-      {
-        "year": 2024,
-        "downloads": 7762,
-        "records": 56660826
-      },
-      {
-        "year": 2023,
-        "downloads": 3470,
-        "records": 40217880
-      },
-      {
-        "year": 2022,
-        "downloads": 8685,
-        "records": 24529649
-      },
-      {
-        "year": 2021,
-        "downloads": 6075,
-        "records": 26990942
-      },
-      {
-        "year": 2020,
-        "downloads": 1347,
-        "records": 9037559
-      },
-      {
-        "year": 2019,
-        "downloads": 347,
-        "records": 1266037
-      },
-      {
-        "year": 2018,
-        "downloads": 1,
-        "records": 2893
-      }
-    ],
-    "tags": {},
-    "disable_extensions": {},
-    "metadata_only": false,
-    "records": 18642,
-    "node_id": "4bf79a01-65a9-4db6-b37b-18434f26ddfc",
-    "node_name": "EurOBIS"
-  },
-  {
     "id": "261ee566-61e0-49b2-83a7-d65d145136fa",
     "url": "https://ipt.gbif.no/resource?r=uib-marine-invertebrates",
     "archive": "https://ipt.gbif.no/archive.do?r=uib-marine-invertebrates",
-    "published": "2026-12-17T12:02:26.000Z",
+    "published": "2026-12-18T12:03:24.000Z",
     "created": "2026-11-14T08:40:38.279Z",
-    "updated": "2026-12-17T12:15:37.989Z",
+    "updated": "2026-12-18T12:15:44.847Z",
     "core": "occurrence",
     "extensions": [],
     "statistics": {
       "Event": 0,
       "absence": 0,
-      "dropped": 2015,
-      "Occurrence": 36758,
+      "dropped": 6198,
+      "Occurrence": 51167,
       "DNADerivedData": 0,
       "MeasurementOrFact": 0
     },
@@ -3342,17 +3269,145 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 421,
-        "records": 297566
+        "downloads": 486,
+        "records": 859919
       }
     ],
     "tags": {},
     "disable_extensions": {},
     "gbif_uuid": "ce697b4c-7803-47d8-81bd-5a172f4960b5",
     "metadata_only": false,
-    "records": 17188,
+    "records": 19752,
     "node_id": "fee25714-b532-42fb-8b75-d28e25c7b890",
     "node_name": "OBIS-GBIF Norway"
+  },
+  {
+    "id": "152259dc-9c20-4c1a-9644-8e4b509d4f73",
+    "url": "http://ipt.vliz.be/eurobis/resource?r=imr_mareano_rpsledge",
+    "archive": "https://ipt.vliz.be/eurobis/archive.do?r=imr_mareano_rpsledge",
+    "published": "2024-09-09T17:26:27.000Z",
+    "updated": "2025-11-09T21:00:52.127Z",
+    "core": "occurrence",
+    "extensions": "measurementorfact",
+    "statistics": {
+      "Event": 0,
+      "absence": 0,
+      "dropped": 0,
+      "Occurrence": 18643,
+      "DNADerivedData": 0,
+      "MeasurementOrFact": 28571
+    },
+    "extent": "POLYGON((1.400717 62.060538,36.608333 62.060538,36.608333 80.171483,1.400717 80.171483,1.400717 62.060538))",
+    "title": "MAREANO - Base-line mapping of hyperbenthic crustacea fauna obtained with RP-sledge",
+    "citation": "Buhl-Mortensen, L. (2014). MAREANO - Base-line mapping of hyperbenthic crustacea fauna obtained with RP-sledge. Institute of Marine Research, Norway https://doi.org/10.15468/gecvl4",
+    "citation_id": "https://doi.org/10.15468/gecvl4",
+    "abstract": "Hyperbenthic decanted crustacea collected with Rothlisberg-Piercy sledge, hauls 5-10 min bottomtime. All samples after 2012 are preserved on board in ethanol. Taxa identified as detailed as possible. Specimens kept at Bergen Museum, Bergen, Norway.",
+    "intellectualrights": "This work is licensed under a  Creative Commons Attribution (CC-BY) 4.0 License",
+    "contacts": [
+      {
+        "type": "creator",
+        "givenname": "Lene Buhl",
+        "surname": "Mortensen",
+        "organization": "Institute of Marine Research",
+        "type_display": "Creator"
+      },
+      {
+        "type": "contact",
+        "givenname": "Lene Buhl",
+        "surname": "Mortensen",
+        "organization": "Institute of Marine Research",
+        "type_display": "Contact"
+      },
+      {
+        "type": "metadataProvider",
+        "organization": "Flanders Marine Institute (VLIZ)",
+        "email": "[e-mail removed]",
+        "url": "https://www.vliz.be",
+        "organization_oceanexpert_id": 6223,
+        "type_display": "Metadata Provider"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "4bf79a01-65a9-4db6-b37b-18434f26ddfc",
+        "name": "EurOBIS"
+      }
+    ],
+    "keywords": [
+      {
+        "keyword": "Baseline studies",
+        "thesaurus": "ASFA Thesaurus List"
+      },
+      {
+        "keyword": "Ecological baseline studies",
+        "thesaurus": "ASFA Thesaurus List"
+      },
+      {
+        "keyword": "Museum collections",
+        "thesaurus": "CAB Thesaurus"
+      },
+      {
+        "keyword": "Occurrence",
+        "thesaurus": "GBIF Dataset Type Vocabulary: http://rs.gbif.org/vocabulary/gbif/dataset_type_2015-07-10.xml"
+      },
+      {
+        "keyword": "Observation",
+        "thesaurus": "GBIF Dataset Subtype Vocabulary: http://rs.gbif.org/vocabulary/gbif/dataset_subtype.xml"
+      }
+    ],
+    "downloads": [
+      {
+        "year": 2026,
+        "downloads": 6860,
+        "records": 3803451
+      },
+      {
+        "year": 2025,
+        "downloads": 5175,
+        "records": 42469290
+      },
+      {
+        "year": 2024,
+        "downloads": 7762,
+        "records": 56660826
+      },
+      {
+        "year": 2023,
+        "downloads": 3470,
+        "records": 40217880
+      },
+      {
+        "year": 2022,
+        "downloads": 8685,
+        "records": 24529649
+      },
+      {
+        "year": 2021,
+        "downloads": 6075,
+        "records": 26990942
+      },
+      {
+        "year": 2020,
+        "downloads": 1347,
+        "records": 9037559
+      },
+      {
+        "year": 2019,
+        "downloads": 347,
+        "records": 1266037
+      },
+      {
+        "year": 2018,
+        "downloads": 1,
+        "records": 2893
+      }
+    ],
+    "tags": {},
+    "disable_extensions": {},
+    "metadata_only": false,
+    "records": 18642,
+    "node_id": "4bf79a01-65a9-4db6-b37b-18434f26ddfc",
+    "node_name": "EurOBIS"
   },
   {
     "id": "708b76e0-8e52-4387-834c-4f0d863cce0e",
@@ -3479,8 +3534,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 5906,
-        "records": 3789920
+        "downloads": 5938,
+        "records": 4073899
       },
       {
         "year": 2025,
@@ -3671,8 +3726,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 631,
-        "records": 89352672
+        "downloads": 646,
+        "records": 97266025
       },
       {
         "year": 2025,
@@ -3771,8 +3826,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1870,
-        "records": 2760675
+        "downloads": 1895,
+        "records": 2951206
       },
       {
         "year": 2025,
@@ -3888,8 +3943,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 6374,
-        "records": 3366535
+        "downloads": 6409,
+        "records": 3607230
       },
       {
         "year": 2025,
@@ -4059,8 +4114,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 580,
-        "records": 5046752
+        "downloads": 598,
+        "records": 5239616
       },
       {
         "year": 2025,
@@ -4232,8 +4287,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1957,
-        "records": 15864000
+        "downloads": 1998,
+        "records": 16831454
       },
       {
         "year": 2025,
@@ -4354,8 +4409,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1887,
-        "records": 2217512
+        "downloads": 1911,
+        "records": 2379049
       },
       {
         "year": 2025,
@@ -4479,9 +4534,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 3,
+        "records": 29056
+      },
+      {
         "year": 2026,
-        "downloads": 13087,
-        "records": 123088203
+        "downloads": 13278,
+        "records": 128615199
       },
       {
         "year": 2025,
@@ -4685,8 +4745,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 701,
-        "records": 2277560
+        "downloads": 717,
+        "records": 2420118
       },
       {
         "year": 2025,
@@ -4831,9 +4891,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 13,
+        "records": 506
+      },
+      {
         "year": 2026,
-        "downloads": 63432,
-        "records": 330040632
+        "downloads": 63914,
+        "records": 349199228
       },
       {
         "year": 2025,
@@ -4951,8 +5016,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1564,
-        "records": 1800944
+        "downloads": 1585,
+        "records": 1932239
       },
       {
         "year": 2025,
@@ -5160,8 +5225,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 7581,
-        "records": 2987240
+        "downloads": 7596,
+        "records": 3121836
       },
       {
         "year": 2025,
@@ -5817,8 +5882,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 6974,
-        "records": 413162877
+        "downloads": 7067,
+        "records": 447622726
       },
       {
         "year": 2025,
@@ -5976,8 +6041,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 9404,
-        "records": 2303492
+        "downloads": 9448,
+        "records": 2429964
       },
       {
         "year": 2025,
@@ -6115,8 +6180,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1988,
-        "records": 139471991
+        "downloads": 2014,
+        "records": 147315588
       },
       {
         "year": 2025,
@@ -6288,8 +6353,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 293,
-        "records": 632479
+        "downloads": 308,
+        "records": 764876
       }
     ],
     "tags": {},
@@ -6377,8 +6442,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1554,
-        "records": 1656086
+        "downloads": 1574,
+        "records": 1775776
       },
       {
         "year": 2025,
@@ -6571,8 +6636,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 15059,
-        "records": 13587341
+        "downloads": 15084,
+        "records": 14193920
       },
       {
         "year": 2025,
@@ -6689,8 +6754,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1171,
-        "records": 1042159
+        "downloads": 1187,
+        "records": 1131250
       },
       {
         "year": 2025,
@@ -6853,8 +6918,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 650,
-        "records": 1290606
+        "downloads": 668,
+        "records": 1388600
       },
       {
         "year": 2025,
@@ -6997,8 +7062,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 6093,
-        "records": 11945714
+        "downloads": 6395,
+        "records": 12740073
       },
       {
         "year": 2025,
@@ -7232,9 +7297,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 5,
+        "records": 2268
+      },
+      {
         "year": 2026,
-        "downloads": 6341,
-        "records": 5882058
+        "downloads": 6395,
+        "records": 6197877
       },
       {
         "year": 2025,
@@ -7380,8 +7450,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 202,
-        "records": 111902
+        "downloads": 230,
+        "records": 270037
       }
     ],
     "tags": {},
@@ -7506,8 +7576,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 77,
-        "records": 64011
+        "downloads": 95,
+        "records": 142164
       }
     ],
     "tags": {},
@@ -7645,8 +7715,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 3550,
-        "records": 170787423
+        "downloads": 3593,
+        "records": 185047563
       },
       {
         "year": 2025,
@@ -7766,8 +7836,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 3081,
-        "records": 38244953
+        "downloads": 3097,
+        "records": 41083924
       },
       {
         "year": 2025,
@@ -7902,9 +7972,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 3,
+        "records": 1881
+      },
+      {
         "year": 2026,
-        "downloads": 4013,
-        "records": 1500540
+        "downloads": 4040,
+        "records": 1582180
       },
       {
         "year": 2025,
@@ -8028,8 +8103,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 17125,
-        "records": 15585704
+        "downloads": 17189,
+        "records": 16757724
       },
       {
         "year": 2025,
@@ -8120,8 +8195,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1351,
-        "records": 900239
+        "downloads": 1369,
+        "records": 966359
       },
       {
         "year": 2025,
@@ -8246,8 +8321,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 568,
-        "records": 1575102
+        "downloads": 581,
+        "records": 1633224
       },
       {
         "year": 2025,
@@ -8329,8 +8404,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 259,
-        "records": 639255
+        "downloads": 272,
+        "records": 686302
       },
       {
         "year": 2025,
@@ -8484,8 +8559,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 2676,
-        "records": 1054675
+        "downloads": 2690,
+        "records": 1104235
       },
       {
         "year": 2025,
@@ -8579,9 +8654,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 3,
+        "records": 117
+      },
+      {
         "year": 2026,
-        "downloads": 7002,
-        "records": 1085365
+        "downloads": 7046,
+        "records": 1159627
       },
       {
         "year": 2025,
@@ -8721,8 +8801,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 15071,
-        "records": 17000020
+        "downloads": 15160,
+        "records": 18533576
       },
       {
         "year": 2025,
@@ -8851,8 +8931,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 578,
-        "records": 832799
+        "downloads": 591,
+        "records": 870486
       },
       {
         "year": 2025,
@@ -9306,8 +9386,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 623,
-        "records": 431159877
+        "downloads": 640,
+        "records": 447731862
       },
       {
         "year": 2025,
@@ -9507,8 +9587,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 385,
-        "records": 816029
+        "downloads": 405,
+        "records": 862044
       },
       {
         "year": 2025,
@@ -9750,8 +9830,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 857,
-        "records": 1378251
+        "downloads": 871,
+        "records": 1494675
       },
       {
         "year": 2025,
@@ -9983,8 +10063,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 2280,
-        "records": 1991178
+        "downloads": 2298,
+        "records": 2101743
       },
       {
         "year": 2025,
@@ -10121,8 +10201,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 802,
-        "records": 494839
+        "downloads": 820,
+        "records": 533110
       },
       {
         "year": 2025,
@@ -10257,8 +10337,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1252,
-        "records": 1098572
+        "downloads": 1278,
+        "records": 1131986
       },
       {
         "year": 2025,
@@ -10374,8 +10454,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 711,
-        "records": 908678
+        "downloads": 728,
+        "records": 987889
       },
       {
         "year": 2025,
@@ -10516,8 +10596,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 644,
-        "records": 327111
+        "downloads": 658,
+        "records": 350554
       },
       {
         "year": 2025,
@@ -10680,8 +10760,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 6523,
-        "records": 31827124
+        "downloads": 6559,
+        "records": 34575343
       },
       {
         "year": 2025,
@@ -10831,9 +10911,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 5,
+        "records": 23
+      },
+      {
         "year": 2026,
-        "downloads": 285694,
-        "records": 120656612
+        "downloads": 286313,
+        "records": 127209093
       },
       {
         "year": 2025,
@@ -11079,8 +11164,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 4977,
-        "records": 427210
+        "downloads": 4992,
+        "records": 449352
       },
       {
         "year": 2025,
@@ -11246,8 +11331,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 627,
-        "records": 6261889
+        "downloads": 641,
+        "records": 6668371
       },
       {
         "year": 2025,
@@ -11473,8 +11558,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1578,
-        "records": 354987
+        "downloads": 1594,
+        "records": 378396
       },
       {
         "year": 2025,
@@ -11574,9 +11659,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 86,
+        "records": 51139
+      },
+      {
         "year": 2026,
-        "downloads": 481114,
-        "records": 306269519
+        "downloads": 482445,
+        "records": 328033520
       },
       {
         "year": 2025,
@@ -11663,8 +11753,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 4048,
-        "records": 427512
+        "downloads": 4066,
+        "records": 448841
       },
       {
         "year": 2025,
@@ -11844,8 +11934,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 40,
-        "records": 13999
+        "downloads": 54,
+        "records": 33671
       }
     ],
     "tags": {},
@@ -11977,8 +12067,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 564,
-        "records": 1731554
+        "downloads": 608,
+        "records": 1888318
       },
       {
         "year": 2025,
@@ -12165,8 +12255,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 421,
-        "records": 2707231
+        "downloads": 436,
+        "records": 2858545
       },
       {
         "year": 2025,
@@ -12269,8 +12359,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 842,
-        "records": 292307
+        "downloads": 857,
+        "records": 311777
       },
       {
         "year": 2025,
@@ -12461,8 +12551,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1665,
-        "records": 2390605
+        "downloads": 1715,
+        "records": 2621419
       },
       {
         "year": 2025,
@@ -12630,8 +12720,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 4387,
-        "records": 369467
+        "downloads": 4407,
+        "records": 388647
       },
       {
         "year": 2025,
@@ -12855,8 +12945,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 5311,
-        "records": 362444
+        "downloads": 5328,
+        "records": 382181
       },
       {
         "year": 2025,
@@ -13067,8 +13157,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 508,
-        "records": 226848
+        "downloads": 523,
+        "records": 248036
       },
       {
         "year": 2025,
@@ -13228,8 +13318,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1173,
-        "records": 7841011
+        "downloads": 1208,
+        "records": 8289655
       },
       {
         "year": 2025,
@@ -13345,8 +13435,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 766,
-        "records": 562296
+        "downloads": 798,
+        "records": 595617
       },
       {
         "year": 2025,
@@ -13428,8 +13518,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1640,
-        "records": 1688744
+        "downloads": 1660,
+        "records": 1808049
       },
       {
         "year": 2025,
@@ -13633,8 +13723,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 5143,
-        "records": 317096
+        "downloads": 5161,
+        "records": 334203
       },
       {
         "year": 2025,
@@ -13818,9 +13908,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 5,
+        "records": 544
+      },
+      {
         "year": 2026,
-        "downloads": 15039,
-        "records": 16065648
+        "downloads": 15136,
+        "records": 16827157
       },
       {
         "year": 2025,
@@ -13971,8 +14066,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 690,
-        "records": 89043
+        "downloads": 705,
+        "records": 106687
       }
     ],
     "tags": {},
@@ -14118,8 +14213,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 10635,
-        "records": 1427067
+        "downloads": 10679,
+        "records": 1506462
       },
       {
         "year": 2025,
@@ -14315,8 +14410,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 4191,
-        "records": 282535
+        "downloads": 4211,
+        "records": 301973
       },
       {
         "year": 2025,
@@ -14582,8 +14677,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 3676,
-        "records": 31261691
+        "downloads": 3724,
+        "records": 33904033
       },
       {
         "year": 2025,
@@ -14775,8 +14870,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 448,
-        "records": 173042
+        "downloads": 461,
+        "records": 187615
       },
       {
         "year": 2025,
@@ -14895,8 +14990,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 12,
-        "records": 4362
+        "downloads": 29,
+        "records": 19544
       }
     ],
     "tags": {},
@@ -15040,8 +15135,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 601,
-        "records": 175096
+        "downloads": 617,
+        "records": 190358
       },
       {
         "year": 2025,
@@ -15091,16 +15186,16 @@
     "id": "aa16d305-d413-4c4a-90be-b1ec3298d58d",
     "url": "http://ipt.calacademy.org:8080/resource?r=invz",
     "archive": "http://ipt.calacademy.org:8080/archive.do?r=invz",
-    "published": "2026-12-14T22:53:33.000Z",
+    "published": "2026-12-28T22:53:30.000Z",
     "created": "2022-10-14T13:05:03.794Z",
-    "updated": "2026-12-15T09:33:24.741Z",
+    "updated": "2026-12-28T23:06:07.536Z",
     "core": "occurrence",
     "extensions": [],
     "statistics": {
       "Event": 0,
       "absence": 0,
-      "dropped": 53094,
-      "Occurrence": 286817,
+      "dropped": 53430,
+      "Occurrence": 287198,
       "DNADerivedData": 0,
       "MeasurementOrFact": 0
     },
@@ -15164,9 +15259,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 1,
+        "records": 2
+      },
+      {
         "year": 2026,
-        "downloads": 168528,
-        "records": 45554023
+        "downloads": 168949,
+        "records": 48428027
       },
       {
         "year": 2025,
@@ -15193,7 +15293,7 @@
     "disable_extensions": {},
     "gbif_uuid": "44bcde48-ac71-46f2-bf73-24fc3c008b6c",
     "metadata_only": false,
-    "records": 1020,
+    "records": 1023,
     "node_id": "b7c47783-a020-4173-b390-7b57c4fa1426",
     "node_name": "OBIS USA"
   },
@@ -15337,8 +15437,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 13277,
-        "records": 2073686
+        "downloads": 13462,
+        "records": 2183339
       },
       {
         "year": 2025,
@@ -15508,8 +15608,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1383,
-        "records": 72333844
+        "downloads": 1417,
+        "records": 77591266
       },
       {
         "year": 2025,
@@ -15549,184 +15649,6 @@
     "records": 1007,
     "node_id": "573654c1-4ce7-4ea2-b2f1-e4d42f8f9c31",
     "node_name": "OBIS-SEAMAP"
-  },
-  {
-    "id": "69be003f-bb8e-4bdd-ac63-6d2dcc119222",
-    "url": "http://ipt.vliz.be/eurobis/resource?r=macroben_arcticssmb_evco",
-    "archive": "https://ipt.vliz.be/eurobis/archive.do?r=macroben_arcticssmb_evco",
-    "published": "2025-09-17T10:13:13.000Z",
-    "created": "2021-07-19T16:41:07.168Z",
-    "updated": "2025-09-20T10:30:24.609Z",
-    "core": "event",
-    "extensions": ["measurementorfact", "occurrence"],
-    "statistics": {
-      "Event": 1005,
-      "absence": 0,
-      "dropped": 23,
-      "Occurrence": 1005,
-      "DNADerivedData": 0,
-      "MeasurementOrFact": 3029
-    },
-    "extent": "POLYGON((10.73333 77.2,32.93333 77.2,32.93333 81.45,10.73333 81.45,10.73333 77.2))",
-    "title": "Arctic soft-sediment macrobenthos",
-    "citation": "Kendall M., 1996: Arctic soft-sediment macrobenthos. Plymouth Marine Laboratory, UK",
-    "abstract": "Samples of the macrobenthic fauna of soft sediments were collected from around Svalbard during the 1991 Arctic EPOS cruise of RVPolarstern",
-    "intellectualrights": "This work is licensed under a  Creative Commons Attribution (CC-BY) 4.0 License",
-    "contacts": [
-      {
-        "type": "creator",
-        "givenname": "Mike",
-        "surname": "Kendall",
-        "organization": "Plymouth Marine Laboratory",
-        "email": "[e-mail removed]",
-        "organization_oceanexpert_id": 7979,
-        "type_display": "Creator"
-      },
-      {
-        "type": "creator",
-        "organization": "Plymouth Marine Laboratory",
-        "organization_oceanexpert_id": 7979,
-        "type_display": "Creator"
-      },
-      {
-        "type": "contact",
-        "givenname": "Mike",
-        "surname": "Kendall",
-        "organization": "Plymouth Marine Laboratory",
-        "email": "[e-mail removed]",
-        "organization_oceanexpert_id": 7979,
-        "type_display": "Contact"
-      },
-      {
-        "type": "metadataProvider",
-        "organization": "Flanders Marine Institute (VLIZ)",
-        "email": "[e-mail removed]",
-        "url": "https://www.vliz.be",
-        "organization_oceanexpert_id": 6223,
-        "type_display": "Metadata Provider"
-      },
-      {
-        "role": "custodianSteward",
-        "type": "associatedParty",
-        "givenname": "Ruben",
-        "surname": "Perez Perez",
-        "organization": "Vlaams Instituut voor de Zee",
-        "email": "[e-mail removed]",
-        "organization_oceanexpert_id": 6223,
-        "type_display": "Custodian Steward"
-      }
-    ],
-    "nodes": [
-      {
-        "id": "4bf79a01-65a9-4db6-b37b-18434f26ddfc",
-        "name": "EurOBIS"
-      }
-    ],
-    "keywords": [
-      {
-        "keyword": "Arctic environment",
-        "thesaurus": "ASFA Thesaurus List"
-      },
-      {
-        "keyword": "Macrobenthos",
-        "thesaurus": "ASFA Thesaurus List"
-      },
-      {
-        "keyword": "Bio-geographical regions",
-        "thesaurus": "INSPIRE themes"
-      },
-      {
-        "keyword": "Habitats and biotopes",
-        "thesaurus": "INSPIRE themes"
-      },
-      {
-        "keyword": "Sea regions",
-        "thesaurus": "INSPIRE themes"
-      },
-      {
-        "keyword": "Biota",
-        "thesaurus": "INSPIRE Topics"
-      },
-      {
-        "keyword": "Environment",
-        "thesaurus": "INSPIRE Topics"
-      },
-      {
-        "keyword": "Geoscientific Information",
-        "thesaurus": "INSPIRE Topics"
-      },
-      {
-        "keyword": "Oceans",
-        "thesaurus": "INSPIRE Topics"
-      },
-      {
-        "keyword": "EurOBIS calculated BBOX",
-        "thesaurus": "Geoterms no link Marine Regions"
-      },
-      {
-        "keyword": "Metadata non conformant",
-        "thesaurus": "INSPIRE Conformity"
-      },
-      {
-        "keyword": "Metadata not evaluated",
-        "thesaurus": "INSPIRE Conformity"
-      },
-      {
-        "keyword": "No limitations to public access",
-        "thesaurus": "INSPIRE Limitations on public access"
-      },
-      {
-        "keyword": "WGS84 (EPSG:4326)",
-        "thesaurus": "Coordinate Reference System"
-      },
-      {
-        "keyword": "XYZ ASCII",
-        "thesaurus": "Spatial data formats"
-      },
-      {
-        "keyword": "Samplingevent",
-        "thesaurus": "GBIF Dataset Type Vocabulary: http://rs.gbif.org/vocabulary/gbif/dataset_type_2015-07-10.xml"
-      }
-    ],
-    "downloads": [
-      {
-        "year": 2026,
-        "downloads": 3278,
-        "records": 279333
-      },
-      {
-        "year": 2025,
-        "downloads": 3419,
-        "records": 2233449
-      },
-      {
-        "year": 2024,
-        "downloads": 5080,
-        "records": 3204684
-      },
-      {
-        "year": 2023,
-        "downloads": 3003,
-        "records": 2469017
-      },
-      {
-        "year": 2022,
-        "downloads": 3805,
-        "records": 1774305
-      },
-      {
-        "year": 2021,
-        "downloads": 1736,
-        "records": 718578
-      }
-    ],
-    "tags": {},
-    "disable_extensions": {},
-    "gbif_uuid": "fb6f8fd5-65a5-4eb4-b85a-985fb84991e1",
-    "metadata_only": false,
-    "records": 982,
-    "node_id": "4bf79a01-65a9-4db6-b37b-18434f26ddfc",
-    "node_name": "EurOBIS"
   },
   {
     "id": "0ada9b0c-14f5-4247-881e-9f6f62b2c165",
@@ -16131,8 +16053,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 2959,
-        "records": 3330118
+        "downloads": 2993,
+        "records": 3585163
       },
       {
         "year": 2025,
@@ -16149,9 +16071,187 @@
     "disable_extensions": {},
     "gbif_uuid": "6f2f07f3-1ef4-4f82-b3d4-d3bd1406650f",
     "metadata_only": false,
-    "records": 974,
+    "records": 988,
     "node_id": "4bf79a01-65a9-4db6-b37b-18434f26ddfc,f92d5d7f-47a6-4605-9fd0-a8538dfde3fd",
     "node_name": "EurOBIS,OBIS UK"
+  },
+  {
+    "id": "69be003f-bb8e-4bdd-ac63-6d2dcc119222",
+    "url": "http://ipt.vliz.be/eurobis/resource?r=macroben_arcticssmb_evco",
+    "archive": "https://ipt.vliz.be/eurobis/archive.do?r=macroben_arcticssmb_evco",
+    "published": "2025-09-17T10:13:13.000Z",
+    "created": "2021-07-19T16:41:07.168Z",
+    "updated": "2025-09-20T10:30:24.609Z",
+    "core": "event",
+    "extensions": ["measurementorfact", "occurrence"],
+    "statistics": {
+      "Event": 1005,
+      "absence": 0,
+      "dropped": 23,
+      "Occurrence": 1005,
+      "DNADerivedData": 0,
+      "MeasurementOrFact": 3029
+    },
+    "extent": "POLYGON((10.73333 77.2,32.93333 77.2,32.93333 81.45,10.73333 81.45,10.73333 77.2))",
+    "title": "Arctic soft-sediment macrobenthos",
+    "citation": "Kendall M., 1996: Arctic soft-sediment macrobenthos. Plymouth Marine Laboratory, UK",
+    "abstract": "Samples of the macrobenthic fauna of soft sediments were collected from around Svalbard during the 1991 Arctic EPOS cruise of RVPolarstern",
+    "intellectualrights": "This work is licensed under a  Creative Commons Attribution (CC-BY) 4.0 License",
+    "contacts": [
+      {
+        "type": "creator",
+        "givenname": "Mike",
+        "surname": "Kendall",
+        "organization": "Plymouth Marine Laboratory",
+        "email": "[e-mail removed]",
+        "organization_oceanexpert_id": 7979,
+        "type_display": "Creator"
+      },
+      {
+        "type": "creator",
+        "organization": "Plymouth Marine Laboratory",
+        "organization_oceanexpert_id": 7979,
+        "type_display": "Creator"
+      },
+      {
+        "type": "contact",
+        "givenname": "Mike",
+        "surname": "Kendall",
+        "organization": "Plymouth Marine Laboratory",
+        "email": "[e-mail removed]",
+        "organization_oceanexpert_id": 7979,
+        "type_display": "Contact"
+      },
+      {
+        "type": "metadataProvider",
+        "organization": "Flanders Marine Institute (VLIZ)",
+        "email": "[e-mail removed]",
+        "url": "https://www.vliz.be",
+        "organization_oceanexpert_id": 6223,
+        "type_display": "Metadata Provider"
+      },
+      {
+        "role": "custodianSteward",
+        "type": "associatedParty",
+        "givenname": "Ruben",
+        "surname": "Perez Perez",
+        "organization": "Vlaams Instituut voor de Zee",
+        "email": "[e-mail removed]",
+        "organization_oceanexpert_id": 6223,
+        "type_display": "Custodian Steward"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "4bf79a01-65a9-4db6-b37b-18434f26ddfc",
+        "name": "EurOBIS"
+      }
+    ],
+    "keywords": [
+      {
+        "keyword": "Arctic environment",
+        "thesaurus": "ASFA Thesaurus List"
+      },
+      {
+        "keyword": "Macrobenthos",
+        "thesaurus": "ASFA Thesaurus List"
+      },
+      {
+        "keyword": "Bio-geographical regions",
+        "thesaurus": "INSPIRE themes"
+      },
+      {
+        "keyword": "Habitats and biotopes",
+        "thesaurus": "INSPIRE themes"
+      },
+      {
+        "keyword": "Sea regions",
+        "thesaurus": "INSPIRE themes"
+      },
+      {
+        "keyword": "Biota",
+        "thesaurus": "INSPIRE Topics"
+      },
+      {
+        "keyword": "Environment",
+        "thesaurus": "INSPIRE Topics"
+      },
+      {
+        "keyword": "Geoscientific Information",
+        "thesaurus": "INSPIRE Topics"
+      },
+      {
+        "keyword": "Oceans",
+        "thesaurus": "INSPIRE Topics"
+      },
+      {
+        "keyword": "EurOBIS calculated BBOX",
+        "thesaurus": "Geoterms no link Marine Regions"
+      },
+      {
+        "keyword": "Metadata non conformant",
+        "thesaurus": "INSPIRE Conformity"
+      },
+      {
+        "keyword": "Metadata not evaluated",
+        "thesaurus": "INSPIRE Conformity"
+      },
+      {
+        "keyword": "No limitations to public access",
+        "thesaurus": "INSPIRE Limitations on public access"
+      },
+      {
+        "keyword": "WGS84 (EPSG:4326)",
+        "thesaurus": "Coordinate Reference System"
+      },
+      {
+        "keyword": "XYZ ASCII",
+        "thesaurus": "Spatial data formats"
+      },
+      {
+        "keyword": "Samplingevent",
+        "thesaurus": "GBIF Dataset Type Vocabulary: http://rs.gbif.org/vocabulary/gbif/dataset_type_2015-07-10.xml"
+      }
+    ],
+    "downloads": [
+      {
+        "year": 2026,
+        "downloads": 3293,
+        "records": 293084
+      },
+      {
+        "year": 2025,
+        "downloads": 3419,
+        "records": 2233449
+      },
+      {
+        "year": 2024,
+        "downloads": 5080,
+        "records": 3204684
+      },
+      {
+        "year": 2023,
+        "downloads": 3003,
+        "records": 2469017
+      },
+      {
+        "year": 2022,
+        "downloads": 3805,
+        "records": 1774305
+      },
+      {
+        "year": 2021,
+        "downloads": 1736,
+        "records": 718578
+      }
+    ],
+    "tags": {},
+    "disable_extensions": {},
+    "gbif_uuid": "fb6f8fd5-65a5-4eb4-b85a-985fb84991e1",
+    "metadata_only": false,
+    "records": 982,
+    "node_id": "4bf79a01-65a9-4db6-b37b-18434f26ddfc",
+    "node_name": "EurOBIS"
   },
   {
     "id": "c7796179-94ff-4620-98a5-ce066e83f7ef",
@@ -16302,8 +16402,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 3154,
-        "records": 261150
+        "downloads": 3169,
+        "records": 274269
       },
       {
         "year": 2025,
@@ -16466,9 +16566,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 29,
+        "records": 40101
+      },
+      {
         "year": 2026,
-        "downloads": 82051,
-        "records": 35690172
+        "downloads": 82830,
+        "records": 37486185
       },
       {
         "year": 2025,
@@ -16572,9 +16677,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 3,
+        "records": 117
+      },
+      {
         "year": 2026,
-        "downloads": 1230,
-        "records": 240979
+        "downloads": 1247,
+        "records": 254112
       },
       {
         "year": 2025,
@@ -16670,8 +16780,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 50613,
-        "records": 15836891
+        "downloads": 50929,
+        "records": 16644813
       },
       {
         "year": 2025,
@@ -16841,8 +16951,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 667,
-        "records": 3532515
+        "downloads": 699,
+        "records": 3746841
       },
       {
         "year": 2025,
@@ -17180,8 +17290,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 43056,
-        "records": 7087687
+        "downloads": 43350,
+        "records": 7498467
       },
       {
         "year": 2025,
@@ -17365,8 +17475,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 203,
-        "records": 130663
+        "downloads": 217,
+        "records": 141863
       },
       {
         "year": 2025,
@@ -17592,8 +17702,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 934,
-        "records": 528116
+        "downloads": 1008,
+        "records": 627929
       }
     ],
     "tags": {},
@@ -17974,8 +18084,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 10950,
-        "records": 1401910
+        "downloads": 10981,
+        "records": 1507116
       },
       {
         "year": 2025,
@@ -18080,9 +18190,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 2,
+        "records": 2
+      },
+      {
         "year": 2026,
-        "downloads": 14645,
-        "records": 111266266
+        "downloads": 14719,
+        "records": 121931277
       },
       {
         "year": 2025,
@@ -18351,8 +18466,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 316,
-        "records": 14700377
+        "downloads": 331,
+        "records": 15418859
       },
       {
         "year": 2025,
@@ -18372,15 +18487,15 @@
     "id": "b74b429a-4052-4f5b-bff3-fe0b5a2e8669",
     "url": "http://ipt.vliz.be/eurobis/resource?r=worms_type_localities",
     "archive": "https://ipt.vliz.be/eurobis/archive.do?r=worms_type_localities",
-    "published": "2026-11-23T11:00:40.000Z",
-    "updated": "2026-11-23T14:39:53.178Z",
+    "published": "2026-12-23T11:00:45.000Z",
+    "updated": "2026-12-23T11:13:58.093Z",
     "core": "occurrence",
     "extensions": [],
     "statistics": {
       "Event": 0,
       "absence": 0,
-      "dropped": 775,
-      "Occurrence": 41187,
+      "dropped": 485,
+      "Occurrence": 41271,
       "DNADerivedData": 0,
       "MeasurementOrFact": 0
     },
@@ -18491,9 +18606,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 1,
+        "records": 1
+      },
+      {
         "year": 2026,
-        "downloads": 141326,
-        "records": 7843047
+        "downloads": 141580,
+        "records": 8346315
       },
       {
         "year": 2025,
@@ -18540,7 +18660,7 @@
     "disable_extensions": {},
     "gbif_uuid": "2f7c33b3-ea7a-40ac-a3b7-bace96f978f7",
     "metadata_only": false,
-    "records": 600,
+    "records": 634,
     "node_id": "4bf79a01-65a9-4db6-b37b-18434f26ddfc",
     "node_name": "EurOBIS"
   },
@@ -18735,8 +18855,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 2118,
-        "records": 163235
+        "downloads": 2132,
+        "records": 171607
       },
       {
         "year": 2025,
@@ -18884,8 +19004,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 86,
-        "records": 6260
+        "downloads": 102,
+        "records": 14031
       }
     ],
     "tags": {},
@@ -19023,8 +19143,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 3394,
-        "records": 871831
+        "downloads": 3453,
+        "records": 929961
       },
       {
         "year": 2025,
@@ -19124,9 +19244,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 78,
+        "records": 17334
+      },
+      {
         "year": 2026,
-        "downloads": 13516,
-        "records": 875300
+        "downloads": 14867,
+        "records": 8135292
       }
     ],
     "tags": {},
@@ -19538,9 +19663,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 2,
+        "records": 9
+      },
+      {
         "year": 2026,
-        "downloads": 26770,
-        "records": 2381236
+        "downloads": 26943,
+        "records": 2525001
       },
       {
         "year": 2025,
@@ -19637,9 +19767,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 4,
+        "records": 1100
+      },
+      {
         "year": 2026,
-        "downloads": 41764,
-        "records": 288945752
+        "downloads": 41900,
+        "records": 302279269
       },
       {
         "year": 2025,
@@ -19809,8 +19944,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 761,
-        "records": 384251
+        "downloads": 789,
+        "records": 410269
       },
       {
         "year": 2025,
@@ -19999,9 +20134,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 9,
+        "records": 86
+      },
+      {
         "year": 2026,
-        "downloads": 68637,
-        "records": 3835277
+        "downloads": 68991,
+        "records": 4090241
       },
       {
         "year": 2025,
@@ -20271,8 +20411,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 480,
-        "records": 304742
+        "downloads": 495,
+        "records": 313908
       },
       {
         "year": 2025,
@@ -20391,8 +20531,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 26,
-        "records": 2087
+        "downloads": 45,
+        "records": 9030
       }
     ],
     "tags": {},
@@ -20470,8 +20610,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 521,
-        "records": 88122
+        "downloads": 534,
+        "records": 94304
       },
       {
         "year": 2025,
@@ -20673,8 +20813,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 173,
-        "records": 67734
+        "downloads": 186,
+        "records": 73558
       },
       {
         "year": 2025,
@@ -20878,8 +21018,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 216,
-        "records": 68018
+        "downloads": 230,
+        "records": 74234
       },
       {
         "year": 2025,
@@ -21053,9 +21193,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 4,
+        "records": 16606
+      },
+      {
         "year": 2026,
-        "downloads": 9667,
-        "records": 116954909
+        "downloads": 9725,
+        "records": 121503793
       },
       {
         "year": 2025,
@@ -21143,8 +21288,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 2164,
-        "records": 84981
+        "downloads": 2177,
+        "records": 90661
       },
       {
         "year": 2025,
@@ -21316,8 +21461,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 3199,
-        "records": 4695887
+        "downloads": 3253,
+        "records": 5059209
       },
       {
         "year": 2025,
@@ -21471,8 +21616,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 14,
-        "records": 2254
+        "downloads": 28,
+        "records": 8344
       }
     ],
     "tags": {},
@@ -21611,8 +21756,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 2235,
-        "records": 3584395
+        "downloads": 2286,
+        "records": 3943122
       },
       {
         "year": 2025,
@@ -21809,8 +21954,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 121,
-        "records": 14775544
+        "downloads": 137,
+        "records": 18760962
       }
     ],
     "tags": {},
@@ -21990,8 +22135,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1676,
-        "records": 163365
+        "downloads": 1694,
+        "records": 175330
       },
       {
         "year": 2025,
@@ -22073,9 +22218,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 3,
+        "records": 73
+      },
+      {
         "year": 2026,
-        "downloads": 11810,
-        "records": 2229432
+        "downloads": 11860,
+        "records": 2352067
       },
       {
         "year": 2025,
@@ -22291,9 +22441,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 4,
+        "records": 24
+      },
+      {
         "year": 2026,
-        "downloads": 5087,
-        "records": 5818495
+        "downloads": 5114,
+        "records": 6138412
       },
       {
         "year": 2025,
@@ -22553,8 +22708,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 476,
-        "records": 185442
+        "downloads": 489,
+        "records": 190897
       },
       {
         "year": 2025,
@@ -22789,8 +22944,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 481,
-        "records": 228642
+        "downloads": 496,
+        "records": 235442
       },
       {
         "year": 2025,
@@ -23025,8 +23180,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 483,
-        "records": 237934
+        "downloads": 497,
+        "records": 244850
       },
       {
         "year": 2025,
@@ -23046,22 +23201,22 @@
     "id": "d6af0fac-8a21-4d77-8872-f10d471fc0cf",
     "url": "http://ipt.calacademy.org:8080/resource?r=ich",
     "archive": "http://ipt.calacademy.org:8080/archive.do?r=ich",
-    "published": "2026-12-14T22:37:00.000Z",
+    "published": "2026-12-28T22:36:58.000Z",
     "created": "2022-10-14T13:35:03.757Z",
-    "updated": "2026-12-15T09:52:56.332Z",
+    "updated": "2026-12-28T22:44:26.095Z",
     "core": "occurrence",
     "extensions": [],
     "statistics": {
       "Event": 0,
       "absence": 5490,
       "dropped": 74035,
-      "Occurrence": 221065,
+      "Occurrence": 221067,
       "DNADerivedData": 0,
       "MeasurementOrFact": 0
     },
     "extent": "POLYGON((-179.95 -78,179.97225 -78,179.97225 80.2,-179.95 80.2,-179.95 -78))",
     "title": "CAS Ichthyology (ICH)",
-    "citation": "Fong J (2026). CAS Ichthyology (ICH). Version 150.553. California Academy of Sciences. Occurrence dataset. http://ipt.calacademy.org:8080/resource?r=ich&v=150.553",
+    "citation": "Fong J (2026). CAS Ichthyology (ICH). Version 150.555. California Academy of Sciences. Occurrence dataset. http://ipt.calacademy.org:8080/resource?r=ich&v=150.555",
     "abstract": "\n            <p>The electronic catalog of the ichthyology collection at the California Academy of Sciences, San Francisco.<\/p>\n        ",
     "intellectualrights": "To the extent possible under law, the publisher has waived all rights to these data and has dedicated them to the  Public Domain (CC0 1.0)",
     "contacts": [
@@ -23144,9 +23299,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 60,
+        "records": 2924
+      },
+      {
         "year": 2026,
-        "downloads": 342445,
-        "records": 31710826
+        "downloads": 343888,
+        "records": 33515201
       },
       {
         "year": 2025,
@@ -23176,135 +23336,6 @@
     "records": 393,
     "node_id": "b7c47783-a020-4173-b390-7b57c4fa1426",
     "node_name": "OBIS USA"
-  },
-  {
-    "id": "52076a40-4d20-4ebc-8e08-3c47adb388eb",
-    "url": "http://ipt.vliz.be/eurobis/resource?r=megs",
-    "archive": "https://ipt.vliz.be/eurobis/archive.do?r=megs",
-    "published": "2024-09-09T16:57:55.000Z",
-    "updated": "2025-11-10T00:12:01.243Z",
-    "core": "event",
-    "extensions": ["measurementorfact", "occurrence"],
-    "statistics": {
-      "Event": 34963,
-      "absence": 0,
-      "dropped": 0,
-      "Occurrence": 108225,
-      "DNADerivedData": 0,
-      "MeasurementOrFact": 64240
-    },
-    "extent": "POLYGON((-25.77 35.9,13.17133333 35.9,13.17133333 68.25466667,-25.77 68.25466667,-25.77 35.9))",
-    "title": "Mackerel and horse mackerel eggs",
-    "citation": "ICES. Mackerel and horse mackerel eggs. Available online at http://eggsandlarvae.ices.dk. Consulted on yyyy-mm-dd.",
-    "abstract": "The survey existed since 1968. It is carried out every 3 years in the north eastern Atlantic. The year after the Atlantic survey, a mackerel egg survey is conducted in the North Sea. The survey creates a basis for the stock assessment of Atlantic and North Sea mackerel and management plan for Atlantic horse mackerel. The historical MEGS data is expected to be uploaded in 2015-2016. The group responsible for the survey is WGMEGS.",
-    "intellectualrights": "This work is licensed under a  Creative Commons Attribution (CC-BY) 4.0 License ICES Data Policy: https://www.ices.dk/data/guidelines-and-policy/Pages/ICES-data-policy.aspx",
-    "contacts": [
-      {
-        "type": "creator",
-        "organization": "International Council for the Exploration of the Sea",
-        "organization_oceanexpert_id": 10573,
-        "type_display": "Creator"
-      },
-      {
-        "type": "contact",
-        "givenname": "Trevor",
-        "surname": "Alcorn",
-        "organization": "Marine Institute Ireland",
-        "email": "[e-mail removed]",
-        "type_display": "Contact"
-      },
-      {
-        "type": "metadataProvider",
-        "organization": "Flanders Marine Institute (VLIZ)",
-        "email": "[e-mail removed]",
-        "url": "https://www.vliz.be",
-        "organization_oceanexpert_id": 6223,
-        "type_display": "Metadata Provider"
-      },
-      {
-        "role": "pointOfContact",
-        "type": "associatedParty",
-        "givenname": "Neil",
-        "surname": "Holdsworth",
-        "organization": "International Council for the Exploration of the Sea",
-        "email": "[e-mail removed]",
-        "organization_oceanexpert_id": 10573,
-        "type_display": "Point Of Contact"
-      }
-    ],
-    "nodes": [
-      {
-        "id": "4bf79a01-65a9-4db6-b37b-18434f26ddfc",
-        "name": "EurOBIS"
-      }
-    ],
-    "keywords": [
-      {
-        "keyword": "Fish eggs",
-        "thesaurus": "ASFA Thesaurus List"
-      },
-      {
-        "keyword": "Monitoring",
-        "thesaurus": "ASFA Thesaurus List"
-      },
-      {
-        "keyword": "Samplingevent",
-        "thesaurus": "GBIF Dataset Type Vocabulary: http://rs.gbif.org/vocabulary/gbif/dataset_type_2015-07-10.xml"
-      }
-    ],
-    "downloads": [
-      {
-        "year": 2026,
-        "downloads": 3269,
-        "records": 38579329
-      },
-      {
-        "year": 2025,
-        "downloads": 4534,
-        "records": 263821267
-      },
-      {
-        "year": 2024,
-        "downloads": 4870,
-        "records": 359833932
-      },
-      {
-        "year": 2023,
-        "downloads": 3418,
-        "records": 191775380
-      },
-      {
-        "year": 2022,
-        "downloads": 3313,
-        "records": 79253738
-      },
-      {
-        "year": 2021,
-        "downloads": 2434,
-        "records": 87426938
-      },
-      {
-        "year": 2020,
-        "downloads": 812,
-        "records": 30281590
-      },
-      {
-        "year": 2019,
-        "downloads": 123,
-        "records": 3450036
-      },
-      {
-        "year": 2018,
-        "downloads": 1,
-        "records": 25
-      }
-    ],
-    "tags": {},
-    "disable_extensions": {},
-    "metadata_only": false,
-    "records": 392,
-    "node_id": "4bf79a01-65a9-4db6-b37b-18434f26ddfc",
-    "node_name": "EurOBIS"
   },
   {
     "id": "71748d53-57e9-4e30-9678-ede83ca6c7ba",
@@ -23456,8 +23487,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 19666,
-        "records": 2049204
+        "downloads": 19713,
+        "records": 2200336
       },
       {
         "year": 2025,
@@ -23802,8 +23833,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 4299,
-        "records": 1805949
+        "downloads": 4324,
+        "records": 1932643
       },
       {
         "year": 2025,
@@ -23939,8 +23970,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 34,
-        "records": 3851
+        "downloads": 74,
+        "records": 8946
       }
     ],
     "tags": {},
@@ -24124,8 +24155,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 3992,
-        "records": 83344
+        "downloads": 4011,
+        "records": 88544
       },
       {
         "year": 2025,
@@ -24360,8 +24391,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 490,
-        "records": 478212
+        "downloads": 505,
+        "records": 494608
       },
       {
         "year": 2025,
@@ -24596,8 +24627,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 478,
-        "records": 337238
+        "downloads": 492,
+        "records": 349484
       },
       {
         "year": 2025,
@@ -24778,8 +24809,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 436,
-        "records": 62086
+        "downloads": 450,
+        "records": 67142
       },
       {
         "year": 2025,
@@ -24924,8 +24955,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 2125,
-        "records": 588235
+        "downloads": 2145,
+        "records": 632285
       },
       {
         "year": 2025,
@@ -25154,8 +25185,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 343,
-        "records": 113547
+        "downloads": 357,
+        "records": 117948
       },
       {
         "year": 2025,
@@ -25306,9 +25337,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 2,
+        "records": 18
+      },
+      {
         "year": 2026,
-        "downloads": 66551,
-        "records": 4679652
+        "downloads": 66658,
+        "records": 5008302
       },
       {
         "year": 2025,
@@ -25460,8 +25496,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 2788,
-        "records": 9360257
+        "downloads": 2839,
+        "records": 9892052
       },
       {
         "year": 2025,
@@ -25625,8 +25661,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 140,
-        "records": 20464
+        "downloads": 154,
+        "records": 24944
       }
     ],
     "tags": {},
@@ -25856,8 +25892,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 483,
-        "records": 276451
+        "downloads": 498,
+        "records": 285163
       },
       {
         "year": 2025,
@@ -25941,8 +25977,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 14605,
-        "records": 1880437
+        "downloads": 14648,
+        "records": 1993911
       },
       {
         "year": 2025,
@@ -26088,9 +26124,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 1,
+        "records": 14
+      },
+      {
         "year": 2026,
-        "downloads": 13804,
-        "records": 745172
+        "downloads": 13984,
+        "records": 787538
       },
       {
         "year": 2025,
@@ -26219,8 +26260,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 20,
-        "records": 1755
+        "downloads": 62,
+        "records": 7782
       }
     ],
     "tags": {},
@@ -26409,8 +26450,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 359,
-        "records": 98037
+        "downloads": 375,
+        "records": 102156
       },
       {
         "year": 2025,
@@ -26569,8 +26610,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 25,
-        "records": 2763
+        "downloads": 38,
+        "records": 6207
       }
     ],
     "tags": {},
@@ -26800,8 +26841,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 480,
-        "records": 152165
+        "downloads": 495,
+        "records": 156704
       },
       {
         "year": 2025,
@@ -26883,8 +26924,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1743,
-        "records": 64251
+        "downloads": 1760,
+        "records": 67755
       },
       {
         "year": 2025,
@@ -27060,9 +27101,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 2,
+        "records": 84
+      },
+      {
         "year": 2026,
-        "downloads": 21687,
-        "records": 3911456
+        "downloads": 21750,
+        "records": 4163667
       },
       {
         "year": 2025,
@@ -27189,8 +27235,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 820,
-        "records": 163299
+        "downloads": 836,
+        "records": 176482
       },
       {
         "year": 2025,
@@ -27366,8 +27412,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 3078,
-        "records": 40111365
+        "downloads": 3137,
+        "records": 43840225
       },
       {
         "year": 2025,
@@ -27555,8 +27601,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 5,
-        "records": 530
+        "downloads": 20,
+        "records": 3882
       }
     ],
     "tags": {},
@@ -27694,8 +27740,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 9705,
-        "records": 819370
+        "downloads": 9906,
+        "records": 868850
       },
       {
         "year": 2025,
@@ -27930,8 +27976,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 484,
-        "records": 113313
+        "downloads": 498,
+        "records": 116652
       },
       {
         "year": 2025,
@@ -28100,8 +28146,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 590,
-        "records": 10993
+        "downloads": 610,
+        "records": 14339
       }
     ],
     "tags": {},
@@ -28275,8 +28321,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1454,
-        "records": 58787
+        "downloads": 1470,
+        "records": 61676
       },
       {
         "year": 2025,
@@ -28575,8 +28621,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 6194,
-        "records": 1716068
+        "downloads": 6234,
+        "records": 1836557
       },
       {
         "year": 2025,
@@ -28836,8 +28882,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 467,
-        "records": 197253
+        "downloads": 482,
+        "records": 203831
       },
       {
         "year": 2025,
@@ -28940,9 +28986,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 5,
+        "records": 5
+      },
+      {
         "year": 2026,
-        "downloads": 83519,
-        "records": 37522478
+        "downloads": 83773,
+        "records": 39695712
       },
       {
         "year": 2025,
@@ -29211,8 +29262,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 468,
-        "records": 218499
+        "downloads": 483,
+        "records": 225898
       },
       {
         "year": 2025,
@@ -29447,8 +29498,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 483,
-        "records": 142028
+        "downloads": 498,
+        "records": 147489
       },
       {
         "year": 2025,
@@ -29539,9 +29590,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 59,
+        "records": 1762
+      },
+      {
         "year": 2026,
-        "downloads": 307344,
-        "records": 24530893
+        "downloads": 308458,
+        "records": 25929546
       },
       {
         "year": 2025,
@@ -29686,8 +29742,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 41,
-        "records": 1839
+        "downloads": 55,
+        "records": 4295
       }
     ],
     "tags": {},
@@ -29917,8 +29973,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 501,
-        "records": 296113
+        "downloads": 516,
+        "records": 310375
       },
       {
         "year": 2025,
@@ -30276,8 +30332,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 5311,
-        "records": 1115236
+        "downloads": 5346,
+        "records": 1194217
       },
       {
         "year": 2025,
@@ -30566,8 +30622,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1252,
-        "records": 47281
+        "downloads": 1267,
+        "records": 49746
       },
       {
         "year": 2025,
@@ -30733,8 +30789,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 295,
-        "records": 42549
+        "downloads": 309,
+        "records": 44796
       },
       {
         "year": 2025,
@@ -30925,8 +30981,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 197,
-        "records": 82681
+        "downloads": 212,
+        "records": 89513
       },
       {
         "year": 2025,
@@ -31221,8 +31277,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 729,
-        "records": 93544
+        "downloads": 744,
+        "records": 100200
       },
       {
         "year": 2025,
@@ -31422,8 +31478,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 3117,
-        "records": 325037
+        "downloads": 3166,
+        "records": 346370
       },
       {
         "year": 2025,
@@ -31603,8 +31659,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 51,
-        "records": 1919
+        "downloads": 70,
+        "records": 4240
       }
     ],
     "tags": {},
@@ -31699,9 +31755,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 58,
+        "records": 11324
+      },
+      {
         "year": 2026,
-        "downloads": 353264,
-        "records": 74034213
+        "downloads": 354334,
+        "records": 78184759
       },
       {
         "year": 2025,
@@ -31865,8 +31926,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 961,
-        "records": 36460
+        "downloads": 978,
+        "records": 38777
       },
       {
         "year": 2025,
@@ -32001,8 +32062,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 504,
-        "records": 74040
+        "downloads": 523,
+        "records": 78790
       },
       {
         "year": 2025,
@@ -32262,9 +32323,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 7,
+        "records": 20
+      },
+      {
         "year": 2026,
-        "downloads": 3131,
-        "records": 1126533
+        "downloads": 3180,
+        "records": 1185638
       },
       {
         "year": 2025,
@@ -32497,8 +32563,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 2585,
-        "records": 1447647
+        "downloads": 2634,
+        "records": 1523540
       },
       {
         "year": 2025,
@@ -32630,15 +32696,15 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 527,
-        "records": 1099307
+        "downloads": 646,
+        "records": 2409482
       }
     ],
     "tags": {},
     "disable_extensions": "http://rs.iobis.org/obis/terms/ExtendedMeasurementOrFact",
     "gbif_uuid": "1f19898a-21c0-4f4b-ace6-d009d1fdee0b",
     "metadata_only": false,
-    "records": 140,
+    "records": 141,
     "node_id": "1ad35eb9-c615-4733-864a-b585aebcfb70",
     "node_name": "MedOBIS"
   },
@@ -32773,9 +32839,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 3,
+        "records": 3
+      },
+      {
         "year": 2026,
-        "downloads": 378,
-        "records": 3663
+        "downloads": 403,
+        "records": 5711
       }
     ],
     "tags": {},
@@ -32889,8 +32960,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 18,
-        "records": 640
+        "downloads": 33,
+        "records": 2559
       }
     ],
     "tags": {},
@@ -33038,8 +33109,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 262,
-        "records": 23906
+        "downloads": 276,
+        "records": 25810
       },
       {
         "year": 2025,
@@ -33152,8 +33223,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 744,
-        "records": 75922
+        "downloads": 760,
+        "records": 81501
       },
       {
         "year": 2025,
@@ -33332,8 +33403,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 2440,
-        "records": 3052698
+        "downloads": 2484,
+        "records": 3196268
       },
       {
         "year": 2025,
@@ -33503,8 +33574,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1078,
-        "records": 2405069
+        "downloads": 1104,
+        "records": 2536368
       },
       {
         "year": 2025,
@@ -33705,8 +33776,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 346,
-        "records": 29516
+        "downloads": 361,
+        "records": 31546
       },
       {
         "year": 2025,
@@ -33940,8 +34011,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 477,
-        "records": 62373
+        "downloads": 491,
+        "records": 64221
       },
       {
         "year": 2025,
@@ -34078,8 +34149,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 3397,
-        "records": 226754
+        "downloads": 3424,
+        "records": 234770
       },
       {
         "year": 2025,
@@ -34348,8 +34419,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 468,
-        "records": 87280
+        "downloads": 482,
+        "records": 89971
       },
       {
         "year": 2025,
@@ -34584,8 +34655,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 469,
-        "records": 93351
+        "downloads": 484,
+        "records": 96370
       },
       {
         "year": 2025,
@@ -34754,8 +34825,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 2487,
-        "records": 277750
+        "downloads": 2513,
+        "records": 299362
       },
       {
         "year": 2025,
@@ -34974,8 +35045,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 654,
-        "records": 55666
+        "downloads": 670,
+        "records": 59601
       },
       {
         "year": 2025,
@@ -35241,8 +35312,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 389,
-        "records": 315999
+        "downloads": 405,
+        "records": 332662
       },
       {
         "year": 2025,
@@ -35360,8 +35431,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 314,
-        "records": 20128
+        "downloads": 327,
+        "records": 21610
       },
       {
         "year": 2025,
@@ -35631,8 +35702,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 480,
-        "records": 65202
+        "downloads": 495,
+        "records": 67153
       },
       {
         "year": 2025,
@@ -35781,8 +35852,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 18,
-        "records": 1207
+        "downloads": 33,
+        "records": 2892
       }
     ],
     "tags": {},
@@ -36096,8 +36167,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 3949,
-        "records": 849036
+        "downloads": 3975,
+        "records": 921738
       },
       {
         "year": 2025,
@@ -36290,8 +36361,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 6499,
-        "records": 566804
+        "downloads": 6535,
+        "records": 607979
       },
       {
         "year": 2025,
@@ -36462,8 +36533,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 6098,
-        "records": 1176839
+        "downloads": 6124,
+        "records": 1268293
       },
       {
         "year": 2025,
@@ -36668,8 +36739,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 609,
-        "records": 252875
+        "downloads": 625,
+        "records": 272248
       },
       {
         "year": 2025,
@@ -36787,8 +36858,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 389,
-        "records": 16768
+        "downloads": 404,
+        "records": 18235
       },
       {
         "year": 2025,
@@ -36921,8 +36992,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 615,
-        "records": 56769
+        "downloads": 631,
+        "records": 61001
       },
       {
         "year": 2025,
@@ -37172,8 +37243,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 457,
-        "records": 63332
+        "downloads": 471,
+        "records": 65334
       },
       {
         "year": 2025,
@@ -37316,8 +37387,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 2467,
-        "records": 220176
+        "downloads": 2486,
+        "records": 236883
       },
       {
         "year": 2025,
@@ -37454,8 +37525,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 213,
-        "records": 5923
+        "downloads": 227,
+        "records": 7178
       }
     ],
     "tags": {},
@@ -37685,8 +37756,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 471,
-        "records": 161448
+        "downloads": 485,
+        "records": 166830
       },
       {
         "year": 2025,
@@ -37821,9 +37892,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 72,
+        "records": 879
+      },
+      {
         "year": 2026,
-        "downloads": 277901,
-        "records": 15661546
+        "downloads": 278974,
+        "records": 16627815
       },
       {
         "year": 2025,
@@ -37985,8 +38061,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 581,
-        "records": 1173618
+        "downloads": 607,
+        "records": 1237008
       },
       {
         "year": 2025,
@@ -38156,8 +38232,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1790,
-        "records": 15827
+        "downloads": 1819,
+        "records": 16976
       },
       {
         "year": 2025,
@@ -38293,8 +38369,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 995,
-        "records": 40992
+        "downloads": 1019,
+        "records": 42206
       },
       {
         "year": 2025,
@@ -38488,9 +38564,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 1,
+        "records": 1
+      },
+      {
         "year": 2026,
-        "downloads": 12050,
-        "records": 538363
+        "downloads": 12142,
+        "records": 560216
       },
       {
         "year": 2025,
@@ -38674,8 +38755,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1309,
-        "records": 187409
+        "downloads": 1331,
+        "records": 201953
       },
       {
         "year": 2025,
@@ -38924,8 +39005,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 462,
-        "records": 35297
+        "downloads": 476,
+        "records": 36324
       },
       {
         "year": 2025,
@@ -39070,8 +39151,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 628,
-        "records": 24903
+        "downloads": 642,
+        "records": 25916
       },
       {
         "year": 2025,
@@ -39316,8 +39397,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 458,
-        "records": 42837
+        "downloads": 472,
+        "records": 44163
       },
       {
         "year": 2025,
@@ -39481,8 +39562,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 2799,
-        "records": 224097
+        "downloads": 2824,
+        "records": 231871
       },
       {
         "year": 2025,
@@ -39752,8 +39833,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 457,
-        "records": 112885
+        "downloads": 471,
+        "records": 116746
       },
       {
         "year": 2025,
@@ -39856,8 +39937,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 35,
-        "records": 856
+        "downloads": 49,
+        "records": 1989
       }
     ],
     "tags": {},
@@ -40087,8 +40168,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 457,
-        "records": 55607
+        "downloads": 471,
+        "records": 57401
       },
       {
         "year": 2025,
@@ -40334,8 +40415,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1012,
-        "records": 138062
+        "downloads": 1028,
+        "records": 147861
       },
       {
         "year": 2025,
@@ -40595,8 +40676,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 486,
-        "records": 58497
+        "downloads": 501,
+        "records": 60411
       },
       {
         "year": 2025,
@@ -40745,8 +40826,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 777,
-        "records": 958206
+        "downloads": 802,
+        "records": 1018479
       },
       {
         "year": 2025,
@@ -41078,8 +41159,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 161,
-        "records": 69529
+        "downloads": 181,
+        "records": 105715
       }
     ],
     "tags": {},
@@ -41236,9 +41317,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 5,
+        "records": 15
+      },
+      {
         "year": 2026,
-        "downloads": 37749,
-        "records": 4467176
+        "downloads": 37978,
+        "records": 4720272
       },
       {
         "year": 2025,
@@ -41408,8 +41494,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 463,
-        "records": 19809
+        "downloads": 489,
+        "records": 21142
       },
       {
         "year": 2025,
@@ -41562,9 +41648,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 3,
+        "records": 3
+      },
+      {
         "year": 2026,
-        "downloads": 1589,
-        "records": 14019
+        "downloads": 1606,
+        "records": 14782
       },
       {
         "year": 2025,
@@ -41689,9 +41780,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 39,
+        "records": 1208
+      },
+      {
         "year": 2026,
-        "downloads": 109169,
-        "records": 6041579
+        "downloads": 109876,
+        "records": 6371952
       },
       {
         "year": 2025,
@@ -41876,8 +41972,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 605,
-        "records": 10030
+        "downloads": 619,
+        "records": 10771
       },
       {
         "year": 2025,
@@ -42009,8 +42105,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 914,
-        "records": 27347
+        "downloads": 932,
+        "records": 28111
       },
       {
         "year": 2025,
@@ -42275,8 +42371,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 396,
-        "records": 219168
+        "downloads": 410,
+        "records": 230257
       },
       {
         "year": 2025,
@@ -42438,8 +42534,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 111,
-        "records": 616
+        "downloads": 128,
+        "records": 1334
       }
     ],
     "tags": {},
@@ -42553,8 +42649,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 7,
-        "records": 549
+        "downloads": 21,
+        "records": 2109
       }
     ],
     "tags": {},
@@ -42691,8 +42787,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1331,
-        "records": 35341
+        "downloads": 1354,
+        "records": 38309
       },
       {
         "year": 2025,
@@ -42927,8 +43023,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 457,
-        "records": 91459
+        "downloads": 471,
+        "records": 94592
       },
       {
         "year": 2025,
@@ -43066,8 +43162,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1213,
-        "records": 207489
+        "downloads": 1247,
+        "records": 220049
       },
       {
         "year": 2025,
@@ -43165,9 +43261,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 18,
+        "records": 122
+      },
+      {
         "year": 2026,
-        "downloads": 88680,
-        "records": 2283233
+        "downloads": 89057,
+        "records": 2404527
       },
       {
         "year": 2025,
@@ -43436,8 +43537,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 459,
-        "records": 23177
+        "downloads": 473,
+        "records": 23866
       },
       {
         "year": 2025,
@@ -43665,8 +43766,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 500,
-        "records": 1277628
+        "downloads": 525,
+        "records": 1352392
       },
       {
         "year": 2025,
@@ -43834,8 +43935,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 7,
-        "records": 304
+        "downloads": 20,
+        "records": 1576
       }
     ],
     "tags": {},
@@ -44065,8 +44166,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 458,
-        "records": 23922
+        "downloads": 472,
+        "records": 24650
       },
       {
         "year": 2025,
@@ -44217,8 +44318,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 2008,
-        "records": 144474
+        "downloads": 2037,
+        "records": 152095
       },
       {
         "year": 2025,
@@ -44411,8 +44512,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1294,
-        "records": 158826
+        "downloads": 1321,
+        "records": 170065
       },
       {
         "year": 2025,
@@ -44571,8 +44672,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 956,
-        "records": 8219
+        "downloads": 971,
+        "records": 8836
       },
       {
         "year": 2025,
@@ -44730,8 +44831,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 256,
-        "records": 7604
+        "downloads": 270,
+        "records": 8206
       },
       {
         "year": 2025,
@@ -44931,8 +45032,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 171,
-        "records": 7690
+        "downloads": 188,
+        "records": 8473
       },
       {
         "year": 2025,
@@ -45121,8 +45222,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 819,
-        "records": 164377
+        "downloads": 838,
+        "records": 173560
       },
       {
         "year": 2025,
@@ -45372,8 +45473,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 473,
-        "records": 36687
+        "downloads": 487,
+        "records": 37882
       },
       {
         "year": 2025,
@@ -45393,9 +45494,9 @@
     "id": "8ea620e9-37d5-4ff6-9a02-0bc94356c2d5",
     "url": "https://invertebase.org/portal/content/dwca/ANSP-MAL_DwC-A.zip",
     "archive": "https://invertebase.org/portal/content/dwca/ANSP-MAL_DwC-A.zip",
-    "published": "2026-12-16T04:41:49.000Z",
+    "published": "2026-12-29T10:09:38.000Z",
     "created": "2024-07-23T22:06:53.172Z",
-    "updated": "2026-12-16T05:37:23.135Z",
+    "updated": "2026-12-29T10:21:08.683Z",
     "core": "occurrence",
     "extensions": "measurementorfact",
     "statistics": {
@@ -45447,9 +45548,14 @@
     "keywords": {},
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 2,
+        "records": 6
+      },
+      {
         "year": 2026,
-        "downloads": 121354,
-        "records": 28932515
+        "downloads": 121500,
+        "records": 30910860
       },
       {
         "year": 2025,
@@ -45593,9 +45699,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 3,
+        "records": 6
+      },
+      {
         "year": 2026,
-        "downloads": 1421,
-        "records": 10972
+        "downloads": 1436,
+        "records": 11502
       },
       {
         "year": 2025,
@@ -45730,8 +45841,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 363,
-        "records": 26026
+        "downloads": 386,
+        "records": 29165
       },
       {
         "year": 2025,
@@ -45991,8 +46102,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 458,
-        "records": 50961
+        "downloads": 472,
+        "records": 52677
       },
       {
         "year": 2025,
@@ -46227,8 +46338,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 493,
-        "records": 302764
+        "downloads": 508,
+        "records": 314596
       },
       {
         "year": 2025,
@@ -46371,9 +46482,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 44,
+        "records": 755
+      },
+      {
         "year": 2026,
-        "downloads": 130391,
-        "records": 8881831
+        "downloads": 130931,
+        "records": 9402634
       },
       {
         "year": 2025,
@@ -46522,8 +46638,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 5,
-        "records": 192
+        "downloads": 20,
+        "records": 890
       }
     ],
     "tags": {},
@@ -46653,8 +46769,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 272,
-        "records": 11882
+        "downloads": 289,
+        "records": 12781
       },
       {
         "year": 2025,
@@ -46820,8 +46936,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 235,
-        "records": 6295
+        "downloads": 249,
+        "records": 6799
       },
       {
         "year": 2025,
@@ -47086,8 +47202,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 457,
-        "records": 21248
+        "downloads": 471,
+        "records": 21911
       },
       {
         "year": 2025,
@@ -47322,8 +47438,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 470,
-        "records": 104904
+        "downloads": 484,
+        "records": 108453
       },
       {
         "year": 2025,
@@ -47558,8 +47674,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 479,
-        "records": 345583
+        "downloads": 493,
+        "records": 362145
       },
       {
         "year": 2025,
@@ -47673,8 +47789,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 18,
-        "records": 421
+        "downloads": 32,
+        "records": 897
       }
     ],
     "tags": {},
@@ -47809,8 +47925,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 2193,
-        "records": 200034
+        "downloads": 2216,
+        "records": 213106
       },
       {
         "year": 2025,
@@ -47928,8 +48044,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 17926,
-        "records": 7812655
+        "downloads": 18037,
+        "records": 8250485
       },
       {
         "year": 2025,
@@ -47978,16 +48094,16 @@
     "id": "c5687a17-e454-40f9-9a4b-d04b2c812d74",
     "url": "https://ipt.floridamuseum.ufl.edu/ipt/resource?r=invertebratezoology",
     "archive": "https://ipt.floridamuseum.ufl.edu/ipt/archive.do?r=invertebratezoology",
-    "published": "2026-12-14T05:00:52.000Z",
+    "published": "2026-12-28T05:00:55.000Z",
     "created": "2022-11-29T10:18:48.863Z",
-    "updated": "2026-12-14T16:25:35.274Z",
+    "updated": "2026-12-28T05:20:40.992Z",
     "core": "occurrence",
     "extensions": [],
     "statistics": {
       "Event": 0,
       "absence": 0,
-      "dropped": 453408,
-      "Occurrence": 740976,
+      "dropped": 453684,
+      "Occurrence": 741919,
       "DNADerivedData": 0,
       "MeasurementOrFact": 0
     },
@@ -48060,9 +48176,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 6,
+        "records": 150
+      },
+      {
         "year": 2026,
-        "downloads": 201110,
-        "records": 53785602
+        "downloads": 201512,
+        "records": 57311364
       },
       {
         "year": 2025,
@@ -48230,8 +48351,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 2910,
-        "records": 482169
+        "downloads": 2933,
+        "records": 508092
       },
       {
         "year": 2025,
@@ -48471,8 +48592,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 360,
-        "records": 202185
+        "downloads": 374,
+        "records": 215794
       },
       {
         "year": 2025,
@@ -48581,8 +48702,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 534,
-        "records": 26322
+        "downloads": 594,
+        "records": 34675
       }
     ],
     "tags": {},
@@ -48737,8 +48858,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 3367,
-        "records": 334616
+        "downloads": 3439,
+        "records": 354666
       },
       {
         "year": 2025,
@@ -48915,8 +49036,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 10165,
-        "records": 3452300
+        "downloads": 10206,
+        "records": 3731462
       },
       {
         "year": 2025,
@@ -49185,8 +49306,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 469,
-        "records": 31099
+        "downloads": 483,
+        "records": 32204
       },
       {
         "year": 2025,
@@ -49421,8 +49542,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 490,
-        "records": 80635
+        "downloads": 505,
+        "records": 84502
       },
       {
         "year": 2025,
@@ -49593,8 +49714,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 317,
-        "records": 4746
+        "downloads": 331,
+        "records": 5124
       },
       {
         "year": 2025,
@@ -49791,9 +49912,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 2,
+        "records": 12
+      },
+      {
         "year": 2026,
-        "downloads": 17623,
-        "records": 19879194
+        "downloads": 17697,
+        "records": 21377495
       },
       {
         "year": 2025,
@@ -49916,8 +50042,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1529,
-        "records": 1969142
+        "downloads": 1558,
+        "records": 2104907
       },
       {
         "year": 2025,
@@ -50152,8 +50278,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 457,
-        "records": 21297
+        "downloads": 471,
+        "records": 21986
       },
       {
         "year": 2025,
@@ -50288,8 +50414,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 338,
-        "records": 9713
+        "downloads": 363,
+        "records": 10537
       },
       {
         "year": 2025,
@@ -50449,8 +50575,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 804,
-        "records": 109307
+        "downloads": 825,
+        "records": 114146
       },
       {
         "year": 2025,
@@ -50610,8 +50736,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 604,
-        "records": 32742
+        "downloads": 626,
+        "records": 34594
       },
       {
         "year": 2025,
@@ -50827,8 +50953,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 392,
-        "records": 739378
+        "downloads": 407,
+        "records": 783513
       },
       {
         "year": 2025,
@@ -50963,8 +51089,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1862,
-        "records": 904686
+        "downloads": 1887,
+        "records": 966182
       },
       {
         "year": 2025,
@@ -51219,8 +51345,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 469,
-        "records": 21228
+        "downloads": 483,
+        "records": 21904
       },
       {
         "year": 2025,
@@ -51355,8 +51481,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 353,
-        "records": 6910
+        "downloads": 372,
+        "records": 7347
       },
       {
         "year": 2025,
@@ -51482,9 +51608,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 1,
+        "records": 1
+      },
+      {
         "year": 2026,
-        "downloads": 38916,
-        "records": 11791839
+        "downloads": 39011,
+        "records": 12580866
       },
       {
         "year": 2025,
@@ -51754,8 +51885,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 444,
-        "records": 9294
+        "downloads": 457,
+        "records": 9567
       },
       {
         "year": 2025,
@@ -51990,8 +52121,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 459,
-        "records": 51217
+        "downloads": 473,
+        "records": 53011
       },
       {
         "year": 2025,
@@ -52075,9 +52206,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 2,
+        "records": 4
+      },
+      {
         "year": 2026,
-        "downloads": 24169,
-        "records": 3452366
+        "downloads": 24377,
+        "records": 3632051
       },
       {
         "year": 2025,
@@ -52215,8 +52351,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 421,
-        "records": 88712
+        "downloads": 437,
+        "records": 95645
       },
       {
         "year": 2025,
@@ -52334,9 +52470,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 52,
+        "records": 1838
+      },
+      {
         "year": 2026,
-        "downloads": 185825,
-        "records": 11840392
+        "downloads": 186568,
+        "records": 12547212
       },
       {
         "year": 2025,
@@ -52512,8 +52653,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 3520,
-        "records": 532286
+        "downloads": 3561,
+        "records": 580175
       },
       {
         "year": 2025,
@@ -52600,8 +52741,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 6128,
-        "records": 3254131
+        "downloads": 6172,
+        "records": 3738049
       }
     ],
     "tags": "https://rs.obis.org/obis/vocabulary/DatasetType/CitizenScience",
@@ -52700,8 +52841,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 61510,
-        "records": 47944668
+        "downloads": 61579,
+        "records": 51320082
       },
       {
         "year": 2025,
@@ -52870,8 +53011,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 233,
-        "records": 3592
+        "downloads": 249,
+        "records": 3863
       },
       {
         "year": 2025,
@@ -53033,8 +53174,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1624,
-        "records": 37366
+        "downloads": 1647,
+        "records": 40112
       },
       {
         "year": 2025,
@@ -53203,8 +53344,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 257,
-        "records": 3077
+        "downloads": 273,
+        "records": 3338
       },
       {
         "year": 2025,
@@ -53322,9 +53463,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 6,
+        "records": 42
+      },
+      {
         "year": 2026,
-        "downloads": 72353,
-        "records": 31995531
+        "downloads": 72522,
+        "records": 34039767
       },
       {
         "year": 2025,
@@ -53374,16 +53520,16 @@
     "id": "4a606f86-2e7b-44a3-b50d-3d55a887a11f",
     "url": "https://ipt.vertnet.org/resource?r=dmns_inv",
     "archive": "https://ipt.vertnet.org/archive.do?r=dmns_inv",
-    "published": "2026-12-02T00:09:49.000Z",
+    "published": "2027-01-02T00:09:50.000Z",
     "created": "2022-05-25T09:04:29.081Z",
-    "updated": "2026-12-02T09:35:21.843Z",
+    "updated": "2027-01-02T00:14:03.070Z",
     "core": "occurrence",
     "extensions": [],
     "statistics": {
       "Event": 0,
       "absence": 20,
-      "dropped": 12408,
-      "Occurrence": 42825,
+      "dropped": 12370,
+      "Occurrence": 42876,
       "DNADerivedData": 0,
       "MeasurementOrFact": 0
     },
@@ -53495,9 +53641,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 2,
+        "records": 4
+      },
+      {
         "year": 2026,
-        "downloads": 114887,
-        "records": 5565277
+        "downloads": 115038,
+        "records": 5936562
       },
       {
         "year": 2025,
@@ -53648,8 +53799,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 310,
-        "records": 32709
+        "downloads": 324,
+        "records": 34475
       },
       {
         "year": 2025,
@@ -53919,8 +54070,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 471,
-        "records": 7469
+        "downloads": 484,
+        "records": 7677
       },
       {
         "year": 2025,
@@ -54065,8 +54216,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 408,
-        "records": 50817
+        "downloads": 431,
+        "records": 54972
       },
       {
         "year": 2025,
@@ -54336,8 +54487,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 492,
-        "records": 19514
+        "downloads": 506,
+        "records": 20215
       },
       {
         "year": 2025,
@@ -54572,8 +54723,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 471,
-        "records": 23203
+        "downloads": 485,
+        "records": 23970
       },
       {
         "year": 2025,
@@ -54808,8 +54959,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 455,
-        "records": 27589
+        "downloads": 469,
+        "records": 28538
       },
       {
         "year": 2025,
@@ -54966,8 +55117,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 467,
-        "records": 15925
+        "downloads": 490,
+        "records": 17156
       },
       {
         "year": 2025,
@@ -55170,8 +55321,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 268,
-        "records": 2484
+        "downloads": 282,
+        "records": 2680
       },
       {
         "year": 2025,
@@ -55436,8 +55587,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 482,
-        "records": 8426
+        "downloads": 496,
+        "records": 8673
       },
       {
         "year": 2025,
@@ -55510,8 +55661,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 333,
-        "records": 1064413
+        "downloads": 348,
+        "records": 1163768
       },
       {
         "year": 2025,
@@ -55650,8 +55801,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 275,
-        "records": 3434
+        "downloads": 292,
+        "records": 3658
       },
       {
         "year": 2025,
@@ -55916,8 +56067,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 484,
-        "records": 9570
+        "downloads": 498,
+        "records": 9856
       },
       {
         "year": 2025,
@@ -56152,8 +56303,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 491,
-        "records": 278679
+        "downloads": 505,
+        "records": 290730
       },
       {
         "year": 2025,
@@ -56244,8 +56395,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 2680,
-        "records": 1898659
+        "downloads": 2719,
+        "records": 1950086
       },
       {
         "year": 2025,
@@ -56510,8 +56661,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 469,
-        "records": 23140
+        "downloads": 484,
+        "records": 23935
       },
       {
         "year": 2025,
@@ -56646,8 +56797,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 464,
-        "records": 37001
+        "downloads": 496,
+        "records": 40077
       },
       {
         "year": 2025,
@@ -56754,9 +56905,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 51,
+        "records": 1981
+      },
+      {
         "year": 2026,
-        "downloads": 168036,
-        "records": 12879831
+        "downloads": 168702,
+        "records": 13632102
       },
       {
         "year": 2025,
@@ -56873,8 +57029,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 192,
-        "records": 1760
+        "downloads": 205,
+        "records": 1903
       },
       {
         "year": 2025,
@@ -57139,8 +57295,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 473,
-        "records": 69402
+        "downloads": 488,
+        "records": 71889
       },
       {
         "year": 2025,
@@ -57286,8 +57442,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 280,
-        "records": 1994
+        "downloads": 294,
+        "records": 2148
       },
       {
         "year": 2025,
@@ -57459,8 +57615,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 536,
-        "records": 27672
+        "downloads": 555,
+        "records": 29587
       },
       {
         "year": 2025,
@@ -57515,16 +57671,16 @@
     "id": "1e3ba2fc-7d13-4a24-8619-e94b243f9d2d",
     "url": "http://ipt.calacademy.org:8080/resource?r=mam",
     "archive": "http://ipt.calacademy.org:8080/archive.do?r=mam",
-    "published": "2026-12-14T23:00:36.000Z",
+    "published": "2026-12-28T23:00:34.000Z",
     "created": "2023-04-27T11:10:37.288Z",
-    "updated": "2026-12-15T09:08:03.829Z",
+    "updated": "2026-12-28T23:12:48.536Z",
     "core": "occurrence",
     "extensions": [],
     "statistics": {
       "Event": 0,
       "absence": 0,
-      "dropped": 32934,
-      "Occurrence": 40229,
+      "dropped": 32956,
+      "Occurrence": 40256,
       "DNADerivedData": 0,
       "MeasurementOrFact": 0
     },
@@ -57575,22 +57731,22 @@
     "keywords": [
       {
         "keyword": "Occurrence",
+        "thesaurus": "GBIF Dataset Type Vocabulary: http://rs.gbif.org/vocabulary/gbif/dataset_type_2015-07-10.xml"
+      },
+      {
+        "keyword": "Occurrence",
         "thesaurus": "GBIF Dataset Type Vocabulary: http://rs.gbif.org/vocabulary/gbif/dataset_type.xml"
       },
       {
         "keyword": "Specimen",
         "thesaurus": "GBIF Dataset Subtype Vocabulary: http://rs.gbif.org/vocabulary/gbif/dataset_subtype.xml"
-      },
-      {
-        "keyword": "Occurrence",
-        "thesaurus": "GBIF Dataset Type Vocabulary: http://rs.gbif.org/vocabulary/gbif/dataset_type_2015-07-10.xml"
       }
     ],
     "downloads": [
       {
         "year": 2026,
-        "downloads": 3559,
-        "records": 1220899
+        "downloads": 3632,
+        "records": 1315773
       },
       {
         "year": 2025,
@@ -57735,8 +57891,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 307,
-        "records": 19049
+        "downloads": 321,
+        "records": 20585
       },
       {
         "year": 2025,
@@ -57855,8 +58011,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 3377,
-        "records": 79606
+        "downloads": 3395,
+        "records": 83372
       },
       {
         "year": 2025,
@@ -57959,8 +58115,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 787,
-        "records": 614331
+        "downloads": 802,
+        "records": 676540
       },
       {
         "year": 2025,
@@ -58047,8 +58203,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1527,
-        "records": 22747284
+        "downloads": 1557,
+        "records": 24719833
       },
       {
         "year": 2025,
@@ -58225,8 +58381,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 546,
-        "records": 16211
+        "downloads": 562,
+        "records": 17472
       },
       {
         "year": 2025,
@@ -58396,8 +58552,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 408,
-        "records": 8178
+        "downloads": 425,
+        "records": 8673
       },
       {
         "year": 2025,
@@ -58657,8 +58813,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 457,
-        "records": 4099
+        "downloads": 470,
+        "records": 4216
       },
       {
         "year": 2025,
@@ -58893,8 +59049,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 488,
-        "records": 12587
+        "downloads": 502,
+        "records": 13068
       },
       {
         "year": 2025,
@@ -59044,9 +59200,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 6,
+        "records": 1548
+      },
+      {
         "year": 2026,
-        "downloads": 10768,
-        "records": 23134069
+        "downloads": 10825,
+        "records": 24273629
       },
       {
         "year": 2025,
@@ -59316,8 +59477,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 476,
-        "records": 6976
+        "downloads": 490,
+        "records": 7236
       },
       {
         "year": 2025,
@@ -59410,8 +59571,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 212,
-        "records": 1587
+        "downloads": 225,
+        "records": 1704
       },
       {
         "year": 2025,
@@ -59544,9 +59705,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 42,
+        "records": 1491
+      },
+      {
         "year": 2026,
-        "downloads": 182783,
-        "records": 14612783
+        "downloads": 183558,
+        "records": 15463112
       },
       {
         "year": 2025,
@@ -59796,8 +59962,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 457,
-        "records": 65310
+        "downloads": 471,
+        "records": 67637
       },
       {
         "year": 2025,
@@ -59932,8 +60098,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 232,
-        "records": 1516
+        "downloads": 247,
+        "records": 1628
       },
       {
         "year": 2025,
@@ -60121,8 +60287,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1041,
-        "records": 149868
+        "downloads": 1063,
+        "records": 160487
       },
       {
         "year": 2025,
@@ -60392,8 +60558,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 474,
-        "records": 6374
+        "downloads": 488,
+        "records": 6582
       },
       {
         "year": 2025,
@@ -60628,8 +60794,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 463,
-        "records": 79708
+        "downloads": 477,
+        "records": 82802
       },
       {
         "year": 2025,
@@ -60764,8 +60930,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 201,
-        "records": 937
+        "downloads": 215,
+        "records": 1049
       },
       {
         "year": 2025,
@@ -60868,9 +61034,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 5,
+        "records": 11
+      },
+      {
         "year": 2026,
-        "downloads": 76836,
-        "records": 40655830
+        "downloads": 76977,
+        "records": 43016390
       },
       {
         "year": 2025,
@@ -61039,8 +61210,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 184,
-        "records": 2493
+        "downloads": 198,
+        "records": 2707
       },
       {
         "year": 2025,
@@ -61170,8 +61341,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 653,
-        "records": 541291
+        "downloads": 673,
+        "records": 574509
       },
       {
         "year": 2025,
@@ -61325,8 +61496,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 977,
-        "records": 2699821
+        "downloads": 1010,
+        "records": 2970878
       },
       {
         "year": 2025,
@@ -61510,8 +61681,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 696,
-        "records": 178514
+        "downloads": 722,
+        "records": 193149
       },
       {
         "year": 2025,
@@ -61653,8 +61824,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1116,
-        "records": 32784
+        "downloads": 1139,
+        "records": 35300
       },
       {
         "year": 2025,
@@ -61774,9 +61945,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 29,
+        "records": 126
+      },
+      {
         "year": 2026,
-        "downloads": 94217,
-        "records": 1298779
+        "downloads": 94629,
+        "records": 1392510
       },
       {
         "year": 2025,
@@ -61926,8 +62102,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 297,
-        "records": 7598
+        "downloads": 314,
+        "records": 8153
       },
       {
         "year": 2025,
@@ -62087,8 +62263,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 530,
-        "records": 51221
+        "downloads": 548,
+        "records": 54273
       },
       {
         "year": 2025,
@@ -62253,9 +62429,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 3,
+        "records": 6
+      },
+      {
         "year": 2026,
-        "downloads": 11122,
-        "records": 86660
+        "downloads": 11206,
+        "records": 91689
       },
       {
         "year": 2025,
@@ -62426,8 +62607,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1057,
-        "records": 47344
+        "downloads": 1081,
+        "records": 51245
       },
       {
         "year": 2025,
@@ -62571,8 +62752,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 330,
-        "records": 4171511
+        "downloads": 359,
+        "records": 4522946
       }
     ],
     "tags": {},
@@ -62705,8 +62886,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 591,
-        "records": 206279
+        "downloads": 607,
+        "records": 216749
       },
       {
         "year": 2025,
@@ -62893,8 +63074,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 8425,
-        "records": 244502
+        "downloads": 8513,
+        "records": 257800
       },
       {
         "year": 2025,
@@ -63071,8 +63252,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 10239,
-        "records": 532535
+        "downloads": 10285,
+        "records": 573960
       },
       {
         "year": 2025,
@@ -63307,8 +63488,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 473,
-        "records": 4318
+        "downloads": 487,
+        "records": 4471
       },
       {
         "year": 2025,
@@ -63543,8 +63724,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 444,
-        "records": 2664
+        "downloads": 457,
+        "records": 2742
       },
       {
         "year": 2025,
@@ -63779,8 +63960,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 487,
-        "records": 17087
+        "downloads": 502,
+        "records": 17781
       },
       {
         "year": 2025,
@@ -63871,8 +64052,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 32192,
-        "records": 2742851
+        "downloads": 32250,
+        "records": 2927906
       },
       {
         "year": 2025,
@@ -64042,8 +64223,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1524,
-        "records": 606786
+        "downloads": 1567,
+        "records": 634793
       },
       {
         "year": 2025,
@@ -64176,8 +64357,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1838,
-        "records": 151450
+        "downloads": 1865,
+        "records": 156590
       },
       {
         "year": 2025,
@@ -64311,8 +64492,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 383,
-        "records": 6474
+        "downloads": 403,
+        "records": 7048
       },
       {
         "year": 2025,
@@ -64572,8 +64753,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 481,
-        "records": 5936
+        "downloads": 495,
+        "records": 6222
       },
       {
         "year": 2025,
@@ -64705,8 +64886,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 187,
-        "records": 1043
+        "downloads": 201,
+        "records": 1122
       },
       {
         "year": 2025,
@@ -64855,9 +65036,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 18,
+        "records": 38
+      },
+      {
         "year": 2026,
-        "downloads": 97482,
-        "records": 7096072
+        "downloads": 97792,
+        "records": 7586762
       },
       {
         "year": 2025,
@@ -65250,12 +65436,13 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 56,
-        "records": 27843
+        "downloads": 80,
+        "records": 48067
       }
     ],
     "tags": {},
     "disable_extensions": {},
+    "gbif_uuid": "d7ed5bac-c0e1-4365-9ad9-081f1b5e45b3",
     "metadata_only": false,
     "records": 5,
     "node_id": "4bf79a01-65a9-4db6-b37b-18434f26ddfc",
@@ -65480,8 +65667,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 460,
-        "records": 170006
+        "downloads": 474,
+        "records": 176324
       },
       {
         "year": 2025,
@@ -65621,8 +65808,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 546,
-        "records": 14077
+        "downloads": 574,
+        "records": 15049
       },
       {
         "year": 2025,
@@ -65778,9 +65965,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 33,
+        "records": 256
+      },
+      {
         "year": 2026,
-        "downloads": 149985,
-        "records": 6417934
+        "downloads": 150527,
+        "records": 6708798
       },
       {
         "year": 2025,
@@ -66044,8 +66236,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 456,
-        "records": 10185
+        "downloads": 470,
+        "records": 10536
       },
       {
         "year": 2025,
@@ -66183,8 +66375,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1643,
-        "records": 5264429
+        "downloads": 1701,
+        "records": 5790524
       },
       {
         "year": 2025,
@@ -66354,8 +66546,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 961,
-        "records": 111111
+        "downloads": 989,
+        "records": 119208
       },
       {
         "year": 2025,
@@ -66512,8 +66704,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 526,
-        "records": 2890526
+        "downloads": 553,
+        "records": 3185446
       }
     ],
     "tags": "https://rs.obis.org/obis/vocabulary/DatasetType/CitizenScience",
@@ -66649,8 +66841,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 950,
-        "records": 99306
+        "downloads": 968,
+        "records": 106814
       },
       {
         "year": 2025,
@@ -66920,8 +67112,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 472,
-        "records": 25771
+        "downloads": 487,
+        "records": 26689
       },
       {
         "year": 2025,
@@ -67052,8 +67244,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 906,
-        "records": 197102
+        "downloads": 930,
+        "records": 213562
       },
       {
         "year": 2025,
@@ -67323,8 +67515,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 474,
-        "records": 12665
+        "downloads": 488,
+        "records": 13120
       },
       {
         "year": 2025,
@@ -67559,8 +67751,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 470,
-        "records": 2492
+        "downloads": 483,
+        "records": 2569
       },
       {
         "year": 2025,
@@ -67633,8 +67825,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 530,
-        "records": 456657
+        "downloads": 546,
+        "records": 501813
       },
       {
         "year": 2025,
@@ -67745,8 +67937,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 722,
-        "records": 91059847
+        "downloads": 744,
+        "records": 94528565
       },
       {
         "year": 2025,
@@ -67916,8 +68108,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 705,
-        "records": 265444
+        "downloads": 733,
+        "records": 286452
       },
       {
         "year": 2025,
@@ -68087,8 +68279,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 234,
-        "records": 996
+        "downloads": 249,
+        "records": 1064
       },
       {
         "year": 2025,
@@ -68228,8 +68420,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 412,
-        "records": 419107
+        "downloads": 428,
+        "records": 442533
       },
       {
         "year": 2025,
@@ -68402,8 +68594,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1802,
-        "records": 220703
+        "downloads": 1836,
+        "records": 233756
       },
       {
         "year": 2025,
@@ -68522,8 +68714,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 7779,
-        "records": 21420432
+        "downloads": 7839,
+        "records": 23020117
       },
       {
         "year": 2025,
@@ -68792,8 +68984,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 445,
-        "records": 1780
+        "downloads": 458,
+        "records": 1832
       },
       {
         "year": 2025,
@@ -68896,8 +69088,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1757,
-        "records": 622327
+        "downloads": 1783,
+        "records": 673879
       },
       {
         "year": 2025,
@@ -69317,8 +69509,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 2543,
-        "records": 324930
+        "downloads": 2563,
+        "records": 350815
       },
       {
         "year": 2025,
@@ -69568,8 +69760,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 455,
-        "records": 3224
+        "downloads": 469,
+        "records": 3328
       },
       {
         "year": 2025,
@@ -69664,8 +69856,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1960,
-        "records": 589938
+        "downloads": 1974,
+        "records": 621631
       },
       {
         "year": 2025,
@@ -69843,8 +70035,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 697,
-        "records": 26051
+        "downloads": 716,
+        "records": 27928
       },
       {
         "year": 2025,
@@ -70114,8 +70306,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 456,
-        "records": 12996
+        "downloads": 470,
+        "records": 13451
       },
       {
         "year": 2025,
@@ -70350,8 +70542,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 469,
-        "records": 4074
+        "downloads": 483,
+        "records": 4204
       },
       {
         "year": 2025,
@@ -70517,8 +70709,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1983,
-        "records": 443067
+        "downloads": 2027,
+        "records": 469684
       },
       {
         "year": 2025,
@@ -70660,8 +70852,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 562,
-        "records": 45918
+        "downloads": 585,
+        "records": 49167
       },
       {
         "year": 2025,
@@ -70817,8 +71009,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 37712,
-        "records": 6428411
+        "downloads": 37770,
+        "records": 6810818
       },
       {
         "year": 2025,
@@ -70935,8 +71127,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 3957,
-        "records": 1995733
+        "downloads": 4002,
+        "records": 2159408
       },
       {
         "year": 2025,
@@ -71110,9 +71302,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 1,
+        "records": 1
+      },
+      {
         "year": 2026,
-        "downloads": 12098,
-        "records": 580262
+        "downloads": 12304,
+        "records": 611763
       },
       {
         "year": 2025,
@@ -71289,8 +71486,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 262,
-        "records": 1175
+        "downloads": 277,
+        "records": 1241
       },
       {
         "year": 2025,
@@ -71560,8 +71757,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 470,
-        "records": 2783
+        "downloads": 483,
+        "records": 2859
       },
       {
         "year": 2025,
@@ -71704,8 +71901,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 2157,
-        "records": 1065316
+        "downloads": 2199,
+        "records": 1163165
       },
       {
         "year": 2025,
@@ -71940,8 +72137,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 456,
-        "records": 3505
+        "downloads": 470,
+        "records": 3622
       },
       {
         "year": 2025,
@@ -72176,8 +72373,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 456,
-        "records": 7912
+        "downloads": 470,
+        "records": 8250
       },
       {
         "year": 2025,
@@ -72281,8 +72478,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 25808,
-        "records": 2638287
+        "downloads": 25857,
+        "records": 2819984
       },
       {
         "year": 2025,
@@ -72455,9 +72652,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 2,
+        "records": 80
+      },
+      {
         "year": 2026,
-        "downloads": 3780,
-        "records": 1059628
+        "downloads": 3810,
+        "records": 1134348
       },
       {
         "year": 2025,
@@ -72726,8 +72928,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 467,
-        "records": 12553
+        "downloads": 482,
+        "records": 12998
       },
       {
         "year": 2025,
@@ -72828,9 +73030,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 53,
+        "records": 3069
+      },
+      {
         "year": 2026,
-        "downloads": 177453,
-        "records": 31249821
+        "downloads": 178058,
+        "records": 33149136
       },
       {
         "year": 2025,
@@ -72955,9 +73162,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 3,
+        "records": 6
+      },
+      {
         "year": 2026,
-        "downloads": 36369,
-        "records": 2632434
+        "downloads": 36537,
+        "records": 2810238
       },
       {
         "year": 2025,
@@ -73132,8 +73344,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 258,
-        "records": 742
+        "downloads": 273,
+        "records": 787
       },
       {
         "year": 2025,
@@ -73393,8 +73605,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 467,
-        "records": 4182
+        "downloads": 481,
+        "records": 4390
       },
       {
         "year": 2025,
@@ -73532,8 +73744,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 543,
-        "records": 50247
+        "downloads": 558,
+        "records": 53030
       },
       {
         "year": 2025,
@@ -73665,8 +73877,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1026,
-        "records": 362622
+        "downloads": 1046,
+        "records": 390010
       },
       {
         "year": 2025,
@@ -73777,8 +73989,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 663,
-        "records": 37737
+        "downloads": 679,
+        "records": 40196
       },
       {
         "year": 2025,
@@ -73918,9 +74130,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 1,
+        "records": 1
+      },
+      {
         "year": 2026,
-        "downloads": 27449,
-        "records": 3890693
+        "downloads": 27492,
+        "records": 4122877
       },
       {
         "year": 2025,
@@ -74165,8 +74382,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 458,
-        "records": 4505
+        "downloads": 472,
+        "records": 4661
       },
       {
         "year": 2025,
@@ -74266,8 +74483,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 948,
-        "records": 194333
+        "downloads": 969,
+        "records": 210666
       },
       {
         "year": 2025,
@@ -74531,8 +74748,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 478,
-        "records": 6613
+        "downloads": 492,
+        "records": 6834
       },
       {
         "year": 2025,
@@ -74615,8 +74832,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 3580,
-        "records": 48372
+        "downloads": 3603,
+        "records": 51988
       },
       {
         "year": 2025,
@@ -74787,8 +75004,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 361,
-        "records": 7621
+        "downloads": 378,
+        "records": 8216
       },
       {
         "year": 2025,
@@ -74969,8 +75186,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 962,
-        "records": 484753
+        "downloads": 1006,
+        "records": 526805
       },
       {
         "year": 2025,
@@ -75080,8 +75297,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1368,
-        "records": 21084
+        "downloads": 1383,
+        "records": 22492
       },
       {
         "year": 2025,
@@ -75195,9 +75412,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 7,
+        "records": 158
+      },
+      {
         "year": 2026,
-        "downloads": 17171,
-        "records": 515146
+        "downloads": 17342,
+        "records": 541096
       },
       {
         "year": 2025,
@@ -75403,8 +75625,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 12669,
-        "records": 849025
+        "downloads": 12718,
+        "records": 894182
       },
       {
         "year": 2025,
@@ -75683,8 +75905,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 434,
-        "records": 3501782
+        "downloads": 451,
+        "records": 3587317
       },
       {
         "year": 2025,
@@ -75819,8 +76041,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 305,
-        "records": 5269
+        "downloads": 324,
+        "records": 5669
       },
       {
         "year": 2025,
@@ -75922,8 +76144,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 293,
-        "records": 4787
+        "downloads": 308,
+        "records": 5173
       },
       {
         "year": 2025,
@@ -76063,8 +76285,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 206,
-        "records": 471
+        "downloads": 221,
+        "records": 512
       },
       {
         "year": 2025,
@@ -76304,8 +76526,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 491,
-        "records": 5509
+        "downloads": 505,
+        "records": 5690
       },
       {
         "year": 2025,
@@ -76414,8 +76636,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1333,
-        "records": 340422
+        "downloads": 1354,
+        "records": 360229
       },
       {
         "year": 2025,
@@ -76552,8 +76774,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 1543,
-        "records": 203824
+        "downloads": 1560,
+        "records": 216439
       },
       {
         "year": 2025,
@@ -76718,8 +76940,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 738,
-        "records": 402615
+        "downloads": 763,
+        "records": 435767
       },
       {
         "year": 2025,
@@ -76979,8 +77201,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 457,
-        "records": 24052
+        "downloads": 471,
+        "records": 24910
       },
       {
         "year": 2025,
@@ -77082,8 +77304,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 13141,
-        "records": 2643562
+        "downloads": 13266,
+        "records": 2783691
       },
       {
         "year": 2025,
@@ -77247,8 +77469,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 625,
-        "records": 1692091
+        "downloads": 664,
+        "records": 1910694
       },
       {
         "year": 2025,
@@ -77508,8 +77730,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 475,
-        "records": 2069
+        "downloads": 489,
+        "records": 2134
       },
       {
         "year": 2025,
@@ -77744,8 +77966,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 444,
-        "records": 888
+        "downloads": 457,
+        "records": 914
       },
       {
         "year": 2025,
@@ -77848,8 +78070,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 3860,
-        "records": 175902
+        "downloads": 3878,
+        "records": 188493
       },
       {
         "year": 2025,
@@ -77982,8 +78204,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 36313,
-        "records": 9541938
+        "downloads": 36368,
+        "records": 10162047
       },
       {
         "year": 2025,
@@ -78252,8 +78474,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 455,
-        "records": 11274
+        "downloads": 469,
+        "records": 11677
       },
       {
         "year": 2025,
@@ -78415,8 +78637,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 856,
-        "records": 842431
+        "downloads": 886,
+        "records": 875318
       },
       {
         "year": 2025,
@@ -78586,8 +78808,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 190,
-        "records": 190
+        "downloads": 204,
+        "records": 204
       },
       {
         "year": 2025,
@@ -78664,8 +78886,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 2548,
-        "records": 216834
+        "downloads": 2586,
+        "records": 232380
       },
       {
         "year": 2025,
@@ -78934,8 +79156,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 468,
-        "records": 21453
+        "downloads": 483,
+        "records": 22221
       },
       {
         "year": 2025,
@@ -79071,8 +79293,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 288,
-        "records": 1228
+        "downloads": 304,
+        "records": 1299
       },
       {
         "year": 2025,
@@ -79207,8 +79429,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 495,
-        "records": 18868
+        "downloads": 518,
+        "records": 20772
       },
       {
         "year": 2025,
@@ -79468,8 +79690,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 474,
-        "records": 14095
+        "downloads": 488,
+        "records": 14680
       },
       {
         "year": 2025,
@@ -79572,9 +79794,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 27,
+        "records": 63
+      },
+      {
         "year": 2026,
-        "downloads": 94026,
-        "records": 7107442
+        "downloads": 94361,
+        "records": 7538149
       },
       {
         "year": 2025,
@@ -79735,8 +79962,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 187,
-        "records": 187
+        "downloads": 200,
+        "records": 200
       },
       {
         "year": 2025,
@@ -79910,8 +80137,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 281,
-        "records": 74308
+        "downloads": 295,
+        "records": 79132
       },
       {
         "year": 2025,
@@ -80013,8 +80240,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 222,
-        "records": 227903
+        "downloads": 236,
+        "records": 250173
       },
       {
         "year": 2025,
@@ -80118,8 +80345,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 6360,
-        "records": 612670
+        "downloads": 6389,
+        "records": 657155
       },
       {
         "year": 2025,
@@ -80388,8 +80615,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 472,
-        "records": 10217
+        "downloads": 486,
+        "records": 10646
       },
       {
         "year": 2025,
@@ -80462,8 +80689,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 498,
-        "records": 4156352
+        "downloads": 513,
+        "records": 4557364
       },
       {
         "year": 2025,
@@ -80535,9 +80762,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 9,
+        "records": 524
+      },
+      {
         "year": 2026,
-        "downloads": 52575,
-        "records": 63250539
+        "downloads": 52899,
+        "records": 66449275
       },
       {
         "year": 2025,
@@ -80671,8 +80903,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 301,
-        "records": 5492
+        "downloads": 317,
+        "records": 5885
       },
       {
         "year": 2025,
@@ -80770,8 +81002,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 2081,
-        "records": 16902132
+        "downloads": 2110,
+        "records": 18600703
       },
       {
         "year": 2025,
@@ -80844,8 +81076,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 3144,
-        "records": 1068521
+        "downloads": 3165,
+        "records": 1164027
       },
       {
         "year": 2025,
@@ -80985,8 +81217,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 184,
-        "records": 185
+        "downloads": 198,
+        "records": 199
       },
       {
         "year": 2025,
@@ -81118,8 +81350,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 184,
-        "records": 185
+        "downloads": 198,
+        "records": 199
       },
       {
         "year": 2025,
@@ -81354,8 +81586,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 487,
-        "records": 19146
+        "downloads": 501,
+        "records": 19848
       },
       {
         "year": 2025,
@@ -81497,8 +81729,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 548,
-        "records": 23604
+        "downloads": 562,
+        "records": 25310
       },
       {
         "year": 2025,
@@ -81655,8 +81887,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 650,
-        "records": 24275
+        "downloads": 668,
+        "records": 26007
       },
       {
         "year": 2025,
@@ -81764,8 +81996,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 355,
-        "records": 1538318
+        "downloads": 371,
+        "records": 1695923
       },
       {
         "year": 2025,
@@ -81900,8 +82132,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 341,
-        "records": 40807
+        "downloads": 359,
+        "records": 42869
       },
       {
         "year": 2025,
@@ -82097,8 +82329,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 593,
-        "records": 24355
+        "downloads": 607,
+        "records": 26100
       },
       {
         "year": 2025,
@@ -82248,8 +82480,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 2424,
-        "records": 8821553
+        "downloads": 2480,
+        "records": 9614349
       }
     ],
     "tags": "https://rs.obis.org/obis/vocabulary/DatasetType/CitizenScience",
@@ -82361,9 +82593,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 14,
+        "records": 7073
+      },
+      {
         "year": 2026,
-        "downloads": 62096,
-        "records": 29975341
+        "downloads": 62337,
+        "records": 31678463
       },
       {
         "year": 2025,
@@ -82471,8 +82708,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 258,
-        "records": 220923
+        "downloads": 272,
+        "records": 243336
       },
       {
         "year": 2025,
@@ -82562,8 +82799,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 31383,
-        "records": 8347655
+        "downloads": 31525,
+        "records": 8706418
       },
       {
         "year": 2025,
@@ -82803,8 +83040,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 479,
-        "records": 5399
+        "downloads": 494,
+        "records": 5595
       },
       {
         "year": 2025,
@@ -82944,8 +83181,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 341,
-        "records": 38071
+        "downloads": 358,
+        "records": 40917
       },
       {
         "year": 2025,
@@ -83123,8 +83360,8 @@
     "downloads": [
       {
         "year": 2026,
-        "downloads": 815,
-        "records": 115092
+        "downloads": 835,
+        "records": 123276
       },
       {
         "year": 2025,
@@ -83262,9 +83499,14 @@
     ],
     "downloads": [
       {
+        "year": 2027,
+        "downloads": 35,
+        "records": 818
+      },
+      {
         "year": 2026,
-        "downloads": 133379,
-        "records": 10160185
+        "downloads": 133802,
+        "records": 10734642
       },
       {
         "year": 2025,

@@ -1834,7 +1834,7 @@ OG-114. **OBIS records with a country far from the Arctic at a position in the s
 OG-115. **ICES contaminants and biological effects: the lancelet *Branchiostoma bermudae* in the Kara Sea (to check)** (found 2027-01-02).
 - Records: 2 in OBIS (1eaf67ae-8d32-4ed6-9c30-e7785de1135c at 76.25 N 94.80 E, 1995-08-07; 2b1bfdbb-e8d0-485f-9f0a-7a3b1d9ecdc0 at 70.00 N 67.28 E, 1995-08-02; occurrenceID 3926284 and 3926300) and the same 2 in GBIF.
 - Evidence: the species lives in the West North Atlantic (WoRMS, AphiaID 266205, distribution; looked up 2027-01-02). Name or position is probably wrong, perhaps a species code read wrongly; the original data were not seen.
-- BENTH-MARC: not in the data, because lancelets were left out of the harvest of 2026-12-18. They come in with the next harvest (the dataset is kept): then decide in `Corrections/record_removals_manual.xlsx`.
+- BENTH-MARC: not in the data until the harvest of 2026-12-18, because lancelets were left out. In the harvest of 2027-01-02; all four removed (user 2027-01-02, `Corrections/record_removals_manual.xlsx`).
 - Status: to check; not reported.
 
 OG-116. **GBIF: names without a phylum or without any taxon, mostly Vannmiljø** (found 2027-01-02).
@@ -1852,6 +1852,12 @@ OG-117. **OBIS: records dropped because the name was not matched with WoRMS** (f
 - Evidence: OBIS API, `dropped=true`, 2027-01-02. Most in ZINRAS_Arctic_Benthos, the amphipods of the Greenland shelf, NMNH and NTNU.
 - BENTH-MARC: not in the data (robis leaves dropped records out). Some may be in another copy with another occurrenceID: not checked.
 - Status: open; not reported.
+
+OG-118. **Vannmiljø - artsforekomster (GBIF 46293000-ddd1-4c32-a1e7-b5e793223ecd): the lancelet *Branchiostoma belcheri* off northern Norway (to check)** (found 2027-01-02).
+- Records: 1 (gbifID 5835067008; 69.149 N 16.091 E, 2023-04-13, marine soft-bottom fauna from a grab).
+- Evidence: the species lives in the Indo-West Pacific (WoRMS, AphiaID 214516, distribution; looked up 2027-01-02). The dataset has *B. lanceolatum*, the European species (AphiaID 104906), elsewhere; probably the wrong name was chosen from a list. The data sheet was not seen.
+- BENTH-MARC: new with the harvest of 2027-01-02; removed (user 2027-01-02, as OG-115; `Corrections/record_removals_manual.xlsx`).
+- Status: to check; not reported.
 
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 
