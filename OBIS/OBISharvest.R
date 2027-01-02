@@ -85,7 +85,7 @@ download_occurrences <- function(side, wkt) {
 }
 
 # Define the AphiaIDs for the phyla you want to download
-aphia_ids <- c(882, 51, 1065, 1806, 1267, 558, 146142, 1821, 1803, 799, 152391, 1276, 793, 1818, 101060, 101063, 101061, 1789, 1271, 2078) # Sipuncula is not recognized as phylum according to WoRMS; 2078 = Gastrotricha (added 2026-12-12, user) # nolint
+aphia_ids <- c(882, 51, 1065, 1806, 1267, 558, 146142, 1821, 1803, 799, 152391, 1276, 793, 1818, 101060, 101063, 101061, 1789, 1271, 2078, 592916) # Sipuncula is not recognized as phylum according to WoRMS; 2078 = Gastrotricha (added 2026-12-12, user); 592916 = Xenacoelomorpha (added 2027-01-02, user) # nolint
 
 # Define a WKT string for the geographic area (example: a bounding box)
 # Study area west and east of the 0 degree meridian: west.wkt and east.wkt in the repository root (both harvests read them)

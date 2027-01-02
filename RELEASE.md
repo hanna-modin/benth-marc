@@ -34,7 +34,7 @@ Weak points that do not block, but that a reviewer or user may ask about:
 What a user of the data should be told (usage notes, Technical validation):
 
 - 60 % of the records come from two Norwegian monitoring databases: Vannmiljø (822,554) and MOD of DNV (732,533). Record density is not effort across the Arctic.
-- All counts of Vannmiljø are 1 and probably mean "present"; it has no depths. 43.0 % of all records have no depth.
+- All counts of Vannmiljø are 1 at the source and mean "present": emptied from the run on the new harvest on (user 2027-01-02; records with a count 78 % -> 47 %, flagged 36 % -> 4 %). It has no depths. 43.0 % of all records have no depth.
 - 37.6 % of the records can be standardized per area (11.0 % before the DNV grab area was filled). That area is derived: 0.5 m2 per station / five grabs.
 
 ## Questions for the user
@@ -56,10 +56,13 @@ Numbers stay the same. Answered and in the data: 2-21 and 24 (archive, "Answers 
    - Row 43: a figure of the gear types? (optional)
    - `draft_methods_full.md`: the wording on parasites ("WoRMS or another published source"), and what goes to the supplement (details of the second and third deduplication stage, absences, dates).
    - `draft_reply_taxon_filter_rates.md`: *Laminariocolax aecidioides*, a brown alga, stays removed? (yes: metazoans only)
+25. **Shelf categories**: answered 2027-01-02 (user): renamed from Deep, Medium and Shallow shelf to High-relief, Medium-relief and Low-relief shelf, the classes of `Shelf_Classification` (height differences > 50 m, 10-50 m, < 10 m; metadata of the layer, Harris et al. 2014, doi 10.1016/j.margeo.2014.01.011). They are not depth:
+   median GEBCO depth of the records 111, 295 and 49 m. Changed in step 23, `glossary.xlsx`, the methods draft, `data_paper_manuscript.ipynb` and `manuscript_figures.ipynb`. `Final/` and the figures get the new names with the run on the new harvest; version 1 keeps the old ones (mention it in the release notes).
+
 ## To build or fix (Claude, after the answers)
 
 - Five accepted names with two AphiaIDs: Chromadorina, Limatula subauriculata, Odontophora, Pseudotanais forcipatus, Sosane wireni. Homonyms or one taxon twice in WoRMS: look up each.
-- One new search for duplicate datasets after the next harvest (step 20 does not search for pairs itself). No new harvest before the release of version 2 (user 2026-12-31).
+- One new search for duplicate datasets after the next harvest (step 20 does not search for pairs itself). The harvest of 2027-01-02 (user) goes into version 2.
 
 ## Manuscript
 

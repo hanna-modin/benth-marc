@@ -1,6 +1,6 @@
 """flagCategories: what a record's flags are about, from its flaggedComment (since 2026-12-23, user decision).
 
-About a third of the records are flagged, most for soft doubts (821,198 records: "individualCount 1 may mean presence"), so
+Records are flagged for very different reasons, from a corrected position to an uncertain gear category, so
 `flagged` alone says little. flagCategories lists the subjects of the record's comments, in the order of CATEGORIES, joined with
 "; ", so that users can filter, e.g. drop records with a position flag but keep those with an abundance flag.
 

@@ -15,7 +15,7 @@ data must NOT be added to a-b-b.
 
 - WHAT IS NEXT, the open questions for the user, the manuscript to-do and the release steps: `RELEASE.md` (a-b-b; read it before release work, keep it current; not loaded here).
 - `Final/` = run of 2027-01-02, 14:41 (steps 12-24; steps 4-11: 13:55) on the harvests of 2026-12-18 (`HARVEST.md`): 2,610,873 records, 635 datasets, 77 columns. Every answer of the user until 2027-01-02 is in it. `Final/CC_BY/` = CC BY version of the
-  same run (2,539,243 records, 569 datasets). Results: archive, last section. No new harvest before the release (user 2026-12-31).
+  same run (2,539,243 records, 569 datasets). Results: archive, last section. New harvest started 2027-01-02 (user; `HARVEST.md`, last section): `Final/` is still the run before it.
 - Next: the user compares `Manuscript/draft_methods_full.md` with the manuscript.
 - Notes from before 2026-12-27: steps 19-23 are now 20-24. The wider fossil filter works from the next harvest.
 
@@ -39,6 +39,7 @@ Dates, reasons and evidence: `workflow.xlsx`, sheet Assumptions; archive, "Moved
 - `filledFromDocumentation`: "<document>: <columns>" for values or units from a dataset description or publication; not flagged. Flags keep doubts, assumptions, corrections.
 - Units: source biomass units kept; OBIS/GBIF copies win over CRITTERBASE for the unit; CRITTERBASE Gear-sheet area never used; its quantities are written by step 6 (sheet `critterbase`).
   OBIS MoF rows without `level`: occurrence level with an occurrenceID, else event. areaSampled without unit kept, flagged (OG-69). DNV grabs: gear and 0.1 m2 from the dataset's description (OG-96).
+- Vannmiljø: every count is 1 at the source = present: emptied after the last stage of step 20, not flagged (`PRESENCE_COUNTS`; user 2027-01-02, OG-30).
 - Counts from densities: `COUNT_FROM_DENSITY` (step 16), eight datasets: density x `areaSampled`, every product whole, else the step stops. Catches per standard tow (DFO Quebec, OBIS ce3c5c7d, 57f47b43):
   `density` and `biomass` per m2; count, area and trawl distance empty (`STANDARD_TOW`).
 - Deduplication: largest copy kept, filled from the others; a non-commercial (NC) copy only when none has a freer licence, freer records never filled from NC ones (CC0, CC BY, OGL equal); pairs matching < 90 %
@@ -97,6 +98,7 @@ Dates, reasons and evidence: `workflow.xlsx`, sheet Assumptions; archive, "Moved
 - Before a-b-h Recovery runs on v2: unpack `occurrence.txt` from the two zips in `GBIF/` into `GBIF/west_data/` and `GBIF/east_data/`
   (which zip: `GBIF/harvest_*.txt`). Keep the zips, `OBIS/occurrences_*`, `OBIS/mof_east` and `mof_west`: it reads them.
 - Suggested, not decided: a-b-h keeps its clean-up steps for AU/GINR and reads a-b-b's manual files (gear too).
+- `geomorphologicalCategory` (2027-01-02, user): Deep / Medium / Shallow shelf are now High-relief / Medium-relief / Low-relief shelf (relief, not depth); change the names in `Image_transects/` and `iNEXT/gamma_lme.r`, and check what the results say about "deep" and "shallow" shelf.
 - v2 final file has `flagCategories` (2026-12-23); flags that a-b-h adds later get none unless a-b-h runs `Final/flag_categories.py` again.
 
 ## Pitfalls

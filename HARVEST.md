@@ -21,7 +21,7 @@ How to harvest, what was decided, and what to do at the next harvest. Logs, evid
   `GBIF/`, `OBIS/` and `Final/harvest_2026-12-12/`.
 - Not left out at the harvest: chordates without a class (2026-12-17: GBIF 14,716, OBIS 8,043, e.g. Actinopterygii; Tunicata holds sea squirts
   too, so it must not be left out); step 13 removes them.
-- 21 phyla: those of the May 2026 harvest plus Gastrotricha (WoRMS 2078).
+- 22 phyla: those of the May 2026 harvest plus Gastrotricha (WoRMS 2078) and, since 2027-01-02, Xenacoelomorpha (WoRMS 592916). GBIF also records without a phylum, in kept datasets.
 - May 2026 harvest (2026-05-05, for comparison): GBIF 2,746,900 and OBIS 1,533,558 records; processed files in
   `GBIF/harvest_2026-05/` and `OBIS/harvest_2026-05/`; raw files in the user's local backup. Its two GBIF DOIs are
   10.15468/dd.a8vs9g and dd.qvy3m6 (both resolve); the README has them with a citation number stuck to the end (404).
@@ -29,7 +29,7 @@ How to harvest, what was decided, and what to do at the next harvest. Logs, evid
 ## Decisions and how the scripts work
 
 - GBIF taxonomy: COL XR (Catalogue of Life eXtended Release; user 2026-12-12), because the legacy Backbone is frozen since 2023.
-  Keys are translated in `GBIF/gbif_taxon_keys_manual.xlsx` (built by `GBIF/gbif_taxon_keys.py`; 21 phyla).
+  Keys are translated in `GBIF/gbif_taxon_keys_manual.xlsx` (built by `GBIF/gbif_taxon_keys.py`; 22 phyla).
 - Taxa left out at both harvests (since 2026-12-16): the rules with `harvest` = x in `Filters/taxon_removals_manual.xlsx`, sheet
   `remove`: the ONLY list to edit. Every rule there is applied by the filter (step 13); mark only large groups, because a marked
   taxon comes back only with a new harvest. 28 marked now. OBIS matches the names (`Filters/harvest_exclusions.R`); for GBIF
@@ -80,7 +80,14 @@ They are independent and can run at the same time. Then `python run_pipeline.py 
 ## Open, for the next harvest
 
 - Lancelets (Leptocardii) are no longer left out (user 2027-01-02) and come in: about 50 GBIF records, mostly Vannmiljø. Decide then on two doubtful *Branchiostoma bermudae* in the Kara Sea (OG-115) and check that plankton samples with their larvae are removed.
-- New harvest needed? No: version 2 is released on the harvests of 2026-12-18 (user 2026-12-31). Checked 2026-12-27 with live counts. Growth since 2026-12-18: GBIF +10,731 (+7,783 in kept datasets), OBIS
+- **New harvest: started 2027-01-02** (user; replaces the decision of 2026-12-31). Logs: `logs/harvest_2027-01-02/`. The files of the harvest of 2026-12-18 are in `GBIF/harvest_2026-12-18/` and `OBIS/harvest_2026-12-18/` (not in git). New in it, after a review of the harvests (live at GBIF and OBIS):
+  - Xenacoelomorpha (WoRMS 592916, Backbone 7190138, COL XR 7NF2K) added to the phyla (user): acoels, *Xenoturbella*. Placozoa, Cycliophora, Platyctenida, Gnathostomulida: looked for, nothing relevant.
+  - GBIF records without a phylum (OG-116) are requested in the datasets decided `keep` (elsewhere mostly bacteria); a new dataset gets them at the harvest after its decision. Step 8 finds their taxon from the publisher's id or name (`unplaced` in `GBIF/gbif_aphiaid.py`; `SAMPLE_WORDS`: samples of plants, algae and freshwater left out).
+  - GBIF table ExtendedMeasurementOrFact is requested too and read by Recovery. rgbif 3.8.5.1 cannot convert such nested conditions, so the script builds them itself (`colxr_request`).
+  - OBIS drops records whose name it cannot match: up to 7,698 not in our GBIF data (OG-117); left out of version 2 (user 2027-01-02).
+  - In order: record counts of both downloads, duplicates, OBIS measurements (115 of 115 sampled records complete), groups left out (only 12 names that our data hold, 330 records north of 50 N, mostly Acari), names under plants or other phyla (a handful), search area (strips along straight LME edges, 0.06 % of the area, 1,869 OBIS records, mostly copepods and birds;
+    step 21 draws the edges the same way, so they would not be assigned).
+- State before this decision: checked 2026-12-27 with live counts. Growth since 2026-12-18: GBIF +10,731 (+7,783 in kept datasets), OBIS
   +2,113 before filters. Own changes since then: only the fossil filter. Details: `HARVEST_ARCHIVE.md`, end.
 - OBIS MoF rows fell from 4.57 M (May) to 1.44 M: unexplained; needs the user's backup of the May `mof_OBIS.parquet`.
 - `worms_refresh_apply.py` updates the nomenclature file only; changed functional groups of known taxa are still typed by hand.

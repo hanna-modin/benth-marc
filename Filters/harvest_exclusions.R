@@ -73,7 +73,7 @@ harvest_filter <- function(data, excluded, present = TRUE) {
   out <- mark(out, excluded, "taxon left out")
   out <- mark(out, is_fossil(data$basisOfRecord, data$preparations), "fossil")
   out <- mark(out, !precise_enough(data$coordinatePrecision), "coordinatePrecision")
-  # 301, 3036, 999 and 9999 m: placeholder values, not real uncertainties (the same list as before; its source was not noted)
+  # 301, 3036, 999 and 9999 m: placeholder values, not real uncertainties (GBIF's list of default values, https://data-blog.gbif.org/post/gbif-filtering-guide/)
   mark(out, uncertainty %in% c(301, 3036, 999, 9999) | (!is.na(uncertainty) & uncertainty >= MAX_UNCERTAINTY_M), "coordinateUncertainty")
 }
 

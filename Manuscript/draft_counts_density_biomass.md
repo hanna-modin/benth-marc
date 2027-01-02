@@ -45,30 +45,30 @@ was taken from there and not from the record (30.7% of the records, mostly gear 
 
 In museum records (basisOfRecord = PreservedSpecimen), individualCount is the number of specimens in the museum's lot, as published by the
 museum. A lot may hold the whole catch of a taxon or only the specimens that were kept, and the data rarely tell which. These records (300,101, or
-14.7% of all records with a count) document the presence of a taxon; their counts should not be used as abundance or to calculate densities. Museum
+24.5% of all records with a count) document the presence of a taxon; their counts should not be used as abundance or to calculate densities. Museum
 records that also have a sampled area are flagged, unless a density from
 another source confirms that the count is that of the whole sample. During
 deduplication, the count of a museum record was never copied into a survey record.
 
-(Numbers: run of 2027-01-02, 14:41: 2,610,873 records, 2,045,787 with a count. 26 museum records of the file of 2026-12-31 could be checked against a density: 22 counts equal density x area, 4 are lower.)
+(Numbers: run of 2027-01-02, 14:41: 2,610,873 records, 1,223,233 with a count without the 822,554 of Vannmiljø, which the next run empties. 26 museum records of the file of 2026-12-31 could be checked against a density: 22 counts equal density x area, 4 are lower.)
 
 ## Reminder: flaggedComment in the usage notes (user, 2026-12-16)
 
-Tell all users to look at flaggedComment. Draft sentence: "Records marked as flagged should not be removed without reading flaggedComment, which gives the reason for each flag. The reasons range from an uncertain gear category to counts that may only denote presence, and many flagged records are suitable for most analyses."
+Tell all users to look at flaggedComment. Draft sentence: "Records marked as flagged should not be removed without reading flaggedComment, which gives the reason for each flag. The reasons range from an uncertain gear category to counts that may be densities, and many flagged records are suitable for most analyses."
 
 ## Note: many counts without a sampled area (2026-12-16) - to mention in the manuscript
 
 Numbers from the run of 2027-01-02, 14:41 (2,610,873 records); update after a new run. Before the DNV grab area was filled (final file of 2026-12-28), 74.4 % had no area and 11.0 % could be standardized.
 
-- 1,270,214 records (48.7 % of all, 62.1 % of the records with a count) have an individualCount but neither areaSampled nor a
+- Without the counts of Vannmiljø - artsforekomster (GBIF, doi 10.15468/u35j52; 822,554 records, all 1, emptied from the next run on: user 2027-01-02, SOURCE_ERRORS OG-30):
+  447,660 records (17.1 % of all, 36.6 % of the records with a count) have an individualCount but neither areaSampled nor a
   density. They cannot be standardized per area.
 - The manuscript counts a record as "count or density" only with a density with a known reference area, or a count with a
   known sampled area (user, 2026-12-16): 982,394 records (37.6 %). The others are shown as "Presence" in the occurrence
   metrics figure although they have a count: say so in the text or the caption.
-- 1,039,967 of them (81.9 %) have a count of exactly 1. Of these, 822,554 are all records of Vannmiljø - artsforekomster
-  (GBIF, doi 10.15468/u35j52), where 1 probably means "present" (not confirmed, SOURCE_ERRORS OG-30).
+- 217,413 of them (48.6 %) have a count of exactly 1.
 
-Draft sentence (Usage notes): "A further 48.7% of the records have an individual count but no information about the sampled
+Draft sentence (Usage notes): "A further 17.1% of the records have an individual count but no information about the sampled
 area. These counts are retained in the database, but cannot be standardized per area and are therefore shown as presence
 in Figure 4. Users should also note that a count of one may denote presence rather than a single counted individual in
 some source datasets."

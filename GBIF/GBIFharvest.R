@@ -68,7 +68,8 @@ taxon_keys <- c(
   5967457,  # Loricifera
   19,       # Phoronida
   8173593,  # Entoprocta
-  22        # Gastrotricha
+  22,       # Gastrotricha
+  7190138   # Xenacoelomorpha (added 2027-01-02, user; WoRMS AphiaID 592916)
 )
 
 # occurrenceStatus values. GBIF changed the interpreted values in 2026: downloads checked on 2026-12-12 (made with and
@@ -202,37 +203,74 @@ TAXON_PREDICATE_KEYS <- c("TAXON_KEY", "ACCEPTED_TAXON_KEY", "KINGDOM_KEY", "PHY
                           "FAMILY_KEY", "GENUS_KEY", "SUBGENUS_KEY", "SPECIES_KEY")
 add_predicate_checklist <- function(p) {
   if (!is.list(p)) return(p)
+  # rgbif 3.8.5.1 turns groups (pred_or, pred_and, pred_not) inside groups inside groups not into the form of the request
+  group <- attr(p, "type")
+  class(p) <- NULL
+  if (!is.null(group)) {
+    attr(p, "type") <- NULL
+    p <- if (group == "not") list(type = group, predicate = p[[1]]) else list(type = group, predicates = p)
+  }
+  # isNull has `parameter` instead of `key`; without the checklistKey it asks for records without a phylum in the legacy
+  # Backbone (tested 2027-01-02 on Vannmiljo, Animalia north of 62 N: 31,155 records, 20,325 with the checklistKey)
+  if (!is.null(p$parameter) && as.character(p$parameter) %in% TAXON_PREDICATE_KEYS) p$checklistKey <- jsonlite::unbox(GBIF_CHECKLIST)
   if (!is.null(p$key) && toupper(gsub("([a-z])([A-Z])", "\\1_\\2", p$key)) %in% TAXON_PREDICATE_KEYS)
     p$checklistKey <- jsonlite::unbox(GBIF_CHECKLIST)
   for (i in seq_along(p)) if (is.list(p[[i]])) p[[i]] <- add_predicate_checklist(p[[i]])
   p
 }
-colxr_download <- function(...) {
-  prep <- occ_download_prep(..., checklistKey = GBIF_CHECKLIST, user = Sys.getenv("GBIF_USER"),
+# predicates: a list of rgbif predicates that must all be true. rgbif 3.8.5.1 stops on groups inside groups inside groups
+# (asJSON error, 2027-01-02), so it only makes the frame of the request and the predicates are converted here.
+colxr_request <- function(predicates, format, verbatim_extensions) {
+  prep <- occ_download_prep(pred("hasCoordinate", TRUE), format = format, verbatim_extensions = verbatim_extensions,
+                            checklistKey = GBIF_CHECKLIST, user = Sys.getenv("GBIF_USER"),
                             pwd = Sys.getenv("GBIF_PWD"), email = Sys.getenv("GBIF_EMAIL"))
   body <- prep$request
-  body$predicate <- add_predicate_checklist(body$predicate)
+  body$predicate <- list(type = jsonlite::unbox("and"), predicates = lapply(unname(predicates), add_predicate_checklist))
   json <- jsonlite::toJSON(body, auto_unbox = FALSE)
   n_tax <- lengths(regmatches(json, gregexpr('"checklistKey"', json))) - 1
   if (n_tax < 1) stop("No taxonomic predicate got a checklistKey")
-  res <- crul::HttpClient$new(prep$url, auth = crul::auth(Sys.getenv("GBIF_USER"), Sys.getenv("GBIF_PWD")),
-                              headers = list(`Content-Type` = "application/json"))$post(body = json)
+  list(url = prep$url, json = json, n_tax = n_tax)
+}
+colxr_download <- function(...) {
+  request <- colxr_request(...)
+  res <- crul::HttpClient$new(request$url, auth = crul::auth(Sys.getenv("GBIF_USER"), Sys.getenv("GBIF_PWD")),
+                              headers = list(`Content-Type` = "application/json"))$post(body = request$json)
   if (res$status_code >= 300) stop("GBIF download request failed: ", res$status_code, " ", res$parse("UTF-8"))
   key <- res$parse("UTF-8")
-  cat("Requested download", key, "(", n_tax, "taxonomic predicates with checklistKey)\n")
+  cat("Requested download", key, "(", request$n_tax, "taxonomic predicates with checklistKey)\n")
   key
 }
 
+# Records WITHOUT a phylum (added 2027-01-02): GBIF gives a name that it cannot place no phylum ("Animalia" only), or no taxon at
+# all (issue TAXON_MATCH_NONE), so a request by phylum never reaches them. In Vannmiljo, which publishes names without author or
+# higher group, these are about 65,000 records in the study area, among them Oligochaeta, Chone, Owenia, Hermania, Pholoe and
+# Terebellidae from grabs (SOURCE_ERRORS OG-116). Most such records elsewhere are bacteria, so they are requested only in the
+# datasets decided `keep` in Datasets/datasets_GBIF_OBIS_manual.xlsx; a new dataset gets them at the harvest after its decision.
+# GBIF/gbif_aphiaid.py (step 8) finds their taxon from the publisher's name and drops the names that are not ours.
+kept_datasets <- local({
+  decided <- readxl::read_excel(file.path(root, "Datasets", "datasets_GBIF_OBIS_manual.xlsx"), col_types = "text")
+  keys <- decided$datasetKey[tolower(trimws(decided$decision)) %in% "keep" & grepl("GBIF", decided$source)]
+  sort(unique(trimws(keys[!is.na(keys)])))
+})
+if (length(kept_datasets) == 0) stop("No dataset with decision keep in Datasets/datasets_GBIF_OBIS_manual.xlsx")
+
+taxon_predicate <- function() pred_or(
+  pred_and(
+    pred_in("taxonKey", colxr_taxon_keys), # COL XR keys of the phyla
+    if (length(except_keys) > 0) pred_or(pred_not(pred_in("taxonKey", exclude_keys)), pred_in("taxonKey", except_keys)) else
+      pred_not(pred_in("taxonKey", exclude_keys)) # non-benthic taxa left out by GBIF (see PREPARE FILTERS)
+  ),
+  pred_and(pred_in("datasetKey", kept_datasets), pred_isnull("phylumKey")) # names that GBIF cannot place
+)
 download_predicates <- function(wkt) list(
   pred_within(wkt),
-  pred_in("taxonKey", colxr_taxon_keys), # COL XR keys of the phyla
   pred("hasCoordinate", TRUE), # Filter for records with coordinates
   pred("occurrenceStatus", "PRESENT"), # absences left out by GBIF (API: PRESENT = DETECTED); ~2/3 of the records
-  if (length(except_keys) > 0) pred_or(pred_not(pred_in("taxonKey", exclude_keys)), pred_in("taxonKey", except_keys)) else
-    pred_not(pred_in("taxonKey", exclude_keys)) # non-benthic taxa left out by GBIF (see PREPARE FILTERS)
+  taxon_predicate()
 )
-request_harvest <- function(wkt) do.call(colxr_download, c(download_predicates(wkt), list(
-  format = "DWCA", verbatim_extensions = "http://rs.tdwg.org/dwc/terms/MeasurementOrFact")))
+# Measurements as published, in both tables that publishers use (the second one, of OBIS, since 2027-01-02)
+MEASUREMENT_TABLES <- c("http://rs.tdwg.org/dwc/terms/MeasurementOrFact", "http://rs.iobis.org/obis/terms/ExtendedMeasurementOrFact")
+request_harvest <- function(wkt) colxr_download(download_predicates(wkt), format = "DWCA", verbatim_extensions = MEASUREMENT_TABLES)
 
 gbif_west <- request_harvest(west_wkt)
 gbif_east <- request_harvest(east_wkt)
@@ -339,6 +377,9 @@ merged_gbif <- rbind(
 )
 
 cat("Total rows after merging:", nrow(merged_gbif), "\n")
+unplaced <- is.na(merged_gbif$phylumKey) | trimws(as.character(merged_gbif$phylumKey)) == ""
+cat("Records without a phylum at GBIF:", sum(unplaced), "in", length(unique(merged_gbif$datasetKey[unplaced])), "datasets\n")
+if (!any(unplaced)) stop("No record without a phylum: the request for names that GBIF cannot place did not work (see taxon_predicate)")
 check_harvest_size(nrow(merged_gbif), PREVIOUS_FILTERED_RECORDS, "the downloads (checklist, predicates, occurrenceStatus)")
 
 # Save as parquet file

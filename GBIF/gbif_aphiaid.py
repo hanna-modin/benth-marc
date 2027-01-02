@@ -16,6 +16,8 @@ Routes, per record, in this order:
    (Thyasira gouldi -> T. tokunagai). Exact name first, then a close spelling (species names only). Names that WoRMS does not
    settle go to GBIF/publisher_names_manual.xlsx and this step stops until they are decided
    (GBIF/publisher_name_decisions.py). Only for datasets that are kept: step 9 removes the others.
+   Records without a phylum (since 2027-01-02): GBIF could not place the name, so only routes 1 and 2 are used, with WoRMS records in the
+   phyla of the database; what stays without a taxon is left out (GBIF/logs/unplaced_names_left_out.csv).
 3. Name: GBIF's accepted name (acceptedScientificName) without author (GBIF name parser; for varieties and forms also
    the spelling with the marker, as WoRMS writes them), matched exactly in WoRMS (AphiaRecordsByNames, like=false,
    marine_only=false). Homonym-safe choice (as in gbifID_to_aphiaID.R since 2026-12-12): 1) accepted record in the
@@ -513,6 +515,62 @@ def norm_phylum(value) -> str:
     return SAME_PHYLUM.get(value, value)
 
 
+# Records that GBIF could not place (no phylum: "Animalia" only, or no taxon at all; harvested since 2027-01-02, SOURCE_ERRORS OG-116).
+# Vannmiljo publishes names without author or higher group, and GBIF gives many of them no taxon ("Chone", "Oligochaeta").
+# Their taxon comes only from the publisher's id or name: a WoRMS record in one of the phyla of the database (sheet keep_phyla of
+# Filters/taxon_removals_manual.xlsx). Records whose name is not one of these (phytoplankton, bacteria, "unicell 3-5 um") are left out
+# and listed in GBIF/logs/unplaced_names_left_out.csv.
+PHYLA_FILE = ROOT / "Filters" / "taxon_removals_manual.xlsx"
+DELETED_NAME = re.compile(r"\s*-\s*slettet\s+\d\d\.\d\d\.\d{4}\s+\d\d:\d\d:\d\d", re.I)   # Norwegian "deleted" + the time, inside the name
+# What a sample is, in the publisher's own words (organismQuantityType), for records without a phylum: datasetKey -> words that leave the
+# record out, and words that say that the sample holds bottom animals (then a name shared with a plant or an alga means the animal).
+# Vannmiljo (2027-01-02): every one of its 65,477 records without a phylum has such a type. Source: the publisher's column; confidence high.
+SAMPLE_WORDS = {
+    "46293000-ddd1-4c32-a1e7-b5e793223ecd": {
+        "left out": {
+            "planteplankton": "phytoplankton sample", "begroing": "sample of algae growing on stones (periphyton)",
+            "påvekstalger": "sample of algae growing on stones (periphyton)", "makrofytter": "sample of freshwater plants",
+            "kransalger": "sample of stoneworts (Charophyceae)",
+            "limnisk": "freshwater sample (limnisk/lotisk)",       # only marine records (user)
+        },
+        "animals": ["bunnsfauna", "bunnfauna"],                    # bottom fauna
+    },
+}
+HOMONYM_FLAG = ("GBIF has no taxon for the publisher's name and WoRMS has several taxa of this name, the accepted one in a phylum "
+                "of this database is used")
+
+
+def our_phyla() -> set[str]:
+    table = pd.read_excel(PHYLA_FILE, sheet_name="keep_phyla", dtype="string")
+    return {norm_phylum(p.strip()) for p in table["phylum"].dropna()}
+
+
+def unplaced_name(text):
+    """The publisher's name of a record without a phylum, written as a name: "Phakellia.ventilabrum" -> "Phakellia ventilabrum",
+    "Amphitrite - slettet 04.05.2020 15:07:58 cirrata - slettet ..." -> "Amphitrite cirrata"; always with a capital."""
+    if not isinstance(text, str) or not text.strip():
+        return text
+    name = " ".join(DELETED_NAME.sub(" ", text).split())
+    name = re.sub(r"^([^\W\d_]{3,})\.([a-z]{3,})$", r"\1 \2", name)
+    return name[:1].upper() + name[1:]
+
+
+def sample_kind(dataset_key, quantity_type) -> tuple[str, bool]:
+    """-> (why a record without a phylum is left out, or ""; True when the sample holds bottom animals), from SAMPLE_WORDS."""
+    words = SAMPLE_WORDS.get(dataset_key)
+    if not words or not isinstance(quantity_type, str):
+        return "", False
+    text = quantity_type.lower()
+    why = next((reason for word, reason in words["left out"].items() if word in text), "")
+    return why, not why and any(word in text for word in words["animals"])
+
+
+def phylum_fits(worms_phylum, phylum, ours: set[str]) -> bool:
+    """A WoRMS record is in the record's phylum; for a record without one: in one of the phyla of the database."""
+    found, wanted = norm_phylum(worms_phylum), norm_phylum(phylum)
+    return found == wanted if wanted else found in ours
+
+
 def publisher_records(names: list[str], cache_path: Path) -> dict[str, dict]:
     """canonical name -> {"exact": [records], "taxamatch": [records]}; cached after every call. Failed calls are not cached and
     listed in WORMS_ERRORS; names without a WoRMS record are asked again after MISS_RETRY_DAYS."""
@@ -620,10 +678,14 @@ def same_spelling(a: str, b: str) -> bool:
     return key(a) == key(b)
 
 
-def choose_publisher(records: dict, canonical: str, phylum, text: str, gbif_id=None, gbif_name: str = "") -> tuple:
-    """-> (record or None, rule, candidates). None = GBIF's result stays. TO_DECIDE = WoRMS does not settle the name."""
+def choose_publisher(records: dict, canonical: str, phylum, text: str, gbif_id=None, gbif_name: str = "", ours: set[str] = frozenset(),
+                     animals: bool = False) -> tuple:
+    """-> (record or None, rule, candidates). None = GBIF's result stays. TO_DECIDE = WoRMS does not settle the name.
+    ours: the phyla of the database, for records without a phylum; animals: the sample holds bottom animals (SAMPLE_WORDS)."""
+    unplaced = norm_phylum(phylum) == ""
+
     def usable(r):
-        return norm_phylum(r.get("phylum")) == norm_phylum(phylum) != "" and r.get("status") not in LSID_SKIP_STATUS
+        return phylum_fits(r.get("phylum"), phylum, ours) and r.get("status") not in LSID_SKIP_STATUS
 
     def ids(rows):
         return {valid_id(r) for r in rows}
@@ -639,6 +701,8 @@ def choose_publisher(records: dict, canonical: str, phylum, text: str, gbif_id=N
         pool = [r for r in records.get("taxamatch", []) if usable(r) and taxamatch_usable(r, canonical, r.get("phylum"))]
         kind = "close spelling"
     if not pool:
+        if animals and not records.get("exact"):       # a bottom animal by its sample: not left out without a look
+            return None, TO_DECIDE + "not in WoRMS", listed(records.get("taxamatch", []))
         return None, "not in WoRMS in this phylum", ""
     everything, all_ids = listed(pool), ids(pool) | {r.get("AphiaID") for r in pool}
     pool = [r for r in pool if r.get("status") == "accepted" or not MISUSED.search(str(r.get("authority") or ""))]
@@ -651,6 +715,13 @@ def choose_publisher(records: dict, canonical: str, phylum, text: str, gbif_id=N
         if len(a) == len(b) >= 2 and a[0] == b[0] and edit_distance(canonical, gbif_name) <= 2 and gbif_id:
             return None, "no valid name in WoRMS, GBIF's is another spelling of it", everything
         return None, TO_DECIDE + "no valid name in WoRMS", everything
+    # without a phylum nothing tells an animal from a plant or an alga of the same name
+    others = [r for r in records.get("exact" if kind == "exact" else "taxamatch", [])
+              if unplaced and not animals and r.get("status") == "accepted" and norm_phylum(r.get("phylum")) not in ours]
+    if others and not any(r.get("status") == "accepted" for r in pool):
+        return None, "the accepted taxon of this name belongs to another phylum", f"{everything}; {listed(others)}"
+    if others:
+        return None, TO_DECIDE + "also the name of a taxon in another phylum", f"{everything}; {listed(others)}"
     given = publisher_author(text)
     fits = [r for r in pool if given and surname(r.get("authority")) and surname(r.get("authority")) in fold(given)]
     if len(ids(fits)) > 1:
@@ -672,7 +743,8 @@ def choose_publisher(records: dict, canonical: str, phylum, text: str, gbif_id=N
     if best.get("status") in UNCERTAIN and same_level:
         return None, TO_DECIDE + "uncertain name in WoRMS", everything
     if kind == "close spelling" and not same_spelling(canonical, best.get("scientificname") or ""):
-        if same_level or edit_distance(canonical, best.get("scientificname") or "") > 1:
+        other_genus = canonical.split()[0] != (best.get("scientificname") or " ").split()[0]
+        if same_level or (unplaced and other_genus) or edit_distance(canonical, best.get("scientificname") or "") > 1:
             return None, TO_DECIDE + "spelling differs", everything
     valid_words = re.sub(r"\([^)]*\)", "", best.get("valid_name") or "").split()
     if len(canonical.split()) >= 2 > len(valid_words) and same_level:
@@ -705,8 +777,9 @@ def listed_record(r: dict) -> str:
     return f"{r.get('AphiaID')} {r.get('scientificname')} {r.get('authority') or ''} [{r.get('status')}] -> {valid_id(r)} {r.get('valid_name') or ''}"
 
 
-def publisher_route(pairs: pd.DataFrame, parser: pd.DataFrame, cache_path: Path, id_cache_path: Path) -> pd.DataFrame:
-    """pairs: verbatimScientificName, phylum, scientificName (GBIF's match), acceptedScientificName, aphiaID_name, name_matched.
+def publisher_route(pairs: pd.DataFrame, parser: pd.DataFrame, cache_path: Path, id_cache_path: Path, ours: set[str]) -> pd.DataFrame:
+    """pairs: verbatimScientificName, phylum, scientificName (GBIF's match), acceptedScientificName, aphiaID_name, name_matched, animals
+    (the sample holds bottom animals, SAMPLE_WORDS).
     id_cache_path: the cache of WoRMS records by id (records_by_id)."""
     cleaned = {n: clean_publisher_name(n) for n in pairs["verbatimScientificName"].dropna().unique()}
 
@@ -725,7 +798,7 @@ def publisher_route(pairs: pd.DataFrame, parser: pd.DataFrame, cache_path: Path,
         ids = {}
         for part in several[name]:
             records = [x for x in part_records.get(parts[part], {}).get("exact", [])
-                       if norm_phylum(x.get("phylum")) == norm_phylum(phylum) != "" and x.get("status") not in LSID_SKIP_STATUS]
+                       if phylum_fits(x.get("phylum"), phylum, ours) and x.get("status") not in LSID_SKIP_STATUS]
             best, _ = pick_record(records, None)
             if best is not None:
                 ids[valid_id(best)] = f"{best['AphiaID']} {best['scientificname']} {best.get('authority') or ''} [{best['status']}] -> " \
@@ -748,9 +821,9 @@ def publisher_route(pairs: pd.DataFrame, parser: pd.DataFrame, cache_path: Path,
         rows.append({**r, "pub_canonical": c, "pub_rule": why, "pub_text": name})
     out = pd.DataFrame(rows)
     found = publisher_records(sorted(out["pub_canonical"].dropna().unique()), cache_path)
-    chosen = [choose_publisher(found.get(c, {}), c, p, t, i, canonical(n) or "") if isinstance(c, str) else (None, w, "")
-              for c, p, t, w, i, n in zip(out["pub_canonical"], out["phylum"], out["pub_text"], out["pub_rule"], out["aphiaID_name"],
-                                          out["acceptedScientificName"])]
+    chosen = [choose_publisher(found.get(c, {}), c, p, t, i, canonical(n) or "", ours, a) if isinstance(c, str) else (None, w, "")
+              for c, p, t, w, i, n, a in zip(out["pub_canonical"], out["phylum"], out["pub_text"], out["pub_rule"], out["aphiaID_name"],
+                                             out["acceptedScientificName"], out["animals"])]
     chosen = by_id_check(chosen, id_cache_path)
     out["pub_rule"] = [x[1] for x in chosen]
     out["pub_others"] = [x[2] for x in chosen]
@@ -771,6 +844,11 @@ def apply_decisions(detail: pd.DataFrame, path: Path) -> pd.DataFrame:
     key = decisions.row_key(detail["pub_text"], detail["phylum"]).set_axis(detail.index)
     table = decisions.read_decisions(path)
     decision = key.map(table.set_index("key")["decision"])
+    # a record without a phylum gets the AphiaID decided for the same name in a phylum, when there is only one
+    by_name = table[table["decision"].str.fullmatch(r"\d+").fillna(False)].assign(name=lambda t: t["key"].str.split("|").str[0])
+    by_name = by_name.groupby("name")["decision"].agg(lambda d: d.iloc[0] if d.nunique() == 1 else pd.NA)
+    open_name = decision.isna() & key.str.endswith("|") & detail["pub_rule"].astype("string").str.startswith(TO_DECIDE).fillna(False)
+    decision[open_name] = key[open_name].str[:-1].map(by_name).astype("string")
     number = decision.notna() & decision.ne("gbif").fillna(False)
     detail.loc[number, "aphiaID_pub"] = decision[number].astype("Int64")
     detail.loc[decision.eq("gbif").fillna(False), "aphiaID_pub"] = pd.NA
@@ -803,6 +881,31 @@ def apply_decisions(detail: pd.DataFrame, path: Path) -> pd.DataFrame:
          Path(path).as_posix(), "Filter column decision on empty cells; type an AphiaID, or gbif (GBIF's accepted name decides).", 8)
 
 
+def settle_unplaced(df: pd.DataFrame, rec: pd.DataFrame, detail: pd.DataFrame, unplaced: pd.Series, not_ours: pd.Series, a_lsid: pd.Series,
+                    ours: set[str], log_dir: Path) -> pd.Series:
+    """Records without a phylum: flags those whose name is shared by several taxa (in place) and returns which records are left out: a
+    sample of plants, algae or freshwater (not_ours, SAMPLE_WORDS), no AphiaID, or a publisher's id of another phylum. They are listed by name in log_dir/logs/unplaced_names_left_out.csv."""
+    if not unplaced.any():
+        return unplaced
+    rule = detail["pub_rule"].astype("string").reindex(df.index)
+    foreign = a_lsid.notna() & ~rec["lsid_phylum"].map(norm_phylum).isin(ours)
+    left_out = (unplaced & (df["aphiaID"].isna() | foreign | not_ours.notna())).astype(bool)
+    homonym = (unplaced & ~left_out & a_lsid.isna() & rule.str.contains("the accepted one of several", regex=False).fillna(False)).astype(bool)
+    old = df.loc[homonym, "flaggedComment"].astype("string").str.strip().replace("", pd.NA)
+    new = old.where(old.str.contains(HOMONYM_FLAG, regex=False).fillna(False), (old + "; " + HOMONYM_FLAG).fillna(HOMONYM_FLAG))
+    df.loc[homonym, "flaggedComment"] = new
+    df.loc[homonym, "flagged"] = True
+    why = rule.mask(foreign, "the publisher's WoRMS id belongs to another phylum: " + rec["lsid_phylum"].astype("string").fillna("none"))
+    why = not_ours.fillna(why).fillna("no name")
+    log = log_dir / "logs" / "unplaced_names_left_out.csv"
+    log.parent.mkdir(parents=True, exist_ok=True)
+    (pd.DataFrame({"datasetKey": df["datasetKey"], "verbatimScientificName": df["verbatimScientificName"], "why": why})[left_out]
+     .value_counts(dropna=False).rename("records").reset_index().to_csv(log, index=False, encoding="utf-8-sig"))
+    print(f"records without a phylum at GBIF: {int((unplaced & ~left_out).sum()):,} got a taxon from the publisher's id or name "
+          f"({int(homonym.sum()):,} flagged: name shared by several taxa), {int(left_out.sum()):,} left out ({log})")
+    return left_out
+
+
 def id_list(values) -> str:
     return "; ".join(dict.fromkeys(str(int(v)) for v in values if pd.notna(v)))
 
@@ -831,12 +934,13 @@ def main(argv=None):
     for col in ("sourceID", "datasetKey", "acceptedScientificName", "verbatimScientificName", "phylum", "flagged", "flaggedComment"):
         if col not in df.columns:
             sys.exit(f"Column {col} missing in {args.final}")
-    harvest = pd.read_parquet(args.harvest, columns=["gbifID", "scientificNameID", "taxonID", "scientificName"])
+    harvest = pd.read_parquet(args.harvest, columns=["gbifID", "scientificNameID", "taxonID", "scientificName", "organismQuantityType"])
     harvest["gbifID"] = harvest["gbifID"].astype("string")
     harvest = harvest.drop_duplicates("gbifID")
     sid = df["sourceID"].astype("string")
     lsid_text, taxon_text = (sid.map(harvest.set_index("gbifID")[c]) for c in ("scientificNameID", "taxonID"))
     gbif_match = sid.map(harvest.set_index("gbifID")["scientificName"]).astype("string")
+    quantity_type = sid.map(harvest.set_index("gbifID")["organismQuantityType"]).astype("string")
     not_found = int((~sid.isin(harvest["gbifID"])).sum())
     if not_found:
         sys.exit(f"{not_found:,} records of {args.final} are not in {args.harvest} (gbifID = sourceID)")
@@ -855,17 +959,28 @@ def main(argv=None):
     # the publisher's name is used for records without a usable publisher id, in datasets that are kept (step 9 removes the others)
     datasets = read_dataset_decisions()
     kept = df["datasetKey"].astype("string").str.lower().isin(set(datasets.loc[datasets["decision"].eq("keep"), "datasetKey"]))
-    need = rec["aphiaID_lsid"].isna() & kept
+    # records that GBIF could not place: only the publisher's id or name counts, GBIF's "Animalia" says nothing
+    phylum = df["phylum"].astype("string")
+    unplaced = (phylum.fillna("").str.strip().eq("")).astype(bool)
+    print(f"records without a phylum at GBIF: {int(unplaced.sum()):,}, in {df.loc[unplaced, 'datasetKey'].nunique():,} datasets")
+    kinds = [sample_kind(k, q) for k, q in zip(df.loc[unplaced, "datasetKey"].astype("string").str.lower(), quantity_type[unplaced])]
+    not_ours = pd.Series([k[0] for k in kinds], index=df.index[unplaced], dtype="string").reindex(df.index).replace("", pd.NA)
+    animals = pd.Series([k[1] for k in kinds], index=df.index[unplaced], dtype="boolean").reindex(df.index).fillna(False).astype(bool)
+    # a name that a dataset uses in its bottom-fauna samples means the same animal in its other samples (Patella in surveys of seaweeds)
+    name_in_dataset = df["datasetKey"].astype("string") + "|" + df["verbatimScientificName"].astype("string").str.strip().str.lower()
+    animals |= (unplaced & not_ours.isna() & name_in_dataset.isin(set(name_in_dataset[animals].dropna()))).astype(bool)
+    need = rec["aphiaID_lsid"].isna() & kept & not_ours.isna()
 
     # route 3: GBIF's accepted name
     names = df["acceptedScientificName"].astype("string")
-    phylum = df["phylum"].astype("string")
-    pairs = (pd.DataFrame({"acceptedScientificName": names, "phylum": phylum})
+    pairs = (pd.DataFrame({"acceptedScientificName": names, "phylum": phylum})[phylum.fillna("").str.strip().ne("")]
              .dropna(subset=["acceptedScientificName"]).drop_duplicates().reset_index(drop=True))
     to_parse = set(pairs["acceptedScientificName"])
     if Path(args.manual).exists():
         to_parse |= set(pd.read_excel(args.manual)["acceptedScientificName"].dropna().astype(str).str.strip())
     verbatim = df["verbatimScientificName"].astype("string")
+    ours = our_phyla()
+    verbatim[unplaced] = verbatim[unplaced].map(unplaced_name).astype("string")
     to_parse |= set(gbif_match[need].dropna().unique())
     for n in verbatim[need].dropna().unique():
         name, why = clean_publisher_name(n)
@@ -878,12 +993,12 @@ def main(argv=None):
     rec = pd.concat([rec, joined], axis=1)
 
     # route 2: the publisher's own name
-    pub_key = ["verbatimScientificName", "scientificName", "acceptedScientificName", "phylum"]
+    pub_key = ["verbatimScientificName", "scientificName", "acceptedScientificName", "phylum", "animals"]
     detail = pd.DataFrame({"verbatimScientificName": verbatim, "scientificName": gbif_match, "acceptedScientificName": names,
-                           "phylum": phylum, "datasetKey": df["datasetKey"]})
+                           "phylum": phylum, "animals": animals, "datasetKey": df["datasetKey"]})
     detail = pd.concat([detail, rec[["aphiaID_name", "name_matched", "name_rule"]]], axis=1)[need]
     by_pub = publisher_route(detail.drop_duplicates(pub_key).drop(columns="datasetKey").reset_index(drop=True), parser,
-                             cache_dir / "worms_publisher_name_cache.csv", cache_dir / "worms_aphiaid_cache.csv")
+                             cache_dir / "worms_publisher_name_cache.csv", cache_dir / "worms_aphiaid_cache.csv", ours)
     index = detail.index
     detail = detail.merge(by_pub.drop(columns=["aphiaID_name", "name_matched", "name_rule"]), on=pub_key, how="left").set_axis(index)
     detail = apply_decisions(detail, Path(args.publisher_names))
@@ -909,8 +1024,10 @@ def main(argv=None):
     df["aphiaID"] = aphia.astype("Int64")
     flagged = flag_unused_ids(df, rec)
     print(f"records flagged because their publisher's WoRMS id is not used: {flagged:,}")
+    left_out = settle_unplaced(df, rec, detail, unplaced, not_ours, a_lsid, ours, log_dir)
     out = args.output or args.final
-    df.to_parquet(out, index=False)
+    df[~left_out].reset_index(drop=True).to_parquet(out, index=False)
+    rec, aphia, source, a_lsid, a_name = (x[~left_out] for x in (rec, aphia, source, a_lsid, a_name))
 
     # logs
     rec["aphiaID"] = aphia

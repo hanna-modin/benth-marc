@@ -831,14 +831,13 @@ OG-29. **Scale worm diversity in abyssal and hadal environments: space inside th
 - Status: not reported (report to the CSIRO IPT / OBIS helpdesk).
 
 OG-30. **Vannmiljø - artsforekomster (GBIF 46293000-ddd1-4c32-a1e7-b5e793223ecd, doi 10.15468/u35j52): every individualCount is 1.**
-- Records: all 820,151 (final file, run of 2026-12-15).
-- Suspected error: individualCount = 1 in every record, also in the 810,615 soft-bottom fauna records taken by grab, where
-  one animal of every taxon in every sample is not plausible. Probably a placeholder for "present"; the real counts may be
-  in Vannmiljø itself (the data sheet links in `dynamicProperties`). Not confirmed with the publisher.
-- BENTH-MARC: value kept; flagged (user 2026-12-16; `COUNT_ONE_DOUBTS` in Recovery). The manuscript figures show these records as presence (no sampled area).
-  The deduplication does not compare these counts with real ones, nor copy them (`PRESENCE_COUNTS`, user 2027-01-01).
-- More evidence (2027-01-01): four fjord samples of 2016 are also in GBIF dc780d9c: 386 of 395 records match, there with counts up to 683.
-- Status: to check.
+- Records: all 822,554 (final file, run of 2027-01-02, 14:41).
+- Error: individualCount = 1 (and organismQuantity = 1) in every record, in the publisher's own text (`verbatim.txt`) too: a placeholder for "present". The real counts may be in Vannmiljø itself (the data sheet links in `dynamicProperties`). Not confirmed with the publisher.
+- Evidence: `organismQuantityType` is a number of individuals per unit area in 814,671 of the records ("Individantall ... per arealenhet"), so the publisher probably has real numbers, but `organismQuantity` is 1 there too; also 1 in 4,165 records whose type is cover ("Dekningsgrad ...") and in 761 whose type is neither a number, an occurrence nor a cover, mostly the concentration of
+  a pollutant (e.g. arsenic, 205). Four fjord samples of 2016 are also in GBIF dc780d9c: 386 of 395 records match, there with counts up to 683 (2027-01-01). Same taxon, day and place (2 decimals) in both datasets:
+  255 observations, in 153 of them dc780d9c has a count above 1 (up to 747); of the 83 with one record in each, 22 have a count above 1 (2027-01-02).
+- BENTH-MARC: from the run on the harvest of 2027-01-02 on, the counts are emptied after the deduplication and not flagged (user 2027-01-02; `PRESENCE_COUNTS` in `Deduplicate/dedup_records.py`, step 20). Before: kept and flagged (user 2026-12-16). The deduplication does not compare these counts with real ones, nor copy them (user 2027-01-01).
+- Status: not reported.
 
 OG-31. **MAREANO grab, beam trawl and RP-sledge (GBIF d30a617e, 99006141, e7f1c38e; IMR): density 0.01 ind/m2 as placeholder.**
 - Records: 2,506 grab, 1,585 beam trawl, 422 RP-sledge (Recovery stage, 2026-12-16), mostly colonial taxa or high ranks.
@@ -1837,6 +1836,22 @@ OG-115. **ICES contaminants and biological effects: the lancelet *Branchiostoma 
 - Evidence: the species lives in the West North Atlantic (WoRMS, AphiaID 266205, distribution; looked up 2027-01-02). Name or position is probably wrong, perhaps a species code read wrongly; the original data were not seen.
 - BENTH-MARC: not in the data, because lancelets were left out of the harvest of 2026-12-18. They come in with the next harvest (the dataset is kept): then decide in `Corrections/record_removals_manual.xlsx`.
 - Status: to check; not reported.
+
+OG-116. **GBIF: names without a phylum or without any taxon, mostly Vannmiljø** (found 2027-01-02).
+- Records: 105,395 records without a phylum in the study area and in the kept datasets. Vannmiljø (46293000-ddd1-4c32-a1e7-b5e793223ecd) has 65,477 of them under 692 names: by its own sample types (`organismQuantityType`) 37,381 marine bottom fauna (nearly all from van Veen
+  grabs: Oligochaeta, Hermania, Terebellidae, Pholoe, Chone, Edwardsia, Owenia, Glycera, Spio, Thracia, *Diastyloides biplicata* ...), 7,237 freshwater bottom fauna, the rest plankton and algae. The other datasets hold mostly bacteria and phytoplankton.
+- Error: about 20,000 of the Vannmiljø records are classified only as Animalia (issue TAXON_MATCH_HIGHERRANK), about 45,000 have no taxon at all, not even a kingdom (TAXON_MATCH_NONE). Vannmiljø publishes these names without author, phylum or scientificNameID.
+  Many are homonyms (Chone, Owenia, Edwardsia); that this is the reason is inferred, GBIF gives none. Two names hold remarks of its register: "Amphitrite - slettet 04.05.2020 15:07:58 cirrata - slettet ..." (746 records; Norwegian "deleted"), "Phakellia.ventilabrum" (228).
+- Evidence: GBIF occurrences 6196151405, 6181881910, 6160533661, 6196149586; counts of the download request (GBIF API, 2027-01-02). GBIF's normal search leaves out the records without a kingdom, so a first count gave only about 16,100.
+- BENTH-MARC: missing until the harvest of 2027-01-02 (also in version 1, apart from a few hundred), because the download asked for phyla. Since then requested in the kept datasets; step 8 takes the taxon from the publisher's name in WoRMS and leaves out samples of plants, algae and freshwater.
+- Status: open; not reported. Vannmiljø (Norwegian Environment Agency) could add phylum or scientificNameID.
+
+OG-117. **OBIS: records dropped because the name was not matched with WoRMS** (found 2027-01-02).
+- Records: 20,629 in the kept datasets and the study area; 2,633 are zero counts or absences, 10,298 are in our GBIF harvest (same occurrenceID), 7,698 are not found there, at least 3,206 of them with a genus or family that BENTH-MARC holds.
+- Error: OBIS flag NO_MATCH. Examples: names with coded characters ("Ophioscolex%20%28s.str.%29", 242 records), misspelt or outdated names ("Styela rustica macrenteron"), but also ordinary ones ("Terebellidae", "Capitella").
+- Evidence: OBIS API, `dropped=true`, 2027-01-02. Most in ZINRAS_Arctic_Benthos, the amphipods of the Greenland shelf, NMNH and NTNU.
+- BENTH-MARC: not in the data (robis leaves dropped records out). Some may be in another copy with another occurrenceID: not checked.
+- Status: open; not reported.
 
 ## OGSL (Université Laval BIOME laboratory, Amundsen benthos; doi 10.26071/805a32b6-347b-49e0, Darwin Core export v1)
 

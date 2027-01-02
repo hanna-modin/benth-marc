@@ -6,7 +6,7 @@ one taxon ("Cossura longocirrata/pygodactylata"), the name is appended to the
 file and step 8 stops until it has a decision:
 
 decision  = an AphiaID   these records get this AphiaID
-          = gbif         GBIF's accepted name decides, as for all other names
+          = gbif         GBIF's accepted name decides, as for all other names; a record that GBIF could not place (empty phylum) is left out
 
 One row = one publisher's name (as cleaned by gbif_aphiaid.py, with the author when it has one) in one phylum. A decision wins over the
 automatic choice. Existing rows are never changed by the pipeline. The publisher's own WoRMS id, where there is one, still wins.
@@ -22,7 +22,7 @@ COLUMNS = ["publisher_name", "phylum", "reason", "records", "datasets", "gbif_na
            "suggestion", "suggestion_why", "decision", "note"]
 WIDTHS = dict(zip(COLUMNS, [38, 14, 34, 9, 9, 42, 14, 30, 90, 12, 50, 12, 40]))
 README = [
-    ("publisher_name, phylum", "the name as the publisher wrote it (without rank words such as Order), and GBIF's phylum: the key of the row"),
+    ("publisher_name, phylum", "the name as the publisher wrote it (without rank words such as Order), and GBIF's phylum (empty: GBIF could not place the name): the key of the row"),
     ("reason", "why WoRMS does not settle the name"),
     ("records, datasets", "GBIF records of kept datasets with this name when the row was added"),
     ("gbif_name, gbif_aphiaID, gbif_taxon", "GBIF's accepted name(s) for these records and what it gives in WoRMS when the row was added"),
@@ -61,10 +61,12 @@ def read_decisions(path):
 
 def decided_names(names, phyla, path):
     """True for records whose publisher's name (verbatimScientificName) has an AphiaID as decision."""
-    from gbif_aphiaid import clean_publisher_name
+    from gbif_aphiaid import clean_publisher_name, unplaced_name
     table = read_decisions(path)
     keys = set(table.loc[table["decision"].ne("gbif").fillna(False), "key"])
-    names = pd.Series(list(names), dtype="string")
+    names, phyla = pd.Series(list(names), dtype="string"), pd.Series(list(phyla), dtype="string")
+    unplaced = phyla.fillna("").str.strip().eq("")
+    names[unplaced] = names[unplaced].map(unplaced_name).astype("string")
     cleaned = names.map({n: clean_publisher_name(n)[0] or " ".join(n.split()) for n in names.dropna().unique()})
     return row_key(cleaned, phyla).isin(keys).to_numpy(bool)
 

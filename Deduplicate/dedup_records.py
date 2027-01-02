@@ -94,7 +94,8 @@ STATION_CODES = {
     'GBIF|0b94e07b-898e-47fc-b95f-31a5538f326b': _CAISN_LOT,                       # Molluscs
 }
 # Copies whose count is 1 in every record, also where other sources of the same samples count more animals: {copy: evidence}. The count says
-# "present" and would contradict the real count (user decision 2027-01-01; SOURCE_ERRORS OG-30)
+# "present" and would contradict the real count (user decision 2027-01-01; SOURCE_ERRORS OG-30). After the last stage these counts are emptied
+# (empty_presence_counts, user decision 2027-01-02; before, step 16 flagged them).
 PRESENCE_COUNTS = {
     'GBIF|46293000-ddd1-4c32-a1e7-b5e793223ecd': 'Vannmiljo: 395 records of four samples of 2016, 386 of them in GBIF dc780d9c with counts up to 683',
 }
@@ -238,6 +239,22 @@ def _prepare(df):
     r.loc[r['copy'].isin(PRESENCE_COUNTS), 'count'] = np.nan
     r['round_lat'], r['round_lon'] = _decimals(r['lat'].to_numpy()), _decimals(r['lon'].to_numpy())
     return r
+
+
+def empty_presence_counts(data):
+    """individualCount emptied (in place) in the copies of PRESENCE_COUNTS: the records only say that the taxon was present. To be called
+    after the last stage, because the stage of repeated events compares these counts. Not flagged: an empty count claims nothing doubtful.
+    Stops when such a copy has a count other than 1: then the source may have begun to publish real counts."""
+    from review_stop import stop
+    source, count = _copy(data), pd.to_numeric(data['individualCount'], errors='coerce')
+    for c in PRESENCE_COUNTS:
+        rows = source.eq(c).fillna(False).astype(bool) & count.notna()
+        other = count[rows & count.ne(1)]
+        if len(other):
+            stop(f'{c} has {len(other):,} counts other than 1 (up to {other.max():g}): it may publish real counts now.', 'Deduplicate/dedup_records.py',
+                 'Look at the counts of this dataset. If they are real, delete its line in PRESENCE_COUNTS.', 20)
+        data.loc[rows, 'individualCount'] = np.nan
+        print(f'PRESENCE_COUNTS {c}: {int(rows.sum()):,} counts of 1 emptied' + ('' if rows.any() else ' - NONE FOUND: dataset republished under another key?'))
 
 
 def _join(a, b, name):
